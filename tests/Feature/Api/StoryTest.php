@@ -251,7 +251,7 @@ class StoryTest extends AdminTestCase
         $this->post($url, $cloudflare + ['game__story__cloudflare_account' => '../../x'])->assertSessionHasErrors('game__story__cloudflare_account');
         $this->post($url, $cloudflare + ['game__story__cloudflare_account' => str_repeat('a1', 16)])->assertSessionHasNoErrors();
         $this->assertStringNotContainsString('gsk_', file_get_contents($file));
-        $this->get('/admin/einstellungen')->assertOk()->assertDontSee('gsk_0123')->assertDontSee('cf-0123')->assertSee('console.groq.com');
+        $this->get('/admin/einstellungen')->assertOk()->assertDontSee('gsk_0123')->assertDontSee('cf-0123')->assertSee('console.groq.com')->assertSee('Schlüssel gespeichert')->assertSee('Was brauche ich dafür?');
 
         // Switching it off needs no connection.
         $this->post($url, ['game__story__is_enabled' => '0'] + $values)->assertSessionHasNoErrors();

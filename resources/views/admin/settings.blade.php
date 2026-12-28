@@ -29,6 +29,9 @@
             @if ($group['note'] ?? null)
                 <p class="muted"><i class="fas fa-exclamation-triangle"></i> Letzte Meldung: {{ $group['note'] }}</p>
             @endif
+            @if ($key === 'schlachtberichte')
+                @include('admin.story-help')
+            @endif
             <div class="fields">
                 @foreach ($group['fields'] as $field)
                     @php

@@ -193,7 +193,7 @@ class SettingController extends Controller
 
         return [
             (new Field('password', $key, "{$title}: API-Schlüssel"))->rules('string', 'regex:/^[\x21-\x7E]{20,255}$/D')->optional()
-                ->help("{$help} {$state} Er wird verschlüsselt gespeichert. Leer = nicht ändern."),
+                ->help("{$help} {$state} Die Anleitung steht oben. Leer = nicht ändern."),
             Field::select($model, "{$title}: Modell", $models),
         ];
     }
@@ -341,13 +341,13 @@ class SettingController extends Controller
                 'note' => app(StoryManager::class)->problem(),
                 'fields' => [
                     Field::bool('game.story.is_enabled', 'Eine Sprach-KI erzählt die Schlachten im Logbuch')
-                        ->help('Der Cronjob schreibt die Texte im Hintergrund auf Deutsch und Englisch. Trage unten eine oder mehrere KIs ein: Sie werden der Reihe nach gefragt, und wenn eine ihr Limit erreicht hat, springt die nächste ein. Ausgeschaltet gelten nur die eingebauten Texte.'),
-                    ...$this->storyFields('groq', 'Kostenlos, ohne Kreditkarte: auf console.groq.com anmelden und unter „API Keys“ einen Schlüssel anlegen. Etwa 100 Texte am Tag.'),
-                    ...$this->storyFields('cloudflare', 'Kostenlos, ohne Kreditkarte: auf dash.cloudflare.com anmelden, „Workers AI“ öffnen und unter „REST API“ einen Schlüssel anlegen. Etwa 90 Texte am Tag.'),
+                        ->help('Der Cronjob schreibt die Texte im Hintergrund auf Deutsch und Englisch. Ausgeschaltet gelten nur die eingebauten Texte.'),
+                    ...$this->storyFields('groq', 'Kostenlos. Beginnt mit „gsk_“.'),
+                    ...$this->storyFields('cloudflare', 'Kostenlos. Braucht auch die Konto-ID.'),
                     Field::text('game.story.cloudflare_account', 'Cloudflare: Konto-ID', 32)->rules('regex:/^[a-f0-9]{32}$/D')->optional()
-                        ->help('Die „Account ID“ steht auf derselben Seite wie der Schlüssel.'),
-                    ...$this->storyFields('openrouter', 'Kostenlos, ohne Kreditkarte: auf openrouter.ai anmelden und unter „Keys“ einen Schlüssel anlegen. Etwa 50 Texte am Tag. Manche kostenlosen Modelle dürfen die Texte zum Lernen benutzen.'),
-                    ...$this->storyFields('anthropic', 'Kostet Geld und wird nur benutzt, wenn keine kostenlose KI antwortet: platform.claude.com.'),
+                        ->help('Heißt bei Cloudflare „Account ID“ und steht auf derselben Seite wie der Schlüssel.'),
+                    ...$this->storyFields('openrouter', 'Kostenlos. Beginnt mit „sk-or-v1-“.'),
+                    ...$this->storyFields('anthropic', 'Kostet Geld und ist nicht nötig. Beginnt mit „sk-ant-“.'),
                     Field::int('game.story.daily_limit', 'Höchstzahl der Texte am Tag', 1, 10000)
                         ->help('Je Galaxie. Jeder beteiligte Spieler bekommt seinen eigenen Text, Bots und Spähflüge bekommen keinen. Übertragen werden die Angaben des Berichts mit Spieler- und Planetennamen, keine E-Mail-Adressen.'),
                 ],

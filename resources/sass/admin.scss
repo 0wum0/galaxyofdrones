@@ -574,3 +574,69 @@ summary {
         font-size: 16px;
     }
 }
+
+.guide {
+    margin-bottom: 20px;
+
+    &-intro {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+
+        img {
+            align-self: flex-start;
+            flex: none;
+            width: 160px;
+        }
+        @media (max-width: 767px) {
+            display: block;
+
+            img {
+                margin-bottom: 15px;
+                width: 100%;
+            }
+        }
+    }
+    h3 {
+        font-size: 1rem;
+        margin: 0 0 4px;
+    }
+    li {
+        margin-bottom: 6px;
+    }
+    details {
+        border: 1px solid rgba($admin-muted, .35);
+        margin-bottom: 8px;
+        padding: 0 15px;
+
+        &[open] {
+            padding-bottom: 15px;
+        }
+    }
+    summary {
+        cursor: pointer;
+        padding: 12px 0;
+    }
+    dd {
+        margin: 0 0 12px;
+    }
+    &-badge,
+    &-ready {
+        font-size: .8125rem;
+        margin-left: 8px;
+        white-space: nowrap;
+    }
+    &-badge {
+        border: 1px solid $success;
+        color: $success;
+        padding: 1px 7px;
+
+        &.paid {
+            border-color: $warning;
+            color: $warning;
+        }
+    }
+    &-ready {
+        color: $success;
+    }
+}
