@@ -3,6 +3,8 @@
     height: 32px;
     left: 0;
     margin: 0 10px 10px 70px;
+    // The map behind it can be moved.
+    pointer-events: none;
     position: absolute;
     right: 0;
     text-align: center;
@@ -13,6 +15,7 @@
         display: inline-block;
         font-size: 20px;
         font-weight: bold;
+        pointer-events: auto;
         position: relative;
         text-shadow: 0 0 15px rgba(darken($danger, 10%), .6);
 

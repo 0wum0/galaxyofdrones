@@ -5,6 +5,9 @@
 
 const STORAGE_KEY = 'push';
 
+// The devices belong to the main game, even if the page shows the season.
+const OPTIONS = { isSilent: true, headers: { 'X-Universe': 'main' } };
+
 const toBytes = value => {
     const text = window.atob(value.replace(/-/g, '+').replace(/_/g, '/'));
 
@@ -133,7 +136,7 @@ export default {
             public_key: toText(subscription.getKey('p256dh')),
             auth_token: toText(subscription.getKey('auth')),
             types
-        }, { isSilent: true });
+        }, OPTIONS);
 
         this.save({ user: window.PUSH.user, types });
 
@@ -142,7 +145,7 @@ export default {
 
     async test() {
         const { endpoint } = await this.subscription();
-        const { data } = await axios.post(window.PUSH.testUrl, { endpoint }, { isSilent: true });
+        const { data } = await axios.post(window.PUSH.testUrl, { endpoint }, OPTIONS);
 
         return data.is_sent;
     },
@@ -152,8 +155,8 @@ export default {
 
         if (subscription) {
             await axios.delete(window.PUSH.url, {
-                data: { endpoint: subscription.endpoint },
-                isSilent: true
+                ...OPTIONS,
+                data: { endpoint: subscription.endpoint }
             });
             await subscription.unsubscribe();
         }
@@ -186,8 +189,8 @@ export default {
         // The choice stays, so the messages are back with the next login.
         this.subscription()
             .then(subscription => subscription && axios.delete(window.PUSH.url, {
+                ...OPTIONS,
                 data: { endpoint: subscription.endpoint },
-                isSilent: true,
                 timeout: 3000
             }))
             .then(leave, leave);

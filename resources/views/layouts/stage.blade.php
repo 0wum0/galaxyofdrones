@@ -2,7 +2,7 @@
 
 @php
     // The game has to work even if the server can not create the key.
-    $pushKey = config('game.push.is_enabled') && ! App\Support\Universe::isSeason()
+    $pushKey = config('game.push.is_enabled')
         ? rescue(fn () => app(App\Support\WebPush::class)->publicKey())
         : null;
 @endphp
@@ -25,7 +25,7 @@
         @include('partials.sidebar')
         @include('partials.player')
         @include('partials.monitor')
-        <div class="player-notes">
+        <player-notes collapse-title="{{ __('messages.notes.collapse') }}" expand-title="{{ __('messages.notes.expand') }}">
             @include('partials.season-bar')
             @include('partials.galaxy-event')
             @include('partials.news-ticker')
@@ -33,7 +33,7 @@
                 @include('partials.push-hint')
             @endif
             @include('partials.tutorial')
-        </div>
+        </player-notes>
 
         @yield('content')
 

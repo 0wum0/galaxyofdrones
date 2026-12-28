@@ -1,6 +1,6 @@
 <push-hint inline-template>
     <div v-if="isVisible" class="news-ticker" v-cloak>
-        <a href="#" @click.prevent="open()">
+        <a href="#" title="{{ __('messages.push.hint') }}" @click.prevent="open()">
             <img src="{{ App\Game\NewsManager::image('push-alert') }}" alt="">
             <span>
                 <small>{{ __('messages.push.plural') }}</small>

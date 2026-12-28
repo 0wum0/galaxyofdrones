@@ -21,6 +21,7 @@ import News from './app/News';
 import NewsTicker from './app/NewsTicker';
 import Planet from './app/Planet';
 import Player from './app/Player';
+import PlayerNotes from './app/PlayerNotes';
 import Popover from './app/Popover';
 import Profile from './app/Profile';
 import PushHint from './app/PushHint';
@@ -108,6 +109,7 @@ const app = new Vue({
         NewsTicker,
         Planet,
         Player,
+        PlayerNotes,
         Profile,
         PushHint,
         Season,

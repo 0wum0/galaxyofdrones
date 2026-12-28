@@ -63,7 +63,6 @@ window.moment = require('moment');
 moment.locale(document.querySelector('html').getAttribute('lang'));
 
 require('leaflet');
-require('leaflet-ajax');
 require('perfect-scrollbar');
 
 /**

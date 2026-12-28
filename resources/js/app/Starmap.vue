@@ -6,6 +6,14 @@ import { EventBus } from '../event-bus';
 import image from './Image';
 
 const FLEET_INTERVAL = 20000;
+// How much is loaded around the visible part, measured in screens, and when
+// the next part is needed.
+const PADDING = 1;
+const DISTANT_PADDING = 0.5;
+const SMALL_PADDING = 0.25;
+const MIN_PADDING = 0.4;
+const MAX_WIDE_AREA = 600000;
+const MOVE_INTERVAL = 500;
 const FLEET_SIZE = 64;
 const MIN_FLEET_SIZE = 28;
 const DISCOVERY_SIZES = { wormhole: 150, wreck: 72, works: 130 };
@@ -77,6 +85,8 @@ export default {
     data() {
         return {
             geoJsonLayer: undefined,
+            isTouched: false,
+            isStale: false,
             map: undefined,
             zoom: 0,
             fleetInterval: undefined,
@@ -89,6 +99,12 @@ export default {
     },
 
     created() {
+        // These values are not shown, so Vue does not have to watch them.
+        this.objects = {};
+        this.loaded = undefined;
+        this.request = 0;
+        this.moveThrottled = _.throttle(this.loadAhead, MOVE_INTERVAL);
+
         this.zoom = Math.ceil(Math.log(this.size / 256) / Math.log(2));
     },
 
@@ -108,6 +124,10 @@ export default {
         EventBus.$off('planet-updated', this.planetUpdated);
         EventBus.$off('starmap-move', this.starmapMove);
         clearInterval(this.fleetInterval);
+        this.moveThrottled.cancel();
+        ['touchend', 'touchcancel', 'mouseup'].forEach(
+            name => document.removeEventListener(name, this.release, true)
+        );
 
         this.destoryLeaflet();
     },
@@ -124,20 +144,125 @@ export default {
                 this.reload();
             } else {
                 this.map.setView(this.center(), this.maxZoom);
+                // Another planet is the current one now.
+                this.reload();
             }
         },
 
-        // Replace the objects only if the new ones are here, so nothing flickers.
         reload() {
-            const url = this.geoJson();
+            const zoom = this.map.getZoom();
+            const bounds = this.paddedBounds();
 
-            axios.get(url, { isSilent: true }).then(response => {
-                if (this.map && url === this.geoJson()) {
-                    this.geoJsonLayer.clearLayers();
-                    this.geoJsonLayer.addData(response.data);
-                    this.geoJsonLayer.urls = [url];
+            this.request += 1;
+
+            const { request } = this;
+
+            this.isLoading = true;
+
+            axios.get(this.geoJson(bounds), { isSilent: true }).then(({ data }) => {
+                // There is already a newer request or another zoom level.
+                if (!this.map || request !== this.request || zoom !== this.map.getZoom()) {
+                    return;
                 }
-            }).catch(() => {});
+
+                this.loaded = { zoom, bounds };
+                this.update(data.features || data, zoom);
+                this.isLoading = false;
+                this.loadAhead();
+            }).catch(() => {}).finally(() => {
+                if (request === this.request) {
+                    this.isLoading = false;
+                }
+            });
+        },
+
+        isLoaded() {
+            return !!this.loaded && this.loaded.zoom === this.map.getZoom();
+        },
+
+        moved() {
+            if (this.isLoaded()) {
+                this.loadAhead();
+            } else {
+                this.reload();
+            }
+        },
+
+        /**
+         * Load the next part before the player gets there.
+         */
+        loadAhead() {
+            if (!this.map || this.isLoading || !this.isLoaded()) {
+                return;
+            }
+
+            const view = this.map.getPixelBounds();
+            const padding = view.getSize().multiplyBy(Math.min(MIN_PADDING, this.padding() / 2));
+            const needed = L.bounds(view.min.subtract(padding), view.max.add(padding));
+
+            if (!this.loaded.bounds.contains(needed)) {
+                this.reload();
+            }
+        },
+
+        /**
+         * Only touch the objects which have changed. An object under the finger
+         * must not be removed, because the browser would stop the movement.
+         */
+        update(features, zoom) {
+            const { isTouched } = this;
+            const current = {};
+
+            features.forEach(feature => {
+                const { type, kind, id } = feature.properties;
+                const key = id === undefined
+                    ? `${type}-${JSON.stringify(feature.geometry)}`
+                    : `${type}-${kind || ''}-${id}`;
+
+                current[key] = true;
+
+                const content = `${zoom}-${JSON.stringify(feature)}`;
+                const object = this.objects[key];
+
+                if (object && (object.content === content || isTouched)) {
+                    this.isStale = this.isStale || object.content !== content;
+
+                    return;
+                }
+
+                this.remove(key);
+
+                this.geoJsonLayer.options.onEachFeature = (item, layer) => {
+                    this.objects[key] = { content, layer, type };
+                };
+                this.geoJsonLayer.addData(feature);
+            });
+
+            if (isTouched) {
+                this.isStale = true;
+            } else {
+                Object.keys(this.objects).filter(key => !current[key]).forEach(this.remove);
+            }
+        },
+
+        remove(key) {
+            if (this.objects[key]) {
+                this.geoJsonLayer.removeLayer(this.objects[key].layer);
+                delete this.objects[key];
+            }
+        },
+
+        touch() {
+            this.isTouched = true;
+        },
+
+        release(event) {
+            this.isTouched = !!event.touches && event.touches.length > 0;
+
+            if (!this.isTouched && this.isStale && this.map) {
+                this.isStale = false;
+                this.reload();
+            }
         },
 
         starmapMove(x, y) {
@@ -164,14 +289,17 @@ export default {
 
             L.tileLayer(this.tileUrl, {
                 noWrap: true,
-                bounds: L.latLngBounds(this.southWest(), this.northEast())
+                bounds: L.latLngBounds(this.southWest(), this.northEast()),
+                // Phones would wait until the finger is gone.
+                updateWhenIdle: false,
+                keepBuffer: 3
             }).addTo(this.map);
 
             const coordsToLatLng = coords => this.map.unproject([
                 coords[0], coords[1]
             ], this.maxZoom);
 
-            this.geoJsonLayer = L.geoJson.ajax(this.geoJson(), {
+            this.geoJsonLayer = L.geoJson(undefined, {
                 coordsToLatLng,
 
                 pointToLayer: (geoJsonPoint, latLng) => {
@@ -197,11 +325,25 @@ export default {
                 }
             });
 
-            this.geoJsonLayer.ajaxParams.headers = axios.defaults.headers.common;
             this.geoJsonLayer.addTo(this.map);
+            this.reload();
 
-            this.map.on('zoomstart', () => this.geoJsonLayer.clearLayers());
-            this.map.on('moveend', () => this.geoJsonLayer.refresh(this.geoJson()));
+            // The ships are moving, so they can not follow the zoom.
+            this.map.on('zoomstart', () => Object.keys(this.objects)
+                .filter(key => this.objects[key].type === 'fleet')
+                .forEach(this.remove));
+            this.map.on('move', this.moveThrottled);
+            this.map.on('moveend', this.moved);
+
+            ['touchstart', 'mousedown'].forEach(
+                name => this.$el.addEventListener(name, this.touch, {
+                    capture: true,
+                    passive: true
+                })
+            );
+            ['touchend', 'touchcancel', 'mouseup'].forEach(
+                name => document.addEventListener(name, this.release, true)
+            );
 
             this.zoomControl().addTo(this.map);
             this.buttonControl(this.bookmarkTitle, 'fas fa-star', 'bookmark-click').addTo(this.map);
@@ -217,8 +359,25 @@ export default {
             this.map = undefined;
         },
 
-        geoJson() {
-            const bounds = this.map.getPixelBounds();
+        padding() {
+            const { x, y } = this.map.getSize();
+
+            if (this.map.getZoom() >= 8) {
+                return PADDING;
+            }
+
+            // A big screen already shows many objects of the distant view.
+            return x * y < MAX_WIDE_AREA ? DISTANT_PADDING : SMALL_PADDING;
+        },
+
+        paddedBounds() {
+            const view = this.map.getPixelBounds();
+            const padding = view.getSize().multiplyBy(this.padding());
+
+            return L.bounds(view.min.subtract(padding), view.max.add(padding));
+        },
+
+        geoJson(bounds) {
             const multiplier = this.multiplier();
 
             return this.geoJsonUrl

@@ -362,6 +362,9 @@ class SeasonTest extends AdminTestCase
         $this->startSeason();
         Passport::actingAs($this->player);
         $this->postJson('/api/season/join')->assertOk();
+        $this->actingAs($this->player, 'web');
+        $this->withUnencryptedCookie(Universe::COOKIE, Universe::SEASON)->get('/')->assertOk()
+            ->assertSee('season-bar')->assertSee('window.PUSH', false)->assertSee('push-setting', false);
         $sent = [];
         $this->mock(WebPush::class)->shouldReceive('send')->andReturnUsing(function ($endpoint, $key, $auth, $payload) use (&$sent) {
             $sent[] = [$endpoint, json_decode($payload, true)['tag']];

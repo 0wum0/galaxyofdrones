@@ -1795,6 +1795,11 @@ return [
         ],
     ],
 
+    'notes' => [
+        'collapse' => 'Collapse',
+        'expand' => 'Show the messages',
+    ],
+
     'push' => [
         'singular' => 'App',
         'plural' => 'Push messages',

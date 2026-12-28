@@ -1795,6 +1795,11 @@ return [
         ],
     ],
 
+    'notes' => [
+        'collapse' => 'Einklappen',
+        'expand' => 'Meldungen ausklappen',
+    ],
+
     'push' => [
         'singular' => 'App',
         'plural' => 'Push-Nachrichten',

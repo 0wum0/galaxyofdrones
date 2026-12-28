@@ -1,6 +1,7 @@
 <tutorial inline-template>
     <div v-if="step" class="tutorial" v-cloak>
-        <a href="#" class="tutorial-step" @click.prevent="open()">
+        <a href="#" class="tutorial-step" :class="{claimable: step.is_claimable}" :title="`{{ __('messages.task.next') }}: ${step.title}`" @click.prevent="open()">
+            <i class="fas" :class="step.is_claimable ? 'fa-gift' : 'fa-flag'"></i>
             <small>{{ __('messages.task.next') }}</small>
             <strong>@{{ step.title }}</strong>
         </a>
