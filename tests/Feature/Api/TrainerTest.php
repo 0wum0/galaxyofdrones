@@ -173,8 +173,8 @@ class TrainerTest extends TestCase
         for ($i = 1; $i < 10; ++$i) {
             $tmpPlanet = Planet::factory()->create([
                 'user_id' => null,
-                'x' => $user->capital->x + Planet::PENALTY_STEP + $i,
-                'y' => $user->capital->y + Planet::PENALTY_STEP + $i,
+                'x' => $user->capital->x + config('game.planet.penalty_step') + $i,
+                'y' => $user->capital->y + config('game.planet.penalty_step') + $i,
             ]);
 
             $tmpPlanet->update([

@@ -189,8 +189,8 @@ class ConstructionTest extends TestCase
         for ($i = 1; $i < 10; ++$i) {
             $tmpPlanet = Planet::factory()->create([
                 'user_id' => null,
-                'x' => $user->capital->x + Planet::PENALTY_STEP + $i,
-                'y' => $user->capital->y + Planet::PENALTY_STEP + $i,
+                'x' => $user->capital->x + config('game.planet.penalty_step') + $i,
+                'y' => $user->capital->y + config('game.planet.penalty_step') + $i,
             ]);
 
             $tmpPlanet->update([
@@ -199,14 +199,14 @@ class ConstructionTest extends TestCase
         }
 
         $user->update([
-            'energy' => 188,
+            'energy' => 189,
         ]);
 
         $this->post("/api/construction/{$grid2->id}/{$building2->id}")
             ->assertStatus(400);
 
         $user->update([
-            'energy' => 189,
+            'energy' => 190,
         ]);
 
         $this->post("/api/construction/{$grid2->id}/{$building2->id}")

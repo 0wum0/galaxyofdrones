@@ -82,7 +82,7 @@ class UpgradeManager
         }
 
         $user->decrementEnergyAndSolarion(
-            $upgradeCost, Upgrade::SOLARION_COUNT
+            $upgradeCost, config('game.upgrade.solarion_count')
         );
 
         return $upgrades;

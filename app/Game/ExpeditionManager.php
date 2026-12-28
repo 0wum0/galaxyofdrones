@@ -37,9 +37,9 @@ class ExpeditionManager
         $expedition = Expedition::create([
             'star_id' => $star->id,
             'user_id' => $user->id,
-            'solarion' => Expedition::SOLARION_COUNT,
+            'solarion' => config('game.expedition.solarion_count'),
             'experience' => 0,
-            'ended_at' => Carbon::now()->addSeconds(Expedition::EXPIRATION_TIME),
+            'ended_at' => Carbon::now()->addSeconds(config('game.expedition.expiration_time')),
         ]);
 
         $totalSupply = $user->planets->sum('supply') * $this->randSupplyMultiplier();
@@ -53,7 +53,7 @@ class ExpeditionManager
         ]);
 
         $expedition->fill([
-            'experience' => round($quantity * $scoutUnit->train_cost * Expedition::EXPERIENCE_BONUS),
+            'experience' => round($quantity * $scoutUnit->train_cost * config('game.expedition.experience_bonus')),
         ])->save();
 
         return $expedition;
@@ -121,6 +121,6 @@ class ExpeditionManager
      */
     protected function randSupplyMultiplier()
     {
-        return Expedition::MIN_SUPPLY + (Expedition::MAX_SUPPLY - Expedition::MIN_SUPPLY) * Util::randFloat();
+        return config('game.expedition.min_supply') + (config('game.expedition.max_supply') - config('game.expedition.min_supply')) * Util::randFloat();
     }
 }

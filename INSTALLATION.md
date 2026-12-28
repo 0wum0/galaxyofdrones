@@ -40,6 +40,18 @@ Der Installer zeigt am Ende den genauen Befehl an, zum Beispiel:
 
 In hPanel unter **Erweitert → Cronjobs → Benutzerdefiniert** eintragen, Zeitplan **jede Minute** (`* * * * *`).
 
+## 6. Admin-Panel
+
+Unter `https://deine-domain.de/admin` (oder im Spielermenü über „Administration“) bearbeitest du alles im Spiel: Spieler,
+Gebäude, Einheiten, Rohstoffe, Planeten, Flotten, Missionen, Spielregeln und den E-Mail-Versand. Nur der erste Spieler
+(Nummer 1) mit Administrator-Berechtigung kommt hinein, also das Konto aus dem Installer. Für alle anderen gibt es die
+Seite nicht.
+
+Einstellungen aus dem Panel stehen in `storage/app/game-config.json` und gehen den Werten in der `.env` vor.
+
+**E-Mails:** „PHP-Mail“ verschickt ohne Postfach-Passwort über den Server. Der Absender sollte zu deiner Domain gehören.
+Zuverlässiger kommt „SMTP“ mit einem eigenen Postfach an. Schicke danach eine Test-E-Mail.
+
 ## Wie es ohne Redis, Horizon und WebSockets funktioniert
 
 | Früher | Jetzt |
@@ -58,5 +70,5 @@ In hPanel unter **Erweitert → Cronjobs → Benutzerdefiniert** eintragen, Zeit
 - **Von der ersten Version (Laravel 8) aktualisieren:** wie unten beschrieben, dabei PHP auf 8.4 umstellen und im
   Cronjob-Befehl `php81` durch `php84` ersetzen. Die Datenbank ändert sich dabei nicht.
 - **Aktualisieren:** vorher Datenbank und Dateien sichern, dann die Ordner `app`, `config` und `vendor` löschen
-  und das neue ZIP darüber entpacken. `.env` und `storage` müssen erhalten bleiben. Wenn sich die Datenbank geändert hat, muss danach einmal `php artisan migrate --force` laufen, zum Beispiel über
-  SSH.
+  und das neue ZIP darüber entpacken. `.env` und `storage` müssen erhalten bleiben. Änderungen an der
+  Datenbank führt der Cronjob innerhalb einer Minute selbst aus. So lange kann das Spiel Fehler anzeigen.

@@ -5,6 +5,7 @@ namespace App\Starmap;
 use App\Contracts\Starmap\Renderer as RendererContract;
 use App\Models\Planet;
 use App\Models\Star;
+use App\Support\Appearance;
 use App\Support\Bounds;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
@@ -158,6 +159,29 @@ class Renderer implements RendererContract
         $this->filesystem->deleteDirectory(
             $this->config->get('starmap.absolute_dir')
         );
+
+        // The browsers and the CDN keep the old tiles for a day.
+        @file_put_contents(static::versionFile(), time());
+    }
+
+    /**
+     * Get the version of the tiles.
+     *
+     * @return string|null
+     */
+    public static function version()
+    {
+        return @file_get_contents(static::versionFile()) ?: null;
+    }
+
+    /**
+     * Get the version file.
+     *
+     * @return string
+     */
+    protected static function versionFile()
+    {
+        return storage_path('app/starmap-version');
     }
 
     /**
@@ -179,8 +203,11 @@ class Renderer implements RendererContract
         }
 
         if ($z >= static::PLANET_ZOOM_LEVEL) {
+            $images = Appearance::resources();
+
             foreach (Planet::inBounds($bounds)->toBase()->get(['x', 'y', 'size', 'resource_id']) as $planet) {
-                $objects[] = [$planet, "{$textureDir}/planet/{$planet->resource_id}/{$z}/{$planet->size}.png"];
+                $image = $images[$planet->resource_id] ?? $planet->resource_id;
+                $objects[] = [$planet, "{$textureDir}/planet/{$image}/{$z}/{$planet->size}.png"];
             }
         }
 

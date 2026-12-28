@@ -33,27 +33,6 @@ class Shield extends Model
         Relations\BelongsToPlanet;
 
     /**
-     * The expiration time.
-     *
-     * @var int
-     */
-    const EXPIRATION_TIME = 21600;
-
-    /**
-     * The start expiration time.
-     *
-     * @var int
-     */
-    const START_EXPIRATION_TIME = 604800;
-
-    /**
-     * The solarion count.
-     *
-     * @var int
-     */
-    const SOLARION_COUNT = 1;
-
-    /**
      * {@inheritdoc}
      */
     protected $guarded = [
@@ -74,6 +53,6 @@ class Shield extends Model
      */
     public static function expiration()
     {
-        return round(static::EXPIRATION_TIME / 60 / 60);
+        return round(config('game.shield.expiration_time') / 60 / 60);
     }
 }

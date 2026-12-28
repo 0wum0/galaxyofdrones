@@ -43,6 +43,8 @@ class SettingTest extends TestCase
             'started_at' => Carbon::now(),
         ]);
 
+        $this->assertSame(User::ADMIN_ID, $user->id);
+
         Passport::actingAs($user);
     }
 
@@ -50,7 +52,7 @@ class SettingTest extends TestCase
     {
         $this->put('/api/setting')->assertStatus(403);
 
-        config()->set('debug.emails', ['support+developer@koodilab.com']);
+        auth()->user()->forceFill(['is_admin' => true])->save();
 
         $this->putJson('/api/setting')
             ->assertStatus(422)

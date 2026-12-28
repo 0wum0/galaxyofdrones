@@ -17,7 +17,7 @@ class ShieldManager
      */
     public function create(Planet $planet, $expirationTime = null)
     {
-        $expirationTime = $expirationTime ?: Shield::EXPIRATION_TIME;
+        $expirationTime = $expirationTime ?: config('game.shield.expiration_time');
 
         /** @var Shield $shield */
         $shield = Shield::firstOrNew([
@@ -45,7 +45,7 @@ class ShieldManager
     public function createFromSolarion(Planet $planet)
     {
         $planet->user->decrementSolarion(
-            Shield::SOLARION_COUNT
+            config('game.shield.solarion_count')
         );
 
         return $this->create($planet);

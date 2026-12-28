@@ -17,7 +17,7 @@
                         <li class="list-inline-item highlight-warning"
                             v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('messages.solarion.name') }}'}">
                             <i class="far fa-sun"></i>
-                            {{ App\Models\Shield::SOLARION_COUNT }}
+                            {{ config('game.shield.solarion_count') }}
                         </li>
                     </ul>
                     <div class="input-group">

@@ -1,0 +1,80 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Configuration File
+    |--------------------------------------------------------------------------
+    |
+    | The values which are changed in the admin panel. They override the values
+    | of the ".env" file and of this file.
+    |
+    */
+
+    'config_file' => env('GAME_CONFIG_FILE', storage_path('app/game-config.json')),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Timezone
+    |--------------------------------------------------------------------------
+    |
+    | The dates of the admin panel are shown in this timezone.
+    |
+    */
+
+    'admin_timezone' => env('APP_ADMIN_TIMEZONE', 'Europe/Berlin'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Rules
+    |--------------------------------------------------------------------------
+    |
+    | The rules of the game. The times are in seconds.
+    |
+    */
+
+    'user' => [
+        'start_energy' => 1000,
+        'start_solarion' => 0,
+        'level_factor' => 0.04,
+        'capital_change_cooldown' => 86400,
+    ],
+
+    'planet' => [
+        'settler_count' => 1,
+        'penalty_step' => 4096,
+        'penalty_rate' => 0.5,
+    ],
+
+    'movement' => [
+        'time_offset' => 500,
+    ],
+
+    'upgrade' => [
+        'solarion_count' => 1,
+    ],
+
+    'shield' => [
+        'solarion_count' => 1,
+        'expiration_time' => 21600,
+        'start_expiration_time' => 604800,
+    ],
+
+    'mission' => [
+        'min_capacity' => 0.2,
+        'max_capacity' => 0.4,
+        'energy_bonus' => 4.0,
+        'experience_bonus' => 2.0,
+        'expiration_time' => 259200,
+    ],
+
+    'expedition' => [
+        'min_supply' => 0.01,
+        'max_supply' => 0.03,
+        'solarion_count' => 1,
+        'experience_bonus' => 2.0,
+        'expiration_time' => 259200,
+    ],
+
+];

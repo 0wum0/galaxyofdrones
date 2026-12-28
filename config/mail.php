@@ -41,7 +41,7 @@ return [
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'require_tls' => env('MAIL_REQUIRE_TLS', false),
-            'timeout' => null,
+            'timeout' => 15,
         ],
 
         'ses' => [
@@ -59,6 +59,11 @@ return [
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => '/usr/sbin/sendmail -bs',
+        ],
+
+        // The "mail" function of PHP, no mailbox and no password are needed.
+        'phpmail' => [
+            'transport' => 'phpmail',
         ],
 
         'log' => [

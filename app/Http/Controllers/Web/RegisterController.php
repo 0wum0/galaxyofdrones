@@ -53,6 +53,8 @@ class RegisterController extends Controller
             'username' => $data['username'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
+            'energy' => config('game.user.start_energy'),
+            'solarion' => config('game.user.start_solarion'),
         ]);
     }
 }

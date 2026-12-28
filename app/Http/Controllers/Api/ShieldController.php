@@ -33,7 +33,7 @@ class ShieldController extends Controller
         $user = auth()->user();
 
         return [
-            'can_store' => $user->hasSolarion(Shield::SOLARION_COUNT),
+            'can_store' => $user->hasSolarion(config('game.shield.solarion_count')),
             'shields' => $transformer->transformCollection(
                 $user->findNotExpiredShields()
             ),
@@ -51,7 +51,7 @@ class ShieldController extends Controller
     {
         $this->authorize('friendly', $planet);
 
-        if (! $planet->user->hasSolarion(Shield::SOLARION_COUNT)) {
+        if (! $planet->user->hasSolarion(config('game.shield.solarion_count'))) {
             throw new BadRequestHttpException();
         }
 

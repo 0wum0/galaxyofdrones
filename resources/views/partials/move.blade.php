@@ -22,6 +22,7 @@
     ];
 @endphp
 <move :types='@json($types)'
+      :settler-count="{{ config('game.planet.settler_count') }}"
       :unit-types='@json($unitTypes)'
       :urls='@json($urls)' inline-template>
     <div class="move modal fade" tabindex="-1">

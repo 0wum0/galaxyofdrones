@@ -1,0 +1,221 @@
+<?php
+
+namespace App\Admin\Sections;
+
+use App\Admin\Field;
+use App\Admin\Section;
+use App\Game\StateManager;
+use App\Models\Block;
+use App\Models\Bookmark;
+use App\Models\Message;
+use App\Models\Planet;
+use App\Models\User;
+use App\Notifications\MessageSended;
+use Carbon\Carbon;
+
+class Players
+{
+    const GROUP = 'Spieler';
+
+    /**
+     * Get the sections.
+     *
+     * @return Section[]
+     */
+    public static function sections()
+    {
+        return [
+            static::users(),
+            static::messages(),
+            static::blocks(),
+            static::bookmarks(),
+        ];
+    }
+
+    protected static function users()
+    {
+        return new Section(
+            key: 'spieler',
+            group: static::GROUP,
+            title: 'Spieler',
+            singular: 'Spieler',
+            icon: 'fa-user',
+            model: User::class,
+            label: fn ($user) => $user->username,
+            search: ['username', 'email'],
+            filters: ['is_enabled'],
+            help: 'Einen Planeten bekommt ein neuer Spieler, sobald er sich anmeldet und das Spiel startet.',
+            columns: [
+                'Benutzername' => 'username',
+                'E-Mail' => 'email',
+                'Stufe' => fn ($user) => $user->level,
+                'Planeten' => fn ($user) => $user->planets()->count(),
+                'Zuletzt da' => 'last_login',
+                'Aktiv' => 'is_enabled',
+            ],
+            fields: [
+                Field::text('username', 'Benutzername', 20)->rules('min:3', 'regex:/^[a-zA-Z0-9\.\-_]+$/u'),
+                Field::text('email', 'E-Mail')->rules('email'),
+                Field::password('password', 'Passwort')->optional()
+                    ->help('Mindestens 8 Zeichen. Leer = nicht ändern.'),
+                Field::bool('is_enabled', 'Aktiv')->default('1')
+                    ->help('Gesperrte Spieler können sich nicht mehr anmelden.'),
+                Field::bool('email_verified_at', 'E-Mail bestätigt')->default('1')
+                    ->read(fn ($user) => $user->email_verified_at !== null)
+                    ->write(fn () => null),
+                Field::bool('is_notification_enabled', 'E-Mail-Benachrichtigungen')->default('1'),
+                Field::int('energy', 'Energie', 0, 9000000000000000)->default(fn () => config('game.user.start_energy'))
+                    ->read(fn ($user) => (int) $user->energy)
+                    ->write(fn ($user, $value) => $user->fill(['energy' => $value, 'last_energy_changed' => Carbon::now()])),
+                Field::int('solarion', 'Solarion', 0, 9000000000000000)->default(fn () => config('game.user.start_solarion')),
+                Field::int('experience', 'Erfahrung', 0, 9000000000000000),
+                Field::relation('capital_id', 'Hauptplanet', 'planeten')->optional()
+                    ->help('Muss dem Spieler gehören.'),
+                Field::relation('current_id', 'Gerade gewählter Planet', 'planeten')->optional(),
+                Field::datetime('donated_at', 'Unterstützer seit')->optional(),
+                Field::datetime('started_at', 'Spielstart')->readonly(),
+                Field::datetime('last_login', 'Letzte Anmeldung')->readonly(),
+                Field::quantities('resources', 'Forschung und Rohstoffe im Mutterschiff', 'rohstoffe', true),
+                Field::quantities('units', 'Forschung und Einheiten im Mutterschiff', 'einheiten', true),
+            ],
+            check: function (User $user, array $values) {
+                $errors = [];
+
+                foreach (['username', 'email'] as $name) {
+                    if (User::where($name, $values[$name])->whereKeyNot($user->id)->exists()) {
+                        $errors[$name] = $name === 'email'
+                            ? 'Diese E-Mail-Adresse wird schon verwendet.'
+                            : 'Diesen Benutzernamen gibt es schon.';
+                    }
+                }
+
+                if (! $user->exists && $values['password'] === null) {
+                    $errors['password'] = 'Bitte lege ein Passwort fest.';
+                }
+
+                if ($user->id === User::ADMIN_ID && ! $values['is_enabled']) {
+                    $errors['is_enabled'] = 'Dein eigenes Konto kann nicht gesperrt werden.';
+                }
+
+                foreach (['capital_id', 'current_id'] as $name) {
+                    if ($values[$name] && ! Planet::whereKey($values[$name])->where('user_id', $user->id ?: 0)->exists()) {
+                        $errors[$name] = 'Der Planet gehört diesem Spieler nicht.';
+                    } elseif (! $values[$name] && $user->isStarted()) {
+                        $errors[$name] = 'Ein Spieler braucht nach dem Spielstart einen Planeten.';
+                    }
+                }
+
+                return $errors;
+            },
+            saved: function (User $user, array $changed, array $values) {
+                // The game resets it if the address is changed.
+                if ((bool) $values['email_verified_at'] !== ($user->email_verified_at !== null)) {
+                    $user->forceFill([
+                        'email_verified_at' => $values['email_verified_at'] ? Carbon::now() : null,
+                    ])->save();
+                }
+
+                if (in_array('capital_id', $changed)) {
+                    app(StateManager::class)->syncUser($user->fresh());
+                }
+            },
+            blocker: function (User $user) {
+                if ($user->id === User::ADMIN_ID) {
+                    return 'Das Administrator-Konto kann nicht gelöscht werden.';
+                }
+            },
+            related: [
+                'Planeten' => ['planeten', 'user_id'],
+                'Flotten' => ['flotten', 'user_id'],
+                'Forschungen' => ['forschungen', 'user_id'],
+                'Missionen' => ['missionen', 'user_id'],
+                'Expeditionen' => ['expeditionen', 'user_id'],
+                'Nachrichten an den Spieler' => ['nachrichten', 'recipient_id'],
+                'Nachrichten vom Spieler' => ['nachrichten', 'sender_id'],
+                'Kampfberichte als Angreifer' => ['kampfberichte', 'attacker_id'],
+                'Kampfberichte als Verteidiger' => ['kampfberichte', 'defender_id'],
+            ],
+        );
+    }
+
+    protected static function messages()
+    {
+        return new Section(
+            key: 'nachrichten',
+            group: static::GROUP,
+            title: 'Nachrichten',
+            singular: 'Nachricht',
+            icon: 'fa-envelope',
+            model: Message::class,
+            search: ['message', 'sender.username', 'recipient.username'],
+            filters: ['sender_id', 'recipient_id'],
+            with: ['sender', 'recipient'],
+            help: 'Eine Nachricht an alle Spieler schickst du unter „Werkzeuge“.',
+            columns: [
+                'Von' => fn ($message) => $message->sender?->username,
+                'An' => fn ($message) => $message->recipient?->username,
+                'Nachricht' => fn ($message) => mb_strimwidth($message->message, 0, 60, '…'),
+                'Zeit' => 'created_at',
+            ],
+            fields: [
+                Field::relation('sender_id', 'Von', 'spieler')->default(User::ADMIN_ID),
+                Field::relation('recipient_id', 'An', 'spieler'),
+                Field::textarea('message', 'Nachricht'),
+            ],
+            create: function (Message $message) {
+                $message->recipient->notify(new MessageSended($message->id));
+            },
+        );
+    }
+
+    protected static function blocks()
+    {
+        return new Section(
+            key: 'blockierungen',
+            group: static::GROUP,
+            title: 'Blockierungen',
+            singular: 'Blockierung',
+            icon: 'fa-ban',
+            model: Block::class,
+            search: ['user.username', 'blocked.username'],
+            filters: ['user_id', 'blocked_id'],
+            with: ['user', 'blocked'],
+            canEdit: false,
+            columns: [
+                'Spieler' => fn ($block) => $block->user?->username,
+                'Blockiert' => fn ($block) => $block->blocked?->username,
+                'Seit' => 'created_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Spieler', 'spieler'),
+                Field::relation('blocked_id', 'Blockiert', 'spieler')->rules('different:user_id'),
+            ],
+            check: fn (Block $block, array $values) => Galaxy::checkPair(Block::class, $block, $values, 'user_id', 'blocked_id'),
+        );
+    }
+
+    protected static function bookmarks()
+    {
+        return new Section(
+            key: 'lesezeichen',
+            group: static::GROUP,
+            title: 'Lesezeichen',
+            singular: 'Lesezeichen',
+            icon: 'fa-bookmark',
+            model: Bookmark::class,
+            search: ['name', 'user.username'],
+            filters: ['user_id', 'star_id'],
+            with: ['user', 'star'],
+            columns: [
+                'Name' => 'name',
+                'Spieler' => fn ($bookmark) => $bookmark->user?->username,
+                'Stern' => fn ($bookmark) => $bookmark->star?->name,
+            ],
+            fields: [
+                Field::relation('user_id', 'Spieler', 'spieler'),
+                Field::relation('star_id', 'Stern', 'sterne'),
+                Field::text('name', 'Name'),
+            ],
+        );
+    }
+}

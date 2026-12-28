@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Web\ForgotPasswordController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LoginController;
@@ -72,6 +73,32 @@ Route::group([
 
 Route::get('logout', [LoginController::class, 'logout'])
     ->name('logout');
+
+Route::group([
+    'prefix' => 'admin',
+    'middleware' => ['auth', 'admin'],
+], function () {
+    Route::get('/', [Admin\DashboardController::class, 'index'])->name('admin');
+
+    Route::get('einstellungen', [Admin\SettingController::class, 'index'])->name('admin_settings');
+    Route::post('einstellungen/texte', [Admin\SettingController::class, 'texts'])->name('admin_settings_texts');
+    Route::post('einstellungen/testmail', [Admin\SettingController::class, 'mail'])->name('admin_settings_mail');
+    Route::post('einstellungen/{group}', [Admin\SettingController::class, 'update'])->name('admin_settings_update');
+
+    Route::get('werkzeuge', [Admin\ToolController::class, 'index'])->name('admin_tools');
+    Route::post('werkzeuge/nachricht', [Admin\ToolController::class, 'message'])->name('admin_tools_message');
+    Route::post('werkzeuge/geschenk', [Admin\ToolController::class, 'gift'])->name('admin_tools_gift');
+    Route::post('werkzeuge/{tool}', [Admin\ToolController::class, 'run'])->name('admin_tools_run');
+
+    Route::get('{section}/suche', [Admin\SectionController::class, 'search'])->name('admin_search');
+    Route::get('{section}/neu', [Admin\SectionController::class, 'create'])->name('admin_create');
+    Route::get('{section}/{id}', [Admin\SectionController::class, 'edit'])->name('admin_edit')->whereNumber('id');
+    Route::put('{section}/{id}', [Admin\SectionController::class, 'update'])->name('admin_update')->whereNumber('id');
+    Route::delete('{section}/{id}', [Admin\SectionController::class, 'destroy'])->name('admin_destroy')->whereNumber('id');
+    Route::post('{section}/{id}/abschliessen', [Admin\SectionController::class, 'finish'])->name('admin_finish')->whereNumber('id');
+    Route::get('{section}', [Admin\SectionController::class, 'index'])->name('admin_index');
+    Route::post('{section}', [Admin\SectionController::class, 'store'])->name('admin_store');
+});
 
 Route::get('/{vue?}', [HomeController::class, 'index'])
     ->name('home')

@@ -1,7 +1,8 @@
 {
-    "/js/app.js": "/js/app.js?id=e0fa93d242e1fbf6db4a690ac00fc47d",
-    "/js/manifest.js": "/js/manifest.js?id=9ef519a2ed4db0a6eb66250984153be0",
-    "/css/app.css": "/css/app.css?id=170e60d032542de4cbfb8931c212b726",
+    "/js/app.js": "/js/app.js?id=fbfe39acfea22516253973a337a35f43",
+    "/js/manifest.js": "/js/manifest.js?id=bdb55797a19e7389d1304a14a3e52aeb",
+    "/css/app.css": "/css/app.css?id=2ef8b5effc9619fa880f4bdd0706dc86",
+    "/css/admin.css": "/css/admin.css?id=c43ae3411b8e0379f9045f995271703e",
     "/js/vendor.js": "/js/vendor.js?id=de729162fb5df88f2cbc147dbb09be8b",
     "/images/logo.png": "/images/logo.png?id=c621e9203f5113edf7c3b2fc912d45fd",
     "/images/og-website.png": "/images/og-website.png?id=da7acf712f9d0c6fd9188e82e5888296",
@@ -17,5 +18,6 @@
     "/images/sprite-item-sm.png": "/images/sprite-item-sm.png?id=c5920eead380b4541a991c81a1fa90b2",
     "/images/sprite-item.png": "/images/sprite-item.png?id=045eca15c6eb1fa5fa587e3ae708f0d0",
     "/images/starmap-bg.png": "/images/starmap-bg.png?id=16d41b4e65646d3a01eedaee379b07e5",
+    "/js/admin.js": "/js/admin.js?id=2ca0c40be3f26a84328991ac07ad00f0",
     "/favicon.ico": "/favicon.ico?id=36918ffa5197ed45f0a88f4be28f34c9"
 }

@@ -2,6 +2,7 @@
 
 @section('body')
     <script>
+        window.IMAGES = @json(App\Support\Appearance::map());
         window.SYNC_URL = '{{ route('api_sync') }}';
         window.SYNC_INTERVAL = {{ config('app.sync_interval') * 1000 }};
     </script>

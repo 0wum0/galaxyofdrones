@@ -45,6 +45,6 @@ trait CanChangeCapital
      */
     protected function capitalChangeCooldown()
     {
-        return 86400;
+        return config('game.user.capital_change_cooldown');
     }
 }

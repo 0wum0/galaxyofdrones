@@ -25,6 +25,15 @@ require __DIR__.'/vendor/autoload.php';
 $app = require __DIR__.'/bootstrap/app.php';
 
 $kernel = $app->make(Kernel::class);
+
+// Nach einem Update über den Dateimanager fehlen der Datenbank neue Spalten.
+$migrations = md5(implode('|', array_map('basename', glob(__DIR__.'/database/migrations/*.php'))));
+$migrationsFile = __DIR__.'/storage/app/migrations';
+
+if (@file_get_contents($migrationsFile) !== $migrations && $kernel->call('migrate', ['--force' => true]) === 0) {
+    file_put_contents($migrationsFile, $migrations);
+}
+
 $status = $kernel->call('schedule:run');
 
 touch(__DIR__.'/storage/app/cron-heartbeat');

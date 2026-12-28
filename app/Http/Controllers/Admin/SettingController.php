@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Admin\Field;
+use App\Game\StateManager;
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use App\Support\GameConfig;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class SettingController extends Controller
+{
+    const MAILERS = [
+        'phpmail' => 'PHP-Mail (ohne Postfach-Passwort)',
+        'smtp' => 'SMTP (über ein Postfach)',
+        'array' => 'Aus – keine E-Mails senden',
+    ];
+
+    const SETTINGS = [
+        'title' => 'Name des Spiels',
+        'description' => 'Beschreibung für Suchmaschinen',
+        'author' => 'Autor',
+    ];
+
+    /**
+     * Show the settings.
+     */
+    public function index()
+    {
+        return view('admin.settings', [
+            'settings' => Setting::whereIn('key', array_keys(static::SETTINGS))->get()->keyBy('key'),
+            'groups' => $this->groups(),
+        ]);
+    }
+
+    /**
+     * Save the texts.
+     */
+    public function texts(Request $request)
+    {
+        $data = $request->validate([
+            'title.en' => 'required|string|max:100',
+            'title.de' => 'nullable|string|max:100',
+            'description.*' => 'nullable|string|max:500',
+            'author.*' => 'nullable|string|max:100',
+        ], [], ['title.en' => 'Name des Spiels (Englisch)', 'title.de' => 'Name des Spiels (Deutsch)']);
+
+        foreach (array_keys(static::SETTINGS) as $key) {
+            Setting::firstOrNew(['key' => $key])
+                ->fill(['value' => array_filter(array_intersect_key($data[$key] ?? [], ['en' => 1, 'de' => 1]))])
+                ->save();
+        }
+
+        return $this->saved();
+    }
+
+    /**
+     * Save a group of the configuration.
+     */
+    public function update(Request $request, StateManager $stateManager, $group)
+    {
+        $groups = $this->groups();
+
+        abort_unless(isset($groups[$group]), 404);
+
+        $rules = [];
+        $labels = [];
+
+        foreach ($groups[$group]['fields'] as $field) {
+            $name = static::inputName($field->name);
+            $rules[$name] = $field->validation()[$field->name];
+            $labels[$name] = $field->label;
+        }
+
+        $data = Validator::make($request->all(), $rules, [], $labels)->validate();
+        $values = [];
+
+        foreach ($groups[$group]['fields'] as $field) {
+            $value = $data[static::inputName($field->name)] ?? null;
+
+            // The password is never shown, an empty input keeps it.
+            if ($field->type === 'password' && $value === null) {
+                continue;
+            }
+
+            $values[$field->name] = match ($field->type) {
+                'bool' => (bool) $value,
+                'int' => (int) $value,
+                'decimal' => (float) $value,
+                default => $value,
+            };
+        }
+
+        $this->check($group, $values);
+
+        if ($group === 'mail') {
+            $values['mail.mailers.smtp.require_tls'] = $values['mail.mailers.smtp.port'] !== 465;
+        }
+
+        $speed = config('app.speed');
+
+        GameConfig::save($values);
+
+        // The rates of the planets are saved with the speed.
+        if ($group === 'server' && (float) $speed !== (float) config('app.speed')) {
+            @set_time_limit(300);
+
+            $stateManager->syncAll();
+        }
+
+        return $this->saved();
+    }
+
+    /**
+     * Send a test mail.
+     */
+    public function mail(Request $request)
+    {
+        $data = $request->validate(['to' => 'required|email|max:255'], [], ['to' => 'Empfänger']);
+
+        if (config('mail.default') === 'array') {
+            return back()->with('admin_error', 'Der E-Mail-Versand ist ausgeschaltet. Wähle zuerst eine Versandart und speichere.');
+        }
+
+        try {
+            Mail::raw('Der E-Mail-Versand von „'.setting('title').'“ funktioniert.', function ($message) use ($data) {
+                $message->to($data['to'])->subject('Test: '.setting('title'));
+            });
+        } catch (Throwable $e) {
+            return back()->with('admin_error', 'Die E-Mail wurde nicht verschickt: '.$e->getMessage());
+        }
+
+        return back()->with('admin_success', "Die Test-E-Mail an {$data['to']} wurde an den Mail-Server übergeben. Schau auch im Spam-Ordner nach.");
+    }
+
+    /**
+     * The name of a input can not contain a dot.
+     *
+     * @return string
+     */
+    public static function inputName($name)
+    {
+        return str_replace('.', '__', $name);
+    }
+
+    protected function saved()
+    {
+        return redirect()->route('admin_settings')->with('admin_success', 'Die Einstellungen wurden gespeichert.');
+    }
+
+    /**
+     * Check the values which depend on each other.
+     */
+    protected function check($group, array $values)
+    {
+        $errors = [];
+
+        if ($group === 'mail' && $values['mail.default'] === 'smtp') {
+            foreach (['host' => 'den Mail-Server', 'username' => 'das Postfach'] as $name => $label) {
+                if (! $values["mail.mailers.smtp.{$name}"]) {
+                    $errors[static::inputName("mail.mailers.smtp.{$name}")] = "Bitte gib {$label} an.";
+                }
+            }
+
+            if (! ($values['mail.mailers.smtp.password'] ?? config('mail.mailers.smtp.password'))) {
+                $errors['mail__mailers__smtp__password'] = 'Bitte gib das Passwort des Postfachs an.';
+            }
+        }
+
+        if ($group === 'mail' && $values['mail.default'] === 'array' && config('auth.verify_email')) {
+            $errors['mail__default'] = 'Schalte zuerst die Bestätigung der E-Mail-Adresse aus. Neue Spieler kämen sonst nicht ins Spiel.';
+        }
+
+        if ($group === 'server' && $values['auth.verify_email'] && config('mail.default') === 'array') {
+            $errors['auth__verify_email'] = 'Dafür muss zuerst der E-Mail-Versand eingerichtet sein.';
+        }
+
+        foreach (['game.mission.min_capacity' => 'game.mission.max_capacity', 'game.expedition.min_supply' => 'game.expedition.max_supply'] as $min => $max) {
+            if (isset($values[$min]) && $values[$min] > $values[$max]) {
+                $errors[static::inputName($min)] = 'Der kleinste Wert darf nicht über dem größten liegen.';
+            }
+        }
+
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    /**
+     * Get the groups of the configuration.
+     *
+     * @return array
+     */
+    protected function groups()
+    {
+        return [
+            'server' => [
+                'title' => 'Spielbetrieb',
+                'fields' => [
+                    Field::decimal('app.speed', 'Geschwindigkeit', 0.5, 1000)
+                        ->help('Gilt für Bau, Forschung, Produktion, Abbau und Flotten. Laufende Vorgänge behalten ihre Zeit.'),
+                    Field::int('app.sync_interval', 'Hintergrund-Abfrage (Sekunden)', 2, 300)
+                        ->help('So oft fragt der Browser nach Änderungen. Kleiner = schneller, aber mehr Last.'),
+                    Field::bool('auth.verify_email', 'Neue Spieler müssen ihre E-Mail-Adresse bestätigen')
+                        ->help('Erst einschalten, wenn eine Test-E-Mail angekommen ist.'),
+                ],
+            ],
+            'mail' => [
+                'title' => 'E-Mail-Versand',
+                'fields' => [
+                    Field::select('mail.default', 'Versandart', static::MAILERS),
+                    Field::text('mail.from.address', 'Absender-Adresse')->rules('email')
+                        ->help('Sollte ein vorhandenes Postfach der Domain sein, sonst landen E-Mails im Spam.'),
+                    Field::text('mail.from.name', 'Absender-Name', 100),
+                    Field::text('mail.mailers.smtp.host', 'SMTP: Mail-Server')->optional()->rules('regex:/^[A-Za-z0-9.\-]+$/')
+                        ->help('Bei Hostinger: smtp.hostinger.com'),
+                    Field::int('mail.mailers.smtp.port', 'SMTP: Port', 1, 65535)->help('Bei Hostinger: 465'),
+                    Field::text('mail.mailers.smtp.username', 'SMTP: Postfach')->optional(),
+                    (new Field('password', 'mail.mailers.smtp.password', 'SMTP: Passwort des Postfachs'))->rules('string', 'max:255')->optional()
+                        ->help('Wird verschlüsselt gespeichert. Leer = nicht ändern.'),
+                ],
+            ],
+            'regeln' => [
+                'title' => 'Spielregeln',
+                'fields' => [
+                    Field::int('game.user.start_energy', 'Startenergie neuer Spieler', 0, 4000000000),
+                    Field::int('game.user.start_solarion', 'Start-Solarion neuer Spieler', 0, 1000000),
+                    Field::decimal('game.user.level_factor', 'Stufen-Faktor', 0.0001, 10)
+                        ->help('Stufe = Faktor × Wurzel der Erfahrung + 1'),
+                    Field::int('game.user.capital_change_cooldown', 'Sperre nach Wechsel des Hauptplaneten (Sekunden)', 0, 31536000),
+                    Field::int('game.planet.settler_count', 'Siedler für eine Besetzung', 1, 100000),
+                    Field::int('game.planet.penalty_step', 'Umkreis des Hauptplaneten ohne Strafe', 0, 131072),
+                    Field::decimal('game.planet.penalty_rate', 'Nötiger Anteil der Planeten im Umkreis', 0, 1)
+                        ->help('Liegen weniger Planeten im Umkreis, werden Bauten und Einheiten teurer. 0 = keine Strafe'),
+                    Field::int('game.movement.time_offset', 'Flugzeit-Faktor', 1, 1000000)->help('Größer = langsamere Flotten'),
+                    Field::int('game.upgrade.solarion_count', 'Solarion für „Alles ausbauen“', 0, 1000000),
+                    Field::int('game.shield.solarion_count', 'Solarion für einen Schutzschild', 0, 1000000),
+                    Field::int('game.shield.expiration_time', 'Dauer des Schutzschilds (Sekunden)', 1, 31536000),
+                    Field::int('game.shield.start_expiration_time', 'Anfängerschutz (Sekunden)', 1, 31536000),
+                    Field::decimal('game.mission.min_capacity', 'Mission: kleinster Anteil am Lager', 0.001, 100),
+                    Field::decimal('game.mission.max_capacity', 'Mission: größter Anteil am Lager', 0.001, 100),
+                    Field::decimal('game.mission.energy_bonus', 'Mission: Energie-Faktor', 0, 1000),
+                    Field::decimal('game.mission.experience_bonus', 'Mission: Erfahrungs-Faktor', 0, 1000),
+                    Field::int('game.mission.expiration_time', 'Mission: Dauer (Sekunden)', 60, 31536000),
+                    Field::decimal('game.expedition.min_supply', 'Expedition: kleinster Anteil der Einheiten', 0.0001, 100),
+                    Field::decimal('game.expedition.max_supply', 'Expedition: größter Anteil der Einheiten', 0.0001, 100),
+                    Field::int('game.expedition.solarion_count', 'Expedition: Solarion', 0, 1000000),
+                    Field::decimal('game.expedition.experience_bonus', 'Expedition: Erfahrungs-Faktor', 0, 1000),
+                    Field::int('game.expedition.expiration_time', 'Expedition: Dauer (Sekunden)', 60, 31536000),
+                ],
+            ],
+        ];
+    }
+}

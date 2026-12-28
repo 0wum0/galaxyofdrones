@@ -19,10 +19,10 @@ trait HasPenaltyRate
         }
 
         $bounds = new Bounds(
-            $this->capital->x - Planet::PENALTY_STEP,
-            $this->capital->y - Planet::PENALTY_STEP,
-            $this->capital->x + Planet::PENALTY_STEP,
-            $this->capital->y + Planet::PENALTY_STEP
+            $this->capital->x - config('game.planet.penalty_step'),
+            $this->capital->y - config('game.planet.penalty_step'),
+            $this->capital->x + config('game.planet.penalty_step'),
+            $this->capital->y + config('game.planet.penalty_step')
         );
 
         $surroundingPlanetCount = Planet::inBounds($bounds)
@@ -40,7 +40,7 @@ trait HasPenaltyRate
             $planetFrequency = $surroundingPlanetCount / $planetCount;
         }
 
-        if ($planetFrequency < Planet::PENALTY_RATE) {
+        if ($planetFrequency < config('game.planet.penalty_rate')) {
             return 1 - round($planetFrequency, 2);
         }
 

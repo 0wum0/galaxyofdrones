@@ -20,14 +20,17 @@ use App\Game\StateManager;
 use App\Game\StorageManager;
 use App\Game\TrainingManager;
 use App\Game\UpgradeManager;
+use App\Mail\PhpMailTransport;
 use App\Notifications\Channels\MailChannel;
 use App\Starmap\Generator;
 use App\Starmap\NameGenerator;
 use App\Starmap\Renderer;
 use App\Support\FlashManager;
+use App\Support\GameConfig;
 use App\Support\SettingManager;
 use Illuminate\Notifications\Channels\MailChannel as BaseMailChannel;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -42,6 +45,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        GameConfig::apply();
+
+        Mail::extend('phpmail', function () {
+            return new PhpMailTransport();
+        });
+
         Paginator::useBootstrap();
 
         if (Str::startsWith(config('app.url'), 'https://')) {

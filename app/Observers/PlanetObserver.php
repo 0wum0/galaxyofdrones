@@ -68,13 +68,7 @@ class PlanetObserver
                         'current_id' => $user->capital_id,
                     ]);
                 }
-
-                $this->stateManager->syncUser($user);
             }
-        }
-
-        if ($planet->user_id) {
-            $this->stateManager->syncUser($planet->user);
         }
     }
 
@@ -83,6 +77,19 @@ class PlanetObserver
      */
     public function updated(Planet $planet)
     {
+        // The production of the user is the sum of the already saved planets.
+        $userIds = array_filter(array_unique([
+            $planet->getOriginal('user_id'), $planet->user_id,
+        ]));
+
+        foreach ($userIds as $userId) {
+            $user = $planet->relationLoaded('user') && $planet->user && $planet->user->id == $userId
+                ? $planet->user
+                : User::find($userId);
+
+            $this->stateManager->syncUser($user);
+        }
+
         $this->event->dispatch(
             new PlanetUpdated($planet->id)
         );

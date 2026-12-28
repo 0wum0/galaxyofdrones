@@ -38,41 +38,6 @@ class Mission extends Model
         Relations\BelongsToUser;
 
     /**
-     * The minimum capacity.
-     *
-     * @var float
-     */
-    const MIN_CAPACITY = 0.2;
-
-    /**
-     * The maximum capacity.
-     *
-     * @var float
-     */
-    const MAX_CAPACITY = 0.4;
-
-    /**
-     * The energy bonus.
-     *
-     * @var float
-     */
-    const ENERGY_BONUS = 4.0;
-
-    /**
-     * The experience bonus.
-     *
-     * @var float
-     */
-    const EXPERIENCE_BONUS = 2.0;
-
-    /**
-     * The expiration time.
-     *
-     * @var int
-     */
-    const EXPIRATION_TIME = 259200;
-
-    /**
      * {@inheritdoc}
      */
     protected $guarded = [

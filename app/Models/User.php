@@ -137,6 +137,13 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         Relations\HasManyExpeditionLog;
 
     /**
+     * The only player who can be an administrator.
+     *
+     * @var int
+     */
+    const ADMIN_ID = 1;
+
+    /**
      * {@inheritdoc}
      */
     protected $attributes = [
@@ -160,7 +167,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      * {@inheritdoc}
      */
     protected $guarded = [
-        'id', 'remember_token', 'created_at', 'updated_at',
+        'id', 'is_admin', 'remember_token', 'created_at', 'updated_at',
     ];
 
     /**
@@ -174,6 +181,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'donated_at' => 'datetime',
         'sync_version' => 'int',
         'is_enabled' => 'bool',
+        'is_admin' => 'bool',
         'email_verified_at' => 'datetime',
         'is_notification_enabled' => 'bool',
     ];
@@ -302,6 +310,16 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     public function isStarted()
     {
         return ! empty($this->started_at);
+    }
+
+    /**
+     * Is administrator?
+     *
+     * @return bool
+     */
+    public function isAdmin()
+    {
+        return $this->id === static::ADMIN_ID && $this->is_admin && $this->is_enabled;
     }
 
     /**

@@ -43,41 +43,6 @@ class Expedition extends Model
         Relations\BelongsToUser;
 
     /**
-     * The minimum supply.
-     *
-     * @var float
-     */
-    const MIN_SUPPLY = 0.01;
-
-    /**
-     * The maximum supply.
-     *
-     * @var float
-     */
-    const MAX_SUPPLY = 0.03;
-
-    /**
-     * The solarion count.
-     *
-     * @var int
-     */
-    const SOLARION_COUNT = 1;
-
-    /**
-     * The experience bonus.
-     *
-     * @var float
-     */
-    const EXPERIENCE_BONUS = 2.0;
-
-    /**
-     * The expiration time.
-     *
-     * @var int
-     */
-    const EXPIRATION_TIME = 259200;
-
-    /**
      * {@inheritdoc}
      */
     protected $guarded = [

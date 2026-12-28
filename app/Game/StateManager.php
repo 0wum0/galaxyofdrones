@@ -43,6 +43,25 @@ class StateManager
     }
 
     /**
+     * Synchronize every occupied planet and every player, for example after the
+     * buildings or the speed of the game are changed.
+     */
+    public function syncAll()
+    {
+        Planet::whereNotNull('user_id')->with('user')->chunkById(200, function ($planets) {
+            $planets->each(function (Planet $planet) {
+                $this->syncPlanet($planet);
+            });
+        });
+
+        User::whereNotNull('started_at')->chunkById(200, function ($users) {
+            $users->each(function (User $user) {
+                $this->syncUser($user);
+            });
+        });
+    }
+
+    /**
      * Synchronize the user.
      */
     public function syncUser(User $user)
@@ -50,7 +69,7 @@ class StateManager
         $user->update([
             'energy' => $user->energy,
             'penalty_rate' => $user->calculatePenaltyRate(),
-            'production_rate' => $user->planets->sum('production_rate'),
+            'production_rate' => $user->planets()->sum('production_rate'),
             'last_energy_changed' => Carbon::now(),
         ]);
     }

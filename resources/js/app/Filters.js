@@ -1,4 +1,5 @@
 import Moment from 'moment';
+import image from './Image';
 
 const isGerman = document.documentElement.lang === 'de';
 
@@ -32,9 +33,11 @@ export default {
     },
 
     item(value, type = 'resource') {
-        return `${type}-${value && _.has(value, 'id')
+        const id = value && _.has(value, 'id')
             ? value.id
-            : value}`;
+            : value;
+
+        return `${type}-${image(type, id)}`;
     },
 
     number(value, decimals = 2) {

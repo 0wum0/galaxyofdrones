@@ -1,0 +1,103 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Http\Controllers\Admin\ToolController;
+use App\Models\Message;
+use App\Support\GameConfig;
+use Illuminate\Support\Facades\Mail;
+
+class ToolTest extends AdminTestCase
+{
+    protected $file;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->file = tempnam(sys_get_temp_dir(), 'god');
+
+        config()->set('game.config_file', $this->file);
+    }
+
+    protected function tearDown(): void
+    {
+        @unlink($this->file);
+        @unlink("{$this->file}.lock");
+
+        parent::tearDown();
+    }
+
+    public function testTools()
+    {
+        $this->get('/admin/werkzeuge')->assertOk();
+
+        foreach (array_keys(ToolController::TOOLS) as $tool) {
+            $this->post("/admin/werkzeuge/{$tool}")->assertSessionHas('admin_success');
+        }
+
+        $this->post('/admin/werkzeuge/unbekannt')->assertNotFound();
+        $this->assertSame(1, $this->player->missions()->count());
+
+        $this->post('/admin/werkzeuge/nachricht', ['message' => 'An alle'])->assertSessionHas('admin_success');
+        $this->assertSame([$this->player->id], Message::pluck('recipient_id')->all());
+
+        $solarion = $this->player->solarion;
+        $this->post('/admin/werkzeuge/geschenk', ['solarion' => '3', 'energy' => ''])->assertSessionHas('admin_success');
+        $this->assertSame($solarion + 3, $this->player->fresh()->solarion);
+    }
+
+    public function testSettings()
+    {
+        $this->get('/admin/einstellungen')->assertOk()->assertSee('Startenergie');
+        $this->post('/admin/einstellungen/texte', ['title' => ['en' => 'New', 'de' => 'Neu']])->assertSessionHasNoErrors();
+        $this->assertSame('Neu', setting('title', 'de') ?: setting('title'));
+
+        $rate = $this->player->production_rate;
+        $server = ['app__speed' => '2', 'app__sync_interval' => '5', 'auth__verify_email' => '0'];
+        config()->set('mail.default', 'array');
+        $this->post('/admin/einstellungen/server', ['auth__verify_email' => '1'] + $server)->assertSessionHasErrors('auth__verify_email');
+        $this->post('/admin/einstellungen/server', $server)->assertSessionHasNoErrors();
+        $this->assertEquals(2, config('app.speed'));
+        $this->assertSame($rate * 2, $this->player->fresh()->production_rate);
+
+        $mail = [
+            'mail__default' => 'smtp', 'mail__from__address' => 'info@example.com', 'mail__from__name' => 'Spiel',
+            'mail__mailers__smtp__host' => 'smtp.example.com', 'mail__mailers__smtp__port' => '465', 'mail__mailers__smtp__username' => 'info@example.com',
+        ];
+        config()->set('mail.mailers.smtp.password', null);
+        $this->post('/admin/einstellungen/mail', $mail)->assertSessionHasErrors('mail__mailers__smtp__password');
+        $this->post('/admin/einstellungen/mail', $mail + ['mail__mailers__smtp__password' => 'sehr-geheim'])->assertSessionHasNoErrors();
+        $this->assertStringNotContainsString('sehr-geheim', file_get_contents($this->file));
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($this->file)), -4));
+        $this->get('/admin/einstellungen')->assertDontSee('sehr-geheim');
+
+        // An empty password keeps the saved one, also after a new request.
+        $this->post('/admin/einstellungen/mail', $mail)->assertSessionHasNoErrors();
+        config()->set('mail.mailers.smtp.password', null);
+        GameConfig::apply();
+        $this->assertSame('sehr-geheim', config('mail.mailers.smtp.password'));
+
+        $rules = [];
+
+        foreach (config('game') as $group => $values) {
+            foreach (is_array($values) ? $values : [] as $name => $value) {
+                $rules["game__{$group}__{$name}"] = (string) $value;
+            }
+        }
+
+        $this->post('/admin/einstellungen/regeln', ['game__planet__settler_count' => '3'] + $rules)->assertSessionHasNoErrors();
+        $this->assertSame(3, config('game.planet.settler_count'));
+        $this->post('/admin/einstellungen/regeln', ['game__mission__min_capacity' => '99'] + $rules)->assertSessionHasErrors('game__mission__min_capacity');
+    }
+
+    public function testTestMail()
+    {
+        config()->set('mail.default', 'array');
+        $this->post('/admin/einstellungen/testmail', ['to' => 'a@example.com'])->assertSessionHas('admin_error');
+
+        config()->set('mail.default', 'phpmail');
+        Mail::shouldReceive('raw')->once();
+        $this->post('/admin/einstellungen/testmail', ['to' => 'a@example.com'])->assertSessionHas('admin_success');
+    }
+}

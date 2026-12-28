@@ -22,7 +22,7 @@ class MissionManager
             'user_id' => $user->id,
             'energy' => 0,
             'experience' => 0,
-            'ended_at' => Carbon::now()->addSeconds(Mission::EXPIRATION_TIME),
+            'ended_at' => Carbon::now()->addSeconds(config('game.mission.expiration_time')),
         ]);
 
         $resources = $user->findMissionResources();
@@ -44,11 +44,11 @@ class MissionManager
             );
 
             $mission->energy += round(
-                $energy * Mission::ENERGY_BONUS
+                $energy * config('game.mission.energy_bonus')
             );
 
             $mission->experience += round(
-                $energy * Mission::EXPERIENCE_BONUS
+                $energy * config('game.mission.experience_bonus')
             );
 
             $mission->resources()->attach($resource->id, [
@@ -122,6 +122,6 @@ class MissionManager
      */
     protected function randCapacityMultiplier()
     {
-        return Mission::MIN_CAPACITY + (Mission::MAX_CAPACITY - Mission::MIN_CAPACITY) * Util::randFloat();
+        return config('game.mission.min_capacity') + (config('game.mission.max_capacity') - config('game.mission.min_capacity')) * Util::randFloat();
     }
 }

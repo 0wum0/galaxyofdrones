@@ -62,18 +62,23 @@ class StartController extends Controller
                 'started_at' => Carbon::now(),
             ]);
 
-            $user->resources()->attach(Resource::where('is_unlocked', true)->pluck('id'), [
-                'is_researched' => true,
-                'quantity' => 0,
-            ]);
+            // An administrator may already have given something to the player.
+            foreach (['resources' => Resource::class, 'units' => Unit::class] as $relation => $model) {
+                $unlocked = $model::where('is_unlocked', true)->pluck('id');
+                $existing = $user->{$relation}()->get()->modelKeys();
 
-            $user->units()->attach(Unit::where('is_unlocked', true)->pluck('id'), [
-                'is_researched' => true,
-                'quantity' => 0,
-            ]);
+                $user->{$relation}()->attach($unlocked->diff($existing), [
+                    'is_researched' => true,
+                    'quantity' => 0,
+                ]);
+
+                foreach ($unlocked->intersect($existing) as $id) {
+                    $user->{$relation}()->updateExistingPivot($id, ['is_researched' => true]);
+                }
+            }
 
             $manager->create(
-                $capital, Shield::START_EXPIRATION_TIME
+                $capital, config('game.shield.start_expiration_time')
             );
         });
 

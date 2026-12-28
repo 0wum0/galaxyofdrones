@@ -27,7 +27,7 @@
                                 {{ __('messages.required_quantity') }}
                             </h6>
                             <h5>
-                                {{ App\Models\Planet::SETTLER_COUNT }} / @{{ unitQuantity(settlerUnit) }}
+                                {{ config('game.planet.settler_count') }} / @{{ unitQuantity(settlerUnit) }}
                             </h5>
                         </div>
                     </div>

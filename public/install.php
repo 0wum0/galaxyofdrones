@@ -165,7 +165,7 @@ final class Installer
 
         require_once "{$this->base}/vendor/autoload.php";
 
-        if ($data['use_mail']) {
+        if ($data['mailer'] === 'smtp') {
             $this->checkMail($data);
         }
 
@@ -334,10 +334,16 @@ final class Installer
             'url' => 'Adresse', 'density' => 'Größe der Galaxie', 'speed' => 'Geschwindigkeit',
             'username' => 'Benutzername', 'email' => 'E-Mail-Adresse', 'password' => 'Passwort',
             'password_confirmation' => 'Passwort wiederholen', 'mail_host' => 'Mail-Server', 'mail_port' => 'Mail-Port',
-            'mail_user' => 'Mail-Benutzer', 'mail_password' => 'Mail-Passwort',
+            'mail_user' => 'Mail-Benutzer', 'mail_password' => 'Mail-Passwort', 'mail_from' => 'Absender-Adresse',
         ];
 
-        $data['use_mail'] = ! empty($input['use_mail']);
+        $data['mailer'] = $input['mailer'] ?? 'array';
+
+        if (! in_array($data['mailer'], ['array', 'phpmail', 'smtp'], true)) {
+            throw new InstallerException('Bitte wähle, wie E-Mails verschickt werden.');
+        }
+
+        $isSmtp = $data['mailer'] === 'smtp';
 
         foreach ($labels as $key => $label) {
             $value = $input[$key] ?? '';
@@ -348,7 +354,9 @@ final class Installer
 
             $data[$key] = strpos($key, 'password') === false ? trim($value) : $value;
 
-            $isOptional = $key === 'db_password' || (strpos($key, 'mail_') === 0 && ! $data['use_mail']);
+            $isOptional = $key === 'db_password'
+                || ($key === 'mail_from' && $data['mailer'] !== 'phpmail')
+                || (strpos($key, 'mail_') === 0 && $key !== 'mail_from' && ! $isSmtp);
 
             if ($data[$key] === '' && ! $isOptional) {
                 throw new InstallerException("Bitte fülle „{$label}“ aus.");
@@ -359,8 +367,12 @@ final class Installer
             throw new InstallerException('Der Datenbank-Server ist ungültig. Bei Hostinger ist es „localhost“.');
         }
 
-        if (! ctype_digit($data['db_port']) || ($data['use_mail'] && ! ctype_digit($data['mail_port']))) {
+        if (! ctype_digit($data['db_port']) || ($isSmtp && ! ctype_digit($data['mail_port']))) {
             throw new InstallerException('Die Ports müssen Zahlen sein.');
+        }
+
+        if ($data['mailer'] === 'phpmail' && ! filter_var($data['mail_from'], FILTER_VALIDATE_EMAIL)) {
+            throw new InstallerException('Die Absender-Adresse ist ungültig.');
         }
 
         if (strpos($data['db_name'], ';') !== false) {
@@ -471,7 +483,7 @@ final class Installer
                 'SESSION_COOKIE' => 'galaxy_session',
                 'SESSION_SECURE_COOKIE' => strpos($data['url'], 'https://') === 0 ? 'true' : 'false',
             ],
-            $data['use_mail'] ? [
+            $data['mailer'] === 'smtp' ? [
                 'MAIL_MAILER' => 'smtp',
                 'MAIL_HOST' => $data['mail_host'],
                 'MAIL_PORT' => $data['mail_port'],
@@ -482,8 +494,8 @@ final class Installer
                 'MAIL_FROM_NAME' => $data['title'],
                 'AUTH_VERIFY_EMAIL' => 'true',
             ] : [
-                'MAIL_MAILER' => 'array',
-                'MAIL_FROM_ADDRESS' => $data['email'],
+                'MAIL_MAILER' => $data['mailer'],
+                'MAIL_FROM_ADDRESS' => $data['mailer'] === 'phpmail' ? $data['mail_from'] : $data['email'],
                 'MAIL_FROM_NAME' => $data['title'],
                 'AUTH_VERIFY_EMAIL' => 'false',
             ],
@@ -531,7 +543,10 @@ final class Installer
             return;
         }
 
-        User::create($admin + ['email_verified_at' => date('Y-m-d H:i:s')]);
+        // Das Admin-Panel darf nur der erste Spieler mit dieser Berechtigung öffnen.
+        (new User($admin + ['email_verified_at' => date('Y-m-d H:i:s')]))
+            ->forceFill(['is_admin' => true])
+            ->save();
     }
 
     private function artisan(Kernel $kernel, $command, array $parameters = [])
@@ -775,12 +790,19 @@ header('Content-Type: text/html; charset=UTF-8');
 
         <section>
             <h2>5. E-Mail-Versand</h2>
-            <label class="check">
-                <input type="checkbox" name="use_mail" id="use-mail">
-                <span>E-Mails über ein Postfach versenden
-                    <small>Nötig für „Passwort vergessen“. Neue Spieler müssen dann ihre E-Mail-Adresse bestätigen. Ohne Postfach können sie sofort losspielen.</small>
-                </span>
-            </label>
+            <p>E-Mails braucht das Spiel für „Passwort vergessen“ und Benachrichtigungen. Du kannst das später im Admin-Panel ändern.</p>
+            <div class="grid">
+                <label>Versandart
+                    <select name="mailer" id="mailer">
+                        <option value="phpmail">PHP-Mail – ohne Postfach-Passwort</option>
+                        <option value="smtp">SMTP – über ein Postfach</option>
+                        <option value="array">Keine E-Mails senden</option>
+                    </select>
+                </label>
+                <label id="mail-from">Absender-Adresse<input name="mail_from" type="email" value="<?php echo $e('info@'.preg_replace('/^www\.|:\d+$/', '', $_SERVER['HTTP_HOST'] ?? 'deine-domain.de')); ?>">
+                    <small>Am besten ein vorhandenes Postfach deiner Domain, sonst landen E-Mails im Spam.</small>
+                </label>
+            </div>
             <div class="grid" id="mail" style="margin-top: 14px" hidden>
                 <label>Postfach (Benutzer)<input name="mail_user" type="email" placeholder="spiel@deine-domain.de" autocomplete="off"></label>
                 <label>Passwort des Postfachs<input name="mail_password" type="password" autocomplete="off"></label>
@@ -961,10 +983,17 @@ header('Content-Type: text/html; charset=UTF-8');
         if (form) {
             checkServer();
 
-            $('use-mail').addEventListener('change', event => {
-                $('mail').hidden = !event.target.checked;
-                $('mail').querySelectorAll('input').forEach(input => { input.required = event.target.checked; });
-            });
+            const updateMail = () => {
+                const mailer = $('mailer').value;
+
+                $('mail').hidden = mailer !== 'smtp';
+                $('mail').querySelectorAll('input').forEach(input => { input.required = mailer === 'smtp'; });
+                $('mail-from').hidden = mailer !== 'phpmail';
+                $('mail-from').querySelector('input').required = mailer === 'phpmail';
+            };
+
+            $('mailer').addEventListener('change', updateMail);
+            updateMail();
 
             form.addEventListener('submit', async event => {
                 event.preventDefault();

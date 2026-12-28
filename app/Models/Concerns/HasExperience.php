@@ -94,6 +94,6 @@ trait HasExperience
      */
     protected function experienceOffset()
     {
-        return 0.04;
+        return config('game.user.level_factor');
     }
 }

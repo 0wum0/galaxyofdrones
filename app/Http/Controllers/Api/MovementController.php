@@ -100,7 +100,7 @@ class MovementController extends Controller
 
         $unit = Unit::findByType(Unit::TYPE_SETTLER);
 
-        if (! $storageManager->hasPopulation(auth()->user()->current, $unit, Planet::SETTLER_COUNT)) {
+        if (! $storageManager->hasPopulation(auth()->user()->current, $unit, config('game.planet.settler_count'))) {
             throw new BadRequestHttpException();
         }
 

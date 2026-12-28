@@ -5,6 +5,7 @@ import Transport from './Transport';
 
 export default Modal.extend({
     props: [
+        'settlerCount',
         'types',
         'unitTypes',
         'urls'
@@ -67,7 +68,7 @@ export default Modal.extend({
         },
 
         canOccupy() {
-            return this.unitQuantity(this.settlerUnit) > 0;
+            return this.unitQuantity(this.settlerUnit) >= this.settlerCount;
         },
 
         hasFighterUnits() {

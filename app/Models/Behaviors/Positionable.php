@@ -18,7 +18,7 @@ trait Positionable
         $distance = sqrt(pow($other->x - $this->x, 2) + pow($other->y - $this->y, 2));
 
         return round(
-            $distance / static::AU_PER_PIXEL * static::TIME_OFFSET
+            $distance / static::AU_PER_PIXEL * config('game.movement.time_offset')
         );
     }
 

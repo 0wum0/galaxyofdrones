@@ -16,13 +16,6 @@ interface Positionable
     const AU_PER_PIXEL = 256;
 
     /**
-     * The time offset.
-     *
-     * @var int
-     */
-    const TIME_OFFSET = 500;
-
-    /**
      * Get the travel time to the other.
      *
      * @return int

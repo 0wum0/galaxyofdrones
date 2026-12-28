@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Admin\Sections;
+
+use App\Admin\Field;
+use App\Admin\Section;
+use App\Models\BattleLog;
+use App\Models\ExpeditionLog;
+use App\Models\MissionLog;
+use App\Models\Rank;
+
+class Logs
+{
+    const GROUP = 'Berichte';
+
+    const WINNERS = [
+        BattleLog::WINNER_ATTACKER => 'Angreifer',
+        BattleLog::WINNER_DEFENDER => 'Verteidiger',
+    ];
+
+    /**
+     * Get the sections.
+     *
+     * @return Section[]
+     */
+    public static function sections()
+    {
+        return [
+            new Section(
+                key: 'kampfberichte',
+                group: static::GROUP,
+                title: 'Kampfberichte',
+                singular: 'Kampfbericht',
+                icon: 'fa-crosshairs',
+                model: BattleLog::class,
+                search: ['attacker.username', 'defender.username', 'start_name', 'end_name'],
+                filters: ['type', 'winner', 'attacker_id', 'defender_id'],
+                with: ['attacker', 'defender'],
+                canCreate: false,
+                canEdit: false,
+                columns: [
+                    'Zeit' => 'created_at',
+                    'Art' => fn ($log) => Activity::MOVEMENT_TYPES[$log->type] ?? $log->type,
+                    'Angreifer' => fn ($log) => $log->attacker?->username,
+                    'Verteidiger' => fn ($log) => $log->defender?->username,
+                    'Ziel' => 'end_name',
+                    'Sieger' => fn ($log) => static::WINNERS[$log->winner] ?? $log->winner,
+                ],
+                fields: [
+                    Field::datetime('created_at', 'Zeit'),
+                    Field::select('type', 'Art', Activity::MOVEMENT_TYPES),
+                    Field::relation('attacker_id', 'Angreifer', 'spieler'),
+                    Field::relation('defender_id', 'Verteidiger', 'spieler'),
+                    Field::text('start_name', 'Von'),
+                    Field::text('end_name', 'Nach'),
+                    Field::select('winner', 'Sieger', static::WINNERS),
+                    static::losses('attackerUnits', 'Einheiten des Angreifers', 'verloren'),
+                    static::losses('defenderUnits', 'Einheiten des Verteidigers', 'verloren'),
+                    static::losses('resources', 'Rohstoffe', 'erbeutet'),
+                    Field::textarea('building_losses', 'Gebäude')->read(fn ($log) => $log->buildings
+                        ->map(fn ($building) => "{$building->translation('name')}: Stufe {$building->pivot->level}, davon {$building->pivot->losses} zerstört")
+                        ->implode("\n")),
+                ],
+            ),
+            new Section(
+                key: 'missionsberichte',
+                group: static::GROUP,
+                title: 'Missionsberichte',
+                singular: 'Missionsbericht',
+                icon: 'fa-clipboard-check',
+                model: MissionLog::class,
+                search: ['user.username'],
+                filters: ['user_id'],
+                with: ['user'],
+                canCreate: false,
+                canEdit: false,
+                columns: [
+                    'Zeit' => 'created_at',
+                    'Spieler' => fn ($log) => $log->user?->username,
+                    'Energie' => 'energy',
+                    'Erfahrung' => 'experience',
+                ],
+                fields: [
+                    Field::datetime('created_at', 'Zeit'),
+                    Field::relation('user_id', 'Spieler', 'spieler'),
+                    Field::int('energy', 'Energie'),
+                    Field::int('experience', 'Erfahrung'),
+                    static::losses('resources', 'Rohstoffe'),
+                ],
+            ),
+            new Section(
+                key: 'expeditionsberichte',
+                group: static::GROUP,
+                title: 'Expeditionsberichte',
+                singular: 'Expeditionsbericht',
+                icon: 'fa-map-marked-alt',
+                model: ExpeditionLog::class,
+                search: ['user.username', 'star.name'],
+                filters: ['user_id'],
+                with: ['user', 'star'],
+                canCreate: false,
+                canEdit: false,
+                columns: [
+                    'Zeit' => 'created_at',
+                    'Spieler' => fn ($log) => $log->user?->username,
+                    'Stern' => fn ($log) => $log->star?->name,
+                    'Solarion' => 'solarion',
+                    'Erfahrung' => 'experience',
+                ],
+                fields: [
+                    Field::datetime('created_at', 'Zeit'),
+                    Field::relation('user_id', 'Spieler', 'spieler'),
+                    Field::relation('star_id', 'Stern', 'sterne'),
+                    Field::int('solarion', 'Solarion'),
+                    Field::int('experience', 'Erfahrung'),
+                    static::losses('units', 'Einheiten'),
+                ],
+            ),
+            new Section(
+                key: 'rangliste',
+                group: static::GROUP,
+                title: 'Rangliste',
+                singular: 'Rang',
+                icon: 'fa-trophy',
+                model: Rank::class,
+                search: ['user.username'],
+                with: ['user'],
+                sort: ['planet_count', 'desc'],
+                canCreate: false,
+                canEdit: false,
+                canDelete: false,
+                help: 'Das Spiel berechnet die Rangliste jede Stunde neu.',
+                columns: [
+                    'Spieler' => fn ($rank) => $rank->user?->username,
+                    'Planeten' => 'planet_count',
+                    'Siege' => 'winning_battle_count',
+                    'Niederlagen' => 'losing_battle_count',
+                    'Missionen' => 'mission_count',
+                    'Expeditionen' => 'expedition_count',
+                ],
+                fields: [
+                    Field::relation('user_id', 'Spieler', 'spieler'),
+                    Field::int('planet_count', 'Planeten'),
+                    Field::int('winning_battle_count', 'Siege'),
+                    Field::int('losing_battle_count', 'Niederlagen'),
+                    Field::int('mission_count', 'Missionen'),
+                    Field::int('expedition_count', 'Expeditionen'),
+                ],
+            ),
+        ];
+    }
+
+    /**
+     * A list of the items of a report.
+     */
+    protected static function losses($relation, $label, $lossLabel = null)
+    {
+        return Field::textarea("{$relation}_list", $label)->read(fn ($log) => $log->{$relation}
+            ->map(function ($item) use ($lossLabel) {
+                $text = "{$item->translation('name')}: ".number_format($item->pivot->quantity, 0, ',', '.');
+
+                return $lossLabel
+                    ? "{$text}, davon ".number_format($item->pivot->losses, 0, ',', '.')." {$lossLabel}"
+                    : $text;
+            })
+            ->implode("\n"));
+    }
+}

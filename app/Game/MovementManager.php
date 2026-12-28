@@ -174,11 +174,11 @@ class MovementManager
         ]);
 
         $this->storageManager->decrementPopulation(
-            $user->current, $unit, Planet::SETTLER_COUNT
+            $user->current, $unit, config('game.planet.settler_count')
         );
 
         $movement->units()->attach($unit->id, [
-            'quantity' => Planet::SETTLER_COUNT,
+            'quantity' => config('game.planet.settler_count'),
         ]);
 
         $this->dispatchJobAndEvents($movement);
@@ -356,7 +356,7 @@ class MovementManager
             $userUnit = $user->units->firstWhere('id', $unit->id);
 
             if (! $userUnit) {
-                $user->resources()->attach($unit->id, [
+                $user->units()->attach($unit->id, [
                     'is_researched' => false,
                     'quantity' => $quantities->get($unit->id),
                 ]);

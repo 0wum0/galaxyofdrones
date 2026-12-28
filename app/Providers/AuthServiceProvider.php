@@ -13,7 +13,6 @@ use App\Policies\ExpeditionPolicy;
 use App\Policies\MissionPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
@@ -55,7 +54,11 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         Gate::define('viewDeveloperSetting', function ($user) {
-            return in_array($user->email, Config::get('debug.emails'));
+            return $user->isAdmin();
+        });
+
+        Gate::define('admin', function (User $user) {
+            return $user->isAdmin();
         });
     }
 

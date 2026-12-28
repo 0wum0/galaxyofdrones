@@ -279,6 +279,14 @@ class Generator implements GeneratorContract
     }
 
     /**
+     * Create the grids of a new planet.
+     */
+    public function createGrids(Planet $planet)
+    {
+        Grid::insert($this->planetGrids($planet));
+    }
+
+    /**
      * Get the grids of a planet.
      *
      * @return array

@@ -47,7 +47,7 @@ class UpgradeController extends Controller
         $user = auth()->user();
 
         return [
-            'has_solarion' => $user->hasSolarion(Upgrade::SOLARION_COUNT),
+            'has_solarion' => $user->hasSolarion(config('game.upgrade.solarion_count')),
             'upgrade_count' => $user->current->upgrades()->count(),
             'upgrade_cost' => $user->current->upgradeCost(),
         ];
@@ -105,7 +105,7 @@ class UpgradeController extends Controller
             throw new BadRequestHttpException();
         }
 
-        if (! $user->hasSolarion(Upgrade::SOLARION_COUNT)) {
+        if (! $user->hasSolarion(config('game.upgrade.solarion_count'))) {
             throw new BadRequestHttpException();
         }
 

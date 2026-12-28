@@ -3,11 +3,12 @@
 </template>
 <script>
 import {
-    autoDetectRenderer, Container, Loader, Sprite, utils, Text, Texture
+    autoDetectRenderer, Container, Loader, Rectangle, Sprite, utils, Text, Texture
 } from 'pixi.js';
 
 import { EventBus } from '../event-bus';
 import Filters from './Filters';
+import image from './Image';
 import Sprites from './Sprites';
 
 export default {
@@ -38,6 +39,9 @@ export default {
             $viewport: undefined,
             animationFrame: undefined,
             clickTreshold: 5,
+            zoom: 1,
+            maxScale: 1.5,
+            pinchDistance: 0,
             isDragging: false,
             dragStartX: 0,
             dragStartY: 0,
@@ -87,10 +91,12 @@ export default {
         this.$viewport = $(this.$el).parent();
 
         EventBus.$on('planet-updated', this.planetUpdated);
+        EventBus.$on('surface-zoom', this.zoomBy);
     },
 
     beforeDestroy() {
         EventBus.$off('planet-updated', this.planetUpdated);
+        EventBus.$off('surface-zoom', this.zoomBy);
 
         this.destoryPixi();
     },
@@ -138,6 +144,12 @@ export default {
             });
 
             window.addEventListener('resize', this.resize);
+
+            this.$el.addEventListener('wheel', this.wheel, { passive: false });
+            this.$el.addEventListener('touchstart', this.touchStart, { passive: false });
+            this.$el.addEventListener('touchmove', this.touchMove, { passive: false });
+            this.$el.addEventListener('touchend', this.touchEnd);
+            this.$el.addEventListener('touchcancel', this.touchEnd);
         },
 
         updatePixi() {
@@ -159,6 +171,8 @@ export default {
             this.clearIntervals();
 
             cancelAnimationFrame(this.animationFrame);
+
+            window.removeEventListener('resize', this.resize);
 
             this.renderer.destroy();
             this.renderer = undefined;
@@ -199,7 +213,8 @@ export default {
 
         resize() {
             this.renderer.resize(this.rendererWidth(), this.rendererHeight());
-            this.container.scale.set(this.containerScale());
+            this.zoom = this.limitZoom(this.zoom);
+            this.container.scale.set(this.containerScale() * this.zoom);
             this.align();
         },
 
@@ -211,26 +226,109 @@ export default {
         animate() {
             this.animationFrame = requestAnimationFrame(this.animate);
 
-            const x = this.containerX();
-            const y = this.containerY();
+            const { position } = this.container;
 
-            if (this.container.position.x < x) {
-                this.container.position.x = x;
-            }
-
-            if (this.container.position.y < y) {
-                this.container.position.y = y;
-            }
-
-            if (this.container.position.x > 0) {
-                this.container.position.x = 0;
-            }
-
-            if (this.container.position.y > 0) {
-                this.container.position.y = 0;
-            }
+            position.x = this.limitPosition(position.x, this.containerX());
+            position.y = this.limitPosition(position.y, this.containerY());
 
             this.renderer.render(this.stage);
+        },
+
+        limitPosition(value, min) {
+            // A planet which is smaller than the screen is always in the center.
+            return min > 0
+                ? min / 2
+                : Math.max(min, Math.min(0, value));
+        },
+
+        limitZoom(zoom) {
+            // The whole planet is visible with the smallest zoom.
+            const min = Math.min(
+                this.rendererWidth() / this.width, this.rendererHeight() / this.height
+            ) / this.containerScale();
+
+            const max = this.maxScale / this.containerScale();
+
+            return Math.max(Math.min(1, min), Math.min(max, zoom));
+        },
+
+        zoomBy(factor, centerX, centerY) {
+            if (!this.renderer) {
+                return;
+            }
+
+            const x = _.isUndefined(centerX) ? this.renderer.width / 2 : centerX;
+            const y = _.isUndefined(centerY) ? this.renderer.height / 2 : centerY;
+            const { position, scale } = this.container;
+            const previous = scale.x;
+
+            this.zoom = this.limitZoom(this.zoom * factor);
+
+            scale.set(this.containerScale() * this.zoom);
+
+            // The point under the pointer keeps its place.
+            position.x = x - (x - position.x) * (scale.x / previous);
+            position.y = y - (y - position.y) * (scale.x / previous);
+        },
+
+        wheel(e) {
+            e.preventDefault();
+
+            // Some browsers measure in lines instead of pixels.
+            const delta = e.deltaMode === 1
+                ? e.deltaY * 30
+                : e.deltaY;
+
+            const rect = this.$el.getBoundingClientRect();
+
+            this.zoomBy(
+                Math.exp(-Math.max(-150, Math.min(150, delta)) / 600),
+                e.clientX - rect.left,
+                e.clientY - rect.top
+            );
+        },
+
+        touchStart(e) {
+            if (e.touches.length === 2) {
+                e.preventDefault();
+
+                this.pinchDistance = this.touchDistance(e.touches);
+            }
+        },
+
+        touchMove(e) {
+            if (!this.pinchDistance || e.touches.length !== 2) {
+                return;
+            }
+
+            e.preventDefault();
+
+            const distance = this.touchDistance(e.touches);
+            const rect = this.$el.getBoundingClientRect();
+
+            this.zoomBy(
+                distance / this.pinchDistance,
+                (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
+                (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
+            );
+
+            this.pinchDistance = distance;
+
+            // Neither a drag nor a click.
+            this.isDragging = false;
+            this.dragged = this.clickTreshold + 1;
+        },
+
+        touchEnd(e) {
+            if (e.touches.length < 2) {
+                this.pinchDistance = 0;
+            }
+        },
+
+        touchDistance(touches) {
+            return Math.max(1, Math.hypot(
+                touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY
+            ));
         },
 
         mouseDown(e) {
@@ -263,11 +361,11 @@ export default {
         },
 
         background() {
-            return this.backgroundTexture.replace('__resource__', this.planet.resource_id);
+            return this.backgroundTexture.replace('__resource__', this.resourceImage());
         },
 
         backgroundName() {
-            return `background_${this.planet.resource_id}`;
+            return `background_${this.resourceImage()}`;
         },
 
         normalizeTexture(name, width) {
@@ -349,17 +447,24 @@ export default {
             return sprite;
         },
 
+        resourceImage() {
+            return image('resource', this.planet.resource_id);
+        },
+
         gridTexture(grid) {
             let frame = Sprites.plain;
 
             if (grid.construction) {
-                frame = Sprites.constructions[grid.construction.building_id];
-            } else if (grid.type === 1) {
-                frame = grid.building_id
-                    ? Sprites.buildings[grid.building_id][this.planet.resource_id]
-                    : Sprites.resources[this.planet.resource_id];
+                frame = Sprites.constructions[image('building', grid.construction.building_id)];
             } else if (grid.building_id) {
-                frame = Sprites.buildings[grid.building_id];
+                frame = Sprites.buildings[image('building', grid.building_id)];
+
+                // The mine has an own image for every resource.
+                if (!(frame instanceof Rectangle)) {
+                    frame = frame[this.resourceImage()];
+                }
+            } else if (grid.type === 1) {
+                frame = Sprites.resources[this.resourceImage()];
             }
 
             return new Texture(this.loader.resources.grid.texture, frame);

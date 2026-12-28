@@ -20,6 +20,24 @@
             <li class="nav-item">
                 <a class="nav-link"
                    href="#"
+                   title="{{ __('messages.zoom_in') }}"
+                   @click.prevent="zoomIn()">
+                    <i class="fas fa-search-plus"></i>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link"
+                   href="#"
+                   title="{{ __('messages.zoom_out') }}"
+                   @click.prevent="zoomOut()">
+                    <i class="fas fa-search-minus"></i>
+                </a>
+            </li>
+        </ul>
+        <ul class="nav nav-pills flex-column">
+            <li class="nav-item">
+                <a class="nav-link"
+                   href="#"
                    @click.prevent="upgradeAll()">
                     <i class="fas fa-upload"></i>
                 </a>

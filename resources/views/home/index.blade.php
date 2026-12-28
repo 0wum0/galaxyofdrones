@@ -10,7 +10,7 @@
                  :size="{{ App\Starmap\Generator::SIZE }}"
                  :max-zoom="{{ App\Starmap\Renderer::MAX_ZOOM_LEVEL }}"
                  geo-json-url="{{ route('api_starmap_geo_json', ['__zoom__', '__bounds__']) }}"
-                 tile-url="{{ asset('tile/{z}/{x}/{y}.png') }}"
+                 tile-url="{{ asset('tile/{z}/{x}/{y}.png') }}{{ ($version = App\Starmap\Renderer::version()) ? "?v={$version}" : '' }}"
                  image-path="{{ asset('images') }}"
                  zoom-in-title="{{ __('messages.zoom_in') }}"
                  zoom-out-title="{{ __('messages.zoom_out') }}"
