@@ -35,6 +35,7 @@ class BuildingTransformer extends Transformer
                 'name' => $item->translation('name'),
                 'level' => $item->level,
             ]),
+            'level' => $item->level,
             'type' => $item->type,
             'construction_experience' => $item->construction_experience,
             'construction_cost' => $item->construction_cost,

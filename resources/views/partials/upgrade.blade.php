@@ -15,6 +15,10 @@
                 </div>
                 <div class="modal-body">
                     @include('partials.building')
+                    <p v-if="hasNewLook" class="highlight-warning text-center mb-0">
+                        <i class="fas fa-star"></i>
+                        {{ __('messages.building.new_look') }}
+                    </p>
                 </div>
 
                 @include('partials.producer')

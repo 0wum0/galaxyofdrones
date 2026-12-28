@@ -3,6 +3,7 @@ import Modal from './Modal';
 import Producer from './Producer';
 import Scout from './Scout';
 import Trader from './Trader';
+import { levelTier } from './Sprites';
 import Trainer from './Trainer';
 
 export default Modal.extend({
@@ -53,6 +54,13 @@ export default Modal.extend({
             return !this.data.has_training
                 && !this.remaining
                 && (!this.isCapitalPlanet || this.data.building.type !== this.centralType);
+        },
+
+        // At some levels the building gets a new look.
+        hasNewLook() {
+            const { level } = this.data.building;
+
+            return !!this.data.upgrade && levelTier(level + 1) > levelTier(level);
         },
 
         building() {

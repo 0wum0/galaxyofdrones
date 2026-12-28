@@ -114,6 +114,23 @@
     &.building-10:before {
         background-position: -960px -960px;
     }
+    // The higher buildings are in the sheet of the planet view, the mine has seven images there.
+    @for $tier from 2 through 3 {
+        &.building-2-tier-#{$tier}:not(.item-sm):before {
+            background-position: -8px (-240px * ($tier - 2));
+        }
+        @each $building in 1, 3, 4, 5, 6, 7, 8, 9, 10 {
+            $place: if($building == 1, 0, $building - 2) + ($tier - 2) * 9;
+
+            &.building-#{$building}-tier-#{$tier}:not(.item-sm):before {
+                background-position: (-256px * ($place % 8) - 8px) (-240px * (2 + floor($place / 8)));
+            }
+        }
+    }
+    &[class*='-tier-']:not(.item-sm):before {
+        background-image: url('../images/building-level.webp?v=#{$cache-buster}');
+        background-size: 2048px 1200px;
+    }
     &.star:before {
         background-position: 0 -1200px;
     }

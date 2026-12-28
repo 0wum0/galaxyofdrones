@@ -16,6 +16,9 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Elf weitere Drohnen (`App\Support\Drones`), darunter die Bergbaudrohne Vulcan und Drohnen mit angeborenen Fähigkeiten (Tarnung, Schildbrecher, Reparatur, Sensor). Auf der Karte fliegen alle in Draufsicht (`drone-<Nr>.webp`, Nase nach oben).
 - Sensoren (`App\Game\SensorManager`): Fremde Flotten erscheinen nur in Reichweite der Sensortürme. Vor Angriffen wird immer gewarnt.
 - Sprachausgabe (`App\Game\VoiceManager`, `Voice.js`): Der Browser spricht Fertigmeldungen, Angriffe und neue Nachrichten.
+- Lebendige Sternenkarte: Flotten fliegen in Formation mit Triebwerksschweif, Sonnen pulsieren, das Radar dreht sich, dahinter liegen Sternenebenen (`StarField.js`). In den Einstellungen gibt es viele, wenige oder keine Effekte (`Effects.js`, Attribut `data-effects`).
+- Lebendiger Planet (`SurfaceLife.js`): Rauch, Lichter, Schweißfunken, kleine Drohnen, Überflüge, Tag und Nacht.
+- Gebäude bekommen ab Stufe 4 und 8 ein größeres Aussehen (`building-level.webp`, Aufteilung in `Sprites.js`).
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

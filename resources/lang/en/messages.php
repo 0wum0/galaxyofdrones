@@ -378,6 +378,7 @@ return [
     ],
 
     'building' => [
+        'new_look' => 'With the next level this building gets a new, bigger look.',
         'name_with_level' => ':name (Level :level)',
     ],
 

@@ -378,6 +378,7 @@ return [
     ],
 
     'building' => [
+        'new_look' => 'Mit der nächsten Stufe bekommt dieses Gebäude ein neues, größeres Aussehen.',
         'name_with_level' => ':name (Stufe :level)',
     ],
 

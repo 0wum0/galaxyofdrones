@@ -1,5 +1,6 @@
 import Moment from 'moment';
 import image from './Image';
+import { levelTier } from './Sprites';
 
 const isGerman = document.documentElement.lang === 'de';
 
@@ -37,7 +38,10 @@ export default {
             ? value.id
             : value;
 
-        return `${type}-${image(type, id)}`;
+        const name = `${type}-${image(type, id)}`;
+        const tier = type === 'building' ? levelTier(_.get(value, 'level')) : 1;
+
+        return tier > 1 ? `${name} ${name}-tier-${tier}` : name;
     },
 
     number(value, decimals = 2) {

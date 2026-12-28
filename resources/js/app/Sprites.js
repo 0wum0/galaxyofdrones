@@ -1,7 +1,61 @@
 import { Polygon, Rectangle } from 'pixi.js';
 
+// The buildings with a higher level have an own image, the mine one for every resource.
+const LEVEL_SIZE = { width: 320, height: 300, columns: 8 };
+const MINE = 2;
+const OTHERS = [1, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// From this level on the building has the bigger image.
+export const LEVELS = [8, 4];
+
+export const levelTier = level => {
+    const index = LEVELS.findIndex(minimum => level >= minimum);
+
+    return index < 0 ? 1 : LEVELS.length + 1 - index;
+};
+
+/**
+ * Get the place of the image in the sheet, a building without an own one has none.
+ */
+export const levelCell = (building, level, resource = 1) => {
+    const tier = levelTier(level);
+    const index = OTHERS.indexOf(Number(building));
+
+    if (tier === 1) {
+        return undefined;
+    }
+
+    if (Number(building) === MINE) {
+        return { column: resource - 1, row: tier - 2 };
+    }
+
+    if (index < 0) {
+        return undefined;
+    }
+
+    const place = index + (tier - 2) * OTHERS.length;
+
+    return {
+        column: place % LEVEL_SIZE.columns,
+        row: 2 + Math.floor(place / LEVEL_SIZE.columns)
+    };
+};
+
 export default {
     width: 1920,
+    levelWidth: LEVEL_SIZE.width * LEVEL_SIZE.columns,
+
+    // The higher images begin over the tile.
+    levelLift: LEVEL_SIZE.height - 200,
+
+    levelFrame({ column, row }) {
+        return new Rectangle(
+            column * LEVEL_SIZE.width,
+            row * LEVEL_SIZE.height,
+            LEVEL_SIZE.width,
+            LEVEL_SIZE.height
+        );
+    },
 
     hitArea: new Polygon([
         0, 120,

@@ -10,7 +10,7 @@ import { EventBus } from '../event-bus';
 import Effects from './Effects';
 import Filters from './Filters';
 import image from './Image';
-import Sprites from './Sprites';
+import Sprites, { levelCell } from './Sprites';
 import SurfaceLife from './SurfaceLife';
 
 export default {
@@ -31,6 +31,11 @@ export default {
         },
 
         gridTextureAtlas: {
+            type: String,
+            required: true
+        },
+
+        levelTextureAtlas: {
             type: String,
             required: true
         },
@@ -120,6 +125,7 @@ export default {
             this.loader = new Loader();
             this.loader.add(this.backgroundName(), this.background());
             this.loader.add('grid', this.gridTextureAtlas);
+            this.loader.add('level', this.levelTextureAtlas);
             this.loader.load(() => {
                 this.setup();
                 this.align();
@@ -200,6 +206,7 @@ export default {
 
             this.normalizeTexture(this.backgroundName(), this.width);
             this.normalizeTexture('grid', Sprites.width);
+            this.normalizeTexture('level', Sprites.levelWidth);
 
             this.container.removeChildren();
             this.labels.removeChildren().forEach(label => label.destroy());
@@ -229,6 +236,8 @@ export default {
                 image: grid.construction || !grid.building_id
                     ? undefined
                     : image('building', grid.building_id),
+                // The higher buildings are bigger, so the light is higher too.
+                top: this.levelCell(grid) ? 8 - Sprites.levelLift / 2 : undefined,
                 isSite: !!(grid.construction || grid.upgrade)
             };
         },
@@ -390,13 +399,17 @@ export default {
             sprite.x = this.gridX(grid);
             sprite.y = this.gridY(grid);
 
+            if (this.levelCell(grid)) {
+                sprite.anchor.y = Sprites.levelLift / sprite.height;
+            }
+
             sprite.on('mouseover', () => this.gridOver(sprite));
             sprite.on('mouseout', () => this.gridOut(sprite));
             sprite.on('click', () => this.gridClick(grid));
             sprite.on('tap', () => this.gridClick(grid));
 
-            this.gridLevel(grid, sprite);
-            this.gridRemaining(grid, sprite);
+            this.gridLevel(grid);
+            this.gridRemaining(grid);
 
             return sprite;
         },
@@ -405,7 +418,19 @@ export default {
             return image('resource', this.planet.resource_id);
         },
 
+        levelCell(grid) {
+            return grid.construction || !grid.building_id
+                ? undefined
+                : levelCell(image('building', grid.building_id), grid.level, this.resourceImage());
+        },
+
         gridTexture(grid) {
+            const cell = this.levelCell(grid);
+
+            if (cell) {
+                return new Texture(this.loader.resources.level.texture, Sprites.levelFrame(cell));
+            }
+
             let frame = Sprites.plain;
 
             if (grid.construction) {
@@ -450,20 +475,26 @@ export default {
                 : 'grid-click', grid);
         },
 
-        gridLevel(grid, sprite) {
+        gridLevel(grid) {
             if (!grid.level) {
                 return;
             }
 
-            const text = new Text(grid.level, this.textStyle);
+            const text = new Text(grid.level, {
+                ...this.textStyle,
+                fontSize: '17px',
+                fontWeight: '700',
+                strokeThickness: 5
+            });
 
-            text.position.x = sprite.x + (sprite.width - text.width) / 2;
-            text.position.y = sprite.y + sprite.height - 50;
+            text.position.x = this.gridX(grid) + (Sprites.plain.width - text.width) / 2;
+            text.position.y = this.gridY(grid) + Sprites.plain.height
+                - (this.levelCell(grid) ? 34 : 50);
 
             this.labels.addChild(text);
         },
 
-        gridRemaining(grid, sprite) {
+        gridRemaining(grid) {
             let remaining;
             let textStyle;
 
@@ -486,8 +517,8 @@ export default {
 
             const text = new Text(Filters.timer(remaining), textStyle);
 
-            text.position.x = sprite.x + (sprite.width - text.width) / 2;
-            text.position.y = sprite.y + (sprite.height - text.height) / 2;
+            text.position.x = this.gridX(grid) + (Sprites.plain.width - text.width) / 2;
+            text.position.y = this.gridY(grid) + (Sprites.plain.height - text.height) / 2;
 
             this.labels.addChild(text);
 
