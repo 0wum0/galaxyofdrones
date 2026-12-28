@@ -64,6 +64,25 @@
                                     </div>
                                 </div>
                             </div>
+                            <div v-if="data.has_world" class="planet-traits">
+                                @foreach (App\Game\DiscoveryManager::WORLDS as $id => $effects)
+                                    <p v-if="data.resource_id === {{ $id }}">
+                                        <i class="fas fa-globe-europe"></i>
+                                        <strong>{{ __("messages.discovery.worlds.{$id}.name") }}</strong>
+                                        {{ __("messages.discovery.worlds.{$id}.effect", ['value' => config('game.discovery.world_bonus')]) }}
+                                    </p>
+                                @endforeach
+                                @foreach (['nebula' => 'nebula_penalty', 'asteroids' => 'sector_bonus', 'pulsar' => 'sector_bonus'] as $type => $setting)
+                                    <div v-if="data.sector === '{{ $type }}'" class="fairness-notice">
+                                        <img class="art" src="{{ App\Game\NewsManager::image("discovery-{$type}") }}" alt="">
+                                        <p><strong>{{ __("messages.discovery.sectors.{$type}.name") }}</strong><br>{{ __("messages.discovery.sectors.{$type}.effect", ['value' => config("game.discovery.{$setting}")]) }}</p>
+                                    </div>
+                                @endforeach
+                                <div v-if="data.has_passage && !isCurrent" class="fairness-notice">
+                                    <img class="art" src="{{ App\Game\NewsManager::image('discovery-wormhole') }}" alt="">
+                                    <p class="highlight-success">{{ __('messages.discovery.passage') }}</p>
+                                </div>
+                            </div>
                             <div v-if="isCurrent" class="attribute-row">
                                 <div class="col-lg-6">
                                     <div class="form-group">

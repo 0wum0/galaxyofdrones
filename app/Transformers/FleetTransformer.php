@@ -46,6 +46,8 @@ class FleetTransformer extends Transformer
                 'id' => $item->target->id,
                 'username' => $item->target->user->username,
             ] : null,
+            'is_salvage' => $item->type == Movement::TYPE_SALVAGE,
+            'has_passage' => (bool) $item->passage(),
             'is_joined' => $item->is_joined,
             'quantity' => $isKnown ? $item->units->sum('pivot.quantity') : $this->estimate($item->units->sum('pivot.quantity')),
             'units' => $this->units($item, $isKnown),

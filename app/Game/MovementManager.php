@@ -444,6 +444,9 @@ class MovementManager
             case Movement::TYPE_PATROL:
                 $this->finishPatrol($movement);
                 break;
+            case Movement::TYPE_SALVAGE:
+                app(DiscoveryManager::class)->salvage($movement);
+                break;
             case Movement::TYPE_INTERCEPT:
             case Movement::TYPE_ESCORT:
                 if (! app(FleetManager::class)->arrive($movement)) {
@@ -506,6 +509,7 @@ class MovementManager
             $this->taskManager->track($movement->user, TaskManager::ATTACK);
             app(NewsManager::class)->battle($battleLog);
             app(FairnessManager::class)->claim($battleLog);
+            app(DiscoveryManager::class)->battle($battleLog, $movement->end->x, $movement->end->y);
 
             $this->returnMovement(
                 $movement, $battleLog->attackerUnits, $battleLog->resources
@@ -535,6 +539,7 @@ class MovementManager
             }
 
             app(NewsManager::class)->battle($battleLog, $isOccupied ?? false);
+            app(DiscoveryManager::class)->battle($battleLog, $movement->end->x, $movement->end->y);
             app(FairnessManager::class)->claim($battleLog);
         }
     }
@@ -754,7 +759,14 @@ class MovementManager
         if ($units->sum('pivot.quantity') > $units->sum('pivot.losses')) {
             $travelTime = (int) $movement->ended_at->diffInSeconds($movement->created_at, true);
 
+            [$viaX, $viaY, $outX, $outY] = $movement->passage() ?: [null, null, null, null];
+
+            // Who came through a wormhole finds the way back.
             $returnMovement = Movement::create([
+                'via_x' => $outX,
+                'via_y' => $outY,
+                'out_x' => $viaX,
+                'out_y' => $viaY,
                 'start_id' => $movement->end_id,
                 'end_id' => $movement->start_id,
                 'user_id' => $movement->user_id,

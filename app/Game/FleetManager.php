@@ -60,8 +60,8 @@ class FleetManager
      */
     public function inBounds(User $user, Bounds $bounds)
     {
-        $x = ['coalesce(movements.start_x, start_planets.x)', 'coalesce(movements.end_x, end_planets.x)'];
-        $y = ['coalesce(movements.start_y, start_planets.y)', 'coalesce(movements.end_y, end_planets.y)'];
+        $x = ['coalesce(movements.start_x, start_planets.x)', 'coalesce(movements.end_x, end_planets.x)', 'movements.via_x', 'movements.out_x'];
+        $y = ['coalesce(movements.start_y, start_planets.y)', 'coalesce(movements.end_y, end_planets.y)', 'movements.via_y', 'movements.out_y'];
 
         // "+ 0" keeps SQLite from comparing the numbers as text.
         $query = Movement::query()
@@ -72,8 +72,12 @@ class FleetManager
             ->where('movements.ended_at', '>', Carbon::now());
 
         foreach ([[$x, $bounds->minX(), $bounds->maxX()], [$y, $bounds->minY(), $bounds->maxY()]] as [$columns, $min, $max]) {
-            $query->whereRaw("({$columns[0]} >= ? + 0 or {$columns[1]} >= ? + 0)", [(float) $min, (float) $min])
-                ->whereRaw("({$columns[0]} <= ? + 0 or {$columns[1]} <= ? + 0)", [(float) $max, (float) $max]);
+            foreach (['>=' => $min, '<=' => $max] as $operator => $value) {
+                $query->whereRaw(
+                    '('.implode(' or ', array_map(fn ($column) => "{$column} {$operator} ? + 0", $columns)).')',
+                    array_fill(0, count($columns), (float) $value)
+                );
+            }
         }
 
         return $this->visibleTo($query, $user)
@@ -82,7 +86,9 @@ class FleetManager
             ->orderByRaw('case when movements.user_id = ? then 0 else 1 end', [$user->id])
             ->orderBy('movements.ended_at')
             ->limit(static::MAP_LIMIT)
-            ->get();
+            ->get()
+            ->reject(fn (Movement $movement) => $this->isHidden($user, $movement))
+            ->values();
     }
 
     /**
@@ -90,10 +96,24 @@ class FleetManager
      */
     public function find(User $user, $id)
     {
-        return $this->visibleTo(Movement::query(), $user)
+        $movement = $this->visibleTo(Movement::query(), $user)
             ->with('start.user', 'end.user', 'user.alliance', 'units', 'resources')
             ->whereKey($id)
             ->first();
+
+        return $movement && $this->isHidden($user, $movement) ? null : $movement;
+    }
+
+    /**
+     * A nebula hides the fleets of strangers, but nobody attacks out of the dark.
+     *
+     * @return bool
+     */
+    protected function isHidden(User $user, Movement $movement)
+    {
+        return ! $this->isFriend($user, $movement->user)
+            && ! $this->isThreat($user, $movement)
+            && app(DiscoveryManager::class)->isHidden($movement);
     }
 
     /**
@@ -220,39 +240,59 @@ class FleetManager
             return null;
         }
 
-        [$startX, $startY] = $movement->position();
-        [$endX, $endY] = $movement->destination();
+        // Behind a wormhole the fleet flies on from another place.
+        foreach ($movement->segments() as [$start, $end, $from, $to]) {
+            if ($to <= 0) {
+                continue;
+            }
 
-        $deltaX = $startX - $x;
-        $deltaY = $startY - $y;
-        $velocityX = ($endX - $startX) / $remaining;
-        $velocityY = ($endY - $startY) / $remaining;
-        $pixelsPerSecond = $speed / $this->secondsPerPixel();
+            $seconds = $this->secondsToSegment($start, $end, $from, $to, $x, $y, $speed / $this->secondsPerPixel());
+
+            if ($seconds !== null) {
+                return $seconds < $remaining ? $seconds : null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the seconds until ships can meet the fleet on a straight part of its way.
+     *
+     * @return int|null
+     */
+    protected function secondsToSegment(array $start, array $end, $from, $to, $x, $y, $pixelsPerSecond)
+    {
+        $duration = max(0.001, $to - $from);
+        $velocityX = ($end[0] - $start[0]) / $duration;
+        $velocityY = ($end[1] - $start[1]) / $duration;
+
+        // Where the fleet would be now if it had always been on this part.
+        $deltaX = $start[0] - $velocityX * $from - $x;
+        $deltaY = $start[1] - $velocityY * $from - $y;
 
         // Solve |delta + velocity * t| = pixelsPerSecond * t
         $a = $velocityX ** 2 + $velocityY ** 2 - $pixelsPerSecond ** 2;
         $b = 2 * ($deltaX * $velocityX + $deltaY * $velocityY);
         $c = $deltaX ** 2 + $deltaY ** 2;
 
-        if ($c < 1) {
-            $seconds = 1;
+        // The first moment on this part at which the ships could already be there.
+        $first = max(1, $from);
+        $isThere = fn ($time) => $a * $time ** 2 + $b * $time + $c <= 0;
+
+        if ($isThere($first)) {
+            $seconds = $first;
         } elseif (abs($a) < 1e-9) {
             $seconds = $b < 0 ? -$c / $b : null;
         } else {
             $root = $b ** 2 - 4 * $a * $c;
 
             $seconds = $root < 0 ? null : collect([(-$b - sqrt($root)) / (2 * $a), (-$b + sqrt($root)) / (2 * $a)])
-                ->filter(fn ($value) => $value > 0)
+                ->filter(fn ($value) => $value >= $first)
                 ->min();
         }
 
-        if ($seconds === null) {
-            return null;
-        }
-
-        $seconds = max(1, (int) ceil($seconds));
-
-        return $seconds < $remaining ? $seconds : null;
+        return $seconds === null || $seconds > $to ? null : max(1, (int) ceil($seconds));
     }
 
     protected function secondsPerPixel()
@@ -268,16 +308,7 @@ class FleetManager
         $user->loadMissing('units');
 
         return $user->planets()->with('populations.unit')->get()->map(function (Planet $planet) use ($user, $movement) {
-            $quantities = $planet->populations->pluck('quantity', 'unit_id');
-
-            if ($planet->id == $user->capital_id) {
-                foreach ($user->units as $unit) {
-                    $quantities[$unit->id] = $quantities->get($unit->id, 0) + $unit->pivot->quantity;
-                }
-            }
-
-            $units = Unit::whereIn('type', static::COMBAT_TYPES)->whereKey($quantities->filter()->keys())->orderBy('sort_order')->get();
-            $this->technologyManager->tune($user, $units);
+            $units = $this->storageManager->hangar($planet, $user, static::COMBAT_TYPES);
 
             return [
                 'id' => $planet->id,
@@ -287,7 +318,7 @@ class FleetManager
                 'units' => $units->map(fn (Unit $unit) => [
                     'id' => $unit->id,
                     'name' => $unit->translation('name'),
-                    'quantity' => (int) $quantities->get($unit->id),
+                    'quantity' => (int) $unit->available,
                     'attack' => (int) $unit->attack,
                     'defense' => (int) $unit->defense,
                     'capacity' => (int) $unit->capacity,
@@ -495,6 +526,12 @@ class FleetManager
 
         $this->report($attackers, $attackerLosses, $defenders, $defenderLosses, $target, $loot, $isWon);
 
+        app(DiscoveryManager::class)->debris(
+            $attackers->sum(fn (Movement $fleet) => $this->lostValue($fleet, $attackerLosses))
+                + $defenders->sum(fn (Movement $fleet) => $this->lostValue($fleet, $defenderLosses)),
+            ...$movement->destination()
+        );
+
         foreach ($attackers as $fleet) {
             $this->applyLosses($fleet, $attackerLosses[$fleet->id]);
             $this->sendHome($fleet, $loot['fleets'][$fleet->id] ?? []);
@@ -537,6 +574,16 @@ class FleetManager
         if (! $target->exists && $target->end->user_id) {
             event(new UserUpdated($target->end->user_id));
         }
+    }
+
+    /**
+     * Get the energy value of the lost units.
+     *
+     * @return int
+     */
+    protected function lostValue(Movement $fleet, Collection $losses)
+    {
+        return $fleet->units->sum(fn (Unit $unit) => $losses[$fleet->id][$unit->id] * $unit->getRawOriginal('train_cost'));
     }
 
     protected function strength(Movement $fleet, $attribute)
@@ -696,7 +743,7 @@ class FleetManager
     /**
      * Fly back from the current position to the planet.
      */
-    protected function sendHome(Movement $fleet, array $resources = [])
+    public function sendHome(Movement $fleet, array $resources = [])
     {
         if ($fleet->units->isEmpty()) {
             return;

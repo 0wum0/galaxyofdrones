@@ -8,6 +8,11 @@ import image from './Image';
 const FLEET_INTERVAL = 20000;
 const FLEET_SIZE = 64;
 const MIN_FLEET_SIZE = 28;
+const DISCOVERY_SIZES = { wormhole: 150, wreck: 72 };
+const MIN_DISCOVERY_SIZE = 32;
+const SECTOR_ICON_SIZE = 32;
+const SECTOR_OPACITY = 0.45;
+const SECTOR_ICONS = { nebula: 'cloud', asteroids: 'gem', pulsar: 'sun' };
 
 export default {
     props: {
@@ -57,6 +62,11 @@ export default {
         },
 
         bookmarkTitle: {
+            type: String,
+            required: true
+        },
+
+        discoveryTitle: {
             type: String,
             required: true
         }
@@ -164,12 +174,11 @@ export default {
 
                 pointToLayer: (geoJsonPoint, latLng) => {
                     if (geoJsonPoint.properties.type === 'fleet') {
-                        return this.fleetMarker(
-                            latLng,
-                            coordsToLatLng(geoJsonPoint.properties.start),
-                            coordsToLatLng(geoJsonPoint.properties.end),
-                            geoJsonPoint
-                        );
+                        return this.fleetMarker(latLng, coordsToLatLng, geoJsonPoint);
+                    }
+
+                    if (geoJsonPoint.properties.type === 'discovery') {
+                        return this.discoveryMarker(latLng, coordsToLatLng, geoJsonPoint);
                     }
 
                     return this.objectMarker(latLng, geoJsonPoint);
@@ -193,7 +202,8 @@ export default {
             this.map.on('moveend', () => this.geoJsonLayer.refresh(this.geoJson()));
 
             this.zoomControl().addTo(this.map);
-            this.bookmarkControl().addTo(this.map);
+            this.buttonControl(this.bookmarkTitle, 'fas fa-star', 'bookmark-click').addTo(this.map);
+            this.buttonControl(this.discoveryTitle, 'fas fa-compass', 'discovery-click').addTo(this.map);
         },
 
         destoryLeaflet() {
@@ -254,12 +264,10 @@ export default {
             });
         },
 
-        bookmarkControl() {
-            const BookmarkControl = L.Control.extend({
+        buttonControl(title, iconClass, event) {
+            const ButtonControl = L.Control.extend({
                 options: {
-                    position: 'topleft',
-                    bookmarkTitle: this.bookmarkTitle,
-                    bookmarkIconClass: 'fas fa-star'
+                    position: 'topleft'
                 },
 
                 onAdd() {
@@ -267,19 +275,19 @@ export default {
                     const link = L.DomUtil.create('a', 'leaflet-control-bookmark', container);
 
                     link.href = '#';
-                    link.title = this.options.bookmarkTitle;
+                    link.title = title;
                     link.onclick = e => {
                         e.preventDefault();
-                        EventBus.$emit('bookmark-click');
+                        EventBus.$emit(event);
                     };
 
-                    L.DomUtil.create('i', this.options.bookmarkIconClass, link);
+                    L.DomUtil.create('i', iconClass, link);
 
                     return container;
                 }
             });
 
-            return new BookmarkControl();
+            return new ButtonControl();
         },
 
         objectMarker(latLng, geoJsonPoint) {
@@ -314,7 +322,7 @@ export default {
             return marker;
         },
 
-        fleetMarker(latLng, startLatLng, endLatLng, geoJsonPoint) {
+        fleetMarker(latLng, coordsToLatLng, geoJsonPoint) {
             const { properties } = geoJsonPoint;
             const size = Math.max(MIN_FLEET_SIZE, FLEET_SIZE / this.multiplier());
 
@@ -338,7 +346,7 @@ export default {
             const marker = new L.FleetMarker(latLng, {
                 title: properties.username,
                 interval: Math.max(1, properties.interval),
-                end: endLatLng,
+                end: coordsToLatLng(properties.end),
                 zIndexOffset: 1000,
                 icon: L.divIcon({
                     className: `leaflet-icon-fleet ${properties.status}`,
@@ -349,12 +357,57 @@ export default {
 
             marker.on('click', () => EventBus.$emit('fleet-click', properties.id));
 
-            const line = L.polyline([startLatLng, endLatLng], {
+            // The way through a wormhole has two parts.
+            const lines = properties.path.map(part => L.polyline(part.map(coordsToLatLng), {
                 className: `leaflet-movement ${properties.status}`,
+                interactive: false
+            }));
+
+            return L.featureGroup([...lines, marker]);
+        },
+
+        discoveryMarker(latLng, coordsToLatLng, geoJsonPoint) {
+            const { properties, geometry } = geoJsonPoint;
+            const url = `${this.imagePath}/discovery-${properties.image}.webp`;
+            const name = this.map.getZoom() >= 8 ? `<span>${_.escape(properties.name)}</span>` : '';
+            const isSector = properties.kind === 'sector';
+            const multiplier = this.multiplier();
+            const secret = properties.is_secret ? 'secret' : '';
+
+            const size = isSector
+                ? SECTOR_ICON_SIZE
+                : Math.max(MIN_DISCOVERY_SIZE, DISCOVERY_SIZES[properties.kind] / multiplier);
+
+            const marker = L.marker(latLng, {
+                title: properties.name,
+                icon: L.divIcon({
+                    className: `leaflet-icon-discovery ${properties.image} ${secret}`,
+                    iconSize: [size, size],
+                    html: isSector
+                        ? `<i class="fas fa-${SECTOR_ICONS[properties.image]}"></i>${name}`
+                        : `<img src="${url}" alt="">${name}`
+                })
+            });
+
+            marker.on('click', () => EventBus.$emit('discovery-click', properties));
+
+            if (!isSector) {
+                return marker;
+            }
+
+            const [x, y] = geometry.coordinates;
+            const { radius } = properties;
+
+            const area = L.imageOverlay(url, L.latLngBounds(
+                coordsToLatLng([x - radius, y - radius]),
+                coordsToLatLng([x + radius, y + radius])
+            ), {
+                className: 'leaflet-sector',
+                opacity: SECTOR_OPACITY,
                 interactive: false
             });
 
-            return L.featureGroup([line, marker]);
+            return L.featureGroup([area, marker]);
         },
 
         // The ships of the images fly to the bottom left.

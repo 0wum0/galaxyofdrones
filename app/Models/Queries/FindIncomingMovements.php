@@ -18,7 +18,7 @@ trait FindIncomingMovements
         return $this->incomingMovements()
             ->with('start', 'end')
             ->whereNotIn('type', [
-                Movement::TYPE_SCOUT, Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT,
+                Movement::TYPE_SCOUT, Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT, Movement::TYPE_SALVAGE,
             ])->get($columns);
     }
 }

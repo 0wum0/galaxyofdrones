@@ -6,6 +6,7 @@ use App\Admin\Field;
 use App\Admin\Section;
 use App\Contracts\Starmap\NameGenerator;
 use App\Contracts\Starmap\Renderer;
+use App\Game\DiscoveryManager;
 use App\Game\EventManager;
 use App\Game\StateManager;
 use App\Models\Building;
@@ -14,10 +15,13 @@ use App\Models\Grid;
 use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
+use App\Models\Sector;
 use App\Models\Shield;
 use App\Models\Star;
 use App\Models\Stock;
 use App\Models\User;
+use App\Models\Wormhole;
+use App\Models\Wreck;
 use App\Starmap\Generator;
 use Carbon\Carbon;
 
@@ -47,6 +51,9 @@ class Galaxy
         return [
             static::events(),
             static::news(),
+            static::sectors(),
+            static::wormholes(),
+            static::wrecks(),
             static::planets(),
             static::grids(),
             static::stocks(),
@@ -135,6 +142,110 @@ class Galaxy
             blocker: fn (GalaxyEvent $event) => $event->starts_at <= Carbon::now()
                 ? 'Dieses Ereignis hat schon begonnen, der Bonus steckt in den Lagern der Spieler. Du kannst es beenden: Stelle „Ende“ auf jetzt.'
                 : null,
+        );
+    }
+
+    protected static function sectors()
+    {
+        $names = fn () => array_map(
+            fn ($type) => trans("messages.discovery.sectors.{$type}.name"),
+            array_combine(Sector::TYPES, Sector::TYPES)
+        );
+
+        return new Section(
+            key: 'sektoren',
+            group: static::GROUP,
+            title: 'Besondere Sektoren',
+            singular: 'Sektor',
+            icon: 'fa-cloud',
+            model: Sector::class,
+            label: fn ($sector) => $sector->name,
+            filters: ['type'],
+            help: 'Nebel, Asteroidenfelder und Pulsare verändern alle Planeten in ihrem Umkreis. In der Nähe aktiver Spieler legt das Spiel fehlende Sektoren selbst an. Änderungen gelten nach spätestens einer Minute.',
+            columns: [
+                'Art' => fn ($sector) => $sector->name,
+                'Position' => fn ($sector) => "{$sector->x} / {$sector->y}",
+                'Radius' => 'radius',
+            ],
+            fields: [
+                Field::select('type', 'Art', $names),
+                ...static::position(),
+                Field::int('radius', 'Radius', 100, 5000)->default('700')
+                    ->help('Zwischen zwei Planeten liegen im Schnitt etwa 900.'),
+            ],
+            saved: fn () => app(DiscoveryManager::class)->forget(),
+            deleted: fn () => app(DiscoveryManager::class)->forget(),
+        );
+    }
+
+    protected static function wormholes()
+    {
+        return new Section(
+            key: 'wurmloecher',
+            group: static::GROUP,
+            title: 'Wurmlöcher',
+            singular: 'Wurmloch',
+            icon: 'fa-bullseye',
+            model: Wormhole::class,
+            help: 'Flotten nehmen die Abkürzung von selbst. Wer schon unterwegs ist, kommt auch an, wenn du das Wurmloch löschst.',
+            columns: [
+                'Eingang' => fn ($wormhole) => "{$wormhole->x} / {$wormhole->y}",
+                'Ausgang' => fn ($wormhole) => "{$wormhole->end_x} / {$wormhole->end_y}",
+                'Bis' => 'ended_at',
+            ],
+            fields: [
+                ...static::position(),
+                ...static::position('end_', 'Ausgang '),
+                Field::datetime('ended_at', 'Offen bis')->default(fn () => Activity::in(86400)),
+            ],
+        );
+    }
+
+    protected static function wrecks()
+    {
+        return new Section(
+            key: 'truemmerfelder',
+            group: static::GROUP,
+            title: 'Trümmerfelder',
+            singular: 'Trümmerfeld',
+            icon: 'fa-meteor',
+            model: Wreck::class,
+            filters: ['user_id'],
+            with: ['user'],
+            help: 'Trümmerfelder entstehen nach Schlachten und treiben ab und zu in der Nähe aktiver Spieler vorbei. Die erste Flotte bekommt die Blackbox.',
+            columns: [
+                'Position' => fn ($wreck) => "{$wreck->x} / {$wreck->y}",
+                'Rohstoffe' => fn ($wreck) => number_format(array_sum($wreck->resources), 0, ',', '.'),
+                'Blackbox' => fn ($wreck) => $wreck->has_blackbox ? 'ja' : 'nein',
+                'Nur sichtbar für' => fn ($wreck) => $wreck->user?->username,
+                'Bis' => 'ended_at',
+            ],
+            fields: [
+                ...static::position(),
+                Field::relation('resource_id', 'Rohstoff', 'rohstoffe')->readonlyOnEdit()
+                    ->read(fn ($wreck) => array_key_first($wreck->resources ?? []))
+                    ->write(fn () => null),
+                Field::int('quantity', 'Menge', 1)->default('1000')->readonlyOnEdit()
+                    ->read(fn ($wreck) => array_sum($wreck->resources ?? []))
+                    ->write(fn ($wreck, $value) => $wreck->resources = [(int) request('resource_id') => (int) $value]),
+                Field::bool('has_blackbox', 'Mit Blackbox'),
+                Field::relation('user_id', 'Nur sichtbar für', 'spieler')->optional()->help('Leer = für alle'),
+                Field::datetime('ended_at', 'Sichtbar bis')->default(fn () => Activity::in(172800)),
+            ],
+        );
+    }
+
+    /**
+     * Get the fields of a position.
+     *
+     * @return Field[]
+     */
+    protected static function position($prefix = '', $label = '')
+    {
+        return array_map(
+            fn ($axis) => Field::int($prefix.$axis, $label.strtoupper($axis), 0, Generator::SIZE - 1)
+                ->default(fn () => mt_rand(0, Generator::SIZE - 1)),
+            ['x', 'y']
         );
     }
 

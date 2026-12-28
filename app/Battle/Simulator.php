@@ -4,6 +4,7 @@ namespace App\Battle;
 
 use App\Contracts\Battle\Simulator as SimulatorContract;
 use App\Game\BattleManager;
+use App\Game\DiscoveryManager;
 use App\Game\StorageManager;
 use App\Game\TechnologyManager;
 use App\Models\BattleLog;
@@ -130,7 +131,7 @@ class Simulator implements SimulatorContract
             ->map(function (Population $population) {
                 $population->setRelation('planet', $this->movement->end);
                 $population->unit->applyModifiers([
-                    'defense_bonus' => $this->movement->end->defense_bonus,
+                    'defense_bonus' => app(DiscoveryManager::class)->defenseBonus($this->movement->end),
                 ]);
 
                 return $population;
@@ -145,7 +146,7 @@ class Simulator implements SimulatorContract
                 $grid->setRelation('planet', $this->movement->end);
                 $grid->building->applyModifiers([
                     'level' => $grid->level,
-                    'defense_bonus' => $this->movement->end->defense_bonus,
+                    'defense_bonus' => app(DiscoveryManager::class)->defenseBonus($this->movement->end),
                 ]);
 
                 return $grid;

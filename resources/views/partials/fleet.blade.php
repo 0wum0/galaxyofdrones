@@ -63,6 +63,14 @@
                                         <dt>{{ __('messages.fleet.target') }}</dt>
                                         <dd><a href="#" @click.prevent="openFleet(data.target.id)">{{ __('messages.fleet.title') }} @{{ data.target.username }}</a></dd>
                                     </template>
+                                    <template v-else-if="data.is_salvage">
+                                        <dt>{{ __('messages.fleet.route') }}</dt>
+                                        <dd>
+                                            @{{ data.start.name }}
+                                            <i class="fas fa-arrow-right"></i>
+                                            {{ __('messages.discovery.wreck') }}
+                                        </dd>
+                                    </template>
                                     <template v-else>
                                         <dt>{{ __('messages.fleet.route') }}</dt>
                                         <dd>
@@ -70,6 +78,7 @@
                                             <i class="fas fa-arrow-right"></i>
                                             @{{ data.end.name }}
                                             <small v-if="data.end.username">(@{{ data.end.username }})</small>
+                                            <small v-if="data.has_passage" class="highlight-success">{{ __('messages.discovery.through') }}</small>
                                         </dd>
                                     </template>
                                     <dt>{{ __('messages.fleet.ships') }}</dt>

@@ -1,0 +1,109 @@
+.starmap {
+    .leaflet-sector {
+        pointer-events: none;
+    }
+    .leaflet-icon-discovery {
+        background: none;
+        border: none;
+
+        img {
+            display: block;
+            height: 100%;
+            transition: $base-transition;
+            width: 100%;
+        }
+        &:hover img {
+            filter: brightness(1.4);
+        }
+        i {
+            background: rgba(#000, .55);
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            display: block;
+            height: 32px;
+            line-height: 30px;
+            text-align: center;
+            width: 32px;
+        }
+        span {
+            bottom: 0;
+            color: $white;
+            left: 50%;
+            position: absolute;
+            text-shadow: 0 0 4px #000, 0 0 4px #000;
+            transform: translateX(-50%) translateY(100%);
+            white-space: nowrap;
+        }
+        &.nebula {
+            color: #d08cff;
+        }
+        &.asteroids {
+            color: #e0b080;
+        }
+        &.pulsar {
+            color: #ffe08a;
+        }
+        &.secret img {
+            filter: drop-shadow(0 0 8px $warning);
+        }
+        &.wormhole img {
+            animation: wormhole 24s linear infinite;
+        }
+    }
+    @keyframes wormhole {
+        to {
+            transform: rotate(-360deg);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .leaflet-icon-discovery.wormhole img {
+            animation: none;
+        }
+    }
+}
+
+.planet-traits {
+    margin-bottom: 1rem;
+
+    > p {
+        margin-bottom: 10px;
+    }
+}
+
+.discovery {
+    &-list {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+    &-item {
+        align-items: center;
+        background: none;
+        border: 1px solid $blue-dark;
+        color: inherit;
+        display: flex;
+        gap: 10px;
+        min-width: 0;
+        padding: 6px;
+        text-align: left;
+
+        .art {
+            flex-shrink: 0;
+            height: 64px;
+            width: 64px;
+        }
+        strong,
+        small {
+            display: block;
+        }
+        &:hover,
+        &:focus {
+            border-color: $primary;
+        }
+    }
+    &-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}

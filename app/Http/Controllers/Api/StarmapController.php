@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\DiscoveryManager;
 use App\Game\FleetManager;
 use App\Http\Controllers\Controller;
 use App\Models\Planet;
@@ -69,6 +70,10 @@ class StarmapController extends Controller
 
             /** @var \App\Models\User $user */
             $user = auth()->user();
+
+            $features = $features->merge(
+                app(DiscoveryManager::class)->features($user, $bounds)
+            );
 
             $features = $features->merge(
                 app(FleetFeatureTransformer::class)->transformCollection(

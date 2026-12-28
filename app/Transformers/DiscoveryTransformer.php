@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Transformers;
+
+use App\Game\DiscoveryManager;
+use App\Models\Movement;
+use App\Models\Planet;
+use App\Models\Resource;
+use App\Models\Sector;
+use App\Models\Wormhole;
+use App\Models\Wreck;
+use App\Support\Bounds;
+use Carbon\Carbon;
+use Illuminate\Contracts\Auth\Factory as Auth;
+
+class DiscoveryTransformer extends Transformer
+{
+    /**
+     * The list shows the discoveries in this distance.
+     */
+    const RANGE = 8000;
+
+    public function __construct(protected Auth $auth, protected DiscoveryManager $manager)
+    {
+    }
+
+    /**
+     * Get the list of the discoveries.
+     *
+     * @return array
+     */
+    public function index()
+    {
+        $user = $this->auth->guard()->user();
+        $near = fn ($items, $count) => collect($items)
+            ->filter(fn ($item) => $item['distance'] <= static::RANGE)
+            ->sortBy('distance')
+            ->take($count)
+            ->values();
+
+        return [
+            'is_enabled' => $this->manager->isEnabled(),
+            'wrecks' => $near($this->manager->wrecks($user)
+                ->whereBetween('x', [$user->current->x - static::RANGE, $user->current->x + static::RANGE])
+                ->whereBetween('y', [$user->current->y - static::RANGE, $user->current->y + static::RANGE])
+                ->get()
+                ->map(fn (Wreck $wreck) => $this->base($wreck)), 20),
+            'wormholes' => $this->manager->wormholes()->map(fn (Wormhole $wormhole) => $this->base($wormhole))->values(),
+            'sectors' => $near($this->manager->sectors()->map(fn (Sector $sector) => $this->base($sector)), 12),
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @param Sector|Wormhole|Wreck $item
+     */
+    public function transform($item)
+    {
+        $base = $this->base($item);
+
+        if ($item instanceof Sector) {
+            return $base + ['planets' => $this->planets($item)];
+        }
+
+        if ($item instanceof Wormhole) {
+            return $base;
+        }
+
+        $user = $this->auth->guard()->user();
+        $resources = $item->resources;
+
+        return $base + [
+            'resources' => Resource::whereKey(array_keys($resources))->orderBy('sort_order')->get()
+                ->map(fn (Resource $resource) => [
+                    'id' => $resource->id,
+                    'name' => $resource->translation('name'),
+                    'quantity' => (int) $resources[$resource->id],
+                ]),
+            'total' => array_sum($resources),
+            'hangars' => $this->manager->hangars($user, $item),
+            'fleets' => Movement::with('user')->where('wreck_id', $item->id)->orderBy('ended_at')->get()
+                ->map(fn (Movement $movement) => [
+                    'id' => $movement->id,
+                    'username' => $movement->user->username,
+                    'is_own' => $movement->user_id == $user->id,
+                    'remaining' => $movement->remaining,
+                ]),
+        ];
+    }
+
+    /**
+     * Get the values which are needed everywhere.
+     *
+     * @return array
+     */
+    protected function base($item)
+    {
+        $current = $this->auth->guard()->user()->current;
+        $distance = fn ($x, $y) => (int) round(hypot($x - $current->x, $y - $current->y));
+
+        $values = [
+            'id' => $item->id,
+            'x' => (int) $item->x,
+            'y' => (int) $item->y,
+            'distance' => $distance($item->x, $item->y),
+        ];
+
+        if ($item instanceof Sector) {
+            return $values + ['kind' => 'sector', 'type' => $item->type, 'radius' => (int) $item->radius];
+        }
+
+        $values['remaining'] = max(0, (int) Carbon::now()->diffInSeconds($item->ended_at, false));
+
+        if ($item instanceof Wreck) {
+            return $values + ['kind' => 'wreck', 'has_blackbox' => $item->has_blackbox, 'is_secret' => (bool) $item->user_id];
+        }
+
+        // The nearer end is the entry for the player.
+        $end = ['x' => (int) $item->end_x, 'y' => (int) $item->end_y, 'distance' => $distance($item->end_x, $item->end_y)];
+
+        if ($end['distance'] < $values['distance']) {
+            [$values, $end] = [$end + $values, ['x' => $values['x'], 'y' => $values['y'], 'distance' => $values['distance']]];
+        }
+
+        return $values + [
+            'kind' => 'wormhole',
+            'end' => $end,
+            'length' => (int) round(hypot($item->end_x - $item->x, $item->end_y - $item->y)),
+        ];
+    }
+
+    /**
+     * Get the free planets of the sector.
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    protected function planets(Sector $sector)
+    {
+        return Planet::inBounds(new Bounds(
+            $sector->x - $sector->radius, $sector->y - $sector->radius, $sector->x + $sector->radius, $sector->y + $sector->radius
+        ))
+            ->with('user')
+            ->get()
+            ->filter(fn (Planet $planet) => $sector->contains($planet->x, $planet->y))
+            ->map(fn (Planet $planet) => [
+                'id' => $planet->id,
+                'name' => $planet->display_name,
+                'resource_id' => $planet->resource_id,
+                'username' => $planet->user?->username,
+                'x' => $planet->x,
+                'y' => $planet->y,
+            ])
+            ->values();
+    }
+}

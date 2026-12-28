@@ -38,7 +38,7 @@ class StateManager
         });
 
         $planet->update(
-            $this->applyTechnologies($planet, $attributes->toArray())
+            app(DiscoveryManager::class)->apply($planet, $this->applyTechnologies($planet, $attributes->toArray()))
         );
     }
 

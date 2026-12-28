@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\DiscoveryManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -110,6 +111,22 @@ class Movement extends Model
     const TYPE_ESCORT = 8;
 
     /**
+     * The salvage type.
+     *
+     * @var int
+     */
+    const TYPE_SALVAGE = 9;
+
+    /**
+     * These fleets fly between two planets and can use a wormhole.
+     *
+     * @var int[]
+     */
+    const ROUTE_TYPES = [
+        self::TYPE_SCOUT, self::TYPE_ATTACK, self::TYPE_OCCUPY, self::TYPE_SUPPORT, self::TYPE_TRANSPORT, self::TYPE_TRADE, self::TYPE_PATROL,
+    ];
+
+    /**
      * {@inheritdoc}
      */
     protected $guarded = [
@@ -183,18 +200,94 @@ class Movement extends Model
     }
 
     /**
+     * Get the passage through a wormhole.
+     *
+     * @return int[]|null the entry x and y and the exit x and y
+     */
+    public function passage()
+    {
+        return $this->via_x === null
+            ? null
+            : [(int) $this->via_x, (int) $this->via_y, (int) $this->out_x, (int) $this->out_y];
+    }
+
+    /**
+     * Get the straight parts of the way.
+     *
+     * @return array[] the start, the end and the seconds from now when the part begins and ends
+     */
+    public function segments($time = null)
+    {
+        $total = max(1, $this->created_at->diffInSeconds($this->ended_at, false));
+        $elapsed = $this->created_at->diffInSeconds($time ?: now(), false);
+        $start = $this->origin();
+        $end = $this->destination();
+        $passage = $this->passage();
+
+        if (! $passage) {
+            return [[$start, $end, -$elapsed, $total - $elapsed]];
+        }
+
+        $entry = array_slice($passage, 0, 2);
+        $exit = array_slice($passage, 2);
+        $before = hypot($entry[0] - $start[0], $entry[1] - $start[1]);
+        $after = hypot($end[0] - $exit[0], $end[1] - $exit[1]);
+        $middle = $total * $before / max(1, $before + $after);
+
+        return [
+            [$start, $entry, -$elapsed, $middle - $elapsed],
+            [$exit, $end, $middle - $elapsed, $total - $elapsed],
+        ];
+    }
+
+    /**
+     * Get the part of the way where the fleet is now.
+     *
+     * @return array
+     */
+    public function segment($time = null)
+    {
+        $segments = $this->segments($time);
+
+        return $segments[0][3] > 0 ? $segments[0] : end($segments);
+    }
+
+    /**
      * Get the point where the fleet is at the time.
      */
     public function position($time = null)
     {
-        $total = max(1, $this->created_at->diffInSeconds($this->ended_at, false));
-        $progress = min(1, max(0, $this->created_at->diffInSeconds($time ?: now(), false) / $total));
-        [$startX, $startY] = $this->origin();
-        [$endX, $endY] = $this->destination();
+        [$start, $end, $from, $to] = $this->segment($time);
+        $progress = min(1, max(0, -$from / max(0.001, $to - $from)));
 
         return [
-            (int) round($startX + ($endX - $startX) * $progress),
-            (int) round($startY + ($endY - $startY) * $progress),
+            (int) round($start[0] + ($end[0] - $start[0]) * $progress),
+            (int) round($start[1] + ($end[1] - $start[1]) * $progress),
         ];
+    }
+
+    /**
+     * Take the shortest way.
+     */
+    protected static function booted()
+    {
+        static::creating(function (self $movement) {
+            if (! in_array($movement->type, static::ROUTE_TYPES)
+                || $movement->start_id == $movement->end_id
+                || $movement->start_x !== null
+                || array_key_exists('via_x', $movement->attributes)
+                || ! $movement->start
+                || ! $movement->end) {
+                return;
+            }
+
+            $passage = app(DiscoveryManager::class)->route(
+                $movement->start->x, $movement->start->y, $movement->end->x, $movement->end->y
+            )[1];
+
+            if ($passage) {
+                [$movement->via_x, $movement->via_y, $movement->out_x, $movement->out_y] = $passage;
+            }
+        });
     }
 }

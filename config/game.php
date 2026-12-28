@@ -161,6 +161,19 @@ return [
         'loot_share' => 50,
     ],
 
+    'discovery' => [
+        'is_enabled' => true,
+        'world_bonus' => 10,
+        'sector_bonus' => 25,
+        'nebula_penalty' => 25,
+        'wormhole_count' => 2,
+        'wormhole_interval' => 21600,
+        'wreck_interval' => 43200,
+        'wreck_lifetime' => 172800,
+        'wreck_min_value' => 5000,
+        'wreck_share' => 10,
+    ],
+
     'fairness' => [
         'protection_days' => 14,
         'protection_level' => 10,

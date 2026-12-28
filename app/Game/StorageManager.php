@@ -308,4 +308,25 @@ class StorageManager
             ? $user->units()->where('unit_id', $item->id)->first()
             : $user->resources()->where('resource_id', $item->id)->first();
     }
+
+    /**
+     * Get the units of the types on the planet. The hangar of the mothership counts for the capital.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection the units with their "available" quantity
+     */
+    public function hangar(Planet $planet, User $user, array $types)
+    {
+        $quantities = $planet->populations->pluck('quantity', 'unit_id');
+
+        if ($planet->id == $user->capital_id) {
+            foreach ($user->units as $unit) {
+                $quantities[$unit->id] = $quantities->get($unit->id, 0) + $unit->pivot->quantity;
+            }
+        }
+
+        $units = Unit::whereIn('type', $types)->whereKey($quantities->filter()->keys())->orderBy('sort_order')->get();
+        app(TechnologyManager::class)->tune($user, $units);
+
+        return $units->each(fn (Unit $unit) => $unit->available = $quantities->get($unit->id));
+    }
 }

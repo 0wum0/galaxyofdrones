@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Game\BotManager;
 use App\Models\Building;
 use App\Models\Construction;
+use App\Models\Contract;
 use App\Models\Grid;
 use App\Models\Message;
 use App\Models\Mission;
@@ -84,7 +85,8 @@ class BotTest extends AdminTestCase
 
         $bot->refresh();
         $spent = Construction::with('building')->get()->sum(fn ($item) => $item->building->applyModifiers(['level' => 1])->construction_cost)
-            + Upgrade::with('grid.building')->get()->sum(fn ($item) => $item->grid->upgradeBuilding()->construction_cost);
+            + Upgrade::with('grid.building')->get()->sum(fn ($item) => $item->grid->upgradeBuilding()->construction_cost)
+            + Contract::where('user_id', $bot->id)->sum('reward');
 
         $this->assertGreaterThan(0, Construction::count());
         $this->assertGreaterThan(0, $spent);

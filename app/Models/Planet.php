@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\DiscoveryManager;
 use App\Contracts\Models\Behaviors\Positionable as PositionableContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -237,5 +238,19 @@ class Planet extends Model implements PositionableContract
             ->whereDoesntHave('enemy')
             ->where('resource_id', $resourceId)
             ->where('size', static::SIZE_SMALL);
+    }
+
+    /**
+     * Get the travel time to the other planet. A wormhole can shorten the way.
+     *
+     * @return int
+     */
+    public function travelTimeTo(Model $other)
+    {
+        [$distance] = app(DiscoveryManager::class)->route($this->x, $this->y, $other->x, $other->y);
+
+        return round(
+            $distance / static::AU_PER_PIXEL * config('game.movement.time_offset')
+        );
     }
 }

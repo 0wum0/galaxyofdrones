@@ -11,6 +11,7 @@ use App\Models\News;
 use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Wormhole;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -137,6 +138,20 @@ class NewsManager
         $this->write('event', "event-{$event->type}", [
             'event' => ["messages.event.types.{$event->type}.name"],
             'bonus' => (int) $event->bonus,
+        ]);
+    }
+
+    /**
+     * A wormhole has been opened.
+     */
+    public function wormhole(Wormhole $wormhole)
+    {
+        $this->write('wormhole', 'discovery-wormhole', [
+            'x' => (string) $wormhole->x,
+            'y' => (string) $wormhole->y,
+            'end_x' => (string) $wormhole->end_x,
+            'end_y' => (string) $wormhole->end_y,
+            'hours' => (int) round($wormhole->created_at->diffInHours($wormhole->ended_at, true)),
         ]);
     }
 

@@ -377,6 +377,23 @@ class SettingController extends Controller
                         ->help('Der Rest entkommt mit den übrigen Transportern.'),
                 ],
             ],
+            'entdecken' => [
+                'title' => 'Entdecken',
+                'fields' => [
+                    Field::bool('game.discovery.is_enabled', 'Planetentypen, Sektoren, Wurmlöcher und Trümmerfelder sind aktiv')
+                        ->help('Änderungen an den Boni gelten nach etwa einer Minute.'),
+                    Field::int('game.discovery.world_bonus', 'Bonus der Planetentypen in Prozent', 0, 500),
+                    Field::int('game.discovery.sector_bonus', 'Bonus in Asteroidenfeldern und bei Pulsaren in Prozent', 0, 500),
+                    Field::int('game.discovery.nebula_penalty', 'Schwächere Verteidigung im Nebel in Prozent', 0, 90),
+                    Field::int('game.discovery.wormhole_count', 'Wurmlöcher gleichzeitig', 0, 20),
+                    Field::int('game.discovery.wormhole_interval', 'Abstand zwischen zwei neuen Wurmlöchern (Sekunden)', 60, 31536000)
+                        ->help('Jedes Wurmloch bleibt 24 bis 48 Stunden offen.'),
+                    Field::int('game.discovery.wreck_interval', 'Abstand treibender Wracks je Spieler (Sekunden)', 600, 31536000),
+                    Field::int('game.discovery.wreck_lifetime', 'Lebensdauer eines Trümmerfelds (Sekunden)', 600, 31536000),
+                    Field::int('game.discovery.wreck_min_value', 'Trümmerfeld ab diesem zerstörten Wert (Energie)', 1, 4000000000),
+                    Field::int('game.discovery.wreck_share', 'Rohstoffe im Trümmerfeld in Prozent des zerstörten Werts', 0, 100),
+                ],
+            ],
             'regeln' => [
                 'title' => 'Spielregeln',
                 'fields' => [

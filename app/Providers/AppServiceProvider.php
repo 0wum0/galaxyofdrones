@@ -11,6 +11,7 @@ use App\Database\MySqlConnector;
 use App\Game\BattleManager;
 use App\Game\CompletionManager;
 use App\Game\ConstructionManager;
+use App\Game\DiscoveryManager;
 use App\Game\EventManager;
 use App\Game\ExpeditionManager;
 use App\Game\MissionManager;
@@ -84,6 +85,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(BattleManager::class);
         $this->app->singleton(CompletionManager::class);
         $this->app->singleton(ConstructionManager::class);
+        $this->app->singleton(DiscoveryManager::class);
         $this->app->singleton(EventManager::class);
         $this->app->singleton(ExpeditionManager::class);
         $this->app->singleton(FlashManager::class);

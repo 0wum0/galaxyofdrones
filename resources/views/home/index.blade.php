@@ -14,12 +14,14 @@
                  image-path="{{ asset('images') }}"
                  zoom-in-title="{{ __('messages.zoom_in') }}"
                  zoom-out-title="{{ __('messages.zoom_out') }}"
+                 discovery-title="{{ __('messages.discovery.title') }}"
                  bookmark-title="{{ __('messages.bookmark.plural') }}"></router-view>
 
     @include('partials.construction')
     @include('partials.upgrade')
     @include('partials.upgrade-all')
     @include('partials.demolish')
+    @include('partials.discovery')
     @include('partials.bookmark')
     @include('partials.move')
     @include('partials.planet')

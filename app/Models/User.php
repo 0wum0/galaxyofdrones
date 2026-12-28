@@ -187,6 +187,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     protected $casts = [
         'last_login' => 'datetime',
         'pirate_spawned_at' => 'datetime',
+        'wreck_spawned_at' => 'datetime',
         'last_capital_changed' => 'datetime',
         'last_energy_changed' => 'datetime',
         'started_at' => 'datetime',

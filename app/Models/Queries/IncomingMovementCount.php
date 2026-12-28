@@ -15,7 +15,7 @@ trait IncomingMovementCount
     {
         return $this->incomingMovements()
             ->whereNotIn('type', [
-                Movement::TYPE_SCOUT, Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT,
+                Movement::TYPE_SCOUT, Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT, Movement::TYPE_SALVAGE,
             ])->count();
     }
 }

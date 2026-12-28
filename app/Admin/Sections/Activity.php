@@ -34,6 +34,7 @@ class Activity
         Movement::TYPE_PATROL => 'Patrouille (zum Mutterschiff)',
         Movement::TYPE_INTERCEPT => 'Abfangen im All',
         Movement::TYPE_ESCORT => 'Begleitschutz',
+        Movement::TYPE_SALVAGE => 'Bergung',
     ];
 
     /**
@@ -89,8 +90,8 @@ class Activity
                 $errors = [];
                 $user = User::find($values['user_id']);
 
-                if (in_array($values['type'], [Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT])) {
-                    return ['type' => 'Diese Flotten folgen einer anderen Flotte und starten nur im Spiel.'];
+                if (in_array($values['type'], [Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT, Movement::TYPE_SALVAGE])) {
+                    return ['type' => 'Diese Flotten haben ein besonderes Ziel im All und starten nur im Spiel.'];
                 }
 
                 $end = Planet::find($values['end_id']);

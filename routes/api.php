@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\FairnessController;
+use App\Http\Controllers\Api\DiscoveryController;
 use App\Http\Controllers\Api\FleetController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
@@ -531,4 +532,20 @@ Route::prefix('discord')->group(function () {
 
     Route::delete('/', [DiscordController::class, 'destroy'])
         ->name('discord_destroy');
+});
+
+Route::group([
+    'prefix' => 'discovery',
+], function () {
+    Route::get('/', [DiscoveryController::class, 'index'])
+        ->name('discovery');
+
+    Route::get('{kind}/{discovery}', [DiscoveryController::class, 'show'])
+        ->name('discovery_show')
+        ->where('kind', 'sector|wormhole|wreck')
+        ->where('discovery', '\d+');
+
+    Route::middleware('throttle:30,1,discovery')->post('wreck/{wreck}', [DiscoveryController::class, 'store'])
+        ->name('discovery_store')
+        ->where('wreck', '\d+');
 });

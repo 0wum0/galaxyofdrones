@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\DiscoveryManager;
 use App\Game\EnemyManager;
 use App\Game\FairnessManager;
 use App\Models\Planet;
@@ -62,6 +63,9 @@ class PlanetShowTransformer extends Transformer
             'ends_protection' => $this->user() && app(FairnessManager::class)->endsProtection($this->user(), $item->user),
             'bounty' => (int) $item->user?->bounty,
             'travel_time' => $this->travelTime($item),
+            'has_passage' => $this->hasPassage($item),
+            'has_world' => app(DiscoveryManager::class)->isEnabled(),
+            'sector' => app(DiscoveryManager::class)->sectorAt($item->x, $item->y)?->type,
         ];
     }
 
@@ -105,5 +109,17 @@ class PlanetShowTransformer extends Transformer
     protected function user()
     {
         return $this->auth->guard()->user();
+    }
+
+    /**
+     * Does the way lead through a wormhole?
+     *
+     * @return bool
+     */
+    protected function hasPassage(Planet $planet)
+    {
+        $current = $this->user()?->current;
+
+        return $current && app(DiscoveryManager::class)->route($current->x, $current->y, $planet->x, $planet->y)[1] !== null;
     }
 }
