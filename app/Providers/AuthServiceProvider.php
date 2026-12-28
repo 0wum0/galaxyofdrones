@@ -57,10 +57,6 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('viewDeveloperSetting', function ($user) {
             return in_array($user->email, Config::get('debug.emails'));
         });
-
-        Gate::define('viewWebSocketsDashboard', function ($user) {
-            return in_array($user->email, Config::get('debug.emails'));
-        });
     }
 
     /**

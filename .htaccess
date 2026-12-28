@@ -1,0 +1,23 @@
+# Für Webhosting, bei dem das ganze Projekt in "public_html" liegt: Alle
+# Anfragen gehen in den Ordner "public", der Rest ist nicht erreichbar.
+
+Options -Indexes
+
+<FilesMatch "^(\.env.*|artisan|cron\.php|composer\.(json|lock))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Für die Ausstellung des SSL-Zertifikats
+    RewriteRule ^\.well-known/ - [L]
+
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -8,6 +8,7 @@ use App\Contracts\Starmap\Generator as GeneratorContract;
 use App\Contracts\Starmap\NameGenerator as NameGeneratorContract;
 use App\Contracts\Starmap\Renderer as RendererContract;
 use App\Game\BattleManager;
+use App\Game\CompletionManager;
 use App\Game\ConstructionManager;
 use App\Game\ExpeditionManager;
 use App\Game\MissionManager;
@@ -18,13 +19,17 @@ use App\Game\StateManager;
 use App\Game\StorageManager;
 use App\Game\TrainingManager;
 use App\Game\UpgradeManager;
+use App\Notifications\Channels\MailChannel;
 use App\Starmap\Generator;
 use App\Starmap\NameGenerator;
 use App\Starmap\Renderer;
 use App\Support\FlashManager;
 use App\Support\SettingManager;
+use Illuminate\Notifications\Channels\MailChannel as BaseMailChannel;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +41,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useBootstrap();
+
+        if (Str::startsWith(config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
     }
 
     /**
@@ -50,7 +59,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(RendererContract::class, Renderer::class);
         $this->app->singleton(SimulatorContract::class, Simulator::class);
 
+        $this->app->bind(BaseMailChannel::class, MailChannel::class);
+
         $this->app->singleton(BattleManager::class);
+        $this->app->singleton(CompletionManager::class);
         $this->app->singleton(ConstructionManager::class);
         $this->app->singleton(ExpeditionManager::class);
         $this->app->singleton(FlashManager::class);

@@ -20,21 +20,12 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=3
-      redis:
-        image: redis
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.4'
-          extensions: imagick
+          php-version: '8.1'
+          extensions: gd
           tools: composer:v2, php-cs-fixer
 
       - uses: actions/checkout@v2
@@ -83,7 +74,7 @@ jobs:
         run: php artisan migrate --seed --no-interaction
 
       - name: Generate Starmap
-        run: php artisan starmap:generate --no-render
+        run: php artisan starmap:generate
 
       - name: Lint via ESLint
         run: yarn lint
@@ -97,9 +88,6 @@ jobs:
 
       - name: Lint via PHP CS Fixer
         run: php-cs-fixer fix --dry-run
-
-      - name: Start Websockets
-        run: php artisan websockets:serve &
 
       - name: Execute Tests (Unit and Feature tests) via PHPUnit
         run: php artisan test

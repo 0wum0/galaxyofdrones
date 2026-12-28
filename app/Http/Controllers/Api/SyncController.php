@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Game\CompletionManager;
+use App\Http\Controllers\Controller;
+
+class SyncController extends Controller
+{
+    /**
+     * Constructor.
+     */
+    public function __construct()
+    {
+        $this->middleware('auth:api');
+        $this->middleware('verified');
+        $this->middleware('player');
+    }
+
+    /**
+     * Finish the expired items and show the current versions in json format.
+     *
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
+    public function index(CompletionManager $manager)
+    {
+        $manager->finishExpired(25);
+
+        $user = auth()->user()->fresh();
+
+        return [
+            'user' => [
+                'id' => $user->id,
+                'version' => (int) $user->sync_version,
+            ],
+            'planet' => [
+                'id' => $user->current_id,
+                'version' => (int) $user->current->sync_version,
+            ],
+            'next' => $manager->secondsUntilNext(),
+        ];
+    }
+}

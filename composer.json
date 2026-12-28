@@ -4,16 +4,14 @@
     "description": "An open source multiplayer space strategy game.",
     "license": "MIT",
     "require": {
-        "php": "^7.4|^8.0",
-        "ext-imagick": "*",
+        "php": "^8.0",
+        "ext-gd": "*",
         "ext-json": "*",
-        "beyondcode/laravel-websockets": "^1.11",
         "fideloper/proxy": "^4.4",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0",
-        "kalnoy/nestedset": "^5.0",
+        "kalnoy/nestedset": "^6.0",
         "laravel/framework": "^8.12",
-        "laravel/horizon": "^5.7",
         "laravel/passport": "^10.1",
         "laravel/telescope": "^4.4",
         "laravel/tinker": "^2.5",
@@ -32,7 +30,10 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "platform": {
+            "php": "8.0.30"
+        }
     },
     "extra": {
         "laravel": {
@@ -70,8 +71,7 @@
             "@php artisan key:generate --ansi"
         ],
         "post-update-cmd": [
-            "@php artisan telescope:publish --ansi",
-            "@php artisan horizon:publish --ansi"
+            "@php artisan telescope:publish --ansi"
         ]
     }
 }

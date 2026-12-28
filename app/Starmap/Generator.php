@@ -10,6 +10,7 @@ use App\Models\Resource;
 use App\Models\Star;
 use App\Support\Bounds;
 use App\Support\Util;
+use Carbon\Carbon;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\DatabaseManager;
 
@@ -86,6 +87,13 @@ class Generator implements GeneratorContract
     const GRID_COUNT = 5;
 
     /**
+     * The number of rows inserted by one query.
+     *
+     * @var int
+     */
+    const CHUNK_SIZE = 500;
+
+    /**
      * The config repository implementation.
      *
      * @var Repository
@@ -146,147 +154,260 @@ class Generator implements GeneratorContract
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception|\Throwable
      */
     public function generate()
     {
-        $this->validated = [];
-        $this->resources = Resource::all(['id', 'frequency']);
-
-        if (count($this->resources)) {
-            $this->database->transaction(function () {
-                $this->generateStarmap();
-            });
-        }
+        $this->generateObjects($this->total());
     }
 
     /**
-     * Generate the starmap.
+     * {@inheritdoc}
      */
-    protected function generateStarmap()
+    public function advance($limit)
     {
-        $objects = static::OBJECT_COUNT * $this->config->get('starmap.density');
-        $ratio = $this->config->get('starmap.ratio');
+        $total = $this->total();
+        $count = min($limit, $total - $this->count());
 
-        $armDistance = 2 * pi() / static::ARM_COUNT;
-        $center = static::SIZE / 2;
+        if ($count > 0) {
+            $this->generateObjects($count);
+        }
 
-        $i = 0;
+        return $this->count() >= $total;
+    }
 
-        while ($i < $objects) {
-            $distance = pow(Util::randFloat(), 2);
+    /**
+     * {@inheritdoc}
+     */
+    public function count()
+    {
+        return Star::count() + Planet::count();
+    }
 
-            $armOffset = $this->randArmOffest() * pow($distance, -1);
-            $squaredArmOffset = pow($armOffset, 2);
+    /**
+     * {@inheritdoc}
+     */
+    public function total()
+    {
+        return (int) ceil(static::OBJECT_COUNT * $this->config->get('starmap.density'));
+    }
 
-            if ($armOffset < 0) {
-                $squaredArmOffset = $squaredArmOffset * -1;
+    /**
+     * Generate the objects.
+     *
+     * @param int $count
+     *
+     * @throws \Exception|\Throwable
+     */
+    protected function generateObjects($count)
+    {
+        $this->resources = Resource::all(['id', 'frequency']);
+
+        if (! count($this->resources)) {
+            return;
+        }
+
+        $this->database->transaction(function () use ($count) {
+            $this->loadValidated();
+
+            while ($count > 0) {
+                $size = min($count, static::CHUNK_SIZE);
+                $this->generateChunk($size);
+                $count -= $size;
             }
+        });
+    }
 
-            $armOffset = $squaredArmOffset;
-            $rotation = $distance * static::SPEED;
+    /**
+     * Generate a chunk of stars and planets.
+     *
+     * @param int $count
+     */
+    protected function generateChunk($count)
+    {
+        $ratio = $this->config->get('starmap.ratio');
+        $now = Carbon::now()->toDateTimeString();
 
-            $angle = (int) (Util::randFloat() * 2 * pi() / $armDistance) * $armDistance + $armOffset + $rotation;
+        $stars = [];
+        $planets = [];
 
-            $this->x = (int) ((cos($angle) * $distance + $this->randCoordinateOffset()) * static::SCALE + $center);
-            $this->y = (int) ((sin($angle) * $distance + $this->randCoordinateOffset()) * static::SCALE + $center);
+        while (count($stars) + count($planets) < $count) {
+            $this->randPosition();
 
             if (! $this->validate()) {
                 continue;
             }
 
-            if (Util::randFloat() < $ratio) {
-                $this->generateStar();
-            } else {
-                $this->generatePlanet();
-            }
+            $object = [
+                'x' => $this->x,
+                'y' => $this->y,
+                'name' => $this->nameGenerator->generate(),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
 
-            ++$i;
+            if (Util::randFloat() < $ratio) {
+                $stars[] = $object;
+            } else {
+                $planets[] = $object + [
+                    'resource_id' => $this->randResource()->id,
+                    'size' => mt_rand(Planet::SIZE_SMALL, Planet::SIZE_LARGE),
+                ];
+            }
+        }
+
+        Star::insert($stars);
+
+        $this->generatePlanets($planets);
+    }
+
+    /**
+     * Generate the planets with their grids.
+     */
+    protected function generatePlanets(array $planets)
+    {
+        $lastId = (int) Planet::max('id');
+
+        Planet::insert($planets);
+
+        foreach (Planet::where('id', '>', $lastId)->get()->chunk(20) as $chunk) {
+            Grid::insert(
+                $chunk->flatMap(function (Planet $planet) {
+                    return $this->planetGrids($planet);
+                })->all()
+            );
         }
     }
 
     /**
-     * Generate a star.
+     * Get the grids of a planet.
+     *
+     * @return array
      */
-    protected function generateStar()
+    protected function planetGrids(Planet $planet)
     {
-        Star::create([
-            'x' => $this->x,
-            'y' => $this->y,
-            'name' => $this->nameGenerator->generate(),
-        ]);
-    }
-
-    /**
-     * Generate a planet.
-     */
-    protected function generatePlanet()
-    {
-        $planet = new Planet([
-            'x' => $this->x,
-            'y' => $this->y,
-            'name' => $this->nameGenerator->generate(),
-            'size' => mt_rand(Planet::SIZE_SMALL, Planet::SIZE_LARGE),
-        ]);
-
-        $planet->resource()->associate($this->randResource());
-        $planet->save();
-
         $max = pow(static::GRID_COUNT, 2);
-        $grids = range(1, $max);
+        $indexes = range(0, $max - 1);
 
         $center = (int) floor($max / 2);
-        unset($grids[$center]);
+        unset($indexes[$center]);
 
-        $resources = array_rand($grids, $planet->resource_count);
+        $resources = (array) array_rand($indexes, $planet->resource_count);
+
+        $now = $planet->created_at->toDateTimeString();
+
+        $grids = [];
         $i = 0;
 
         for ($x = 0; $x < static::GRID_COUNT; ++$x) {
             for ($y = 0; $y < static::GRID_COUNT; ++$y) {
-                $grid = new Grid([
-                    'x' => $x,
-                    'y' => $y,
-                    'type' => Grid::TYPE_PLAIN,
-                ]);
+                $type = Grid::TYPE_PLAIN;
 
                 if ($i == $center) {
-                    $grid->type = Grid::TYPE_CENTRAL;
+                    $type = Grid::TYPE_CENTRAL;
                 } elseif (in_array($i, $resources)) {
-                    $grid->type = Grid::TYPE_RESOURCE;
+                    $type = Grid::TYPE_RESOURCE;
                 }
 
-                $grid->planet()->associate($planet);
-                $grid->save();
+                $grids[] = [
+                    'planet_id' => $planet->id,
+                    'x' => $x,
+                    'y' => $y,
+                    'type' => $type,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
 
                 ++$i;
+            }
+        }
+
+        return $grids;
+    }
+
+    /**
+     * Set a random position in one of the spiral arms.
+     */
+    protected function randPosition()
+    {
+        $armDistance = 2 * pi() / static::ARM_COUNT;
+        $center = static::SIZE / 2;
+
+        do {
+            $distance = pow(Util::randFloat(), 2);
+        } while (! $distance);
+
+        $armOffset = $this->randArmOffest() / $distance;
+        $squaredArmOffset = pow($armOffset, 2);
+
+        if ($armOffset < 0) {
+            $squaredArmOffset = $squaredArmOffset * -1;
+        }
+
+        $rotation = $distance * static::SPEED;
+
+        $angle = (int) (Util::randFloat() * 2 * pi() / $armDistance) * $armDistance + $squaredArmOffset + $rotation;
+
+        $this->x = (int) ((cos($angle) * $distance + $this->randCoordinateOffset()) * static::SCALE + $center);
+        $this->y = (int) ((sin($angle) * $distance + $this->randCoordinateOffset()) * static::SCALE + $center);
+    }
+
+    /**
+     * Load the already generated objects.
+     */
+    protected function loadValidated()
+    {
+        $this->validated = [];
+
+        foreach ([Star::class, Planet::class] as $model) {
+            foreach ($model::query()->toBase()->get(['x', 'y']) as $object) {
+                $this->addValidated($object->x, $object->y);
             }
         }
     }
 
     /**
-     * Validate.
+     * Validate the position. The objects are stored by cells, so only the
+     * neighbors need to be checked.
      *
      * @return bool
      */
     protected function validate()
     {
-        foreach ($this->validated as $bounds) {
-            if ($bounds->has($this->x, $this->y)) {
-                return false;
+        $cellX = intdiv($this->x, static::MAX_DISTANCE);
+        $cellY = intdiv($this->y, static::MAX_DISTANCE);
+
+        for ($x = $cellX - 1; $x <= $cellX + 1; ++$x) {
+            for ($y = $cellY - 1; $y <= $cellY + 1; ++$y) {
+                foreach ($this->validated["{$x}:{$y}"] ?? [] as $bounds) {
+                    if ($bounds->has($this->x, $this->y)) {
+                        return false;
+                    }
+                }
             }
         }
 
-        $distance = $this->randDistance();
-
-        $this->validated[] = new Bounds(
-            $this->x - $distance,
-            $this->y - $distance,
-            $this->x + $distance,
-            $this->y + $distance
-        );
+        $this->addValidated($this->x, $this->y);
 
         return true;
+    }
+
+    /**
+     * Add a validated object.
+     *
+     * @param int $x
+     * @param int $y
+     */
+    protected function addValidated($x, $y)
+    {
+        $distance = $this->randDistance();
+        $cell = intdiv($x, static::MAX_DISTANCE).':'.intdiv($y, static::MAX_DISTANCE);
+
+        $this->validated[$cell][] = new Bounds(
+            $x - $distance,
+            $y - $distance,
+            $x + $distance,
+            $y + $distance
+        );
     }
 
     /**

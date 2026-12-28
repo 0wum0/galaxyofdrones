@@ -18,11 +18,8 @@ module.exports = {
     globals: {
         _: 'readonly',
         axios: 'readonly',
-        Echo: 'readonly',
         L: 'readonly',
         moment: 'readonly',
-        Pusher: 'readonly',
-        PUSHER_APP_KEY: 'readonly',
         Swal: 'readonly',
         Translations: 'readonly',
         Vue: 'readonly'

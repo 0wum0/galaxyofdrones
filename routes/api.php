@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\ShieldController;
 use App\Http\Controllers\Api\StarController;
 use App\Http\Controllers\Api\StarmapController;
 use App\Http\Controllers\Api\StatusController;
+use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
 use App\Http\Controllers\Api\UserController;
@@ -327,3 +328,6 @@ Route::put('setting', [SettingController::class, 'update'])
 
 Route::get('status', [StatusController::class, 'index'])
     ->name('status');
+
+Route::get('sync', [SyncController::class, 'index'])
+    ->name('sync');

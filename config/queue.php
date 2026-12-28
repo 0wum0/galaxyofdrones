@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'sync'),
+    'default' => env('QUEUE_CONNECTION', 'tick'),
 
     /*
     |--------------------------------------------------------------------------
@@ -29,6 +29,12 @@ return [
     */
 
     'connections' => [
+
+        // The jobs are ignored, because the "game:tick" command and the polling
+        // of the players finish everything by the expiration time.
+        'tick' => [
+            'driver' => 'null',
+        ],
 
         'sync' => [
             'driver' => 'sync',

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Listeners\SyncVersionSubscriber;
 use App\Listeners\UserLoginListener;
 use App\Models\Grid;
 use App\Models\Planet;
@@ -32,6 +33,15 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
+    ];
+
+    /**
+     * The subscriber classes to register.
+     *
+     * @var array
+     */
+    protected $subscribe = [
+        SyncVersionSubscriber::class,
     ];
 
     /**

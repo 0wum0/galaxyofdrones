@@ -14,7 +14,7 @@ class StarmapGenerate extends Command
     /**
      * {@inheritdoc}
      */
-    protected $signature = 'starmap:generate {--no-render}';
+    protected $signature = 'starmap:generate {--render : Render all of the tiles in advance (about 350.000 files)}';
 
     /**
      * {@inheritdoc}
@@ -57,15 +57,13 @@ class StarmapGenerate extends Command
 
         $this->generator->generate();
 
-        if ($this->option('no-render')) {
-            $this->info(
-                $this->prependTimestamp('Generation complete!')
-            );
-        } else {
-            $this->info(
-                $this->prependTimestamp('Generation complete! Rendering starmap...')
-            );
+        $this->renderer->clear();
 
+        $this->info(
+            $this->prependTimestamp('Generation complete!')
+        );
+
+        if ($this->option('render')) {
             $this->call('starmap:render');
         }
     }

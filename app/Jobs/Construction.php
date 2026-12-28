@@ -2,11 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Game\ConstructionManager;
+use App\Game\CompletionManager;
 use App\Models\Construction as ConstructionModel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\DatabaseManager;
 
 class Construction implements ShouldQueue
 {
@@ -34,14 +33,8 @@ class Construction implements ShouldQueue
      *
      * @throws \Exception|\Throwable
      */
-    public function handle(DatabaseManager $database, ConstructionManager $manager)
+    public function handle(CompletionManager $manager)
     {
-        $construction = ConstructionModel::find($this->constructionId);
-
-        if ($construction) {
-            $database->transaction(function () use ($manager, $construction) {
-                $manager->finish($construction);
-            });
-        }
+        $manager->finish(ConstructionModel::class, $this->constructionId);
     }
 }

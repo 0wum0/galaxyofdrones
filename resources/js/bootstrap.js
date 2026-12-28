@@ -1,4 +1,4 @@
-import Echo from 'laravel-echo';
+import Sync from './app/Sync';
 
 window._ = require('lodash');
 
@@ -40,24 +40,6 @@ if (token) {
 }
 
 /**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allows your team to easily build robust real-time web applications.
- */
-
-window.Pusher = require('pusher-js');
-
-window.Echo = new Echo({
-    broadcaster: 'pusher',
-    key: window.PUSHER_APP_KEY,
-    wsHost: window.location.hostname,
-    wsPort: window.location.port,
-    wsPath: '/ws',
-    disableStats: true,
-    enabledTransports: ['ws', 'wss']
-});
-
-/**
  * We will import the required libs.
  */
 
@@ -75,12 +57,19 @@ require('perfect-scrollbar');
  * We will register the global error handling.
  */
 
-window.axios.interceptors.response.use(null, error => {
+window.axios.interceptors.response.use(response => {
+    // Show the result of an action immediately.
+    if (response.config.method !== 'get') {
+        Sync.poll();
+    }
+
+    return response;
+}, error => {
     const status = _.get(error.response, 'status');
 
     if (status === 401 || status === 403) {
         window.location.reload();
-    } else if (status === 500) {
+    } else if (status === 500 && !_.get(error.config, 'isSilent')) {
         Swal.fire({
             icon: 'error',
             title: Translations.error.whoops,
@@ -92,3 +81,11 @@ window.axios.interceptors.response.use(null, error => {
 
     return Promise.reject(error);
 });
+
+/**
+ * We will start the background updates of the game page.
+ */
+
+if (window.SYNC_URL) {
+    Sync.start(window.SYNC_URL, window.SYNC_INTERVAL);
+}

@@ -7,6 +7,23 @@ define('LARAVEL_START', microtime(true));
 
 /*
 |--------------------------------------------------------------------------
+| Check If The Application Is Installed
+|--------------------------------------------------------------------------
+|
+| Without an environment file, or while the web installer is running, every
+| request is redirected to the installer.
+|
+*/
+
+if (is_file(__DIR__.'/install.php')
+    && ((! is_file(__DIR__.'/../.env') && ! getenv('APP_KEY')) || is_file(__DIR__.'/../storage/app/installer.json'))) {
+    header('Cache-Control: no-store');
+    header('Location: /install.php', true, 302);
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
 | Check If The Application Is Under Maintenance
 |--------------------------------------------------------------------------
 |

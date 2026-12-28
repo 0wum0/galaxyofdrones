@@ -2,11 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Game\UpgradeManager;
+use App\Game\CompletionManager;
 use App\Models\Upgrade as UpgradeModel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\DatabaseManager;
 
 class Upgrade implements ShouldQueue
 {
@@ -34,14 +33,8 @@ class Upgrade implements ShouldQueue
      *
      * @throws \Exception|\Throwable
      */
-    public function handle(DatabaseManager $database, UpgradeManager $manager)
+    public function handle(CompletionManager $manager)
     {
-        $upgrade = UpgradeModel::find($this->upgradeId);
-
-        if ($upgrade) {
-            $database->transaction(function () use ($upgrade, $manager) {
-                $manager->finish($upgrade);
-            });
-        }
+        $manager->finish(UpgradeModel::class, $this->upgradeId);
     }
 }

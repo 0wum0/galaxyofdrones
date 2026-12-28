@@ -13,6 +13,7 @@ class UserTransformer extends Transformer
     {
         return [
             'id' => $item->id,
+            'sync_version' => (int) $item->sync_version,
             'username' => $item->username,
             'email' => $item->email,
             'energy' => $item->energy,

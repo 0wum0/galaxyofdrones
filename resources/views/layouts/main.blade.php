@@ -38,8 +38,6 @@
 
 @prepend('javascripts')
     <script>
-        window.PUSHER_APP_KEY = '{{ config('broadcasting.connections.pusher.key') }}';
-
         window.Translations = {
             error: {
                 whoops: '{{ __('messages.error.whoops') }}',

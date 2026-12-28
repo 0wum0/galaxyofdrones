@@ -82,6 +82,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Sync Interval
+    |--------------------------------------------------------------------------
+    |
+    | The number of seconds between the background updates of the browser.
+    |
+    */
+
+    'sync_interval' => max(1, (int) env('APP_SYNC_INTERVAL', 5)),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
@@ -185,7 +196,6 @@ return [
         App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\TelescopeServiceProvider::class,
-        App\Providers\HorizonServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
 
     ],

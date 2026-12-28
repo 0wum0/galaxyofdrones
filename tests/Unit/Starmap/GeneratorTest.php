@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Starmap;
 
+use App\Models\Grid;
 use App\Models\Planet;
 use App\Models\Resource;
 use App\Models\Star;
@@ -54,5 +55,29 @@ class GeneratorTest extends TestCase
         $this->assertTrue($starCount > 0);
         $this->assertTrue($planetCount > 0);
         $this->assertTrue($planetCount > $starCount);
+    }
+
+    /**
+     * @throws \Exception|\Throwable
+     */
+    public function testAdvance()
+    {
+        Resource::factory()->create();
+
+        $this->config->set('starmap.density', 0.001);
+
+        $this->assertSame(25, $this->generator->total());
+        $this->assertFalse($this->generator->advance(10));
+        $this->assertSame(10, $this->generator->count());
+        $this->assertFalse($this->generator->advance(10));
+        $this->assertTrue($this->generator->advance(10));
+        $this->assertTrue($this->generator->advance(10));
+        $this->assertSame(25, $this->generator->count());
+
+        $planet = Planet::first();
+
+        $this->assertSame(25, $planet->grids()->count());
+        $this->assertSame(1, $planet->grids()->where('type', Grid::TYPE_CENTRAL)->count());
+        $this->assertSame($planet->resource_count, $planet->grids()->where('type', Grid::TYPE_RESOURCE)->count());
     }
 }

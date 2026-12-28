@@ -5,11 +5,12 @@ export default {
 
     data() {
         return {
-            isSubscribed: false,
+            isLoading: false,
             energy: 0,
             energyInterval: undefined,
             data: {
                 id: undefined,
+                sync_version: undefined,
                 username: '',
                 production_rate: 0,
                 experience: 0,
@@ -23,6 +24,8 @@ export default {
 
     created() {
         this.fetchData();
+
+        EventBus.$on('sync', this.sync);
     },
 
     computed: {
@@ -53,15 +56,14 @@ export default {
         fetchData() {
             EventBus.$emit('user-update');
 
-            this.unsubscribe();
+            this.isLoading = true;
 
             axios.get(this.url).then(response => {
                 this.data = response.data;
                 this.initEnergy();
-                this.subscribe();
 
                 EventBus.$emit('user-updated', this.data);
-            });
+            }).finally(() => { this.isLoading = false; });
         },
 
         initEnergy() {
@@ -83,26 +85,10 @@ export default {
             this.energyInterval = clearInterval(this.energyInterval);
         },
 
-        subscribe() {
-            if (this.isSubscribed) {
-                return;
+        sync({ user }) {
+            if (!this.isLoading && user.version !== this.data.sync_version) {
+                this.fetchData();
             }
-
-            Echo.private(`user.${this.data.id}`)
-                .listen('.updated', this.fetchData)
-                .notification(this.fetchData);
-
-            this.isSubscribed = true;
-        },
-
-        unsubscribe() {
-            if (!this.isSubscribed) {
-                return;
-            }
-
-            Echo.leave(`user.${this.data.id}`);
-
-            this.isSubscribed = false;
         },
 
         openUser() {

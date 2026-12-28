@@ -35,11 +35,25 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->command('expedition:generate')->cron('0 */6 * * *');
-        $schedule->command('mission:generate')->cron('0 */6 * * *');
-        $schedule->command('rank:update')->hourly();
-        $schedule->command('horizon:snapshot')->everyFiveMinutes();
-        $schedule->command('websockets:clean')->daily();
+        $this->scheduleCommand($schedule, 'game:tick')->everyMinute();
+        $this->scheduleCommand($schedule, 'expedition:generate')->cron('0 */6 * * *');
+        $this->scheduleCommand($schedule, 'mission:generate')->cron('0 */6 * * *');
+        $this->scheduleCommand($schedule, 'rank:update')->hourly();
+    }
+
+    /**
+     * Schedule a command in the same process, because many shared hosting
+     * providers do not allow to start new ones.
+     *
+     * @param string $command
+     *
+     * @return \Illuminate\Console\Scheduling\CallbackEvent
+     */
+    protected function scheduleCommand(Schedule $schedule, $command)
+    {
+        return $schedule->call(function () use ($command) {
+            $this->call($command);
+        })->name($command);
     }
 
     /**

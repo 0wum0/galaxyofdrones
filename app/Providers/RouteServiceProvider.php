@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Web\TileController;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -43,6 +44,10 @@ class RouteServiceProvider extends ServiceProvider
                 ->middleware('api')
                 ->namespace($this->namespace)
                 ->group(base_path('routes/api.php'));
+
+            Route::get('tile/{z}/{x}/{y}.png', [TileController::class, 'show'])
+                ->name('tile')
+                ->where(['z' => '\d', 'x' => '\d{1,3}', 'y' => '\d{1,3}']);
 
             Route::middleware('web')
                 ->namespace($this->namespace)

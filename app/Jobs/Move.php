@@ -2,11 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Game\MovementManager;
+use App\Game\CompletionManager;
 use App\Models\Movement as MovementModel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\DatabaseManager;
 
 class Move implements ShouldQueue
 {
@@ -34,14 +33,8 @@ class Move implements ShouldQueue
      *
      * @throws \Exception|\Throwable
      */
-    public function handle(DatabaseManager $database, MovementManager $manager)
+    public function handle(CompletionManager $manager)
     {
-        $movement = MovementModel::find($this->movementId);
-
-        if ($movement) {
-            $database->transaction(function () use ($movement, $manager) {
-                $manager->finish($movement);
-            });
-        }
+        $manager->finish(MovementModel::class, $this->movementId);
     }
 }

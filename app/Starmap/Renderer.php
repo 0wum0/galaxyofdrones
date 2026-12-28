@@ -6,11 +6,9 @@ use App\Contracts\Starmap\Renderer as RendererContract;
 use App\Models\Planet;
 use App\Models\Star;
 use App\Support\Bounds;
-use Closure;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
-use Imagick;
-use ImagickPixel;
+use Illuminate\Support\Str;
 
 class Renderer implements RendererContract
 {
@@ -50,7 +48,7 @@ class Renderer implements RendererContract
     const PLANET_ZOOM_LEVEL = 7;
 
     /**
-     * The config repository implementation.
+     * The config implementation.
      *
      * @var Repository
      */
@@ -66,51 +64,9 @@ class Renderer implements RendererContract
     /**
      * The textures.
      *
-     * @var Imagick[]
+     * @var array
      */
-    protected $textures;
-
-    /**
-     * The tile instance.
-     *
-     * @var Imagick
-     */
-    protected $tile;
-
-    /**
-     * The x coordinate.
-     *
-     * @var int
-     */
-    protected $x;
-
-    /**
-     * The y coordinate.
-     *
-     * @var int
-     */
-    protected $y;
-
-    /**
-     * The z coordinate.
-     *
-     * @var int
-     */
-    protected $z;
-
-    /**
-     * The ratio.
-     *
-     * @var float
-     */
-    protected $ratio;
-
-    /**
-     * The bounds instance.
-     *
-     * @var Bounds
-     */
-    protected $bounds;
+    protected $textures = [];
 
     /**
      * Constructor.
@@ -123,143 +79,166 @@ class Renderer implements RendererContract
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception|\Throwable
      */
     public function render()
     {
-        $this->textures = [];
-        $this->renderTiles();
-    }
-
-    /**
-     * Render the tiles.
-     *
-     * @throws \Exception|\Throwable
-     */
-    protected function renderTiles()
-    {
-        $tileRadius = static::TILE_SIZE / 2;
-        $tileSafeRadius = static::TILE_SAFE_SIZE / 2;
-        $maxTileCount = pow(2, static::MAX_ZOOM_LEVEL);
+        $this->clear();
 
         for ($z = 0; $z <= static::MAX_ZOOM_LEVEL; ++$z) {
-            $this->z = $z;
-            $tileCount = pow(2, $this->z);
-            $this->ratio = $tileCount / $maxTileCount;
+            $tileCount = pow(2, $z);
 
             for ($x = 0; $x < $tileCount; ++$x) {
-                $this->x = $x;
-                $this->filesystem->makeDirectory($this->tileDir(), 0755, true, true);
-
                 for ($y = 0; $y < $tileCount; ++$y) {
-                    $this->y = $y;
-
-                    $centerX = $this->x * static::TILE_SIZE + $tileRadius;
-                    $centerY = $this->y * static::TILE_SIZE + $tileRadius;
-
-                    $this->bounds = new Bounds(
-                        ($centerX - $tileSafeRadius) / $this->ratio,
-                        ($centerY - $tileSafeRadius) / $this->ratio,
-                        ($centerX + $tileSafeRadius) / $this->ratio,
-                        ($centerY + $tileSafeRadius) / $this->ratio
-                    );
-
-                    $this->renderTile();
+                    $this->renderTile($z, $x, $y);
                 }
             }
         }
     }
 
     /**
-     * Render a tile.
-     *
-     * @throws \Exception|\Throwable
+     * {@inheritdoc}
      */
-    protected function renderTile()
+    public function renderTile($z, $x, $y)
     {
-        $this->makeTile();
+        $ratio = pow(2, $z) / pow(2, static::MAX_ZOOM_LEVEL);
+        $offset = (static::TILE_SAFE_SIZE - static::TILE_SIZE) / 2;
 
-        if ($this->z >= static::STAR_ZOOM_LEVEL) {
-            $stars = Star::inBounds($this->bounds)->get();
+        $minX = $x * static::TILE_SIZE;
+        $minY = $y * static::TILE_SIZE;
 
-            $this->compositeObjects($stars, function ($textureDir) {
-                return "{$textureDir}/star/{$this->z}.png";
-            });
+        $bounds = new Bounds(
+            ($minX - $offset) / $ratio,
+            ($minY - $offset) / $ratio,
+            ($minX + static::TILE_SIZE + $offset) / $ratio,
+            ($minY + static::TILE_SIZE + $offset) / $ratio
+        );
+
+        $objects = $this->objects($z, $bounds);
+
+        if (! $objects) {
+            return null;
         }
 
-        if ($this->z >= static::PLANET_ZOOM_LEVEL) {
-            $planets = Planet::inBounds($this->bounds)->get();
+        $tile = $this->makeTile();
 
-            $this->compositeObjects($planets, function ($textureDir, Planet $planet) {
-                return "{$textureDir}/planet/{$planet->resource_id}/{$this->z}/{$planet->size}.png";
-            });
+        foreach ($objects as [$object, $filename]) {
+            $texture = $this->texture($filename);
+
+            if (! $texture) {
+                continue;
+            }
+
+            $width = imagesx($texture);
+            $height = imagesy($texture);
+
+            imagecopy(
+                $tile,
+                $texture,
+                (int) round($object->x * $ratio - $minX - $width / 2),
+                (int) round($object->y * $ratio - $minY - $height / 2),
+                0,
+                0,
+                $width,
+                $height
+            );
         }
 
-        $this->saveTile();
+        $png = $this->png($tile);
+
+        $this->store("{$this->config->get('starmap.absolute_dir')}/{$z}/{$x}", "{$y}.png", $png);
+
+        return $png;
     }
 
     /**
-     * Make a tile instance.
+     * {@inheritdoc}
+     */
+    public function clear()
+    {
+        $this->filesystem->deleteDirectory(
+            $this->config->get('starmap.absolute_dir')
+        );
+    }
+
+    /**
+     * Get the objects with their texture filenames.
      *
-     * @throws \Exception|\Throwable
+     * @param int $z
+     *
+     * @return array
+     */
+    protected function objects($z, Bounds $bounds)
+    {
+        $textureDir = $this->config->get('starmap.texture_dir');
+        $objects = [];
+
+        if ($z >= static::STAR_ZOOM_LEVEL) {
+            foreach (Star::inBounds($bounds)->toBase()->get(['x', 'y']) as $star) {
+                $objects[] = [$star, "{$textureDir}/star/{$z}.png"];
+            }
+        }
+
+        if ($z >= static::PLANET_ZOOM_LEVEL) {
+            foreach (Planet::inBounds($bounds)->toBase()->get(['x', 'y', 'size', 'resource_id']) as $planet) {
+                $objects[] = [$planet, "{$textureDir}/planet/{$planet->resource_id}/{$z}/{$planet->size}.png"];
+            }
+        }
+
+        return $objects;
+    }
+
+    /**
+     * Make a transparent tile.
+     *
+     * @return \GdImage
      */
     protected function makeTile()
     {
-        $this->tile = new Imagick();
-        $this->tile->newImage(static::TILE_SAFE_SIZE, static::TILE_SAFE_SIZE, new ImagickPixel('transparent'), 'png');
+        $tile = imagecreatetruecolor(static::TILE_SIZE, static::TILE_SIZE);
+
+        imagealphablending($tile, false);
+        imagefill($tile, 0, 0, imagecolorallocatealpha($tile, 0, 0, 0, 127));
+        imagealphablending($tile, true);
+        imagesavealpha($tile, true);
+
+        return $tile;
     }
 
     /**
-     * Composite the objects.
+     * Get the png data of a tile.
      *
-     * @param mixed $objects
+     * @param \GdImage $tile
      *
-     * @throws \Exception|\Throwable
+     * @return string
      */
-    protected function compositeObjects($objects, Closure $textureFilename)
+    protected function png($tile)
     {
-        $textureDir = $this->config->get('starmap.texture_dir');
+        ob_start();
+        imagepng($tile);
 
-        foreach ($objects as $object) {
-            $texture = $this->texture($textureFilename($textureDir, $object));
+        return ob_get_clean();
+    }
 
-            $x = ($object->x - $this->bounds->minX()) * $this->ratio - $texture->getImageWidth() / 2;
-            $y = ($object->y - $this->bounds->minY()) * $this->ratio - $texture->getImageHeight() / 2;
+    /**
+     * Store the tile. It is moved to the public path at the end, so the web
+     * server never delivers a half written file.
+     *
+     * @param string $dir
+     * @param string $filename
+     * @param string $png
+     */
+    protected function store($dir, $filename, $png)
+    {
+        $this->filesystem->makeDirectory($dir, 0755, true, true);
 
-            $this->tile->compositeImage($texture, Imagick::COMPOSITE_DEFAULT, $x, $y);
+        $temp = "{$dir}/".Str::random(16).'.tmp';
+
+        if (@file_put_contents($temp, $png) === strlen($png)) {
+            @chmod($temp, 0644);
+            @rename($temp, "{$dir}/{$filename}");
+        } else {
+            @unlink($temp);
         }
-    }
-
-    /**
-     * Save the tile.
-     */
-    protected function saveTile()
-    {
-        $offset = (static::TILE_SAFE_SIZE - static::TILE_SIZE) / 2;
-
-        $this->tile->cropImage(static::TILE_SIZE, static::TILE_SIZE, $offset, $offset);
-        $this->tile->writeImage($this->tileFilename());
-    }
-
-    /**
-     * Get the tile filename.
-     *
-     * @return string
-     */
-    protected function tileFilename()
-    {
-        return "{$this->tileDir()}/{$this->y}.png";
-    }
-
-    /**
-     * Get the tile directory.
-     *
-     * @return string
-     */
-    protected function tileDir()
-    {
-        return "{$this->config->get('starmap.absolute_dir')}/{$this->z}/{$this->x}";
     }
 
     /**
@@ -267,16 +246,20 @@ class Renderer implements RendererContract
      *
      * @param string $filename
      *
-     * @throws \Exception|\Throwable
-     *
-     * @return Imagick
+     * @return \GdImage|null
      */
     protected function texture($filename)
     {
         if (! array_key_exists($filename, $this->textures)) {
-            $this->textures[$filename] = $this->filesystem->exists($filename)
-                ? new Imagick($filename)
+            $texture = $this->filesystem->exists($filename)
+                ? @imagecreatefrompng($filename)
                 : null;
+
+            if ($texture) {
+                imagepalettetotruecolor($texture);
+            }
+
+            $this->textures[$filename] = $texture;
         }
 
         return $this->textures[$filename];

@@ -9,6 +9,11 @@
 
 The game story takes place in a virtual galaxy where randomly generated planets produce various raw materials which can be used by the Players to develop their infrastructure and fleet. In addition, players may trade with the Earth or engage in battles, so beyond various military arrangements, economic decisions should be taken as well.
 
+## Installation auf Webhosting (z. B. Hostinger Business)
+
+Das Spiel braucht nur PHP, MySQL/MariaDB und einen Cronjob, aber kein Docker, Redis, Node.js oder SSH.
+Die Schritt-für-Schritt-Anleitung steht in [INSTALLATION.md](INSTALLATION.md).
+
 ## Links
 
 The project is available on [Koodilab](https://koodilab.com).

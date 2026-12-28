@@ -2,11 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Game\TrainingManager;
+use App\Game\CompletionManager;
 use App\Models\Training as TrainingModel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\DatabaseManager;
 
 class Train implements ShouldQueue
 {
@@ -34,14 +33,8 @@ class Train implements ShouldQueue
      *
      * @throws \Exception|\Throwable
      */
-    public function handle(DatabaseManager $database, TrainingManager $manager)
+    public function handle(CompletionManager $manager)
     {
-        $training = TrainingModel::find($this->trainingId);
-
-        if ($training) {
-            $database->transaction(function () use ($training, $manager) {
-                $manager->finish($training);
-            });
-        }
+        $manager->finish(TrainingModel::class, $this->trainingId);
     }
 }

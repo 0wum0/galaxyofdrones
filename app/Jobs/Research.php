@@ -2,11 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Game\ResearchManager;
+use App\Game\CompletionManager;
 use App\Models\Research as ResearchModel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\DatabaseManager;
 
 class Research implements ShouldQueue
 {
@@ -34,14 +33,8 @@ class Research implements ShouldQueue
      *
      * @throws \Exception|\Throwable
      */
-    public function handle(DatabaseManager $database, ResearchManager $manager)
+    public function handle(CompletionManager $manager)
     {
-        $research = ResearchModel::find($this->researchId);
-
-        if ($research) {
-            $database->transaction(function () use ($research, $manager) {
-                $manager->finish($research);
-            });
-        }
+        $manager->finish(ResearchModel::class, $this->researchId);
     }
 }

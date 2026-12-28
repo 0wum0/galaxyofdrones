@@ -26,6 +26,7 @@ export default {
             resourceInterval: undefined,
             data: {
                 id: undefined,
+                sync_version: undefined,
                 resource_id: undefined,
                 user_id: undefined,
                 capacity: 0,
@@ -46,6 +47,7 @@ export default {
     created() {
         this.fetchData();
 
+        EventBus.$on('sync', this.sync);
         EventBus.$on('prev-planet', this.prevPlanet);
         EventBus.$on('next-planet', this.nextPlanet);
         EventBus.$on('change-planet', planet => { this.selected = planet; });
@@ -117,10 +119,9 @@ export default {
 
                 this.initName();
                 this.initResource();
-                this.subscribe();
 
                 EventBus.$emit('planet-updated', this.data);
-            });
+            }).finally(() => this.subscribe());
         },
 
         renamePlanet() {
@@ -220,12 +221,21 @@ export default {
             this.perfectScrollbar.update();
         },
 
+        sync({ planet }) {
+            if (!this.isSubscribed) {
+                return;
+            }
+
+            if (planet.id !== this.data.id || planet.version !== this.data.sync_version) {
+                this.fetchData();
+            }
+        },
+
         subscribe() {
             if (this.isSubscribed) {
                 return;
             }
 
-            Echo.private(`planet.${this.data.id}`).listen('.updated', this.fetchData);
             EventBus.$on('user-update', this.fetchData);
 
             this.isSubscribed = true;
@@ -236,7 +246,6 @@ export default {
                 return;
             }
 
-            Echo.leave(`planet.${this.data.id}`);
             EventBus.$off('user-update', this.fetchData);
 
             this.isSubscribed = false;

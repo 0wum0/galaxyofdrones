@@ -19,6 +19,7 @@ class PlanetTransformer extends Transformer
     {
         return [
             'id' => $item->id,
+            'sync_version' => (int) $item->sync_version,
             'resource_id' => $item->resource_id,
             'user_id' => $item->user_id,
             'name' => $item->name,

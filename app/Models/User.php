@@ -173,10 +173,29 @@ class User extends Authenticatable implements MustVerifyEmail
      * {@inheritdoc}
      */
     protected $casts = [
+        'sync_version' => 'int',
         'is_enabled' => 'bool',
         'email_verified_at' => 'datetime',
         'is_notification_enabled' => 'bool',
     ];
+
+    /**
+     * {@inheritdoc}
+     */
+    public function hasVerifiedEmail()
+    {
+        return ! config('auth.verify_email') || parent::hasVerifiedEmail();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function sendEmailVerificationNotification()
+    {
+        if (config('auth.verify_email')) {
+            parent::sendEmailVerificationNotification();
+        }
+    }
 
     /**
      * Get the capital.
