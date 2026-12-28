@@ -90,10 +90,20 @@
         filter: drop-shadow(0 0 22px rgba(#4fb4ff, .7));
     }
     .card {
-        animation: celebration-rise .9s .5s ease-out both;
+        // It never fades in, so the form can be used at once.
+        animation: start-card .9s ease-out both;
         backdrop-filter: blur(7px);
         background-color: rgba(#0b1420, .78);
         box-shadow: 0 0 40px rgba(#1f7fd8, .35);
+    }
+}
+
+@keyframes start-card {
+    from {
+        transform: translateY(24px);
+    }
+    to {
+        transform: none;
     }
 }
 
