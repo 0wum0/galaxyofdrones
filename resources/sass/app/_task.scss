@@ -221,3 +221,65 @@
         margin-top: 8px;
     }
 }
+
+.contract {
+    &-types {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, 1fr);
+        margin-bottom: 1rem;
+    }
+    &-type {
+        background: none;
+        border: 1px solid $blue-dark;
+        color: inherit;
+        opacity: .65;
+        overflow: hidden;
+        padding: 0 0 8px;
+
+        img {
+            aspect-ratio: 16 / 9;
+            display: block;
+            margin-bottom: 8px;
+            object-fit: cover;
+            width: 100%;
+        }
+        &.active,
+        &:hover,
+        &:focus {
+            border-color: $primary;
+            opacity: 1;
+        }
+    }
+    &-item {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+
+        .art {
+            height: 80px;
+            width: 80px;
+        }
+        .item {
+            margin: 0;
+        }
+    }
+    &-text {
+        flex: 1 1 180px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        small + small {
+            margin-left: 8px;
+        }
+    }
+    &-deliver {
+        display: flex;
+        gap: 6px;
+
+        input {
+            width: 110px;
+        }
+    }
+}

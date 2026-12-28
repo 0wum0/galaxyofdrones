@@ -5,6 +5,7 @@ import Bookmark from './app/Bookmark';
 import Construction from './app/Construction';
 import Demolish from './app/Demolish';
 import Enemy from './app/Enemy';
+import Contract from './app/Contract';
 import Market from './app/Market';
 import Filters from './app/Filters';
 import Mailbox from './app/Mailbox';
@@ -86,6 +87,7 @@ const app = new Vue({
         Construction,
         Demolish,
         Enemy,
+        Contract,
         Market,
         Mailbox,
         Message,

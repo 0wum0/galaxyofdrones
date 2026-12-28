@@ -457,6 +457,7 @@ class MovementManager
         } else {
             /** @var BattleLog $battleLog */
             $battleLog = $this->simulator->scout($movement);
+            app(ContractManager::class)->scouted($battleLog);
 
             $this->taskManager->track($movement->user, TaskManager::SCOUT);
 

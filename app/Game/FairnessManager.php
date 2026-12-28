@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\MessageSended;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Keeps the game fair: protection of the weaker players, bounties on the
@@ -37,6 +38,11 @@ class FairnessManager
      * The newspaper reports about payments from this amount.
      */
     const NEWS_BOUNTY = 1000;
+
+    /**
+     * A player has to pay at least this energy for a bounty.
+     */
+    const MIN_BOUNTY = 500;
 
     /**
      * Give a new player the protection.
@@ -233,6 +239,45 @@ class FairnessManager
     }
 
     /**
+     * Place a bounty on another player. Nobody gets to know who has paid it.
+     *
+     * @throws ValidationException
+     */
+    public function place(User $user, User $target, int $energy)
+    {
+        DB::transaction(function () use ($user, $target, $energy) {
+            $users = User::whereKey([$user->id, $target->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $user = $users->get($user->id);
+            $target = $users->get($target->id);
+            $max = max(0, config('game.contract.bounty_max') * $target->level - $target->bounty);
+
+            if (! config('game.fairness.is_bounty_enabled') || $max < static::MIN_BOUNTY) {
+                throw ValidationException::withMessages(['username' => trans('messages.contract.no_bounty')]);
+            }
+
+            if ($energy < static::MIN_BOUNTY || $energy > $max) {
+                throw ValidationException::withMessages(['reward' => trans('messages.contract.reward_range', [
+                    'min' => $this->number(static::MIN_BOUNTY),
+                    'max' => $this->number($max),
+                ])]);
+            }
+
+            if (! $user->hasEnergy($energy)) {
+                throw ValidationException::withMessages(['reward' => trans('messages.market.no_energy')]);
+            }
+
+            $user->decrementEnergy($energy);
+            $target->update(['bounty' => $target->bounty + $energy]);
+
+            $this->message($target, 'message_placed', ['energy' => $energy]);
+
+            if ($energy >= static::NEWS_BOUNTY) {
+                app(NewsManager::class)->write('placed', 'news-wanted', ['user' => $target->username, 'energy' => $energy]);
+            }
+        });
+    }
+
+    /**
      * Get the players with a bounty.
      *
      * @return \Illuminate\Support\Collection
@@ -340,13 +385,18 @@ class FairnessManager
         }
     }
 
+    protected function number($value)
+    {
+        return number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+    }
+
     protected function message(User $user, $type, array $values)
     {
         if ($user->is_bot) {
             return;
         }
 
-        $values['energy'] = number_format($values['energy'], 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        $values['energy'] = $this->number($values['energy']);
 
         $message = Message::create([
             'recipient_id' => $user->id,

@@ -19,6 +19,7 @@
         @yield('content')
 
         @include('partials.alliance')
+        @include('partials.contract')
         @include('partials.enemy')
         @include('partials.market')
         @include('partials.mailbox')

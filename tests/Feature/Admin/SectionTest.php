@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Admin\Sections;
 use App\Game\AllianceManager;
 use App\Game\EnemyManager;
+use App\Models\Contract;
 use App\Models\BattleLog;
 use App\Models\Block;
 use App\Models\Building;
@@ -74,6 +75,7 @@ class SectionTest extends AdminTestCase
         app(AllianceManager::class)->create($this->player, ['name' => 'Sternenbund', 'tag' => 'STB', 'is_open' => true]);
         $this->planet(4000);
         app(EnemyManager::class)->summonBoss($this->player->fresh(), 1);
+        Contract::create($user + ['type' => 'delivery', 'resource_id' => 1, 'quantity' => 5, 'reward' => 10, 'expires_at' => $time]);
         MarketOffer::create($user + ['resource_id' => 1, 'quantity' => 5, 'price' => 10, 'expires_at' => $time]);
         GalaxyEvent::create(['type' => 'mining', 'bonus' => 50, 'starts_at' => $time, 'ended_at' => $time->copy()->addHour()]);
         News::create(['type' => 'path', 'image' => 'path-trader', 'data' => ['user' => 'X', 'path' => 'Y']]);

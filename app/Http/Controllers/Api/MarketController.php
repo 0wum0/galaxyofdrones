@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\MarketManager;
-use App\Game\StorageManager;
 use App\Http\Controllers\Controller;
 use App\Models\MarketOffer;
 use App\Models\Resource;
@@ -26,7 +25,7 @@ class MarketController extends Controller
     /**
      * Show the offers and the goods of the player.
      */
-    public function index(Request $request, MarketOfferTransformer $transformer, StorageManager $storageManager)
+    public function index(Request $request, MarketOfferTransformer $transformer)
     {
         $data = $request->validate([
             'item' => ['nullable', 'string', 'regex:/^(resource|unit)(-\d{1,9})?$/'],
@@ -48,9 +47,6 @@ class MarketController extends Controller
             ->orderByDesc('id')
             ->paginate(static::PER_PAGE);
 
-        $resources = $storageManager->resourceQuantities($user);
-        $units = $storageManager->unitQuantities($user);
-
         return [
             'is_enabled' => (bool) config('game.market.is_enabled'),
             'energy' => $user->energy,
@@ -60,11 +56,7 @@ class MarketController extends Controller
             'offer_limit' => app(MarketManager::class)->offerLimit($user),
             'own_count' => MarketOffer::where('user_id', $user->id)->count(),
             'offers' => $transformer->transformCollection($offers),
-            'items' => Resource::newModelInstance()->findAllOrderBySortOrder()
-                ->map(fn (Resource $resource) => $this->item('resource', $resource, $resources))
-                ->toBase()
-                ->concat(Unit::newModelInstance()->findAllOrderBySortOrder()->map(fn (Unit $unit) => $this->item('unit', $unit, $units)))
-                ->values(),
+            'items' => $this->manager->items($user),
         ];
     }
 
@@ -99,17 +91,5 @@ class MarketController extends Controller
     public function destroy(Request $request, $offer)
     {
         $this->manager->cancel($request->user(), $offer);
-    }
-
-    protected function item($kind, $item, array $quantities)
-    {
-        return [
-            'key' => "{$kind}-{$item->id}",
-            'kind' => $kind,
-            'id' => $item->id,
-            'name' => $item->translation('name'),
-            'value' => $this->manager->value($item),
-            'available' => (int) ($quantities['storage']->get($item->id, 0) + $quantities['planet']->get($item->id, 0)),
-        ];
     }
 }

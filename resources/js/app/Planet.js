@@ -67,6 +67,14 @@ export default Modal.extend({
             );
         },
 
+        openContract() {
+            this.openAfterHidden(() => EventBus.$emit('contract-click', {
+                id: this.properties.id,
+                name: this.properties.name,
+                username: this.data.username
+            }));
+        },
+
         changePlanet() {
             EventBus.$emit('change-planet', this.properties.id);
         },

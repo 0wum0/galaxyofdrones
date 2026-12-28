@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\ConstructionController;
 use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\ContractController;
 use App\Http\Controllers\Api\DiscordController;
 use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
@@ -487,6 +488,24 @@ Route::prefix('news')->group(function () {
 
     Route::get('fame', [NewsController::class, 'fame'])
         ->name('news_fame');
+});
+
+Route::prefix('contract')->group(function () {
+    Route::get('/', [ContractController::class, 'index'])
+        ->name('contract');
+
+    Route::middleware('throttle:30,1,contract')->group(function () {
+        Route::post('/', [ContractController::class, 'store'])
+            ->name('contract_store');
+
+        Route::post('{contract}/deliver', [ContractController::class, 'deliver'])
+            ->name('contract_deliver')
+            ->where('contract', '\d+');
+
+        Route::delete('{contract}', [ContractController::class, 'destroy'])
+            ->name('contract_destroy')
+            ->where('contract', '\d+');
+    });
 });
 
 Route::get('fairness', [FairnessController::class, 'index'])

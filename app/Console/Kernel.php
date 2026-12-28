@@ -40,6 +40,7 @@ class Kernel extends ConsoleKernel
         $this->scheduleCommand($schedule, 'enemy:run')->everyMinute();
         $this->scheduleCommand($schedule, 'galaxy:run')->everyMinute();
         $this->scheduleCommand($schedule, 'market:run')->everyMinute();
+        $this->scheduleCommand($schedule, 'contract:run')->everyMinute();
         $this->scheduleCommand($schedule, 'news:run')->everyMinute();
         $this->scheduleCommand($schedule, 'fairness:run')->everyFiveMinutes();
         $this->scheduleCommand($schedule, 'expedition:generate')->cron('0 */6 * * *');

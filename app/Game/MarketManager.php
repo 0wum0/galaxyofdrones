@@ -58,6 +58,27 @@ class MarketManager
     }
 
     /**
+     * Get all items with their value and the own quantity.
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    public function items(User $user)
+    {
+        $list = fn ($kind, $items, array $quantities) => $items->toBase()->map(fn ($item) => [
+            'key' => "{$kind}-{$item->id}",
+            'kind' => $kind,
+            'id' => $item->id,
+            'name' => $item->translation('name'),
+            'value' => $this->value($item),
+            'available' => (int) ($quantities['storage']->get($item->id, 0) + $quantities['planet']->get($item->id, 0)),
+        ]);
+
+        return $list('resource', Resource::newModelInstance()->findAllOrderBySortOrder(), $this->storageManager->resourceQuantities($user))
+            ->concat($list('unit', Unit::newModelInstance()->findAllOrderBySortOrder(), $this->storageManager->unitQuantities($user)))
+            ->values();
+    }
+
+    /**
      * Offer the goods. They leave the player immediately.
      *
      * @return MarketOffer

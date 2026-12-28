@@ -185,7 +185,7 @@ class SettingController extends Controller
             $errors['auth__verify_email'] = 'Dafür muss zuerst der E-Mail-Versand eingerichtet sein.';
         }
 
-        foreach (['game.mission.min_capacity' => 'game.mission.max_capacity', 'game.expedition.min_supply' => 'game.expedition.max_supply'] as $min => $max) {
+        foreach (['game.mission.min_capacity' => 'game.mission.max_capacity', 'game.expedition.min_supply' => 'game.expedition.max_supply', 'game.contract.scout_min' => 'game.contract.scout_max'] as $min => $max) {
             if (isset($values[$min]) && $values[$min] > $values[$max]) {
                 $errors[static::inputName($min)] = 'Der kleinste Wert darf nicht über dem größten liegen.';
             }
@@ -352,6 +352,20 @@ class SettingController extends Controller
                     Field::int('game.market.offer_limit', 'Angebote je Spieler', 1, 1000),
                     Field::int('game.market.lifetime', 'Angebote laufen ab nach (Sekunden)', 600, 31536000)->help('259200 = drei Tage'),
                     Field::bool('game.bot.can_trade', 'Bots kaufen und verkaufen'),
+                ],
+            ],
+            'auftraege' => [
+                'title' => 'Söldner-Börse',
+                'fields' => [
+                    Field::bool('game.contract.is_enabled', 'Söldner-Börse ist geöffnet')
+                        ->help('Geschlossen gibt es keine neuen Aufträge und Lieferungen. Eigene Aufträge lassen sich weiter zurückziehen.'),
+                    Field::int('game.contract.limit', 'Aufträge je Spieler', 1, 1000),
+                    Field::int('game.contract.lifetime', 'Aufträge laufen ab nach (Sekunden)', 600, 31536000)->help('259200 = drei Tage'),
+                    Field::int('game.contract.scout_min', 'Kleinster Lohn für einen Spähauftrag', 1, 1000000000),
+                    Field::int('game.contract.scout_max', 'Größter Lohn für einen Spähauftrag', 1, 1000000000)
+                        ->help('Eine Grenze verhindert, dass sich Spieler mit Zweitkonten Energie schenken.'),
+                    Field::int('game.contract.bounty_max', 'Höchstes Kopfgeld je Stufe des Gesuchten', 0, 1000000000)
+                        ->help('Gilt für Kopfgelder, die Spieler aussetzen. 0 = Spieler können kein Kopfgeld aussetzen.'),
                 ],
             ],
             'regeln' => [

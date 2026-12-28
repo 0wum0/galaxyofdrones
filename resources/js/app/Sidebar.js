@@ -337,6 +337,10 @@ export default {
             EventBus.$emit('market-click');
         },
 
+        openContract() {
+            EventBus.$emit('contract-click');
+        },
+
         openEnemy() {
             EventBus.$emit('enemy-click');
         },

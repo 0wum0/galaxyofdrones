@@ -236,6 +236,14 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
+                       title="{{ __('messages.contract.singular') }}"
+                       @click.prevent="openContract()">
+                        <i class="fas fa-handshake"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
                        title="{{ __('messages.enemy.plural') }}"
                        @click.prevent="openEnemy()">
                         <i class="fas fa-skull-crossbones"></i>

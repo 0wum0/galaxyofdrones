@@ -147,6 +147,15 @@ return [
         'lifetime' => 259200,
     ],
 
+    'contract' => [
+        'is_enabled' => true,
+        'limit' => 5,
+        'lifetime' => 259200,
+        'scout_min' => 100,
+        'scout_max' => 20000,
+        'bounty_max' => 2000,
+    ],
+
     'fairness' => [
         'protection_days' => 14,
         'protection_level' => 10,

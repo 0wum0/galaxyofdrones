@@ -198,6 +198,12 @@
                                         </button>
                                     </div>
                                 </div>
+                                <div v-if="data.user_id && !data.block_reason" class="col-lg-12">
+                                    <button class="btn btn-sm btn-block btn-primary" type="button" @click="openContract()">
+                                        <i class="fas fa-handshake"></i>
+                                        {{ __('messages.contract.hire_scout') }}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

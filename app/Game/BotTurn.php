@@ -86,6 +86,7 @@ class BotTurn
         $this->complete();
 
         app(MarketManager::class)->playBot($bot->fresh());
+        app(ContractManager::class)->playBot($bot->fresh());
 
         $bot->refresh();
 

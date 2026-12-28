@@ -5,12 +5,14 @@ namespace App\Admin\Sections;
 use App\Admin\Field;
 use App\Admin\Section;
 use App\Game\AchievementManager;
+use App\Game\ContractManager;
 use App\Game\StateManager;
 use App\Game\TechnologyManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
 use App\Models\Block;
 use App\Models\Bookmark;
+use App\Models\Contract;
 use App\Models\Enemy;
 use App\Models\MarketOffer;
 use App\Models\Message;
@@ -52,6 +54,7 @@ class Players
             static::allianceMessages(),
             static::enemies(),
             static::marketOffers(),
+            static::contracts(),
             static::achievements(),
             static::technologies(),
             static::blocks(),
@@ -324,6 +327,41 @@ class Players
                 Field::relation('unit_id', 'Einheit', 'einheiten')->readonly(),
                 Field::int('quantity', 'Menge', 1, 4000000000),
                 Field::int('price', 'Preis in Energie', 1, 9000000000000000),
+                Field::datetime('expires_at', 'Läuft ab am'),
+            ],
+        );
+    }
+
+    protected static function contracts()
+    {
+        return new Section(
+            key: 'auftraege',
+            group: static::GROUP,
+            title: 'Söldner-Börse',
+            singular: 'Auftrag',
+            icon: 'fa-handshake',
+            model: Contract::class,
+            label: fn ($contract) => app(ContractManager::class)->title($contract),
+            search: ['user.username'],
+            filters: ['user_id', 'resource_id', 'unit_id'],
+            with: ['user', 'resource', 'unit', 'planet'],
+            canCreate: false,
+            help: 'Beim Löschen verfällt der hinterlegte Lohn. Soll der Auftraggeber ihn zurückbekommen, stelle „Läuft ab am“ auf einen vergangenen Zeitpunkt.',
+            columns: [
+                'Auftrag' => fn ($contract) => app(ContractManager::class)->title($contract),
+                'Hinterlegt' => fn ($contract) => number_format($contract->deposit, 0, ',', '.').' Energie',
+                'Auftraggeber' => fn ($contract) => $contract->user?->username,
+                'Bis' => 'expires_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Auftraggeber', 'spieler')->readonly(),
+                Field::relation('resource_id', 'Rohstoff', 'rohstoffe')->readonly(),
+                Field::relation('unit_id', 'Einheit', 'einheiten')->readonly(),
+                Field::relation('planet_id', 'Planet', 'planeten')->readonly(),
+                Field::int('quantity', 'Menge')->readonly(),
+                Field::int('delivered', 'Schon geliefert')->readonly(),
+                Field::int('reward', 'Lohn insgesamt (Energie)')->readonly(),
+                Field::int('paid', 'Schon bezahlt (Energie)')->readonly(),
                 Field::datetime('expires_at', 'Läuft ab am'),
             ],
         );
