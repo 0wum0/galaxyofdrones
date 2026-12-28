@@ -1899,6 +1899,17 @@ return [
         'description' => 'Diese Einstellungen gelten nur für dieses Gerät.',
     ],
 
+    'effect' => [
+        'plural' => 'Grafik',
+        'description' => 'Wie viel soll sich auf diesem Gerät bewegen? Weniger Effekte sparen Akku.',
+        'high' => 'Viele Effekte',
+        'high_help' => 'Alles bewegt sich: Triebwerke, Sterne, Sonnen und Radar.',
+        'low' => 'Wenige Effekte',
+        'low_help' => 'Für ältere Geräte oder wenn das Spiel ruckelt.',
+        'off' => 'Keine Effekte',
+        'off_help' => 'Ein ruhiges Bild ohne Bewegungen.',
+    ],
+
     'voice' => [
         'title' => 'Sprachausgabe',
         'enable' => 'Eine Stimme sagt mir, was passiert',

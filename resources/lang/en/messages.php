@@ -1899,6 +1899,17 @@ return [
         'description' => 'These settings are only for this device.',
     ],
 
+    'effect' => [
+        'plural' => 'Graphics',
+        'description' => 'How much should move on this device? Fewer effects save the battery.',
+        'high' => 'Many effects',
+        'high_help' => 'Everything moves: engines, stars, suns and radar.',
+        'low' => 'Few effects',
+        'low_help' => 'For older devices or if the game stutters.',
+        'off' => 'No effects',
+        'off_help' => 'A calm picture without movements.',
+    ],
+
     'voice' => [
         'title' => 'Voice',
         'enable' => 'A voice tells me what happens',

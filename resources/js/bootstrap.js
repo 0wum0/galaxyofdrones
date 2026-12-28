@@ -1,3 +1,4 @@
+import Effects from './app/Effects';
 import InstallApp from './app/InstallApp';
 import Push from './app/Push';
 import Sync from './app/Sync';
@@ -93,6 +94,12 @@ window.axios.interceptors.response.use(response => {
 
     return Promise.reject(error);
 });
+
+/**
+ * We will choose how much moves on this device.
+ */
+
+Effects.start();
 
 /**
  * We will prepare the app and its push messages.

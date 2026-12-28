@@ -104,7 +104,7 @@
             position: absolute;
             text-align: center;
             text-shadow: 0 0 4px #000, 0 0 4px #000;
-            transform: translateX(-50%) translateY(80%);
+            transform: translateX(-50%) translateY(150%);
             white-space: nowrap;
         }
         @each $status, $color in $fleet-colors {

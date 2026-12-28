@@ -52,7 +52,7 @@ class FleetTransformer extends Transformer
             'is_salvage' => $item->type == Movement::TYPE_SALVAGE,
             'has_passage' => (bool) $item->passage(),
             'is_joined' => $item->is_joined,
-            'quantity' => $isKnown ? $item->units->sum('pivot.quantity') : $this->estimate($item->units->sum('pivot.quantity')),
+            'quantity' => $isKnown ? $item->units->sum('pivot.quantity') : static::estimate($item->units->sum('pivot.quantity')),
             'units' => $this->units($item, $isKnown),
             'resources' => $item->resources->map(fn ($resource) => [
                 'id' => $resource->id,
@@ -118,7 +118,7 @@ class FleetTransformer extends Transformer
     /**
      * Round to one digit, so the strength can only be guessed.
      */
-    protected function estimate($quantity)
+    public static function estimate($quantity)
     {
         $step = 10 ** max(0, strlen((string) (int) $quantity) - 1);
 

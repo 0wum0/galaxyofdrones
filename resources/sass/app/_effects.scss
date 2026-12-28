@@ -1,0 +1,210 @@
+// Only transform and opacity are animated, the graphics chip does the work.
+.star-field {
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 0;
+}
+
+.star-layer {
+    background-repeat: repeat;
+    height: calc(100% + 512px);
+    left: 0;
+    position: absolute;
+    top: 0;
+    width: calc(100% + 512px);
+    will-change: transform;
+
+    &-2 {
+        animation: twinkle 7s ease-in-out infinite alternate;
+    }
+    &-3 {
+        animation: twinkle 4s ease-in-out infinite alternate;
+    }
+}
+
+.star-meteor {
+    animation: meteor 1.3s ease-in forwards;
+    background: linear-gradient(90deg, #fff, rgba(#9fd0ff, .6) 20%, rgba(#9fd0ff, 0));
+    border-radius: 2px;
+    height: 2px;
+    position: absolute;
+    width: 160px;
+}
+
+@keyframes twinkle {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: .55;
+    }
+}
+
+@keyframes meteor {
+    0% {
+        opacity: 0;
+        transform: rotate(-35deg) translateX(120px) scaleX(.2);
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: rotate(-35deg) translateX(-420px) scaleX(1);
+    }
+}
+
+// The suns breathe, not all at the same time.
+.starmap .leaflet-icon-object.star:before {
+    animation: sun 6s ease-in-out infinite alternate;
+    background: radial-gradient(circle, rgba(#ffb84d, .55) 0%, rgba(#ff8a1f, .28) 45%, rgba(#ff8a1f, 0) 70%);
+    border-radius: 50%;
+    bottom: -45%;
+    content: '';
+    left: -45%;
+    position: absolute;
+    right: -45%;
+    top: -45%;
+}
+
+.starmap .leaflet-icon-object.star:nth-child(3n):before {
+    animation-delay: -2s;
+    animation-duration: 8s;
+}
+
+.starmap .leaflet-icon-object.star:nth-child(3n + 1):before {
+    animation-delay: -4s;
+    animation-duration: 5s;
+}
+
+@keyframes sun {
+    from {
+        opacity: .35;
+        transform: scale(.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.12);
+    }
+}
+
+.starmap .leaflet-sector {
+    animation: sector 11s ease-in-out infinite alternate;
+}
+
+@keyframes sector {
+    to {
+        opacity: .28;
+    }
+}
+
+.starmap .leaflet-icon-discovery.works:before {
+    animation: sun 4s ease-in-out infinite alternate;
+    border-radius: 50%;
+    bottom: 0;
+    box-shadow: 0 0 26px 8px rgba(#7fd4ff, .55);
+    content: '';
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+// The beam of the radar turns around the own planets.
+.leaflet-radar {
+    background: none;
+    border: none;
+    pointer-events: none !important;
+
+    &:before {
+        animation: radar 9s linear infinite;
+        background: conic-gradient(rgba(#7fd4ff, 0) 0deg, rgba(#7fd4ff, 0) 300deg, rgba(#7fd4ff, .18) 359deg, rgba(#7fd4ff, 0) 360deg);
+        border-radius: 50%;
+        content: '';
+        display: block;
+        height: 100%;
+        width: 100%;
+    }
+}
+
+@keyframes radar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// The ships of a fleet with the fire of their engines.
+.fleet-formation {
+    display: block;
+    height: 100%;
+    position: relative;
+    width: 100%;
+
+    > i {
+        height: 100%;
+        left: 0;
+        position: absolute;
+        top: 0;
+        width: 100%;
+    }
+    .fleet-ship {
+        position: relative;
+    }
+    .fleet-trail {
+        animation: trail .28s ease-in-out infinite alternate;
+        background: linear-gradient(#fff, rgba(#8fdcff, .9) 12%, currentColor 38%, transparent);
+        border-radius: 45% 45% 50% 50%;
+        filter: blur(1.5px);
+        height: 95%;
+        left: 40%;
+        opacity: .8;
+        position: absolute;
+        top: 80%;
+        transform-origin: center top;
+        width: 20%;
+    }
+}
+
+@keyframes trail {
+    from {
+        opacity: .5;
+        transform: scale(.8, .82);
+    }
+    to {
+        opacity: .85;
+        transform: scale(1, 1.08);
+    }
+}
+
+[data-effects='low'] {
+    .star-layer,
+    .starmap .leaflet-icon-object.star:before,
+    .starmap .leaflet-icon-discovery.works:before,
+    .starmap .leaflet-sector,
+    .leaflet-radar:before {
+        animation: none;
+    }
+    .leaflet-radar {
+        display: none;
+    }
+}
+
+[data-effects='off'] {
+    .fleet-trail,
+    .leaflet-radar,
+    .star-field,
+    .starmap .leaflet-icon-object.star:before,
+    .starmap .leaflet-icon-discovery.works:before {
+        display: none;
+    }
+    .starmap .leaflet-sector,
+    .starmap .leaflet-movement,
+    .starmap .leaflet-icon-discovery.wormhole img {
+        animation: none;
+    }
+}

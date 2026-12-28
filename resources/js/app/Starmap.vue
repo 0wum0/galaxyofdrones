@@ -3,7 +3,9 @@
 </template>
 <script>
 import { EventBus } from '../event-bus';
+import Effects from './Effects';
 import image from './Image';
+import StarField from './StarField';
 
 const FLEET_INTERVAL = 20000;
 // How much is loaded around the visible part, measured in screens, and when
@@ -16,6 +18,15 @@ const MAX_WIDE_AREA = 600000;
 const MOVE_INTERVAL = 500;
 const FLEET_SIZE = 72;
 const MIN_FLEET_SIZE = 32;
+// The places of the ships in a formation, measured in their size.
+const FORMATION = [
+    [0, -0.35], [-0.55, 0.12], [0.55, 0.12], [-1.1, 0.6], [1.1, 0.6], [-0.42, 0.75], [0.42, 0.75]
+];
+const FORMATION_SCALES = {
+    1: 1, 3: 0.72, 5: 0.62, 7: 0.58
+};
+// A bigger beam would cost the phones too much.
+const MAX_RADAR_SIZE = 1600;
 const DISCOVERY_SIZES = { wormhole: 150, wreck: 72, works: 130 };
 const MIN_DISCOVERY_SIZE = 32;
 const SECTOR_ICON_SIZE = 32;
@@ -111,6 +122,7 @@ export default {
     mounted() {
         EventBus.$on('planet-updated', this.planetUpdated);
         EventBus.$on('starmap-move', this.starmapMove);
+        EventBus.$on('effects-changed', this.redraw);
 
         // The other players do not tell us when they start.
         this.fleetInterval = setInterval(() => {
@@ -123,6 +135,7 @@ export default {
     beforeDestroy() {
         EventBus.$off('planet-updated', this.planetUpdated);
         EventBus.$off('starmap-move', this.starmapMove);
+        EventBus.$off('effects-changed', this.redraw);
         clearInterval(this.fleetInterval);
         this.moveThrottled.cancel();
         ['touchend', 'touchcancel', 'mouseup'].forEach(
@@ -252,6 +265,31 @@ export default {
             }
         },
 
+        /**
+         * Show the objects with the other effects.
+         */
+        redraw() {
+            if (this.map) {
+                Object.keys(this.objects).forEach(this.remove);
+                this.reload();
+            }
+        },
+
+        /**
+         * The stars far away follow the map slowly.
+         */
+        moveStars() {
+            const zoom = this.map.getZoom();
+            const { min } = this.map.getPixelBounds();
+
+            if (this.starPosition && this.starZoom === zoom) {
+                this.starField.moveBy(this.starPosition.x - min.x, this.starPosition.y - min.y);
+            }
+
+            this.starPosition = min;
+            this.starZoom = zoom;
+        },
+
         touch() {
             this.isTouched = true;
         },
@@ -337,6 +375,9 @@ export default {
                 .filter(key => this.objects[key].type === 'fleet')
                 .forEach(this.remove));
             this.map.on('move', this.moveThrottled);
+            this.starField = new StarField(this.$el);
+            this.map.on('move', this.moveStars);
+            this.moveStars();
             this.map.on('moveend', this.moved);
 
             ['touchstart', 'mousedown'].forEach(
@@ -359,6 +400,8 @@ export default {
                 return;
             }
 
+            this.starField.destroy();
+            this.starPosition = undefined;
             this.map.remove();
             this.map = undefined;
         },
@@ -461,7 +504,7 @@ export default {
             const options = {
                 className: geoJsonPoint.properties.type === 'planet'
                     ? `leaflet-icon-object ${geoJsonPoint.properties.status}`
-                    : 'leaflet-icon-object',
+                    : `leaflet-icon-object ${geoJsonPoint.properties.type}`,
                 iconSize: [
                     size, size
                 ]
@@ -513,7 +556,7 @@ export default {
             });
 
             const name = _.escape(properties.username);
-            const ship = `<i class="fleet-ship unit-${image('unit', properties.unit_id)}" style="transform: ${this.fleetTransform(properties)}"></i>`;
+            const ship = this.formation(properties);
 
             const marker = new L.FleetMarker(latLng, {
                 title: properties.username,
@@ -588,11 +631,40 @@ export default {
         sensorArea(latLng, coordsToLatLng, { geometry, properties }) {
             const [x, y] = geometry.coordinates;
 
-            return L.circle(latLng, {
+            const area = L.circle(latLng, {
                 className: 'leaflet-sensor',
                 radius: coordsToLatLng([x + properties.radius, y]).lng - latLng.lng,
                 interactive: false
             });
+            const size = (properties.radius * 2) / this.multiplier();
+
+            if (!Effects.isHigh() || size > MAX_RADAR_SIZE) {
+                return area;
+            }
+
+            return L.featureGroup([area, L.marker(latLng, {
+                interactive: false,
+                keyboard: false,
+                zIndexOffset: -100000,
+                icon: L.divIcon({ className: 'leaflet-radar', iconSize: [size, size] })
+            })]);
+        },
+
+        /**
+         * A big fleet flies as a wedge behind its leader.
+         */
+        formation(properties) {
+            const ships = _.isEmpty(properties.ships) ? [properties.unit_id] : properties.ships;
+            const scale = FORMATION_SCALES[ships.length] || 1;
+
+            const items = ships.map((id, index) => {
+                const [x, y] = ships.length > 1 ? FORMATION[index] : [0, 0];
+                const style = `transform: translate(${x * scale * 100}%, ${y * scale * 100}%) scale(${scale})`;
+
+                return `<i style="${style}"><i class="fleet-trail"></i><i class="fleet-ship unit-${image('unit', id)}"></i></i>`;
+            });
+
+            return `<i class="fleet-formation" style="transform: ${this.fleetTransform(properties)}">${items.join('')}</i>`;
         },
 
         // The ships are seen from above, their nose is at the top of the image.

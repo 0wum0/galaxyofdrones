@@ -128,6 +128,9 @@ class FleetTest extends AdminTestCase
         $this->assertSame('hostile', $fleets[$attack->id]['status']);
         $this->assertSame('neutral', $fleets[$other->id]['status']);
         $this->assertSame($this->fighter->id, $fleets[$attack->id]['unit_id']);
+        // A bigger fleet flies as a formation.
+        $this->assertSame([$this->fighter->id], $fleets[$own->id]['ships']);
+        $this->assertCount(5, $fleets[$attack->id]['ships']);
         $this->assertArrayNotHasKey($scout->id, $fleets);
 
         // Nothing starts, ends or passes here.

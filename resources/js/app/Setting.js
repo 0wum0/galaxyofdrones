@@ -1,6 +1,7 @@
 import { EventBus } from '../event-bus';
 import DeveloperSetting from './DeveloperSetting';
 import DiscordSetting from './DiscordSetting';
+import EffectSetting from './EffectSetting';
 import Form from './Form';
 import HasTab from './HasTab';
 import PushSetting from './PushSetting';
@@ -10,6 +11,7 @@ export default Form.extend({
     components: {
         DeveloperSetting,
         DiscordSetting,
+        EffectSetting,
         PushSetting,
         SoundSetting
     },
