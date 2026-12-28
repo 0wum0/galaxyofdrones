@@ -28,6 +28,7 @@ use App\Models\Unit;
 use App\Models\Upgrade;
 use App\Models\User;
 use App\Models\UserAchievement;
+use App\Models\UserTechnology;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 
@@ -75,6 +76,7 @@ class SectionTest extends AdminTestCase
         MarketOffer::create($user + ['resource_id' => 1, 'quantity' => 5, 'price' => 10, 'expires_at' => $time]);
         GalaxyEvent::create(['type' => 'mining', 'bonus' => 50, 'starts_at' => $time, 'ended_at' => $time->copy()->addHour()]);
         UserAchievement::create($user + ['type' => 'planet', 'tier' => 2]);
+        UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

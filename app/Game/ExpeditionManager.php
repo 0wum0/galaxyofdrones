@@ -111,6 +111,7 @@ class ExpeditionManager
     {
         $expedition->experience = (int) round(
             $expedition->experience * app(EventManager::class)->factor(EventManager::MISSION)
+                * app(TechnologyManager::class)->factor($expedition->user, TechnologyManager::FIELDWORK)
         );
 
         $expedition->user->incrementSolarionAndExperience(

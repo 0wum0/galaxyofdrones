@@ -148,7 +148,8 @@ class MissionManager
      */
     public function finish(Mission $mission)
     {
-        $factor = app(EventManager::class)->factor(EventManager::MISSION);
+        $factor = app(EventManager::class)->factor(EventManager::MISSION)
+            * app(TechnologyManager::class)->factor($mission->user, TechnologyManager::FIELDWORK);
 
         $mission->energy = (int) round($mission->energy * $factor);
         $mission->experience = (int) round($mission->experience * $factor);

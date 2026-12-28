@@ -250,6 +250,18 @@ class SettingController extends Controller
                         ->help('Gilt für Energie und Erfahrung. 2 = doppelte Belohnung'),
                 ],
             ],
+            'technologien' => [
+                'title' => 'Technologien',
+                'fields' => [
+                    Field::bool('game.technology.is_enabled', 'Technologien können erforscht werden')
+                        ->help('Schon erforschte Stufen wirken weiter, auch wenn dieser Schalter aus ist.'),
+                    Field::decimal('game.technology.cost_factor', 'Kosten-Faktor', 0, 1000)->help('2 = doppelt so teuer'),
+                    Field::decimal('game.technology.time_factor', 'Zeit-Faktor', 0, 1000)->help('0,5 = halb so lange'),
+                    Field::int('game.technology.path_level', 'Nötige Stufen in den Grundlagen für die Wahl des Pfades', 0, 30),
+                    Field::int('game.technology.change_cost', 'Kosten für einen Wechsel des Pfades (Solarion)', 0, 1000000)
+                        ->help('Die erste Wahl ist kostenlos.'),
+                ],
+            ],
             'ereignisse' => [
                 'title' => 'Galaxie-Ereignisse',
                 'fields' => [

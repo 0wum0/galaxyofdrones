@@ -142,7 +142,7 @@ class Unit extends Model implements ResearchableContract, TranslatableContract
     public function getSpeedAttribute()
     {
         return round(
-            $this->attributes['speed'] * config('app.speed') * app(EventManager::class)->factor(EventManager::FLEET)
+            $this->attributes['speed'] * config('app.speed') * app(EventManager::class)->factor(EventManager::FLEET) * $this->technologyFactor('speed'), 2
         );
     }
 
@@ -176,7 +176,7 @@ class Unit extends Model implements ResearchableContract, TranslatableContract
         }
 
         return round(
-            $trainTime / config('app.speed') / app(EventManager::class)->factor(EventManager::BUILD)
+            $trainTime * $this->technologyFactor('time') / config('app.speed') / app(EventManager::class)->factor(EventManager::BUILD)
         );
     }
 
@@ -190,11 +190,65 @@ class Unit extends Model implements ResearchableContract, TranslatableContract
         $defense = $this->attributes['defense'];
 
         if ($defense && ! empty($this->modifiers['defense_bonus'])) {
-            return round(
+            $defense = round(
                 $defense * (1 + $this->modifiers['defense_bonus'])
             );
         }
 
-        return $defense;
+        return $this->applyTechnology($defense, 'defense');
+    }
+
+    /**
+     * Get the attack attribute.
+     *
+     * @return float|int|null
+     */
+    public function getAttackAttribute()
+    {
+        return $this->applyTechnology($this->attributes['attack'] ?? null, 'attack');
+    }
+
+    /**
+     * Get the detection attribute.
+     *
+     * @return float|int|null
+     */
+    public function getDetectionAttribute()
+    {
+        return $this->applyTechnology($this->attributes['detection'] ?? null, 'detection');
+    }
+
+    /**
+     * Get the capacity attribute.
+     *
+     * @return int|null
+     */
+    public function getCapacityAttribute()
+    {
+        $capacity = $this->applyTechnology($this->attributes['capacity'] ?? null, 'capacity');
+
+        return $capacity === null ? null : (int) $capacity;
+    }
+
+    /**
+     * Get the factor of the technologies of the owner.
+     *
+     * @return float|int
+     */
+    protected function technologyFactor($name)
+    {
+        return $this->modifiers["{$name}_factor"] ?? 1;
+    }
+
+    /**
+     * Without a technology the value stays as it is.
+     *
+     * @return float|int|null
+     */
+    protected function applyTechnology($value, $name)
+    {
+        $factor = $this->technologyFactor($name);
+
+        return $value && $factor != 1 ? round($value * $factor, 2) : $value;
     }
 }

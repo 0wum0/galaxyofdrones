@@ -6,6 +6,7 @@ use App\Admin\Field;
 use App\Admin\Section;
 use App\Game\AchievementManager;
 use App\Game\StateManager;
+use App\Game\TechnologyManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
 use App\Models\Block;
@@ -16,6 +17,7 @@ use App\Models\Message;
 use App\Models\Planet;
 use App\Models\User;
 use App\Models\UserAchievement;
+use App\Models\UserTechnology;
 use App\Notifications\MessageSended;
 use Carbon\Carbon;
 
@@ -51,6 +53,7 @@ class Players
             static::enemies(),
             static::marketOffers(),
             static::achievements(),
+            static::technologies(),
             static::blocks(),
             static::bookmarks(),
         ];
@@ -99,6 +102,7 @@ class Players
                 Field::int('solarion', 'Solarion', 0, 9000000000000000)->default(fn () => config('game.user.start_solarion')),
                 Field::int('experience', 'Erfahrung', 0, 9000000000000000),
                 Field::select('title', 'Titel', fn () => AchievementManager::titles())->optional(),
+                Field::select('technology_path', 'Technologie-Pfad', fn () => TechnologyManager::pathNames())->optional(),
                 Field::relation('capital_id', 'Hauptplanet', 'planeten')->optional()
                     ->help('Muss dem Spieler gehören.'),
                 Field::relation('current_id', 'Gerade gewählter Planet', 'planeten')->optional(),
@@ -158,6 +162,7 @@ class Players
                 'Planeten' => ['planeten', 'user_id'],
                 'Flotten' => ['flotten', 'user_id'],
                 'Forschungen' => ['forschungen', 'user_id'],
+                'Technologien' => ['technologien', 'user_id'],
                 'Missionen' => ['missionen', 'user_id'],
                 'Expeditionen' => ['expeditionen', 'user_id'],
                 'Nachrichten an den Spieler' => ['nachrichten', 'recipient_id'],
@@ -383,6 +388,39 @@ class Players
                 Field::int('tier', 'Stufe', 1, count(AchievementManager::REWARDS)),
             ],
             check: fn (UserAchievement $achievement, array $values) => Galaxy::checkPair(UserAchievement::class, $achievement, $values, 'user_id', 'type'),
+        );
+    }
+
+    protected static function technologies()
+    {
+        $names = fn () => TechnologyManager::names();
+
+        return new Section(
+            key: 'technologien',
+            group: static::GROUP,
+            title: 'Technologien',
+            singular: 'Technologie',
+            icon: 'fa-sitemap',
+            model: UserTechnology::class,
+            search: ['user.username'],
+            filters: ['user_id', 'type'],
+            with: ['user'],
+            help: 'Eine Technologie aus einem Pfad wirkt nur, wenn der Spieler diesen Pfad gewählt hat. Den Pfad änderst du beim Spieler. Zum Zurücksetzen stellst du die Stufe auf 0.',
+            columns: [
+                'Spieler' => fn ($technology) => $technology->user?->username,
+                'Technologie' => fn ($technology) => $names()[$technology->type] ?? $technology->type,
+                'Stufe' => 'level',
+                'Nächste Stufe fertig' => 'ended_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Spieler', 'spieler')->readonlyOnEdit(),
+                Field::select('type', 'Technologie', $names)->readonlyOnEdit(),
+                Field::int('level', 'Stufe', 0, TechnologyManager::MAX_LEVEL),
+                Field::datetime('ended_at', 'Nächste Stufe fertig')->optional()->help('Leer = es wird gerade nicht geforscht.'),
+            ],
+            canDelete: false,
+            check: fn (UserTechnology $technology, array $values) => Galaxy::checkPair(UserTechnology::class, $technology, $values, 'user_id', 'type'),
+            saved: fn (UserTechnology $technology) => app(TechnologyManager::class)->sync($technology->user_id),
         );
     }
 

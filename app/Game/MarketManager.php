@@ -71,8 +71,10 @@ class MarketManager
                 $this->fail('offer', trans('messages.market.disabled'));
             }
 
-            if (MarketOffer::where('user_id', $user->id)->count() >= config('game.market.offer_limit')) {
-                $this->fail('offer', trans('messages.market.limit', ['count' => config('game.market.offer_limit')]));
+            $limit = $this->offerLimit($user);
+
+            if (MarketOffer::where('user_id', $user->id)->count() >= $limit) {
+                $this->fail('offer', trans('messages.market.limit', ['count' => $limit]));
             }
 
             if ($quantity > $this->storageManager->available($user, $item)) {
@@ -130,7 +132,7 @@ class MarketManager
                 $this->fail('offer', trans('messages.market.no_energy'));
             }
 
-            $income = $this->income($offer->price);
+            $income = $this->income($offer->price, $seller);
 
             $buyer->decrementEnergy($offer->price);
             $seller->incrementEnergy($income);
@@ -153,13 +155,35 @@ class MarketManager
     }
 
     /**
+     * Get the part of the price the seller does not get.
+     *
+     * @return float
+     */
+    public function fee(?User $user = null)
+    {
+        $discount = app(TechnologyManager::class)->values($user)[TechnologyManager::CONTRACT];
+
+        return round(config('game.market.fee') * max(0, 1 - $discount / 100), 4);
+    }
+
+    /**
+     * How many offers can the player have?
+     *
+     * @return int
+     */
+    public function offerLimit(User $user)
+    {
+        return (int) config('game.market.offer_limit') + app(TechnologyManager::class)->values($user)[TechnologyManager::NETWORK];
+    }
+
+    /**
      * Get the energy for the seller without the fee.
      *
      * @return int
      */
-    public function income(int $price)
+    public function income(int $price, ?User $seller = null)
     {
-        return (int) floor(round($price * (1 - config('game.market.fee')), 4));
+        return (int) floor(round($price * (1 - $this->fee($seller)), 4));
     }
 
     /**

@@ -542,6 +542,114 @@ return [
         ],
     ],
 
+    'technology' => [
+        'plural' => 'Technologies',
+        'description' => 'Technologies improve your whole empire. Only one research runs at the same time.',
+        'basics' => 'Basics',
+        'path' => 'Your path',
+        'choose' => 'Choose path',
+        'chosen' => 'Chosen',
+        'change' => 'Change path',
+        'change_description' => 'A change costs :count solarion. The levels of your old path are kept, but they only work again when you return.',
+        'confirm_choose' => 'The first choice is free. A later change costs :count solarion.',
+        'confirm_change' => 'The change costs :count solarion. The technologies of your old path will no longer work.',
+        'locked' => 'Research enough levels of the basics first, then you can specialise.',
+        'requirement' => 'Needs :name level :level',
+        'next' => 'Next level',
+        'done' => 'Fully researched',
+        'cancel' => 'Cancel',
+        'failed' => 'That did not work. Please try again.',
+        'disabled' => 'New technologies can not be researched right now.',
+        'paths' => [
+            'trader' => [
+                'name' => 'Trader',
+                'description' => 'Large cargo holds and better deals on the market.',
+            ],
+            'warrior' => [
+                'name' => 'Warrior',
+                'description' => 'Stronger fleets and more loot in battle.',
+            ],
+            'explorer' => [
+                'name' => 'Explorer',
+                'description' => 'Fast scouts, good sensors and more reward for missions and hunting pirates.',
+            ],
+        ],
+        'types' => [
+            'mining' => [
+                'name' => 'Mining Technology',
+                'effect' => '+:value% mining',
+            ],
+            'storage' => [
+                'name' => 'Storage Technology',
+                'effect' => '+:value% storage',
+            ],
+            'energy' => [
+                'name' => 'Reactor Technology',
+                'effect' => '+:value% energy production',
+            ],
+            'engine' => [
+                'name' => 'Engine Technology',
+                'effect' => '+:value% speed of all fleets',
+            ],
+            'construction' => [
+                'name' => 'Construction Technology',
+                'effect' => '−:value% construction time',
+            ],
+            'training' => [
+                'name' => 'Manufacturing',
+                'effect' => '−:value% training time of the units',
+            ],
+            'cargo' => [
+                'name' => 'Bulk Freighters',
+                'effect' => '+:value% cargo hold of the transporters',
+            ],
+            'network' => [
+                'name' => 'Trade Network',
+                'effect' => '+:value offers at the same time on the market',
+            ],
+            'refinery' => [
+                'name' => 'Refinery',
+                'effect' => '+:value% energy from transmuting',
+            ],
+            'contract' => [
+                'name' => 'Trade Contracts',
+                'effect' => '−:value% market fee',
+            ],
+            'weapon' => [
+                'name' => 'Weapon Systems',
+                'effect' => '+:value% attack',
+            ],
+            'plunder' => [
+                'name' => 'Plundering',
+                'effect' => '+:value% cargo hold of the fighters',
+            ],
+            'armor' => [
+                'name' => 'Armor',
+                'effect' => '+:value% defense of the units',
+            ],
+            'dockyard' => [
+                'name' => 'War Dockyard',
+                'effect' => '−:value% training time of the fighters',
+            ],
+            'sensor' => [
+                'name' => 'Sensors',
+                'effect' => '+:value% detection',
+            ],
+            'jump' => [
+                'name' => 'Jump Drive',
+                'effect' => '+:value% speed of scouts and settlers',
+            ],
+            'fieldwork' => [
+                'name' => 'Field Research',
+                'effect' => '+:value% reward for missions and expeditions',
+            ],
+            'hunt' => [
+                'name' => 'Pirate Hunt',
+                'effect' => '+:value% reward for pirates and bosses',
+            ],
+        ],
+    ],
+
     'event' => [
         'plural' => 'Events',
         'empty' => 'The galaxy is quiet right now. The next event will come.',

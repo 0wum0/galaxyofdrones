@@ -2,6 +2,8 @@
 
 namespace App\Transformers;
 
+use App\Game\TechnologyManager;
+
 class ProducerTransformer extends Transformer
 {
     /**
@@ -26,10 +28,13 @@ class ProducerTransformer extends Transformer
      */
     public function transform($item)
     {
+        $user = $item->planet->user;
+        $factor = app(TechnologyManager::class)->factor($user, TechnologyManager::REFINERY);
+
         return [
             'resources' => $this->resourceTransfomer->transformCollection(
-                $item->planet->user->findResearchedResources()
-            ),
+                $user->findResearchedResources()
+            )->map(fn ($resource) => ['efficiency' => $resource['efficiency'] * $factor] + $resource),
         ];
     }
 }

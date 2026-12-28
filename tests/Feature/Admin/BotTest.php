@@ -13,6 +13,7 @@ use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\Upgrade;
 use App\Models\User;
+use App\Models\UserTechnology;
 use App\Starmap\Generator;
 use Illuminate\Support\Facades\Queue;
 
@@ -93,6 +94,26 @@ class BotTest extends AdminTestCase
 
         config()->set('game.bot.is_enabled', false);
         $this->assertSame(0, app(BotManager::class)->run(20, 20, true));
+    }
+
+    public function testTechnology()
+    {
+        Queue::fake();
+
+        $bot = $this->bot(3, 1, 0);
+
+        foreach (['mining' => 5, 'energy' => 5, 'construction' => 5, 'storage' => 5, 'engine' => 5, 'training' => 5] as $type => $level) {
+            UserTechnology::create(['user_id' => $bot->id, 'type' => $type, 'level' => $level]);
+        }
+
+        // The luck decides, whether a bot thinks about it.
+        for ($i = 0; $i < 30 && ! $bot->fresh()->technology_path; ++$i) {
+            User::whereKey($bot->id)->toBase()->update(['energy' => 1000000]);
+            app(BotManager::class)->run(20, 20, true);
+        }
+
+        $this->assertSame('trader', $bot->fresh()->technology_path);
+        $this->assertContains(UserTechnology::where('user_id', $bot->id)->whereNotNull('ended_at')->sole()->type, ['cargo', 'refinery']);
     }
 
     public function testMissionAndReply()

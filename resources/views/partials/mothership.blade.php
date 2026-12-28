@@ -77,6 +77,14 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link"
+                               :class="{active: isSelectedTab('technology')}"
+                               href="#"
+                               @click.prevent="selectTab('technology')">
+                                {{ __('messages.technology.plural') }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
                                :class="{active: isSelectedTab('radar')}"
                                href="#"
                                @click.prevent="selectTab('radar')">
@@ -97,6 +105,7 @@
                 @include('partials.cargo')
                 @include('partials.armory')
                 @include('partials.laboratory')
+                @include('partials.technology')
                 @include('partials.radar')
                 @include('partials.shield')
             </div>

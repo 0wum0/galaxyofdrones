@@ -97,6 +97,7 @@ class MovementManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+        app(TechnologyManager::class)->tune($user, $unit);
 
         $travelTime = round(
             $planet->travelTimeTo($user->current) / $unit->speed
@@ -134,6 +135,7 @@ class MovementManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+        app(TechnologyManager::class)->tune($user, $units);
 
         $travelTime = round(
             $planet->travelTimeTo($user->current) / $units->min('speed')
@@ -178,6 +180,7 @@ class MovementManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+        app(TechnologyManager::class)->tune($user, $unit);
 
         $travelTime = round(
             $planet->travelTimeTo($user->current) / $unit->speed
@@ -215,6 +218,7 @@ class MovementManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+        app(TechnologyManager::class)->tune($user, $units);
 
         $travelTime = round(
             $planet->travelTimeTo($user->current) / $units->min('speed')
@@ -245,6 +249,7 @@ class MovementManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+        app(TechnologyManager::class)->tune($user, $unit);
 
         $travelTime = round(
             $planet->travelTimeTo($user->current) / $unit->speed
@@ -275,6 +280,7 @@ class MovementManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+        app(TechnologyManager::class)->tune($user, $unit);
 
         $travelTime = round(
             $user->capital->travelTimeTo($user->current) / $unit->speed * (1 - $building->trade_time_bonus)
@@ -342,6 +348,7 @@ class MovementManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+        app(TechnologyManager::class)->tune($user, $units);
 
         $travelTime = round(
             $user->capital->travelTimeTo($user->current) / $units->min('speed') * (1 - $building->trade_time_bonus)

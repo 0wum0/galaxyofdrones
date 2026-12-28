@@ -5,6 +5,7 @@ namespace App\Battle;
 use App\Contracts\Battle\Simulator as SimulatorContract;
 use App\Game\BattleManager;
 use App\Game\StorageManager;
+use App\Game\TechnologyManager;
 use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\Grid;
@@ -110,6 +111,13 @@ class Simulator implements SimulatorContract
         $this->movement->start->load('user');
         $this->movement->end->load('user');
 
+        $technologyManager = app(TechnologyManager::class);
+        $technologyManager->tune($this->movement->user, $this->movement->units);
+
+        if ($this->movement->end->isCapital()) {
+            $technologyManager->tune($this->movement->end->user, $this->movement->end->user->units);
+        }
+
         $this->stocks = $this->movement->end->stocks()
             ->get()
             ->map(function (Stock $stock) {
@@ -142,6 +150,8 @@ class Simulator implements SimulatorContract
 
                 return $grid;
             });
+
+        $technologyManager->tune($this->movement->end->user, $this->movement->end->load('populations.unit')->populations->pluck('unit'));
     }
 
     /**

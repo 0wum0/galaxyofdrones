@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\EventManager;
+use App\Game\TechnologyManager;
 use App\Models\Grid;
 use App\Models\Planet;
 use App\Models\Resource;
@@ -105,8 +106,7 @@ class PlanetTransformer extends Transformer
     {
         $populations = $planet->populations->keyBy('unit_id');
 
-        return Unit::newModelInstance()
-            ->findAllOrderBySortOrder()
+        return app(TechnologyManager::class)->tune($planet->user, Unit::newModelInstance()->findAllOrderBySortOrder())
             ->transform(function (Unit $unit) use ($planet, $populations) {
                 $userUnit = $planet->isCapital()
                     ? $planet->user->units->firstWhere('id', $unit->id)

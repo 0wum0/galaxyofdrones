@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\StarmapController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\TechnologyController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
 use App\Http\Controllers\Api\UserController;
@@ -460,4 +461,19 @@ Route::group([
             ->name('market_destroy')
             ->where('offer', '\d+');
     });
+});
+
+Route::prefix('technology')->group(function () {
+    Route::get('/', [TechnologyController::class, 'index'])
+        ->name('technology');
+
+    Route::delete('/', [TechnologyController::class, 'destroy'])
+        ->name('technology_destroy');
+
+    Route::put('path', [TechnologyController::class, 'updatePath'])
+        ->name('technology_path');
+
+    Route::post('{type}', [TechnologyController::class, 'store'])
+        ->name('technology_store')
+        ->where('type', '[a-z]+');
 });

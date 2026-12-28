@@ -7,6 +7,7 @@ use App\Models\Movement;
 use App\Models\Research;
 use App\Models\Training;
 use App\Models\Upgrade;
+use App\Models\UserTechnology;
 use Carbon\Carbon;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Container\Container;
@@ -32,6 +33,7 @@ class CompletionManager
         Upgrade::class => UpgradeManager::class,
         Training::class => TrainingManager::class,
         Research::class => ResearchManager::class,
+        UserTechnology::class => TechnologyManager::class,
         Movement::class => MovementManager::class,
     ];
 

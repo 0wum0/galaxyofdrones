@@ -38,7 +38,7 @@ class StateManager
         });
 
         $planet->update(
-            $attributes->toArray()
+            $this->applyTechnologies($planet, $attributes->toArray())
         );
     }
 
@@ -59,6 +59,35 @@ class StateManager
                 $this->syncUser($user);
             });
         });
+    }
+
+    /**
+     * Add the technologies of the owner.
+     *
+     * @return array
+     */
+    protected function applyTechnologies(Planet $planet, array $attributes)
+    {
+        $values = app(TechnologyManager::class)->values($planet->user);
+
+        $technologies = [
+            'mining_rate' => TechnologyManager::MINING,
+            'production_rate' => TechnologyManager::ENERGY,
+            'capacity' => TechnologyManager::STORAGE,
+        ];
+
+        foreach ($technologies as $name => $type) {
+            if (! empty($attributes[$name]) && $values[$type]) {
+                $attributes[$name] = (int) round($attributes[$name] * (1 + $values[$type] / 100));
+            }
+        }
+
+        if (array_key_exists('construction_time_bonus', $attributes) && $values[TechnologyManager::CONSTRUCTION]) {
+            $attributes['construction_time_bonus'] = 1
+                - max(0, 1 - $attributes['construction_time_bonus']) * (1 - $values[TechnologyManager::CONSTRUCTION] / 100);
+        }
+
+        return $attributes;
     }
 
     /**

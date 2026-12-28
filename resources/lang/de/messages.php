@@ -542,6 +542,114 @@ return [
         ],
     ],
 
+    'technology' => [
+        'plural' => 'Technologien',
+        'description' => 'Technologien machen dein ganzes Reich besser. Es läuft immer nur eine Forschung gleichzeitig.',
+        'basics' => 'Grundlagen',
+        'path' => 'Dein Pfad',
+        'choose' => 'Pfad wählen',
+        'chosen' => 'Gewählt',
+        'change' => 'Pfad wechseln',
+        'change_description' => 'Ein Wechsel kostet :count Solarion. Die Stufen deines alten Pfades bleiben gespeichert, wirken aber erst wieder, wenn du zurückkehrst.',
+        'confirm_choose' => 'Die erste Wahl ist kostenlos. Ein späterer Wechsel kostet :count Solarion.',
+        'confirm_change' => 'Der Wechsel kostet :count Solarion. Die Technologien deines alten Pfades wirken dann nicht mehr.',
+        'locked' => 'Erforsche zuerst genug Stufen in den Grundlagen, dann kannst du dich spezialisieren.',
+        'requirement' => 'Braucht :name Stufe :level',
+        'next' => 'Nächste Stufe',
+        'done' => 'Vollständig erforscht',
+        'cancel' => 'Abbrechen',
+        'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
+        'disabled' => 'Neue Technologien können gerade nicht erforscht werden.',
+        'paths' => [
+            'trader' => [
+                'name' => 'Händler',
+                'description' => 'Große Frachträume und bessere Geschäfte auf dem Marktplatz.',
+            ],
+            'warrior' => [
+                'name' => 'Krieger',
+                'description' => 'Stärkere Flotten und mehr Beute im Kampf.',
+            ],
+            'explorer' => [
+                'name' => 'Entdecker',
+                'description' => 'Schnelle Späher, gute Sensoren und mehr Lohn für Missionen und die Jagd auf Piraten.',
+            ],
+        ],
+        'types' => [
+            'mining' => [
+                'name' => 'Abbautechnik',
+                'effect' => '+:value % Rohstoffabbau',
+            ],
+            'storage' => [
+                'name' => 'Lagertechnik',
+                'effect' => '+:value % Lagerplatz',
+            ],
+            'energy' => [
+                'name' => 'Reaktortechnik',
+                'effect' => '+:value % Energieproduktion',
+            ],
+            'engine' => [
+                'name' => 'Antriebstechnik',
+                'effect' => '+:value % Tempo aller Flotten',
+            ],
+            'construction' => [
+                'name' => 'Bautechnik',
+                'effect' => '−:value % Bauzeit',
+            ],
+            'training' => [
+                'name' => 'Fertigungstechnik',
+                'effect' => '−:value % Produktionszeit der Einheiten',
+            ],
+            'cargo' => [
+                'name' => 'Großraumfrachter',
+                'effect' => '+:value % Laderaum der Transporter',
+            ],
+            'network' => [
+                'name' => 'Handelsnetz',
+                'effect' => '+:value Angebote gleichzeitig auf dem Marktplatz',
+            ],
+            'refinery' => [
+                'name' => 'Raffinerie',
+                'effect' => '+:value % Energie beim Umwandeln',
+            ],
+            'contract' => [
+                'name' => 'Handelsverträge',
+                'effect' => '−:value % Marktplatz-Gebühr',
+            ],
+            'weapon' => [
+                'name' => 'Waffensysteme',
+                'effect' => '+:value % Angriff',
+            ],
+            'plunder' => [
+                'name' => 'Beutezug',
+                'effect' => '+:value % Laderaum der Kampfeinheiten',
+            ],
+            'armor' => [
+                'name' => 'Panzerung',
+                'effect' => '+:value % Verteidigung der Einheiten',
+            ],
+            'dockyard' => [
+                'name' => 'Kriegswerft',
+                'effect' => '−:value % Produktionszeit der Kampfeinheiten',
+            ],
+            'sensor' => [
+                'name' => 'Sensoren',
+                'effect' => '+:value % Aufklärung und Abwehr von Spähern',
+            ],
+            'jump' => [
+                'name' => 'Sprungantrieb',
+                'effect' => '+:value % Tempo von Spähern und Siedlern',
+            ],
+            'fieldwork' => [
+                'name' => 'Feldforschung',
+                'effect' => '+:value % Lohn für Missionen und Expeditionen',
+            ],
+            'hunt' => [
+                'name' => 'Piratenjagd',
+                'effect' => '+:value % Lohn für Piraten und Bosse',
+            ],
+        ],
+    ],
+
     'event' => [
         'plural' => 'Ereignisse',
         'empty' => 'Gerade ist es ruhig in der Galaxie. Das nächste Ereignis kommt bestimmt.',

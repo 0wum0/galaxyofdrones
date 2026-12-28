@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\TechnologyManager;
 use App\Game\TrainingManager;
 use App\Http\Controllers\Controller;
 use App\Models\Building;
@@ -63,7 +64,7 @@ class TrainerController extends Controller
             throw new BadRequestHttpException();
         }
 
-        $unit->applyModifiers([
+        app(TechnologyManager::class)->tune($user, $unit)->applyModifiers([
             'train_time_bonus' => $grid->building->train_time_bonus,
             'train_cost_penalty' => $grid->planet->user->penalty_rate,
         ]);

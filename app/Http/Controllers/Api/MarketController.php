@@ -39,7 +39,7 @@ class MarketController extends Controller
         [$kind, $id] = array_pad(explode('-', $data['item'] ?? ''), 2, null);
         $isOwn = (bool) ($data['own'] ?? false);
 
-        $offers = MarketOffer::with('user', 'resource', 'unit')
+        $offers = MarketOffer::with('user.technologies', 'resource', 'unit')
             ->when($isOwn, fn ($query) => $query->where('user_id', $user->id))
             ->when(! $isOwn, fn ($query) => $query->open()->where('user_id', '!=', $user->id))
             ->when(! $isOwn && $kind, fn ($query) => $query->whereNotNull("{$kind}_id"))
@@ -54,10 +54,10 @@ class MarketController extends Controller
         return [
             'is_enabled' => (bool) config('game.market.is_enabled'),
             'energy' => $user->energy,
-            'fee' => (float) config('game.market.fee'),
+            'fee' => (float) app(MarketManager::class)->fee($user),
             'min_factor' => (float) config('game.market.min_factor'),
             'max_factor' => (float) config('game.market.max_factor'),
-            'offer_limit' => (int) config('game.market.offer_limit'),
+            'offer_limit' => app(MarketManager::class)->offerLimit($user),
             'own_count' => MarketOffer::where('user_id', $user->id)->count(),
             'offers' => $transformer->transformCollection($offers),
             'items' => Resource::newModelInstance()->findAllOrderBySortOrder()

@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\EventManager;
+use App\Game\TechnologyManager;
 use App\Models\Expedition;
 use App\Models\Unit;
 
@@ -15,11 +16,14 @@ class ExpeditionTransformer extends Transformer
      */
     public function transform($item)
     {
+        $factor = app(EventManager::class)->factor(EventManager::MISSION)
+            * app(TechnologyManager::class)->factor($item->user, TechnologyManager::FIELDWORK);
+
         return [
             'id' => $item->id,
             'star' => $item->star->name,
             'solarion' => $item->solarion,
-            'experience' => (int) round($item->experience * app(EventManager::class)->factor(EventManager::MISSION)),
+            'experience' => (int) round($item->experience * $factor),
             'remaining' => $item->remaining,
             'units' => $this->units($item),
         ];

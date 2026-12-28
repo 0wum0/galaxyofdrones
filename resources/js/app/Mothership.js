@@ -5,6 +5,7 @@ import HasTab from './HasTab';
 import Laboratory from './Laboratory';
 import Radar from './Radar';
 import Shield from './Shield';
+import Technology from './Technology';
 import Modal from './Modal';
 
 export default Modal.extend({
@@ -18,7 +19,8 @@ export default Modal.extend({
         Cargo,
         Laboratory,
         Radar,
-        Shield
+        Shield,
+        Technology
     },
 
     mixins: [

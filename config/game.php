@@ -96,6 +96,14 @@ return [
         'reward_factor' => 1.0,
     ],
 
+    'technology' => [
+        'is_enabled' => true,
+        'cost_factor' => 1.0,
+        'time_factor' => 1.0,
+        'path_level' => 10,
+        'change_cost' => 10,
+    ],
+
     'event' => [
         'is_enabled' => true,
         'interval' => 172800,

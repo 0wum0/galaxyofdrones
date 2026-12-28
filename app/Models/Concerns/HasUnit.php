@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Game\TechnologyManager;
 use App\Models\Building;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Collection;
@@ -27,14 +28,14 @@ trait HasUnit
 
         if ($this->training) {
             return $units->add(
-                $this->training->unit->applyModifiers([
+                app(TechnologyManager::class)->tune($this->planet->user, $this->training->unit)->applyModifiers([
                     'train_time_bonus' => $this->building->train_time_bonus,
                     'train_cost_penalty' => $this->planet->user->penalty_rate,
                 ])
             );
         }
 
-        return $this->planet->user->findUnitsOrderBySortOrder()
+        return app(TechnologyManager::class)->tune($this->planet->user, $this->planet->user->findUnitsOrderBySortOrder())
             ->transform(function (Unit $unit) {
                 return $unit->applyModifiers([
                     'train_time_bonus' => $this->building->train_time_bonus,

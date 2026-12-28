@@ -94,6 +94,8 @@ class TrainingManager
      */
     public function cancel(Training $training)
     {
+        app(TechnologyManager::class)->tune($training->grid->planet->user, $training->unit);
+
         $totalTime = $training->quantity * $training->unit->train_time;
         $totalCost = $training->quantity * $training->unit->train_cost;
 

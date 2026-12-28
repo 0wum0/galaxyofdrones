@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Game\MovementManager;
 use App\Game\StorageManager;
+use App\Game\TechnologyManager;
 use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Grid;
@@ -150,7 +151,7 @@ class MovementController extends Controller
         $this->authorize('support', $planet);
 
         $quantities = $this->quantities();
-        $unit = Unit::findByType(Unit::TYPE_TRANSPORTER);
+        $unit = app(TechnologyManager::class)->tune(auth()->user(), Unit::findByType(Unit::TYPE_TRANSPORTER));
 
         $quantity = ceil(
             $quantities->sum() / $unit->capacity
@@ -188,7 +189,7 @@ class MovementController extends Controller
         $this->authorize('building', [$grid->building, Building::TYPE_TRADER]);
 
         $quantities = $this->quantities();
-        $unit = Unit::findByType(Unit::TYPE_TRANSPORTER);
+        $unit = app(TechnologyManager::class)->tune(auth()->user(), Unit::findByType(Unit::TYPE_TRANSPORTER));
 
         $quantity = ceil(
             $quantities->sum() / $unit->capacity

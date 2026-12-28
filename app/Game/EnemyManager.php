@@ -228,7 +228,7 @@ class EnemyManager
     public function attack(Movement $movement, Enemy $enemy)
     {
         return DB::transaction(function () use ($movement, $enemy) {
-            $attack = (int) $movement->units->sum(fn (Unit $unit) => $unit->attack * $unit->pivot->quantity);
+            $attack = (int) app(TechnologyManager::class)->tune($movement->user, $movement->units)->sum(fn (Unit $unit) => $unit->attack * $unit->pivot->quantity);
             $damage = min($attack, $enemy->health);
             $isDefeated = $damage >= $enemy->health;
 
@@ -305,7 +305,7 @@ class EnemyManager
     {
         $damages = $enemy->damages()->with('user')->orderByDesc('damage')->orderBy('id')->get();
         $planet = $enemy->planet;
-        $factor = app(EventManager::class)->factor(EventManager::HUNT);
+        $factor = app(EventManager::class)->factor(EventManager::HUNT) * app(TechnologyManager::class)->factor($user, TechnologyManager::HUNT);
 
         return [
             'id' => $enemy->id,
@@ -353,13 +353,14 @@ class EnemyManager
             $share = $damage->damage / $total;
             $hasSolarion = $enemy->isBoss() ? $share >= static::SOLARION_SHARE : $damage->is($damages->first());
 
+            $user = User::whereKey($damage->user_id)->lockForUpdate()->first();
+            $bonus = $share * $factor * app(TechnologyManager::class)->factor($user, TechnologyManager::HUNT);
+
             $reward = [
-                'energy' => (int) round($enemy->energy * $share * $factor),
-                'experience' => (int) round($enemy->experience * $share * $factor),
+                'energy' => (int) round($enemy->energy * $bonus),
+                'experience' => (int) round($enemy->experience * $bonus),
                 'solarion' => $hasSolarion ? $enemy->solarion : 0,
             ];
-
-            $user = User::whereKey($damage->user_id)->lockForUpdate()->first();
 
             $user->update([
                 'energy' => $user->energy + $reward['energy'],

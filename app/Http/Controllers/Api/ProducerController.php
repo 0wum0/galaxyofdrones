@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Game\StorageManager;
 use App\Game\TaskManager;
+use App\Game\TechnologyManager;
 use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Grid;
@@ -66,7 +67,7 @@ class ProducerController extends Controller
 
         DB::transaction(function () use ($resource, $manager, $user, $quantity) {
             $user->incrementEnergy(
-                round($quantity * $resource->efficiency)
+                round($quantity * $resource->efficiency * app(TechnologyManager::class)->factor($user, TechnologyManager::REFINERY))
             );
 
             $manager->decrementStock(

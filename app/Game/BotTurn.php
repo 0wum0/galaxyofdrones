@@ -26,6 +26,11 @@ use Illuminate\Validation\ValidationException;
 class BotTurn
 {
     /**
+     * The path of the technology tree by behavior.
+     */
+    const PATHS = [1 => 'trader', 2 => 'explorer', 3 => 'warrior'];
+
+    /**
      * The limits by the skill.
      *
      * @var array
@@ -63,6 +68,7 @@ class BotTurn
         protected MovementManager $movementManager,
         protected ResearchManager $researchManager,
         protected StorageManager $storageManager,
+        protected TechnologyManager $technologyManager,
         protected TrainingManager $trainingManager,
         protected UpgradeManager $upgradeManager
     ) {
@@ -82,6 +88,8 @@ class BotTurn
         app(MarketManager::class)->playBot($bot->fresh());
 
         $bot->refresh();
+
+        $this->technology();
 
         $isSaving = $this->research() || $this->isSavingForSettlers();
 
@@ -218,6 +226,33 @@ class BotTurn
     }
 
     /**
+     * Research a technology if it is cheap enough for the bot.
+     */
+    protected function technology()
+    {
+        $state = $this->technologyManager->state($this->bot);
+
+        if (! $state['is_enabled'] || $state['running'] || ! $this->isLucky(25 * $this->bot->bot_skill)) {
+            return;
+        }
+
+        if (! $state['path'] && $state['can_choose']) {
+            $this->technologyManager->choose($this->bot, static::PATHS[$this->bot->bot_behavior]);
+            $this->bot->refresh();
+        }
+
+        $item = collect($this->technologyManager->available($this->bot))
+            ->filter(fn ($item) => $this->bot->hasEnergy($item['cost'] * 4))
+            ->sortBy('cost')
+            ->first();
+
+        if ($item) {
+            $this->technologyManager->create($this->bot, $item['type']);
+            $this->bot->refresh();
+        }
+    }
+
+    /**
      * Research something new.
      *
      * @return bool Is the energy saved for the next research?
@@ -265,6 +300,10 @@ class BotTurn
         $resources = $this->missing($this->bot->findNotExpiredMissions()->pluck('resources'), $this->bot->resources());
         $stocks = $planet->stocks()->with('resource')->get()->each->setRelation('planet', $planet);
         $transporter = Unit::findByType(Unit::TYPE_TRANSPORTER);
+
+        if ($transporter) {
+            $this->technologyManager->tune($this->bot, $transporter);
+        }
 
         foreach ($stocks as $stock) {
             $quantity = min($resources->get($stock->resource_id, 0), (int) $stock->quantity);
@@ -335,12 +374,13 @@ class BotTurn
         }
 
         $researched = $this->bot->findResearchedResources()->modelKeys();
+        $factor = $this->technologyManager->factor($this->bot, TechnologyManager::REFINERY);
 
         foreach ($planet->stocks()->with('resource')->get() as $stock) {
             $quantity = (int) $stock->setRelation('planet', $planet)->quantity;
 
             if ($quantity > 0 && in_array($stock->resource_id, $researched)) {
-                $this->bot->incrementEnergy(round($quantity * $stock->resource->efficiency));
+                $this->bot->incrementEnergy(round($quantity * $stock->resource->efficiency * $factor));
                 $stock->decrementQuantity($quantity);
             }
         }
@@ -560,7 +600,9 @@ class BotTurn
             return;
         }
 
-        $units = Unit::findAllByIdsAndTypes($quantities->keys(), [Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER]);
+        $units = $this->technologyManager->tune(
+            $this->bot, Unit::findAllByIdsAndTypes($quantities->keys(), [Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER])
+        );
 
         if ($boss) {
             $this->movementManager->createAttack($boss->planet, $units, $quantities);
@@ -639,11 +681,14 @@ class BotTurn
     {
         $modifiers = ['defense_bonus' => $planet->defense_bonus];
 
-        $defense = $planet->populations()->with('unit')->get()
+        $populations = $planet->populations()->with('unit')->get();
+        $this->technologyManager->tune($planet->user, $populations->pluck('unit'));
+
+        $defense = $populations
             ->sum(fn (Population $population) => $population->unit->applyModifiers($modifiers)->defense * $population->quantity);
 
         if ($planet->isCapital()) {
-            $defense += $planet->user->units->sum(fn (Unit $unit) => $unit->defense * $unit->pivot->quantity);
+            $defense += $this->technologyManager->tune($planet->user, $planet->user->units)->sum(fn (Unit $unit) => $unit->defense * $unit->pivot->quantity);
         }
 
         return $defense + $planet->grids()->with('building')->whereNotNull('building_id')->get()
