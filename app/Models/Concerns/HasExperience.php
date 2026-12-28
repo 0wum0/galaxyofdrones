@@ -13,7 +13,19 @@ trait HasExperience
      */
     public function getLevelAttribute()
     {
-        return (int) ($this->experienceOffset() * sqrt($this->experience)) + 1;
+        return $this->levelFor($this->experience);
+    }
+
+    /**
+     * Get the level which belongs to the experience.
+     *
+     * @param int $experience
+     *
+     * @return int
+     */
+    public function levelFor($experience)
+    {
+        return (int) ($this->experienceOffset() * sqrt($experience)) + 1;
     }
 
     /**

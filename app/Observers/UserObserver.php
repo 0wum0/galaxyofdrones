@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Events\UserUpdated;
 use App\Game\AllianceManager;
+use App\Game\CelebrationManager;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -85,5 +86,9 @@ class UserObserver
         $this->event->dispatch(
             new UserUpdated($user->id)
         );
+
+        if ($user->wasChanged('experience') && $user->level > $user->levelFor((int) $user->getOriginal('experience'))) {
+            app(CelebrationManager::class)->level($user);
+        }
     }
 }

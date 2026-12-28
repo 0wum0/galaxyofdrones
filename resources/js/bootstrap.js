@@ -1,6 +1,7 @@
 import Effects from './app/Effects';
 import InstallApp from './app/InstallApp';
 import Push from './app/Push';
+import StartScene from './app/StartScene';
 import Sync from './app/Sync';
 
 window._ = require('lodash');
@@ -100,6 +101,7 @@ window.axios.interceptors.response.use(response => {
  */
 
 Effects.start();
+StartScene.start();
 
 /**
  * We will prepare the app and its push messages.

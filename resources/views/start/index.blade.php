@@ -7,6 +7,7 @@
 @section('subtitle', $subtitle)
 
 @section('body')
+    @include('partials.start-scene')
     <section id="app" class="container-app container-app-standalone">
         <a class="logo" href="{{ route('home') }}">
             <img class="img-fluid"

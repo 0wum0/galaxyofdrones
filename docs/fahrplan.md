@@ -19,6 +19,8 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Lebendige Sternenkarte: Flotten fliegen in Formation mit Triebwerksschweif, Sonnen pulsieren, das Radar dreht sich, dahinter liegen Sternenebenen (`StarField.js`). In den Einstellungen gibt es viele, wenige oder keine Effekte (`Effects.js`, Attribut `data-effects`).
 - Lebendiger Planet (`SurfaceLife.js`): Rauch, Lichter, Schweißfunken, kleine Drohnen, Überflüge, Tag und Nacht.
 - Gebäude bekommen ab Stufe 4 und 8 ein größeres Aussehen (`building-level.webp`, Aufteilung in `Sprites.js`).
+- Große Momente (`App\Game\CelebrationManager`, `Celebration.js`): Neues Level, neue Drohne und besiegter Boss bekommen eine Szene mit Licht, Ton und Stimme.
+- Startseite mit bewegtem Weltraum (`partials/start-scene.blade.php`, `StartScene.js`).
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

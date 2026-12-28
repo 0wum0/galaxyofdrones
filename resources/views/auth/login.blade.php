@@ -7,12 +7,17 @@
 @section('subtitle', $subtitle)
 
 @section('body')
+    @include('partials.start-scene')
     <section id="app" class="container-app container-app-standalone">
         <a class="logo" href="{{ route('home') }}">
             <img class="img-fluid"
                  src="{{ mix('images/logo.png') }}"
                  alt="{{ setting('title') }}">
         </a>
+        <div class="start-tagline">
+            <h1>{{ __('messages.auth.tagline') }}</h1>
+            <p>{{ __('messages.auth.tagline_text') }}</p>
+        </div>
         <div class="card">
             <div class="card-header">
                 <h5 class="card-title">

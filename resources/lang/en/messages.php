@@ -39,6 +39,8 @@ return [
         'login' => 'Login',
         'register' => 'Register',
         'reset' => 'Reset Password',
+        'tagline' => 'Conquer the galaxy',
+        'tagline_text' => 'Build your colony, research drones and lead your fleet to victory.',
     ],
 
     'battle_log' => [
@@ -1900,6 +1902,25 @@ return [
         'description' => 'These settings are only for this device.',
     ],
 
+    'celebration' => [
+        'continue' => 'Continue',
+        'level' => [
+            'title' => 'Level :level reached!',
+            'text' => 'Your fleet is growing, Commander. The galaxy knows your name now.',
+            'voice' => 'Congratulations, Commander! You have reached level :level.',
+        ],
+        'drone' => [
+            'title' => 'New drone: :name',
+            'text' => 'The research is complete. From now on you can build it in your drone factory.',
+            'voice' => 'Research complete. The new drone :name is ready.',
+        ],
+        'boss' => [
+            'title' => ':name is defeated!',
+            'text' => 'Your alliance has won. The loot is shared by damage.',
+            'voice' => 'Victory! :name is defeated.',
+        ],
+    ],
+
     'effect' => [
         'plural' => 'Graphics',
         'description' => 'How much should move on this device? Fewer effects save the battery.',
@@ -1919,6 +1940,7 @@ return [
             'drones' => 'Drones are finished',
             'attack' => 'I am under attack',
             'message' => 'New messages',
+            'moment' => 'Big moments',
         ],
         'test' => 'Listen to the voice',
         'test_text' => 'Welcome back, commander. All systems are ready.',

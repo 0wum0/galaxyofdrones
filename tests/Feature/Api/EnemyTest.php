@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Game\AllianceManager;
 use App\Game\BotManager;
+use App\Game\CelebrationManager;
 use App\Game\EnemyManager;
 use App\Game\MovementManager;
 use App\Models\Alliance;
@@ -196,6 +197,7 @@ class EnemyTest extends AdminTestCase
         app(AllianceManager::class)->join($this->other->fresh(), $alliance);
 
         $this->finish($this->attack($this->other, $boss, 20));
+        $this->assertContains('boss', array_column(app(CelebrationManager::class)->get($this->player), 'type'));
         $this->assertSame(0, Enemy::count());
         $this->assertSame(1, $alliance->fresh()->boss_level);
 

@@ -460,6 +460,10 @@ class EnemyManager
         ]);
 
         $user->notify(new MessageSended($message->id, false));
+
+        if ($enemy->isBoss()) {
+            app(CelebrationManager::class)->boss($user, $enemy->name);
+        }
     }
 
     protected function expire(Enemy $enemy)

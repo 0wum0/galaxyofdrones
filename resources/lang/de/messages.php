@@ -39,6 +39,8 @@ return [
         'login' => 'Anmelden',
         'register' => 'Registrieren',
         'reset' => 'Passwort zurücksetzen',
+        'tagline' => 'Erobere die Galaxie',
+        'tagline_text' => 'Baue deine Kolonie, erforsche Drohnen und führe deine Flotte zum Sieg.',
     ],
 
     'battle_log' => [
@@ -1900,6 +1902,25 @@ return [
         'description' => 'Diese Einstellungen gelten nur für dieses Gerät.',
     ],
 
+    'celebration' => [
+        'continue' => 'Weiter',
+        'level' => [
+            'title' => 'Level :level erreicht!',
+            'text' => 'Deine Flotte wächst, Commander. Die Galaxie kennt jetzt deinen Namen.',
+            'voice' => 'Glückwunsch, Commander! Du hast Level :level erreicht.',
+        ],
+        'drone' => [
+            'title' => 'Neue Drohne: :name',
+            'text' => 'Die Forschung ist abgeschlossen. Ab sofort kannst du sie in deiner Drohnenfabrik bauen.',
+            'voice' => 'Forschung abgeschlossen. Die neue Drohne :name ist bereit.',
+        ],
+        'boss' => [
+            'title' => ':name ist besiegt!',
+            'text' => 'Deine Allianz hat gesiegt. Die Beute wird nach Schaden geteilt.',
+            'voice' => 'Sieg! :name ist besiegt.',
+        ],
+    ],
+
     'effect' => [
         'plural' => 'Grafik',
         'description' => 'Wie viel soll sich auf diesem Gerät bewegen? Weniger Effekte sparen Akku.',
@@ -1919,6 +1940,7 @@ return [
             'drones' => 'Drohnen sind fertig',
             'attack' => 'Ich werde angegriffen',
             'message' => 'Neue Nachrichten',
+            'moment' => 'Große Momente',
         ],
         'test' => 'Stimme anhören',
         'test_text' => 'Willkommen zurück, Commander. Alle Systeme sind bereit.',

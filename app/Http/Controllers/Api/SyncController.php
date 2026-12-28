@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\CelebrationManager;
 use App\Game\CompletionManager;
 use App\Game\VoiceManager;
 use App\Http\Controllers\Controller;
@@ -24,7 +25,7 @@ class SyncController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function index(CompletionManager $manager, VoiceManager $voiceManager)
+    public function index(CompletionManager $manager, VoiceManager $voiceManager, CelebrationManager $celebrationManager)
     {
         $manager->finishExpired(25);
 
@@ -41,6 +42,7 @@ class SyncController extends Controller
             ],
             'news' => (int) News::max('id'),
             'voice' => $voiceManager->get($user),
+            'celebrations' => $celebrationManager->get($user),
             'next' => $manager->secondsUntilNext(),
         ];
     }

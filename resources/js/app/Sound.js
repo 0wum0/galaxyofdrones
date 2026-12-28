@@ -13,7 +13,8 @@ export default {
         voice_building: true,
         voice_drones: true,
         voice_attack: true,
-        voice_message: true
+        voice_message: true,
+        voice_moment: true
     },
     context: undefined,
     ambient: undefined,
@@ -108,6 +109,36 @@ export default {
             oscillator.connect(gain).connect(this.context.destination);
             oscillator.start(start);
             oscillator.stop(start + 1);
+        });
+    },
+
+    /**
+     * Four rising tones and a chord for the big moments.
+     */
+    fanfare() {
+        if (!this.context || this.context.state !== 'running') {
+            return;
+        }
+
+        const now = this.context.currentTime;
+        const peak = Math.max(0.0002, this.volume(0.22));
+
+        [
+            [392, 0, 0.3], [523.3, 0.16, 0.3], [659.3, 0.32, 0.3],
+            [784, 0.48, 1.8], [523.3, 0.48, 1.8], [1046.5, 0.5, 1.8]
+        ].forEach(([frequency, delay, length]) => {
+            const start = now + delay;
+            const oscillator = this.context.createOscillator();
+            const gain = this.context.createGain();
+
+            oscillator.type = 'triangle';
+            oscillator.frequency.value = frequency;
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(peak, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+            oscillator.connect(gain).connect(this.context.destination);
+            oscillator.start(start);
+            oscillator.stop(start + length + 0.05);
         });
     },
 

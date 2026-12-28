@@ -17,7 +17,12 @@ class VoiceManager
     const ATTACK = 'attack';
     const MESSAGE = 'message';
 
-    const TYPES = [self::BUILDING, self::DRONES, self::ATTACK, self::MESSAGE];
+    /**
+     * The texts of the big moments come from the CelebrationManager.
+     */
+    const MOMENT = 'moment';
+
+    const TYPES = [self::BUILDING, self::DRONES, self::ATTACK, self::MESSAGE, self::MOMENT];
 
     /**
      * Nobody wants to hear old news.

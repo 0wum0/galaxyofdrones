@@ -151,5 +151,7 @@ class ResearchManager
                 'is_researched' => true,
             ]);
         }
+
+        app(CelebrationManager::class)->drone($research->user, $research->researchable);
     }
 }
