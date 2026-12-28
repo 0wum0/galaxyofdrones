@@ -4,6 +4,7 @@ namespace Tests\Unit\Game;
 
 use App\Game\MissionManager;
 use App\Models\Planet;
+use App\Models\Resource;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
@@ -18,6 +19,7 @@ class MissionManagerTest extends TestCase
 
         Planet::factory()->create([
             'user_id' => $user->id,
+            'resource_id' => Resource::factory()->create(['frequency' => 1, 'efficiency' => 1.05])->id,
             'capacity' => 1000,
         ]);
 
