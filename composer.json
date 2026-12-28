@@ -4,35 +4,29 @@
     "description": "An open source multiplayer space strategy game.",
     "license": "MIT",
     "require": {
-        "php": "^8.0",
+        "php": "^8.3",
         "ext-gd": "*",
         "ext-json": "*",
-        "fideloper/proxy": "^4.4",
-        "fruitcake/laravel-cors": "^2.0",
-        "guzzlehttp/guzzle": "^7.0",
-        "kalnoy/nestedset": "^6.0",
-        "laravel/framework": "^8.12",
-        "laravel/passport": "^10.1",
-        "laravel/telescope": "^4.4",
-        "laravel/tinker": "^2.5",
-        "laravel/ui": "^3.2",
-        "wildbit/swiftmailer-postmark": "^3.3"
+        "kalnoy/nestedset": "^7.0",
+        "laravel/framework": "^13.0",
+        "laravel/passport": "^13.0",
+        "laravel/ui": "^4.6"
     },
     "require-dev": {
-        "barryvdh/laravel-ide-helper": "^2.9",
-        "facade/ignition": "^2.5",
-        "fakerphp/faker": "^1.9",
-        "laravel/dusk": "^6.13",
-        "mockery/mockery": "^1.4",
-        "nunomaduro/collision": "^5.0",
-        "phpunit/phpunit": "^9.3"
+        "barryvdh/laravel-ide-helper": "^3.9",
+        "fakerphp/faker": "^1.23",
+        "laravel/dusk": "^8.9",
+        "laravel/tinker": "^3.0",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.0"
     },
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
         "platform": {
-            "php": "8.0.30"
+            "php": "8.3.0"
         }
     },
     "extra": {
@@ -57,7 +51,7 @@
             "Tests\\": "tests/"
         }
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts": {
         "post-autoload-dump": [
@@ -69,9 +63,6 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
-        ],
-        "post-update-cmd": [
-            "@php artisan telescope:publish --ansi"
         ]
     }
 }

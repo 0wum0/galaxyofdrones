@@ -82,8 +82,8 @@ class Mission extends Model
     /**
      * {@inheritdoc}
      */
-    protected $dates = [
-        'ended_at',
+    protected $casts = [
+        'ended_at' => 'datetime',
     ];
 
     /**

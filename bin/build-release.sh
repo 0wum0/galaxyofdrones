@@ -15,9 +15,13 @@ git -C "$root" archive --format=tar HEAD | tar -x -C "$work"
 cd "$work"
 composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --no-scripts
 
+# Überschreibt beim Aktualisieren die Paketliste der alten Version
+php artisan package:discover --quiet
+rm -f bootstrap/cache/services.php
+
 # Wird auf dem Server nicht gebraucht
 rm -rf .github tests bin resources/images resources/js resources/sass \
-    .editorconfig .env.testing.example .eslintrc.js .gitattributes .gitignore .php_cs .styleci.yml \
+    .editorconfig .env.testing.example .eslintrc.js .gitattributes .gitignore .styleci.yml \
     package.json yarn.lock webpack.mix.js phpunit.xml server.php
 
 rm -f "$target"

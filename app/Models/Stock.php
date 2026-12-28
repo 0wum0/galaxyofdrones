@@ -47,7 +47,7 @@ class Stock extends Model
     /**
      * {@inheritdoc}
      */
-    protected $dates = [
-        'last_quantity_changed',
+    protected $casts = [
+        'last_quantity_changed' => 'datetime',
     ];
 }

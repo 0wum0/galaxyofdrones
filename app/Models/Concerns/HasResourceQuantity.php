@@ -38,7 +38,7 @@ trait HasResourceQuantity
         );
 
         $mined = round(
-            $this->planet->mining_rate / 3600 * Carbon::now()->diffInSeconds($this->last_quantity_changed)
+            $this->planet->mining_rate / 3600 * (int) Carbon::now()->diffInSeconds($this->last_quantity_changed, true)
         );
 
         return $quantity + min($free, $mined);

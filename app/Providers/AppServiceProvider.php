@@ -30,6 +30,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -54,6 +55,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        // Passport only protects the api of the game, there is no OAuth server.
+        Passport::ignoreRoutes();
+
+        // The key files are outside of the public path. Their permissions are
+        // often changed by an upload and must not stop the game.
+        Passport::$validateKeyPermissions = false;
+
         $this->app->singleton(GeneratorContract::class, Generator::class);
         $this->app->singleton(NameGeneratorContract::class, NameGenerator::class);
         $this->app->singleton(RendererContract::class, Renderer::class);

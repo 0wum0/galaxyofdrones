@@ -16,7 +16,6 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Laravel\Passport\Passport;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -51,8 +50,6 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Passport::routes();
-
         Grid::observe(GridObserver::class);
         Planet::observe(PlanetObserver::class);
         Setting::observe(SettingObserver::class);

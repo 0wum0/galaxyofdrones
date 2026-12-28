@@ -157,7 +157,7 @@ class CompletionManager
             ->min();
 
         return $next
-            ? max(0, Carbon::now()->diffInSeconds(Carbon::parse($next), false))
+            ? max(0, (int) Carbon::now()->diffInSeconds(Carbon::parse($next), false))
             : null;
     }
 

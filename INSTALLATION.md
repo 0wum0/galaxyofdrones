@@ -9,7 +9,7 @@ Oberfläche. Entwickler erstellen es mit `bin/build-release.sh`.
 
 ## 2. Hostinger vorbereiten (hPanel)
 
-1. **PHP-Konfiguration:** PHP **8.1** wählen. Die Erweiterungen `gd` und `pdo_mysql` müssen aktiv sein.
+1. **PHP-Konfiguration:** PHP **8.4** wählen (8.3 und 8.5 gehen auch). Die Erweiterungen `gd` und `pdo_mysql` müssen aktiv sein.
 2. **Datenbanken → Verwaltung:** eine neue, leere MySQL-Datenbank anlegen und Name, Benutzer und Passwort notieren.
 3. **SSL:** für die Domain aktivieren und HTTPS erzwingen.
 
@@ -31,7 +31,7 @@ starten, warte damit also nicht.
 Der Installer zeigt am Ende den genauen Befehl an, zum Beispiel:
 
 ```
-/opt/alt/php81/usr/bin/php '/home/u123456789/domains/deine-domain.de/public_html/cron.php'
+/opt/alt/php84/usr/bin/php '/home/u123456789/domains/deine-domain.de/public_html/cron.php'
 ```
 
 In hPanel unter **Erweitert → Cronjobs → Benutzerdefiniert** eintragen, Zeitplan **jede Minute** (`* * * * *`).
@@ -50,6 +50,8 @@ In hPanel unter **Erweitert → Cronjobs → Benutzerdefiniert** eintragen, Zeit
 - **Nichts wird fertig, wenn niemand online ist:** Der Cronjob läuft nicht. Prüfe Befehl und Zeitplan.
 - **Neu installieren:** `.env`, `storage/app/installer.json` und `storage/app/installed.json` löschen und eine leere
   Datenbank verwenden. **Dabei gehen alle Spielstände verloren.**
-- **Aktualisieren:** vorher Datenbank und Dateien sichern, dann das neue ZIP darüber entpacken. `.env` und `storage` bleiben
-  erhalten. Wenn sich die Datenbank geändert hat, muss danach einmal `php artisan migrate --force` laufen, zum Beispiel über
+- **Von der ersten Version (Laravel 8) aktualisieren:** wie unten beschrieben, dabei PHP auf 8.4 umstellen und im
+  Cronjob-Befehl `php81` durch `php84` ersetzen. Die Datenbank ändert sich dabei nicht.
+- **Aktualisieren:** vorher Datenbank und Dateien sichern, dann die Ordner `app`, `config` und `vendor` löschen
+  und das neue ZIP darüber entpacken. `.env` und `storage` müssen erhalten bleiben. Wenn sich die Datenbank geändert hat, muss danach einmal `php artisan migrate --force` laufen, zum Beispiel über
   SSH.

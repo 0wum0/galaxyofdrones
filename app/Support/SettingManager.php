@@ -13,7 +13,7 @@ class SettingManager
      *
      * @var string
      */
-    const CACHE_KEY = '_setting_manager';
+    const CACHE_KEY = '_setting_manager_v2';
 
     /**
      * The cache implementation.

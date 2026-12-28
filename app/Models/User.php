@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
 /**
@@ -89,7 +90,7 @@ use Laravel\Passport\HasApiTokens;
  * @method static \Illuminate\Database\Eloquent\Builder|\App\Models\User whereUsername($value)
  * @mixin \Eloquent
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
     use HasApiTokens,
         HasFactory,
@@ -165,14 +166,12 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * {@inheritdoc}
      */
-    protected $dates = [
-        'last_login', 'last_capital_changed', 'last_energy_changed', 'started_at', 'donated_at',
-    ];
-
-    /**
-     * {@inheritdoc}
-     */
     protected $casts = [
+        'last_login' => 'datetime',
+        'last_capital_changed' => 'datetime',
+        'last_energy_changed' => 'datetime',
+        'started_at' => 'datetime',
+        'donated_at' => 'datetime',
         'sync_version' => 'int',
         'is_enabled' => 'bool',
         'email_verified_at' => 'datetime',

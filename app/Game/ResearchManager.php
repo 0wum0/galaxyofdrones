@@ -99,7 +99,7 @@ class ResearchManager
         $user = $this->auth->guard()->user();
 
         $energy = round(
-            $research->remaining / $research->researchable->getResearchTimeAttribute() * $research->researchable->getResearchCostAttribute()
+            $research->remaining / max(1, $research->researchable->getResearchTimeAttribute()) * $research->researchable->getResearchCostAttribute()
         );
 
         $user->incrementEnergy($energy);

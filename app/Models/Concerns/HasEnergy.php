@@ -20,7 +20,7 @@ trait HasEnergy
         }
 
         $produced = round(
-            $this->production_rate / 3600 * Carbon::now()->diffInSeconds($this->last_energy_changed)
+            $this->production_rate / 3600 * (int) Carbon::now()->diffInSeconds($this->last_energy_changed, true)
         );
 
         return $energy + $produced;

@@ -655,12 +655,12 @@ class MovementManager
      * @param Collection|\App\Models\Unit[]     $units
      * @param Collection|\App\Models\Resource[] $resources
      */
-    protected function returnMovement(Movement $movement, Collection $units = null, Collection $resources = null)
+    protected function returnMovement(Movement $movement, ?Collection $units = null, ?Collection $resources = null)
     {
         $units = $units ?: $movement->units;
 
         if ($units->sum('pivot.quantity') > $units->sum('pivot.losses')) {
-            $travelTime = $movement->ended_at->diffInSeconds($movement->created_at);
+            $travelTime = (int) $movement->ended_at->diffInSeconds($movement->created_at, true);
 
             $returnMovement = Movement::create([
                 'start_id' => $movement->end_id,

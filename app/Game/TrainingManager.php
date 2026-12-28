@@ -96,7 +96,7 @@ class TrainingManager
         $totalCost = $training->quantity * $training->unit->train_cost;
 
         $energy = round(
-            $training->remaining / $totalTime * $totalCost
+            $training->remaining / max(1, $totalTime) * $totalCost
         );
 
         $training->grid->planet->user->incrementEnergy($energy);

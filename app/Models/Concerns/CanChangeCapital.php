@@ -33,7 +33,7 @@ trait CanChangeCapital
             return null;
         }
 
-        return Carbon::now()->diffInSeconds(
+        return (int) Carbon::now()->diffInSeconds(
             $this->last_capital_changed->copy()->addSeconds($this->capitalChangeCooldown())
         );
     }

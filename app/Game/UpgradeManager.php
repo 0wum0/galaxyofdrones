@@ -118,7 +118,7 @@ class UpgradeManager
         $building = $upgrade->grid->upgradeBuilding();
 
         $energy = round(
-            $upgrade->remaining / $building->construction_time * $building->construction_cost
+            $upgrade->remaining / max(1, $building->construction_time) * $building->construction_cost
         );
 
         $upgrade->grid->planet->user->incrementEnergy($energy);

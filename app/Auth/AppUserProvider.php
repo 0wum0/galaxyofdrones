@@ -14,9 +14,11 @@ class AppUserProvider extends EloquentUserProvider
      */
     public function retrieveByCredentials(array $credentials)
     {
-        if (empty($credentials) ||
-            (count($credentials) === 1 &&
-                Str::contains($this->firstCredentialKey($credentials), 'password'))) {
+        $credentials = array_filter(
+            $credentials, fn ($key) => ! Str::contains($key, 'password'), ARRAY_FILTER_USE_KEY
+        );
+
+        if (empty($credentials)) {
             return;
         }
 
@@ -30,7 +32,7 @@ class AppUserProvider extends EloquentUserProvider
         }
 
         foreach ($credentials as $key => $value) {
-            if (Str::contains($key, ['username_or_email', 'is_enabled', 'password'])) {
+            if (Str::contains($key, ['username_or_email', 'is_enabled'])) {
                 continue;
             }
 

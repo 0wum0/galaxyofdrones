@@ -7,6 +7,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
     services:
       mysql:
         image: mysql:8.0
@@ -24,21 +28,21 @@ jobs:
     steps:
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.1'
+          php-version: ${{ matrix.php }}
           extensions: gd
-          tools: composer:v2, php-cs-fixer
+          tools: composer:v2
 
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - name: Copy .env
         run: php -r "file_exists('.env') || copy('.env.testing.example', '.env');"
 
       - name: Get Node Cache Directory
         id: node-cache-dir
-        run: echo "::set-output name=dir::$(yarn cache dir))"
+        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
 
       - name: Cache Node Dependencies
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ${{ steps.node-cache-dir.outputs.dir }}
           key: ${{ runner.os }}-node-${{ hashFiles('**/yarn.lock') }}
@@ -49,10 +53,10 @@ jobs:
 
       - name: Get Composer Cache Directory
         id: composer-cache
-        run: echo "::set-output name=dir::$(composer config cache-files-dir)"
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache Dependencies
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -79,24 +83,14 @@ jobs:
       - name: Lint via ESLint
         run: yarn lint
 
-      - name: Cache PHP CS Fixer
-        uses: actions/cache@v2
-        with:
-          path: ~/.php_cs.cache
-          key: ${{ runner.os }}-php-cs-${{ hashFiles('**/.php_cs.cache') }}
-          restore-keys: ${{ runner.os }}-php-cs-
-
-      - name: Lint via PHP CS Fixer
-        run: php-cs-fixer fix --dry-run
-
       - name: Execute Tests (Unit and Feature tests) via PHPUnit
         run: php artisan test
 
       - name: Upgrade Chrome Driver
-        run: php artisan dusk:chrome-driver `/opt/google/chrome/chrome --version | cut -d " " -f3 | cut -d "." -f1`
+        run: php artisan dusk:chrome-driver --detect
 
       - name: Start Chrome Driver
-        run: ./vendor/laravel/dusk/bin/chromedriver-linux &
+        run: ./vendor/laravel/dusk/bin/chromedriver-linux --port=9515 &
 
       - name: Run Laravel Server
         run: php artisan serve &
@@ -106,14 +100,14 @@ jobs:
 
       - name: Upload Screenshots
         if: failure()
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.php }}
           path: tests/Browser/screenshots
 
       - name: Upload Console Logs
         if: failure()
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
-          name: console
+          name: console-${{ matrix.php }}
           path: tests/Browser/console

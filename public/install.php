@@ -15,6 +15,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 
 final class InstallerException extends RuntimeException
 {
@@ -24,7 +25,7 @@ final class Installer
 {
     const COOKIE = 'galaxy_installer';
 
-    const MIN_PHP = '8.0.2';
+    const MIN_PHP = '8.3.0';
 
     const EXTENSIONS = [
         'ctype', 'curl', 'dom', 'fileinfo', 'gd', 'json', 'mbstring', 'openssl', 'pdo_mysql', 'tokenizer', 'xml',
@@ -91,7 +92,7 @@ final class Installer
         $checks[] = [
             'PHP-Version '.PHP_VERSION,
             version_compare(PHP_VERSION, self::MIN_PHP, '>='),
-            'Benötigt wird mindestens PHP '.self::MIN_PHP.', empfohlen ist 8.1. Einstellbar in hPanel unter „PHP-Konfiguration“.',
+            'Benötigt wird mindestens PHP '.self::MIN_PHP.', empfohlen ist 8.4. Einstellbar in hPanel unter „PHP-Konfiguration“.',
         ];
 
         $missing = array_filter(self::EXTENSIONS, function ($extension) {
@@ -223,7 +224,7 @@ final class Installer
 
         require_once "{$this->base}/vendor/autoload.php";
 
-        // Sonst fehlen die Befehle und Tabellen der eingebundenen Pakete.
+        // Sonst fehlen die Befehle der eingebundenen Pakete.
         $_ENV['APP_RUNNING_IN_CONSOLE'] = $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'true';
 
         $app = require "{$this->base}/bootstrap/app.php";
@@ -245,6 +246,7 @@ final class Installer
                 if (! is_file("{$this->base}/storage/oauth-private.key")) {
                     $this->artisan($kernel, 'passport:keys');
                     @chmod("{$this->base}/storage/oauth-private.key", 0600);
+                    @chmod("{$this->base}/storage/oauth-public.key", 0600);
                 }
                 break;
             case 'starmap':
@@ -418,21 +420,20 @@ final class Installer
     private function checkMail(array $data)
     {
         try {
-            $transport = (new Swift_SmtpTransport($data['mail_host'], (int) $data['mail_port'], $this->mailEncryption($data)))
+            $isImplicitTls = $data['mail_port'] === '465';
+
+            $transport = (new EsmtpTransport($data['mail_host'], (int) $data['mail_port'], $isImplicitTls))
                 ->setUsername($data['mail_user'])
                 ->setPassword($data['mail_password'])
-                ->setTimeout(15);
+                ->setRequireTls(! $isImplicitTls);
+
+            $transport->getStream()->setTimeout(15);
 
             $transport->start();
             $transport->stop();
         } catch (Throwable $e) {
             throw new InstallerException('Die Anmeldung am Mail-Server ist fehlgeschlagen. Meldung: '.$e->getMessage());
         }
-    }
-
-    private function mailEncryption(array $data)
-    {
-        return $data['mail_port'] === '465' ? 'ssl' : 'tls';
     }
 
     private function env(array $data)
@@ -475,7 +476,7 @@ final class Installer
                 'MAIL_PORT' => $data['mail_port'],
                 'MAIL_USERNAME' => $data['mail_user'],
                 'MAIL_PASSWORD' => $data['mail_password'],
-                'MAIL_ENCRYPTION' => $this->mailEncryption($data),
+                'MAIL_REQUIRE_TLS' => $data['mail_port'] === '465' ? 'false' : 'true',
                 'MAIL_FROM_ADDRESS' => $data['mail_user'],
                 'MAIL_FROM_NAME' => $data['title'],
                 'AUTH_VERIFY_EMAIL' => 'true',
@@ -491,7 +492,6 @@ final class Installer
             ],
             [
                 'DEBUG_EMAILS' => $data['email'],
-                'TELESCOPE_ENABLED' => 'false',
             ],
         ];
 

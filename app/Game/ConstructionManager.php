@@ -84,7 +84,7 @@ class ConstructionManager
         ]);
 
         $energy = round(
-            $construction->remaining / $construction->building->construction_time * $construction->building->construction_cost
+            $construction->remaining / max(1, $construction->building->construction_time) * $construction->building->construction_cost
         );
 
         $construction->grid->planet->user->incrementEnergy($energy);

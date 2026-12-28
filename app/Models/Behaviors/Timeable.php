@@ -23,7 +23,7 @@ trait Timeable
      */
     public function getRemainingAttribute()
     {
-        return max(0, Carbon::now()->diffInSeconds(
+        return max(0, (int) Carbon::now()->diffInSeconds(
             $this->getAttribute($this->endedAtKey()), false
         ));
     }
