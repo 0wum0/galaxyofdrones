@@ -6,8 +6,11 @@ use App\Events\UserUpdated;
 use App\Models\Alliance;
 use App\Models\CouncilSession;
 use App\Models\CouncilVote;
+use App\Models\Message;
 use App\Models\Planet;
 use App\Models\User;
+use App\Notifications\MessageSended;
+use App\Starmap\Generator;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -26,6 +29,9 @@ class CouncilManager
     const DEFENSE = 'defense';
     const SALVAGE = 'salvage';
     const HUNT = 'hunt';
+    const MINING = 'mining';
+    const TAX = 'tax';
+    const TRUCE = 'truce';
 
     /**
      * The laws with their value in percent.
@@ -38,6 +44,9 @@ class CouncilManager
         self::DEFENSE => 20,
         self::SALVAGE => 100,
         self::HUNT => 25,
+        self::MINING => 100,
+        self::TAX => 10,
+        self::TRUCE => 0,
     ];
 
     /**
@@ -58,11 +67,24 @@ class CouncilManager
     protected $session = false;
 
     /**
+     * The sessions by law.
+     *
+     * @var array
+     */
+    protected $periods = [];
+
+    /**
+     * Only who has played in the last days gets a share of the tax.
+     */
+    const ACTIVE_DAYS = 14;
+
+    /**
      * Load the session again.
      */
     public function forget()
     {
         $this->session = false;
+        $this->periods = [];
     }
 
     /**
@@ -94,13 +116,105 @@ class CouncilManager
      */
     public function bonus($law)
     {
+        return $this->isLaw($law) ? static::LAWS[$law] / 100 : 0;
+    }
+
+    /**
+     * Is the law in force?
+     *
+     * @return bool
+     */
+    public function isLaw($law)
+    {
+        $session = $this->isEnabled() ? $this->session() : null;
+
+        return $session?->law === $law && $session->isActive();
+    }
+
+    /**
+     * Get the seconds since the time in which the law was in force.
+     *
+     * @return int
+     */
+    public function seconds($law, Carbon $from)
+    {
         if (! $this->isEnabled()) {
             return 0;
         }
 
-        $session = $this->session();
+        $this->periods[$law] ??= CouncilSession::where('law', $law)->whereNotNull('counted_at')->get(['counted_at', 'ended_at']);
+        $now = Carbon::now()->timestamp;
 
-        return $session?->law === $law && $session->isActive() ? static::LAWS[$law] / 100 : 0;
+        return $this->periods[$law]->sum(fn (CouncilSession $session) => max(
+            0, min($now, $session->ended_at->timestamp) - max($from->timestamp, $session->counted_at->timestamp)
+        ));
+    }
+
+    /**
+     * Is the position in the core of the galaxy while the truce is in force?
+     *
+     * @return bool
+     */
+    public function isTruce($x, $y)
+    {
+        return $this->isLaw(static::TRUCE) && hypot($x - $this->center(), $y - $this->center()) <= $this->coreRadius();
+    }
+
+    /**
+     * @return int
+     */
+    public function center()
+    {
+        return intdiv(Generator::SIZE, 2);
+    }
+
+    /**
+     * @return float
+     */
+    public function coreRadius()
+    {
+        return config('game.council.core_radius') * config('starmap.scale');
+    }
+
+    /**
+     * Collect the tax of the trade until the law ends.
+     */
+    public function collect(int $energy)
+    {
+        if ($energy > 0 && $this->isLaw(static::TAX)) {
+            CouncilSession::whereKey($this->session()->id)->toBase()->increment('pot', $energy);
+        }
+    }
+
+    /**
+     * Everybody gets the same share of the collected tax.
+     */
+    protected function share()
+    {
+        $session = CouncilSession::where('pot', '>', 0)->where('ended_at', '<=', Carbon::now())->orderBy('id')->first();
+
+        if (! $session) {
+            return;
+        }
+
+        DB::transaction(function () use ($session) {
+            $session = CouncilSession::whereKey($session->id)->lockForUpdate()->first();
+            $users = User::where('is_bot', false)->where('is_enabled', true)->whereNotNull('started_at')
+                ->where('last_login', '>=', Carbon::now()->subDays(static::ACTIVE_DAYS))->orderBy('id')->lockForUpdate()->get();
+            $energy = $users->isEmpty() ? 0 : intdiv((int) $session->pot, $users->count());
+
+            foreach ($energy ? $users : [] as $user) {
+                $user->incrementEnergy($energy);
+
+                $message = Message::create(['recipient_id' => $user->id, 'message' => trans('messages.council.message_tax', [
+                    'energy' => number_format($energy, 0, ',', app()->getLocale() === 'de' ? '.' : ','),
+                ])]);
+                $user->notify(new MessageSended($message->id, false));
+                event(new UserUpdated($user->id));
+            }
+
+            $session->update(['pot' => 0]);
+        });
     }
 
     /**
@@ -196,7 +310,14 @@ class CouncilManager
                 return;
             }
 
+            $this->share();
             $session = $this->session();
+
+            // The mines are slower again.
+            if ($session?->law === static::MINING && $session->ended_at <= Carbon::now() && Cache::get('council-synced') !== $session->id) {
+                $this->sync();
+                Cache::forever('council-synced', $session->id);
+            }
 
             if ($session && ! $session->counted_at && ! $session->isVoting()) {
                 $this->count($session);
@@ -287,6 +408,14 @@ class CouncilManager
 
         app(NewsManager::class)->law($session);
 
+        $this->sync();
+    }
+
+    /**
+     * Tell the open pages that the values have changed.
+     */
+    protected function sync()
+    {
         User::whereNotNull('started_at')->toBase()->increment('sync_version');
         Planet::whereNotNull('user_id')->toBase()->increment('sync_version');
     }

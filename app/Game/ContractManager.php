@@ -6,12 +6,14 @@ use App\Events\PlanetUpdated;
 use App\Models\BattleLog;
 use App\Models\Contract;
 use App\Models\Message;
+use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -29,6 +31,11 @@ class ContractManager
      * The bots pay between these multiples of the value.
      */
     const BOT_PAY_FACTOR = [1.1, 1.5];
+
+    /**
+     * The mercenaries need some time to reach the convoy, in seconds.
+     */
+    const ESCORT_TIME = 300;
 
     public function __construct(protected MarketManager $marketManager, protected StorageManager $storageManager)
     {
@@ -73,6 +80,85 @@ class ContractManager
             'planet_id' => $planet->id,
             'reward' => $reward,
         ]);
+    }
+
+    /**
+     * Ask for combat ships which protect the own convoy.
+     *
+     * @throws ValidationException
+     *
+     * @return Contract
+     */
+    public function requestEscort(User $user, $movementId, int $quantity, int $reward)
+    {
+        $this->checkReward($reward, (int) config('game.contract.escort_min'), (int) config('game.contract.escort_max'));
+
+        $movement = Movement::with('resources')->where('user_id', $user->id)->find($movementId);
+
+        if (! config('game.convoy.is_enabled') || ! $movement?->isConvoy() || $movement->remaining < static::ESCORT_TIME) {
+            $this->fail('contract', trans('messages.contract.no_convoy'));
+        }
+
+        if (Contract::where('movement_id', $movement->id)->exists()) {
+            $this->fail('contract', trans('messages.contract.has_escort'));
+        }
+
+        return $this->create($user, [
+            'type' => Contract::TYPE_ESCORT,
+            'movement_id' => $movement->id,
+            'quantity' => $quantity,
+            'reward' => $reward,
+        ]);
+    }
+
+    /**
+     * Get the open contract for the protection of the convoy.
+     *
+     * @return Contract|null
+     */
+    public function escortOf(Movement $movement)
+    {
+        return config('game.contract.is_enabled')
+            ? Contract::where('type', Contract::TYPE_ESCORT)->where('movement_id', $movement->id)->first()
+            : null;
+    }
+
+    /**
+     * The convoy has arrived or is lost. The mercenaries are paid for the ships which are still there.
+     */
+    public function settleEscort(Movement $movement, Collection $escorts)
+    {
+        $contract = Contract::where('type', Contract::TYPE_ESCORT)->where('movement_id', $movement->id)->lockForUpdate()->first();
+
+        if (! $contract) {
+            return;
+        }
+
+        $ships = $escorts->where('user_id', '!=', $contract->user_id)
+            ->groupBy('user_id')
+            ->map(fn ($fleets) => $fleets->sum(fn (Movement $fleet) => $fleet->units->sum('pivot.quantity')))
+            ->filter();
+        $needed = max($contract->quantity, $ships->sum());
+        $users = User::whereKey($ships->keys()->push($contract->user_id))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        $client = $users->get($contract->user_id);
+
+        foreach ($ships as $userId => $quantity) {
+            $payment = (int) floor($contract->reward * $quantity / $needed);
+            $contract->paid += $payment;
+
+            $this->message($users->get($userId), 'escorted', [
+                'user' => $client->username,
+                'energy' => $this->number($this->reward($users->get($userId), $payment)),
+            ]);
+        }
+
+        $client->incrementEnergy($contract->deposit);
+        $this->message($client, $ships->isEmpty() ? 'escort_missing' : 'escort_done', [
+            'count' => $this->number($ships->sum()),
+            'energy' => $this->number($contract->deposit),
+        ]);
+
+        $contract->delete();
     }
 
     /**
@@ -146,7 +232,7 @@ class ContractManager
             }
 
             $this->storageManager->take($user, $contract->item, $quantity);
-            $this->storageManager->give($client, $contract->item, $quantity);
+            app(MovementManager::class)->deliver($user, $client, $contract->item, $quantity);
 
             $delivered = $contract->delivered + $quantity;
 
@@ -259,6 +345,12 @@ class ContractManager
                 $this->fail('contract', trans('messages.contract.gone'));
             }
 
+            // Who is already on the way must not lose the reward.
+            if ($contract->movement_id && Movement::where('target_id', $contract->movement_id)
+                ->where('type', Movement::TYPE_ESCORT)->where('user_id', '!=', $user->id)->exists()) {
+                $this->fail('contract', trans('messages.contract.escort_started'));
+            }
+
             $this->refund($contract);
         });
     }
@@ -272,7 +364,7 @@ class ContractManager
     {
         $count = 0;
 
-        foreach (Contract::where('expires_at', '<=', Carbon::now())->orderBy('id')->limit($limit)->pluck('id') as $id) {
+        foreach (Contract::where('expires_at', '<=', Carbon::now())->whereDoesntHave('movement')->orderBy('id')->limit($limit)->pluck('id') as $id) {
             $count += DB::transaction(function () use ($id) {
                 $contract = Contract::where('expires_at', '<=', Carbon::now())->lockForUpdate()->find($id);
 
@@ -300,6 +392,10 @@ class ContractManager
      */
     public function title(Contract $contract)
     {
+        if ($contract->type === Contract::TYPE_ESCORT) {
+            return trans('messages.contract.types.escort');
+        }
+
         return $contract->type === Contract::TYPE_SCOUT
             ? trans('messages.contract.scout_title', ['planet' => $contract->planet?->display_name])
             : trans('messages.contract.delivery_title', [
@@ -401,6 +497,7 @@ class ContractManager
         $income = $this->marketManager->income($energy, $user);
 
         $user->incrementEnergy($income);
+        $this->marketManager->tax($energy);
 
         return $income;
     }

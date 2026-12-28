@@ -27,6 +27,7 @@ class DiscordManager
         'attack' => 'news-battle',
         'research' => 'technology-fieldwork',
         'market' => 'news-market',
+        'offer' => 'contract-delivery',
     ];
 
     const MAX_ATTEMPTS = 5;

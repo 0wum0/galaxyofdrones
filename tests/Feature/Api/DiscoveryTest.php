@@ -12,6 +12,7 @@ use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Sector;
 use App\Models\Unit;
+use App\Models\UnitDesign;
 use App\Models\User;
 use App\Models\Wormhole;
 use App\Models\Wreck;
@@ -274,6 +275,50 @@ class DiscoveryTest extends AdminTestCase
         $this->ships($this->player, $this->transporter, 5);
         $this->salvage($this->player, $late, [$this->transporter->id => 1])->assertStatus(422)
             ->assertJsonPath('errors.discovery.0', trans('messages.discovery.too_late'));
+    }
+
+    public function testAsteroidsNeedMiningDrones()
+    {
+        $sector = Sector::create(['type' => Sector::ASTEROIDS, 'x' => 1200, 'y' => 1000, 'radius' => 500]);
+        $asteroid = app(DiscoveryManager::class)->spawnAsteroid($sector, collect([$this->player->fresh()]));
+        $this->assertTrue($asteroid->is_asteroid);
+        $this->assertTrue($sector->contains($asteroid->x, $asteroid->y));
+        app(DiscoveryManager::class)->spawnAsteroid($sector, collect([$this->player->fresh()]));
+        $this->assertNull(app(DiscoveryManager::class)->spawnAsteroid($sector, collect([$this->player->fresh()])));
+
+        $asteroid->update(['resources' => [1 => 100000]]);
+        $id = $this->transporter->id;
+        $this->salvage($this->player, $asteroid, [$id => 1])->assertStatus(422);
+        $this->getJson("/api/discovery/wreck/{$asteroid->id}")->assertOk()->assertJsonPath('is_asteroid', true)->assertJsonCount(0, 'hangars');
+
+        UnitDesign::create(['user_id' => $this->player->id, 'unit_id' => $id, 'slot_1' => 'drill']);
+        $this->player->update(['experience' => 100000]);
+        $this->by($this->player)->getJson("/api/discovery/wreck/{$asteroid->id}")->assertJsonCount(1, 'hangars')
+            ->assertJsonPath('hangars.0.units.0.capacity', (int) round($this->transporter->fresh()->capacity * 1.25));
+        $this->salvage($this->player, $asteroid, [$id => 1, $this->fighter->id => 5])->assertStatus(422);
+        $this->salvage($this->player, $asteroid, [$id => 2])->assertOk();
+
+        $movement = Movement::sole();
+        $this->arrive($movement);
+        $this->assertEqualsWithDelta(
+            100000 - 2 * round($this->transporter->fresh()->capacity * 1.25), $asteroid->fresh()->resources[1], 2
+        );
+    }
+
+    public function testStealthFleets()
+    {
+        $enemy = $this->start(User::factory()->create(), 2000);
+        $third = $this->start(User::factory()->create(), 3000);
+        $this->by($this->player)->postJson("/api/movement/attack/{$enemy->capital_id}", ['quantity' => [$this->fighter->id => 10]])->assertOk();
+        $movement = Movement::sole();
+        $this->assertNotNull(app(FleetManager::class)->find($third->fresh(), $movement->id));
+
+        UnitDesign::create(['user_id' => $this->player->id, 'unit_id' => $this->fighter->id, 'slot_1' => 'stealth']);
+        $this->player->update(['experience' => 100000]);
+        $movement = Movement::sole();
+        $this->assertNull(app(FleetManager::class)->find($third->fresh(), $movement->id));
+        $this->assertNotNull(app(FleetManager::class)->find($enemy->fresh(), $movement->id));
+        $this->assertNotNull(app(FleetManager::class)->find($this->player->fresh(), $movement->id));
     }
 
     public function testBlackbox()

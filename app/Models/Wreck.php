@@ -22,6 +22,7 @@ class Wreck extends Model
     protected $casts = [
         'resources' => 'array',
         'has_blackbox' => 'boolean',
+        'is_asteroid' => 'boolean',
         'ended_at' => 'datetime',
     ];
 

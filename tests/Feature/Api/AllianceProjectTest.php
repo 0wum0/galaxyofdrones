@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Game\AllianceManager;
 use App\Game\CompletionManager;
 use App\Game\CouncilManager;
+use App\Game\DesignManager;
 use App\Game\DiscoveryManager;
 use App\Game\InvasionManager;
 use App\Game\MarketManager;
@@ -13,6 +14,7 @@ use App\Game\StorageManager;
 use App\Game\TechnologyManager;
 use App\Models\Alliance;
 use App\Models\AllianceDonation;
+use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\CouncilSession;
 use App\Models\Enemy;
@@ -24,6 +26,7 @@ use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Resource;
+use App\Models\Stock;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Support\Facades\Queue;
@@ -249,8 +252,95 @@ class AllianceProjectTest extends AdminTestCase
         $this->assertEquals(0, app(CouncilManager::class)->bonus('salvage'));
     }
 
+    public function testMiningLaw()
+    {
+        $planet = $this->player->fresh()->capital;
+        Planet::whereKey($planet->id)->toBase()->update(['mining_rate' => 100, 'capacity' => 100000]);
+        $stock = Stock::firstOrCreate(['planet_id' => $planet->id, 'resource_id' => $planet->resource_id], ['quantity' => 10, 'last_quantity_changed' => now()]);
+        $stock->update(['quantity' => 10, 'last_quantity_changed' => now()]);
+        $quantity = fn () => $stock->fresh()->quantity;
+        $start = $quantity();
+        $this->travel(1)->hours();
+        $normal = $quantity() - $start;
+        $this->assertGreaterThan(0, $normal);
+
+        // The law doubles only the time in which it is in force.
+        $this->law('mining')->update(['ended_at' => now()->addHour()]);
+        $this->travel(2)->hours();
+        $this->assertEqualsWithDelta(4 * $normal, $quantity() - $start, 2);
+
+        $version = $planet->fresh()->sync_version;
+        $this->artisan('council:run');
+        $this->assertGreaterThan($version, $planet->fresh()->sync_version);
+    }
+
+    public function testTaxLaw()
+    {
+        $manager = app(MarketManager::class);
+        $fee = $manager->fee();
+        $session = $this->law('tax');
+        $this->assertEqualsWithDelta($fee + 0.1, $manager->fee(), 0.0001);
+        $manager->tax(5000);
+        $this->assertSame(500, (int) $session->fresh()->pot);
+
+        $this->friend->update(['last_login' => now()]);
+        $energy = $this->friend->fresh()->energy;
+        $this->travel(2)->days();
+        $messages = Message::count();
+        $this->artisan('council:run');
+        $this->artisan('council:run');
+        $this->assertSame(0, (int) $session->fresh()->pot);
+        $this->assertSame($messages + 2, Message::count());
+        $this->assertGreaterThanOrEqual($energy + 250, $this->friend->fresh()->energy);
+    }
+
+    public function testTruceLaw()
+    {
+        $council = app(CouncilManager::class);
+        $target = $this->start(User::factory()->create(), 9000);
+        $target->capital->update(['x' => $council->center() + 500, 'y' => $council->center()]);
+        $fighter = Unit::where('type', Unit::TYPE_FIGHTER)->first();
+        Population::updateOrCreate(['planet_id' => $this->player->capital_id, 'unit_id' => $fighter->id], ['quantity' => 50]);
+        $attack = fn () => $this->by($this->player)->postJson("/api/movement/attack/{$target->capital_id}", ['quantity' => [$fighter->id => 5]]);
+
+        $attack()->assertOk();
+        $movement = Movement::sole();
+        $law = $this->law('truce');
+        $law->update(['ended_at' => now()->addYear()]);
+        $attack()->assertForbidden();
+        $this->getJson('/api/discovery/core/0')->assertOk()->assertJsonPath('kind', 'core');
+
+        // The fleet on the way turns around.
+        $this->travelTo($movement->ended_at->copy()->addSecond());
+        app(CompletionManager::class)->finishExpired(100);
+        $this->assertSame(0, BattleLog::count());
+
+        $target->capital->update(['x' => 9000, 'y' => 1000]);
+        $attack()->assertOk();
+    }
+
+    public function testBlueprints()
+    {
+        config(['game.invasion.blueprint_chance' => 100]);
+        $manager = app(DesignManager::class);
+        $this->player->update(['experience' => 1000000]);
+        $fighter = Unit::where('type', Unit::TYPE_FIGHTER)->first();
+        $this->player->units()->syncWithoutDetaching([$fighter->id => ['is_researched' => true, 'quantity' => 0]]);
+        $this->by($this->player)->putJson("/api/design/{$fighter->id}", ['modules' => ['claw']])->assertStatus(422);
+
+        foreach (range(1, 3) as $i) {
+            $this->assertNotNull($manager->giveBlueprint($this->player));
+        }
+
+        $this->assertNull($manager->giveBlueprint($this->player));
+        $this->putJson("/api/design/{$fighter->id}", ['modules' => ['claw']])->assertOk();
+        $this->assertEqualsWithDelta(1.14, $manager->factors($this->player->fresh())[$fighter->id]['attack'], 0.001);
+    }
+
     public function testInvasion()
     {
+        config(['game.invasion.blueprint_chance' => 0]);
+
         foreach (range(1, 8) as $i) {
             $this->planet(20000 + $i * 300);
         }

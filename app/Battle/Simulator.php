@@ -4,6 +4,7 @@ namespace App\Battle;
 
 use App\Contracts\Battle\Simulator as SimulatorContract;
 use App\Game\BattleManager;
+use App\Game\DesignManager;
 use App\Game\DiscoveryManager;
 use App\Game\StorageManager;
 use App\Game\TechnologyManager;
@@ -222,9 +223,12 @@ class Simulator implements SimulatorContract
             }, $detection);
         }
 
-        return $this->grids->reduce(function ($carry, Grid $grid) {
+        $detection = $this->grids->reduce(function ($carry, Grid $grid) {
             return $carry + $grid->building->detection;
         }, $detection);
+
+        // Hidden scouts are harder to find.
+        return $detection * (1 - app(DesignManager::class)->average($this->movement->user, $this->movement->units, 'stealth'));
     }
 
     /**
@@ -256,9 +260,12 @@ class Simulator implements SimulatorContract
             }, $defense);
         }
 
-        return $this->grids->reduce(function ($carry, Grid $grid) {
+        // The shield breakers weaken the defense of the buildings.
+        $breaker = app(DesignManager::class)->average($this->movement->user, $this->movement->units, 'breaker', 'attack');
+
+        return $defense + (1 - $breaker) * $this->grids->reduce(function ($carry, Grid $grid) {
             return $carry + $grid->building->defense;
-        }, $defense);
+        }, 0);
     }
 
     /**

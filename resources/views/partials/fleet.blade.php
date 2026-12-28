@@ -2,10 +2,11 @@
     use App\Game\NewsManager;
     use App\Models\Movement;
 
-    $translations = Illuminate\Support\Arr::only(__('messages.fleet'), ['sent', 'failed']);
+    $translations = Illuminate\Support\Arr::only(__('messages.fleet'), ['sent', 'failed', 'hired']);
 @endphp
 <fleet url="{{ route('api_fleet_show', '__fleet__') }}"
        store-url="{{ route('api_fleet_store', '__fleet__') }}"
+       contract-url="{{ route('api_contract_store') }}"
        :translations='@json($translations, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP)' inline-template>
     <div class="fleet-modal modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg">
@@ -133,14 +134,52 @@
                         <p v-if="notice" class="highlight-success mb-0" role="status">@{{ notice }}</p>
                         <p v-if="error" class="highlight-danger mb-0" role="alert">@{{ error }}</p>
                     </div>
-                    <div v-if="data.reason" class="modal-body separator">
-                        @foreach (['disabled', 'foreign', 'no_cargo', 'newcomer', 'weaker'] as $reason)
+                    <div v-if="data.reason && !data.contract" class="modal-body separator">
+                        @foreach (['disabled', 'foreign', 'no_cargo', 'newcomer', 'weaker', 'truce'] as $reason)
                             <p v-if="data.reason === '{{ $reason }}'" class="mb-0">{{ __("messages.fleet.reason_{$reason}") }}</p>
                         @endforeach
                     </div>
-                    <div v-if="data.action" class="modal-body separator">
+                    <div v-if="data.contract && data.status !== 'own'" class="modal-body separator">
+                        <div class="fairness-notice mb-0">
+                            <img class="art" src="{{ NewsManager::image('contract-escort') }}" alt="">
+                            <div>
+                                <h5>{{ __('messages.fleet.contract') }}</h5>
+                                <p>
+                                    <span class="highlight-warning"><i class="fas fa-bolt"></i> @{{ format(data.contract.reward) }}</span>
+                                    · {{ __('messages.fleet.hire_ships') }}: @{{ format(data.contract.quantity) }}
+                                </p>
+                                <p>{{ __('messages.fleet.contract_help') }}</p>
+                                <button v-if="data.action !== 'escort'" type="button" class="btn btn-sm" :class="isMercenary ? 'btn-primary' : 'btn-success'" @click="isMercenary = !isMercenary">
+                                    <template v-if="isMercenary">{{ __('messages.fleet.contract_back') }}</template>
+                                    <template v-else>{{ __('messages.fleet.contract_button') }}</template>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <form v-if="data.can_hire" class="modal-body separator" @submit.prevent="hire()">
+                        <div class="fairness-notice">
+                            <img class="art" src="{{ NewsManager::image('contract-escort') }}" alt="">
+                            <div>
+                                <h5>{{ __('messages.fleet.hire') }}</h5>
+                                <p>{{ __('messages.fleet.hire_help') }}</p>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="fleet-hire-ships">{{ __('messages.fleet.hire_ships') }}</label>
+                                <input id="fleet-hire-ships" v-model.number="hireForm.quantity" class="form-control" type="number" min="1" max="1000000" required>
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="fleet-hire-reward">{{ __('messages.contract.reward') }}</label>
+                                <input id="fleet-hire-reward" v-model.number="hireForm.reward" class="form-control" type="number"
+                                       min="{{ config('game.contract.escort_min') }}" max="{{ config('game.contract.escort_max') }}" required>
+                            </div>
+                        </div>
+                        <button class="btn btn-block btn-success" type="submit" :disabled="isSubmitted">{{ __('messages.fleet.hire_button') }}</button>
+                    </form>
+                    <div v-if="action" class="modal-body separator">
                         @foreach (['defend' => 'fleet-group', 'raid' => 'fleet-raid', 'escort' => 'fleet-escort'] as $action => $image)
-                            <div v-if="data.action === '{{ $action }}' && canReach" class="fairness-notice">
+                            <div v-if="action === '{{ $action }}' && canReach" class="fairness-notice">
                                 <img class="art" src="{{ NewsManager::image($image) }}" alt="">
                                 <div>
                                     <h5>{{ __("messages.fleet.{$action}") }}</h5>
@@ -154,7 +193,7 @@
                             <img class="art" src="{{ NewsManager::image('fleet-late') }}" alt="">
                             <div>
                                 @foreach (['defend', 'raid', 'escort'] as $action)
-                                    <h5 v-if="data.action === '{{ $action }}'" class="highlight-danger">{{ __("messages.fleet.late_{$action}") }}</h5>
+                                    <h5 v-if="action === '{{ $action }}'" class="highlight-danger">{{ __("messages.fleet.late_{$action}") }}</h5>
                                 @endforeach
                                 <p>{{ __('messages.fleet.late_help') }}</p>
                             </div>
@@ -203,13 +242,13 @@
                                 </div>
                                 <p v-if="hasQuantity && ownSeconds !== null" class="fleet-summary">
                                     <i class="far fa-clock"></i> {{ __('messages.fleet.meets_in') }} <strong>@{{ groupSeconds | timer }}</strong>
-                                    <template v-if="data.action !== 'escort'">· {{ __('messages.fleet.attack') }} <strong>@{{ attack | number }}</strong></template>
-                                    <template v-if="data.action === 'raid'">· {{ __('messages.fleet.capacity') }} <strong>@{{ capacity | number }}</strong></template>
+                                    <template v-if="action !== 'escort'">· {{ __('messages.fleet.attack') }} <strong>@{{ attack | number }}</strong></template>
+                                    <template v-if="action === 'raid'">· {{ __('messages.fleet.capacity') }} <strong>@{{ capacity | number }}</strong></template>
                                     <br v-if="groupSeconds > ownSeconds">
                                     <small v-if="groupSeconds > ownSeconds">{{ __('messages.fleet.waits') }}</small>
                                 </p>
                                 @foreach (['defend' => 'success', 'raid' => 'danger', 'escort' => 'success'] as $action => $color)
-                                    <button v-if="data.action === '{{ $action }}'" class="btn btn-block btn-{{ $color }}" type="submit" :disabled="!canSend">{{ __("messages.fleet.{$action}_button") }}</button>
+                                    <button v-if="action === '{{ $action }}'" class="btn btn-block btn-{{ $color }}" type="submit" :disabled="!canSend">{{ __("messages.fleet.{$action}_button") }}</button>
                                 @endforeach
                             </form>
                         </template>

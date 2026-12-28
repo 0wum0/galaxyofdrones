@@ -179,7 +179,11 @@
                             <div v-else class="attribute-row">
                                 <div v-if="data.block_reason || data.ends_protection || data.bounty" class="col-lg-12">
                                     <div v-if="data.block_reason" class="fairness-notice">
-                                        <template v-if="data.block_reason === 'newcomer'">
+                                        <template v-if="data.block_reason === 'truce'">
+                                            <img class="art" src="{{ App\Game\NewsManager::image('law-truce') }}" alt="">
+                                            <p>{{ __('messages.fairness.blocked_truce') }}</p>
+                                        </template>
+                                        <template v-else-if="data.block_reason === 'newcomer'">
                                             <img class="art" src="{{ App\Game\NewsManager::image('fairness-protection') }}" alt="">
                                             <p>{{ __('messages.fairness.blocked_newcomer') }}</p>
                                         </template>

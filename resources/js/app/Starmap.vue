@@ -8,11 +8,13 @@ import image from './Image';
 const FLEET_INTERVAL = 20000;
 const FLEET_SIZE = 64;
 const MIN_FLEET_SIZE = 28;
-const DISCOVERY_SIZES = { wormhole: 150, wreck: 72 };
+const DISCOVERY_SIZES = { wormhole: 150, wreck: 72, works: 130 };
 const MIN_DISCOVERY_SIZE = 32;
 const SECTOR_ICON_SIZE = 32;
 const SECTOR_OPACITY = 0.45;
-const SECTOR_ICONS = { nebula: 'cloud', asteroids: 'gem', pulsar: 'sun' };
+const SECTOR_ICONS = {
+    nebula: 'cloud', asteroids: 'gem', pulsar: 'sun', core: 'dove'
+};
 
 export default {
     props: {
@@ -377,7 +379,7 @@ export default {
             const { properties, geometry } = geoJsonPoint;
             const url = `${this.imagePath}/discovery-${properties.image}.webp`;
             const name = this.map.getZoom() >= 8 ? `<span>${_.escape(properties.name)}</span>` : '';
-            const isSector = properties.kind === 'sector';
+            const isSector = _.includes(['sector', 'core'], properties.kind);
             const multiplier = this.multiplier();
             const secret = properties.is_secret ? 'secret' : '';
 

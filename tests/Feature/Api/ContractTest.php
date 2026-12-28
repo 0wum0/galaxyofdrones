@@ -33,6 +33,7 @@ class ContractTest extends AdminTestCase
         parent::setUp();
 
         Queue::fake();
+        config()->set('game.market.has_delivery', false);
         $this->freezeSecond();
 
         $this->other = $this->start(User::factory()->create(['username' => 'anna']), 1100);

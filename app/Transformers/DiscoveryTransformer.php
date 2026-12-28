@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\CouncilManager;
 use App\Game\DiscoveryManager;
 use App\Models\Movement;
 use App\Models\Planet;
@@ -90,6 +91,25 @@ class DiscoveryTransformer extends Transformer
     }
 
     /**
+     * Get the core of the galaxy, there is a truce.
+     *
+     * @return array
+     */
+    public function core()
+    {
+        $current = $this->auth->guard()->user()->current;
+        $center = app(CouncilManager::class)->center();
+
+        return [
+            'id' => 0,
+            'kind' => 'core',
+            'x' => $center,
+            'y' => $center,
+            'distance' => (int) round(hypot($center - $current->x, $center - $current->y)),
+        ];
+    }
+
+    /**
      * Get the values which are needed everywhere.
      *
      * @return array
@@ -113,7 +133,7 @@ class DiscoveryTransformer extends Transformer
         $values['remaining'] = max(0, (int) Carbon::now()->diffInSeconds($item->ended_at, false));
 
         if ($item instanceof Wreck) {
-            return $values + ['kind' => 'wreck', 'has_blackbox' => $item->has_blackbox, 'is_secret' => (bool) $item->user_id];
+            return $values + ['kind' => 'wreck', 'has_blackbox' => $item->has_blackbox, 'is_asteroid' => $item->is_asteroid, 'is_secret' => (bool) $item->user_id];
         }
 
         // The nearer end is the entry for the player.

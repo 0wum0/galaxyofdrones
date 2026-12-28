@@ -13,6 +13,7 @@ use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Resource;
 use App\Models\Unit;
+use App\Models\User;
 use App\Notifications\UnderAttack;
 use App\Support\Universe;
 use Carbon\Carbon;
@@ -450,6 +451,9 @@ class MovementManager
             case Movement::TYPE_PATROL:
                 $this->finishPatrol($movement);
                 break;
+            case Movement::TYPE_DELIVERY:
+                $this->finishDelivery($movement);
+                break;
             case Movement::TYPE_SALVAGE:
                 app(DiscoveryManager::class)->salvage($movement);
                 break;
@@ -475,7 +479,7 @@ class MovementManager
      */
     protected function finishScout(Movement $movement)
     {
-        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isNewcomer($movement)) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isProtected($movement)) {
             app(EspionageManager::class)->refund($movement);
             $this->returnMovement($movement);
         } else {
@@ -497,7 +501,7 @@ class MovementManager
      */
     protected function finishAttack(Movement $movement)
     {
-        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isNewcomer($movement)) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isProtected($movement)) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
@@ -530,7 +534,7 @@ class MovementManager
      */
     protected function finishOccupy(Movement $movement)
     {
-        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isNewcomer($movement) || $movement->end->enemy) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isProtected($movement) || $movement->end->enemy) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
@@ -809,6 +813,59 @@ class MovementManager
     }
 
     /**
+     * Send the goods to the mothership of the buyer. Resources need freighters, ships fly on their own.
+     *
+     * @param \App\Models\Resource|Unit $item
+     *
+     * @return Movement|null null if the goods are already there
+     */
+    public function deliver(User $seller, User $buyer, $item, int $quantity)
+    {
+        $freighter = $item instanceof Unit ? $item : Unit::findByType(Unit::TYPE_TRANSPORTER);
+
+        if (! config('game.market.has_delivery') || ! $seller->capital || ! $buyer->capital
+            || $seller->capital_id == $buyer->capital_id || ! $freighter?->speed || ($item instanceof Resource && ! $freighter->capacity)) {
+            $this->storageManager->give($buyer, $item, $quantity);
+
+            return null;
+        }
+
+        $seconds = min(config('game.market.max_delivery_time'), $seller->capital->travelTimeTo($buyer->capital) / $freighter->speed);
+
+        $movement = Movement::create([
+            'start_id' => $seller->capital_id,
+            'end_id' => $buyer->capital_id,
+            'user_id' => $buyer->id,
+            'type' => Movement::TYPE_DELIVERY,
+            'ended_at' => Carbon::now()->addSeconds(max(1, (int) $seconds)),
+        ]);
+
+        $movement->units()->attach($freighter->id, [
+            'quantity' => $item instanceof Unit ? $quantity : (int) ceil($quantity / $freighter->capacity),
+        ]);
+
+        if ($item instanceof Resource) {
+            $movement->resources()->attach($item->id, ['quantity' => $quantity]);
+        }
+
+        $this->dispatchJobAndEvents($movement);
+
+        return $movement;
+    }
+
+    /**
+     * The goods of the market have arrived. The freighters belong to the trade guild.
+     */
+    protected function finishDelivery(Movement $movement)
+    {
+        $items = $movement->resources->isNotEmpty() ? $movement->resources : $movement->units;
+
+        foreach ($items as $item) {
+            $this->storageManager->give($movement->user, $item, $item->pivot->quantity);
+        }
+    }
+
+    /**
      * Start the fleet.
      */
     public function launch(Movement $movement)
@@ -872,9 +929,11 @@ class MovementManager
      *
      * @return bool
      */
-    protected function isNewcomer(Movement $movement)
+    protected function isProtected(Movement $movement)
     {
-        return $movement->end->user && ! Universe::isArtifact($movement->end) && app(FairnessManager::class)->isNewcomer($movement->end->user);
+        return $movement->end->user && ! Universe::isArtifact($movement->end)
+            && (app(FairnessManager::class)->isNewcomer($movement->end->user)
+                || app(CouncilManager::class)->isTruce($movement->end->x, $movement->end->y));
     }
 
     /**

@@ -114,7 +114,7 @@ class FleetManager
     {
         return ! $this->isFriend($user, $movement->user)
             && ! $this->isThreat($user, $movement)
-            && app(DiscoveryManager::class)->isHidden($movement);
+            && (app(DiscoveryManager::class)->isHidden($movement) || app(DesignManager::class)->isStealthy($movement));
     }
 
     /**
@@ -221,6 +221,10 @@ class FleetManager
 
         if (! $movement->isConvoy()) {
             return [null, 'no_cargo'];
+        }
+
+        if (app(CouncilManager::class)->isTruce(...$movement->position())) {
+            return [null, 'truce'];
         }
 
         $reason = $this->fairnessManager->blockReason($user, $movement->user);
@@ -348,9 +352,9 @@ class FleetManager
     /**
      * Send ships from a planet to the fleet.
      */
-    public function send(User $user, $movementId, $planetId, Collection $quantities)
+    public function send(User $user, $movementId, $planetId, Collection $quantities, $isMercenary = false)
     {
-        return DB::transaction(function () use ($user, $movementId, $planetId, $quantities) {
+        return DB::transaction(function () use ($user, $movementId, $planetId, $quantities, $isMercenary) {
             Movement::whereKey($movementId)->lockForUpdate()->first();
             $target = $this->find($user, $movementId);
 
@@ -359,6 +363,10 @@ class FleetManager
             }
 
             [$action, $reason] = $this->action($user, $target);
+
+            if ($isMercenary) {
+                [$action, $reason] = $this->canEscort($user, $target) ? ['escort', null] : [null, 'no_contract'];
+            }
 
             if (! $action) {
                 $this->fail($reason ? "reason_{$reason}" : 'gone');
@@ -456,7 +464,7 @@ class FleetManager
         }
 
         if ($movement->type == Movement::TYPE_ESCORT) {
-            if (! $this->isFriend($movement->user, $target->user)) {
+            if (! $this->canEscort($movement->user, $target)) {
                 $this->sendHome($movement);
 
                 return true;
@@ -556,6 +564,8 @@ class FleetManager
 
         // Without the convoy there is nothing left to protect.
         if (! $target->exists) {
+            app(ContractManager::class)->settleEscort($target, collect());
+
             foreach ($escorts->where('exists', true) as $escort) {
                 [$escort->end_x, $escort->end_y] = $target->position();
                 $this->sendHome($escort);
@@ -722,6 +732,17 @@ class FleetManager
     }
 
     /**
+     * May the player protect the convoy? Mercenaries need a contract.
+     *
+     * @return bool
+     */
+    public function canEscort(User $user, Movement $movement)
+    {
+        return config('game.convoy.is_enabled') && $movement->isConvoy()
+            && ($this->isFriend($user, $movement->user) || app(ContractManager::class)->escortOf($movement));
+    }
+
+    /**
      * Send the escorts home if their convoy has arrived.
      */
     public function release(Movement $movement)
@@ -732,6 +753,8 @@ class FleetManager
             ->where('is_joined', true)
             ->lockForUpdate()
             ->get();
+
+        app(ContractManager::class)->settleEscort($movement, $escorts);
 
         foreach ($escorts as $escort) {
             [$escort->end_x, $escort->end_y] = $movement->destination();

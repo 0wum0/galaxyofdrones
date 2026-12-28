@@ -119,6 +119,7 @@ class MarketManager
             ]);
 
             $this->updated($user);
+            $this->announce($user, $offer);
 
             return $offer;
         });
@@ -157,7 +158,8 @@ class MarketManager
 
             $buyer->decrementEnergy($offer->price);
             $seller->incrementEnergy($income);
-            $this->storageManager->give($buyer, $offer->item, $offer->quantity);
+            $this->tax($offer->price);
+            app(MovementManager::class)->deliver($seller, $buyer, $offer->item, $offer->quantity);
 
             $offer->delete();
 
@@ -188,7 +190,8 @@ class MarketManager
     {
         $discount = app(TechnologyManager::class)->values($user)[TechnologyManager::CONTRACT];
 
-        return round(config('game.market.fee') * max(0, 1 - $discount / 100) * (1 - app(CouncilManager::class)->bonus(CouncilManager::TRADE)), 4);
+        return round(config('game.market.fee') * max(0, 1 - $discount / 100) * (1 - app(CouncilManager::class)->bonus(CouncilManager::TRADE))
+            + app(CouncilManager::class)->bonus(CouncilManager::TAX), 4);
     }
 
     /**
@@ -208,7 +211,16 @@ class MarketManager
      */
     public function income(int $price, ?User $seller = null)
     {
-        return (int) floor(round($price * (1 - $this->fee($seller)), 4));
+        return max(0, (int) floor(round($price * (1 - $this->fee($seller)), 4)));
+    }
+
+    /**
+     * Collect the tax of the council, it is a part of the fee.
+     */
+    public function tax(int $price)
+    {
+        $council = app(CouncilManager::class);
+        $council->collect((int) floor($price * $council->bonus(CouncilManager::TAX)));
     }
 
     /**
@@ -312,6 +324,27 @@ class MarketManager
         $price = (int) round($this->value($resource) * $quantity * mt_rand($from * 100, $to * 100) / 100);
 
         $this->create($bot, $resource, $quantity, min($max, max($min, $price)));
+    }
+
+    /**
+     * Tell the players on Discord about the new offer. The bots offer too much.
+     */
+    protected function announce(User $seller, MarketOffer $offer)
+    {
+        if ($seller->is_bot) {
+            return;
+        }
+
+        $players = User::whereKeyNot($seller->id)->where('is_enabled', true)->whereNotNull('discord_webhook')->orderBy('id')->get();
+
+        foreach ($players as $player) {
+            app(DiscordManager::class)->notify($player, 'offer', trans('messages.discord.offer'), trans('messages.discord.offer_text', [
+                'user' => $seller->username,
+                'quantity' => $this->number($offer->quantity),
+                'item' => $offer->item->translation('name'),
+                'price' => $this->number($offer->price),
+            ]));
+        }
     }
 
     protected function giveBack(MarketOffer $offer)

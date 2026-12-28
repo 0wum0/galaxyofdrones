@@ -40,6 +40,7 @@ class FleetController extends Controller
     {
         $data = $request->validate([
             'planet_id' => 'required|integer',
+            'is_mercenary' => 'nullable|boolean',
             'quantity' => 'required|array',
             'quantity.*' => 'nullable|integer|min:0|max:4000000000',
         ]);
@@ -48,7 +49,8 @@ class FleetController extends Controller
             $request->user()->fresh(),
             $fleet,
             $data['planet_id'],
-            collect($data['quantity'])->map(fn ($quantity) => (int) $quantity)->filter()
+            collect($data['quantity'])->map(fn ($quantity) => (int) $quantity)->filter(),
+            (bool) ($data['is_mercenary'] ?? false)
         );
 
         return ['id' => $movement->id, 'remaining' => $movement->remaining];

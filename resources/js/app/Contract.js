@@ -237,6 +237,10 @@ export default Modal.extend({
             }));
         },
 
+        openConvoy({ convoy }) {
+            this.openAfterHidden(() => EventBus.$emit('fleet-click', convoy.id, true));
+        },
+
         openUser(username) {
             this.openAfterHidden(() => EventBus.$emit('profile-click', username));
         },

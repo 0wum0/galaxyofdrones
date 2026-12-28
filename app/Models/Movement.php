@@ -118,12 +118,20 @@ class Movement extends Model
     const TYPE_SALVAGE = 9;
 
     /**
+     * The freighters of the market bring the goods to the mothership of the buyer.
+     *
+     * @var int
+     */
+    const TYPE_DELIVERY = 10;
+
+    /**
      * These fleets fly between two planets and can use a wormhole.
      *
      * @var int[]
      */
     const ROUTE_TYPES = [
         self::TYPE_SCOUT, self::TYPE_ATTACK, self::TYPE_OCCUPY, self::TYPE_SUPPORT, self::TYPE_TRANSPORT, self::TYPE_TRADE, self::TYPE_PATROL,
+        self::TYPE_DELIVERY,
     ];
 
     /**

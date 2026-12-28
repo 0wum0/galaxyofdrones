@@ -601,7 +601,7 @@ Route::group([
 
     Route::get('{kind}/{discovery}', [DiscoveryController::class, 'show'])
         ->name('discovery_show')
-        ->where('kind', 'sector|wormhole|wreck')
+        ->where('kind', 'sector|wormhole|wreck|core')
         ->where('discovery', '\d+');
 
     Route::middleware('throttle:30,1,discovery')->post('wreck/{wreck}', [DiscoveryController::class, 'store'])

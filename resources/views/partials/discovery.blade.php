@@ -19,6 +19,8 @@
                     <h5 class="modal-title">
                         <template v-if="!data">{{ __('messages.discovery.title') }}</template>
                         <template v-else-if="data.kind === 'wormhole'">{{ __('messages.discovery.wormhole') }}</template>
+                        <template v-else-if="data.kind === 'core'">{{ __('messages.discovery.core') }}</template>
+                        <template v-else-if="data.is_asteroid">{{ __('messages.discovery.asteroid') }}</template>
                         <template v-else-if="data.is_secret">{{ __('messages.discovery.secret') }}</template>
                         <template v-else-if="data.kind === 'wreck'">{{ __('messages.discovery.wreck') }}</template>
                         @foreach ($bonuses as $type => $bonus)
@@ -52,7 +54,12 @@
                                             <img v-if="item.type === '{{ $type }}'" class="art" src="{{ NewsManager::image("discovery-{$type}") }}" alt="">
                                         @endforeach
                                     @else
-                                        <img class="art" src="{{ NewsManager::image($key === 'wrecks' ? 'discovery-wreck' : 'discovery-wormhole') }}" alt="">
+                                        @if ($key === 'wrecks')
+                                            <img v-if="item.is_asteroid" class="art" src="{{ NewsManager::image('discovery-asteroid') }}" alt="">
+                                            <img v-else class="art" src="{{ NewsManager::image('discovery-wreck') }}" alt="">
+                                        @else
+                                            <img class="art" src="{{ NewsManager::image('discovery-wormhole') }}" alt="">
+                                        @endif
                                     @endif
                                     <span>
                                         @if ($key === 'sectors')
@@ -60,7 +67,8 @@
                                                 <strong v-if="item.type === '{{ $type }}'">{{ __("messages.discovery.sectors.{$type}.name") }}</strong>
                                             @endforeach
                                         @elseif ($key === 'wrecks')
-                                            <strong v-if="item.is_secret">{{ __('messages.discovery.secret') }}</strong>
+                                            <strong v-if="item.is_asteroid">{{ __('messages.discovery.asteroid') }}</strong>
+                                            <strong v-else-if="item.is_secret">{{ __('messages.discovery.secret') }}</strong>
                                             <strong v-else>{{ __('messages.discovery.wreck') }}</strong>
                                         @else
                                             <strong>{{ __('messages.discovery.wormhole') }}</strong>
@@ -80,7 +88,8 @@
                 </template>
                 <template v-else-if="data">
                     <div v-if="data.kind === 'wreck'" class="art-banner" style="background-image: url('{{ NewsManager::image('banner-wreck') }}')">
-                        <p>{{ __('messages.discovery.wreck_banner') }}</p>
+                        <p v-if="data.is_asteroid">{{ __('messages.discovery.asteroid_banner') }}</p>
+                        <p v-else>{{ __('messages.discovery.wreck_banner') }}</p>
                     </div>
                     <div v-else class="art-banner" style="background-image: url('{{ NewsManager::image('banner-discovery') }}')">
                         <p>{{ __('messages.discovery.banner') }}</p>
@@ -101,7 +110,20 @@
                                 <p>{{ __('messages.discovery.wormhole_help') }}</p>
                             </div>
                         </div>
-                        <div v-if="data.kind === 'wreck'" class="fairness-notice">
+                        <div v-if="data.kind === 'core'" class="fairness-notice">
+                            <img class="art" src="{{ NewsManager::image('law-truce') }}" alt="">
+                            <div>
+                                <h5>{{ __('messages.council.laws.truce.name') }}</h5>
+                                <p>{{ __('messages.council.laws.truce.description') }}</p>
+                            </div>
+                        </div>
+                        <div v-if="data.is_asteroid" class="fairness-notice">
+                            <img class="art" src="{{ NewsManager::image('discovery-asteroid') }}" alt="">
+                            <div>
+                                <p>{{ __('messages.discovery.asteroid_help') }}</p>
+                            </div>
+                        </div>
+                        <div v-else-if="data.kind === 'wreck'" class="fairness-notice">
                             <img v-if="data.has_blackbox" class="art" src="{{ NewsManager::image('discovery-blackbox') }}" alt="">
                             <img v-else class="art" src="{{ NewsManager::image('discovery-wreck') }}" alt="">
                             <div>
@@ -120,7 +142,7 @@
                                 <dt>{{ __('messages.discovery.saves') }}</dt>
                                 <dd>@{{ data.length | number(0) }}</dd>
                             </template>
-                            <template v-if="data.kind !== 'sector'">
+                            <template v-if="data.kind !== 'sector' && data.kind !== 'core'">
                                 <dt>{{ __('messages.discovery.closes') }}</dt>
                                 <dd><i class="far fa-clock"></i> @{{ remaining | timer }}</dd>
                             </template>
@@ -169,8 +191,10 @@
                             <p v-if="error" class="highlight-danger mb-0" role="alert">@{{ error }}</p>
                         </div>
                         <div class="modal-body">
-                            <h5>{{ __('messages.discovery.salvage') }}</h5>
-                            <p v-if="!data.hangars.length" class="highlight-warning mb-0">{{ __('messages.discovery.no_fleet') }}</p>
+                            <h5 v-if="data.is_asteroid">{{ __('messages.discovery.mine') }}</h5>
+                            <h5 v-else>{{ __('messages.discovery.salvage') }}</h5>
+                            <p v-if="!data.hangars.length && data.is_asteroid" class="highlight-warning mb-0">{{ __('messages.discovery.no_drill') }}</p>
+                            <p v-else-if="!data.hangars.length" class="highlight-warning mb-0">{{ __('messages.discovery.no_fleet') }}</p>
                             <template v-else>
                                 <div class="fleet-planets">
                                     <button v-for="item in data.hangars"
@@ -214,7 +238,10 @@
                                         <i class="far fa-clock"></i> {{ __('messages.fleet.meets_in') }} <strong>@{{ seconds | timer }}</strong>
                                         · {{ __('messages.fleet.capacity') }} <strong>@{{ capacity | number }} / @{{ data.total | number }}</strong>
                                     </p>
-                                    <button class="btn btn-block btn-success" type="submit" :disabled="!canSend">{{ __('messages.discovery.salvage_button') }}</button>
+                                    <button class="btn btn-block btn-success" type="submit" :disabled="!canSend">
+                                        <template v-if="data.is_asteroid">{{ __('messages.discovery.mine_button') }}</template>
+                                        <template v-else>{{ __('messages.discovery.salvage_button') }}</template>
+                                    </button>
                                 </form>
                             </template>
                         </div>

@@ -4,9 +4,11 @@ namespace App\Game;
 
 use App\Events\PlanetUpdated;
 use App\Events\UserUpdated;
+use App\Models\Movement;
 use App\Models\Unit;
 use App\Models\UnitDesign;
 use App\Models\User;
+use App\Models\UserBlueprint;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +25,12 @@ class DesignManager
     const CARGO = 'cargo';
     const SENSOR = 'sensor';
     const LIGHT = 'light';
+    const STEALTH = 'stealth';
+    const BREAKER = 'breaker';
+    const DRILL = 'drill';
+    const CLAW = 'claw';
+    const SHELL = 'shell';
+    const CORE = 'core';
 
     /**
      * The icon and the percentages of each module.
@@ -34,7 +42,38 @@ class DesignManager
         self::CARGO => ['fa-boxes', ['capacity' => 15, 'speed' => -4]],
         self::SENSOR => ['fa-satellite-dish', ['detection' => 15, 'time' => 6]],
         self::LIGHT => ['fa-feather', ['time' => -10, 'speed' => -4]],
+        self::STEALTH => ['fa-user-secret', ['stealth' => 20, 'capacity' => -10]],
+        self::BREAKER => ['fa-bomb', ['breaker' => 20, 'defense' => -4]],
+        self::DRILL => ['fa-gem', ['drill' => 25, 'speed' => -4]],
+        self::CLAW => ['fa-spider', ['attack' => 14]],
+        self::SHELL => ['fa-bug', ['defense' => 14]],
+        self::CORE => ['fa-atom', ['speed' => 12]],
     ];
+
+    /**
+     * Only the swarm has the blueprints of these modules.
+     */
+    const SWARM = [self::CLAW, self::SHELL, self::CORE];
+
+    /**
+     * These values do not change the drone itself.
+     */
+    const SPECIALS = ['stealth', 'breaker', 'drill'];
+
+    /**
+     * The modules by player and unit. They are needed often, so they are loaded once.
+     *
+     * @var array
+     */
+    protected $designs = [];
+
+    /**
+     * Load the designs again.
+     */
+    public function forget()
+    {
+        $this->designs = [];
+    }
 
     /**
      * The needed level of the player for each slot.
@@ -71,7 +110,8 @@ class DesignManager
         $isFighter = in_array($unit->type, [Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER]);
 
         return array_values(array_filter(array_keys(static::MODULES), fn ($type) => match ($type) {
-            static::LASER, static::ARMOR => $isFighter,
+            static::LASER, static::ARMOR, static::BREAKER, static::CLAW, static::SHELL => $isFighter,
+            static::DRILL => $unit->type == Unit::TYPE_TRANSPORTER,
             static::CARGO => $unit->capacity > 0,
             static::SENSOR => $unit->detection > 0,
             default => true,
@@ -100,12 +140,91 @@ class DesignManager
 
             foreach (array_filter(array_slice($design->modules(), 0, $slots)) as $module) {
                 foreach (static::MODULES[$module][1] ?? [] as $name => $value) {
-                    $values[$name] = ($values[$name] ?? 0) + $value;
+                    if (! in_array($name, static::SPECIALS)) {
+                        $values[$name] = ($values[$name] ?? 0) + $value;
+                    }
                 }
             }
 
             return [$design->unit_id => array_map(fn ($value) => 1 + $value / 100, $values)];
         })->all();
+    }
+
+    /**
+     * Get the special value of the unit in percent, for example 40 for two modules.
+     *
+     * @return int
+     */
+    public function special(?User $user, $unitId, $name)
+    {
+        if (! $user || ! $this->isEnabled()) {
+            return 0;
+        }
+
+        $designs = $this->designs[$user->id] ??= UnitDesign::where('user_id', $user->id)->get()
+            ->mapWithKeys(fn (UnitDesign $design) => [$design->unit_id => array_filter(array_slice($design->modules(), 0, $this->slots($user)))])
+            ->all();
+
+        return array_sum(array_map(fn ($module) => static::MODULES[$module][1][$name] ?? 0, $designs[$unitId] ?? []));
+    }
+
+    /**
+     * Get the average of the special value, weighted by the quantities.
+     *
+     * @return float for example 0.2
+     */
+    public function average(?User $user, iterable $units, $name, $attribute = null)
+    {
+        $total = 0;
+        $sum = 0;
+
+        foreach ($units as $unit) {
+            $weight = $unit->pivot->quantity * ($attribute ? $unit->{$attribute} : 1);
+            $total += $weight;
+            $sum += $weight * $this->special($user, $unit->id, $name);
+        }
+
+        return $total ? $sum / $total / 100 : 0;
+    }
+
+    /**
+     * Is the whole fleet invisible for strangers?
+     *
+     * @return bool
+     */
+    public function isStealthy(Movement $movement)
+    {
+        return $movement->units->isNotEmpty()
+            && $movement->units->every(fn (Unit $unit) => $this->special($movement->user, $unit->id, 'stealth') > 0);
+    }
+
+    /**
+     * Get the blueprints of the player.
+     *
+     * @return array
+     */
+    public function blueprints(User $user)
+    {
+        return UserBlueprint::where('user_id', $user->id)->orderBy('id')->pluck('type')->all();
+    }
+
+    /**
+     * Give the player a new blueprint of the swarm.
+     *
+     * @return string|null the name, null if the player already has all
+     */
+    public function giveBlueprint(User $user)
+    {
+        $missing = array_diff(static::SWARM, $this->blueprints($user));
+
+        if (! $missing) {
+            return null;
+        }
+
+        $type = $missing[array_rand($missing)];
+        UserBlueprint::create(['user_id' => $user->id, 'type' => $type]);
+
+        return trans("messages.design.modules.{$type}.name");
     }
 
     /**
@@ -127,6 +246,7 @@ class DesignManager
     {
         $designs = UnitDesign::where('user_id', $user->id)->get()->keyBy('unit_id');
         $slots = $this->slots($user);
+        $blueprints = $this->blueprints($user);
         $units = $user->units()->wherePivot('is_researched', true)->orderBy('sort_order')->get();
         app(TechnologyManager::class)->tune($user, $units, false);
 
@@ -144,6 +264,7 @@ class DesignManager
                 'name' => trans("messages.design.modules.{$type}.name"),
                 'description' => trans("messages.design.modules.{$type}.description"),
                 'values' => $module[1],
+                'is_locked' => in_array($type, static::SWARM) && ! in_array($type, $blueprints),
             ])->values(),
             'units' => $units->map(fn (Unit $unit) => [
                 'id' => $unit->id,
@@ -200,7 +321,7 @@ class DesignManager
             }
 
             $slots = $this->slots($user);
-            $available = static::modulesFor($unit);
+            $available = array_diff(static::modulesFor($unit), array_diff(static::SWARM, $this->blueprints($user), $before));
             $after = [];
 
             foreach (array_keys(static::LEVELS) as $index) {

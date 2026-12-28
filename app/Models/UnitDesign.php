@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\DesignManager;
 use Illuminate\Database\Eloquent\Model;
 
 class UnitDesign extends Model
@@ -23,6 +24,15 @@ class UnitDesign extends Model
     protected $casts = [
         'changed_at' => 'datetime',
     ];
+
+    /**
+     * {@inheritdoc}
+     */
+    protected static function booted()
+    {
+        static::saved(fn () => app(DesignManager::class)->forget());
+        static::deleted(fn () => app(DesignManager::class)->forget());
+    }
 
     /**
      * Get the modules of all slots.

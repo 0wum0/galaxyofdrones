@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null       $resource_id
  * @property int|null       $unit_id
  * @property int|null       $planet_id
+ * @property int|null       $movement_id
  * @property int            $quantity
  * @property int            $delivered
  * @property int            $reward
@@ -32,6 +33,8 @@ class Contract extends Model
     const TYPE_DELIVERY = 'delivery';
 
     const TYPE_SCOUT = 'scout';
+
+    const TYPE_ESCORT = 'escort';
 
     /**
      * {@inheritdoc}
@@ -63,6 +66,11 @@ class Contract extends Model
     public function resource()
     {
         return $this->belongsTo(Resource::class);
+    }
+
+    public function movement()
+    {
+        return $this->belongsTo(Movement::class);
     }
 
     public function unit()
@@ -110,6 +118,10 @@ class Contract extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user)
     {
+        // A convoy which has arrived needs no protection.
+        $query->where(fn ($query) => $query->whereNull('movement_id')
+            ->orWhereHas('movement', fn ($query) => $query->where('ended_at', '>', Carbon::now())));
+
         $query->where(function ($query) use ($user) {
             $query->whereNull('planet_id')
                 ->orWhereHas('planet', function ($query) use ($user) {

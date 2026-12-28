@@ -185,7 +185,7 @@ class NewsTest extends AdminTestCase
 
     public function testDiscordSettings()
     {
-        $this->getJson('/api/discord')->assertOk()->assertExactJson(['is_connected' => false, 'types' => ['attack', 'research', 'market']]);
+        $this->getJson('/api/discord')->assertOk()->assertExactJson(['is_connected' => false, 'types' => ['attack', 'research', 'market', 'offer']]);
 
         foreach ([
             '', 'http://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz', 'https://localhost/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz',
@@ -300,7 +300,7 @@ class NewsTest extends AdminTestCase
 
     public function testImages()
     {
-        $names = [...array_values(DiscordManager::TYPES), 'banner-news', 'log-victory', 'log-defeat', 'log-scout', 'log-defense', 'banner-season', 'season-artifact', 'season-portal', 'banner-fame', 'news-discord', 'news-battle', 'news-record', 'news-conquest', 'news-alliance', 'news-boss', 'news-market', 'news-wanted', 'news-bounty', 'banner-market', 'banner-alliance', 'banner-bounty', 'banner-contract', 'contract-delivery', 'banner-convoy', 'banner-works', 'banner-workshop', 'banner-espionage', 'spy-post', 'spy-fake', 'banner-council', 'banner-swarm', 'swarm-nest', 'banner-wreck', 'banner-discovery', 'discovery-nebula', 'discovery-asteroids', 'discovery-pulsar', 'discovery-wormhole', 'discovery-wreck', 'discovery-blackbox', 'discovery-map', 'banner-intercept', 'fleet-group', 'fleet-late', 'fleet-raid', 'fleet-escort', 'contract-scout', 'contract-bounty', 'fairness-protection', 'fairness-ended', 'fairness-weaker', 'fairness-bounty', 'fairness-upkeep'];
+        $names = [...array_values(DiscordManager::TYPES), 'banner-news', 'log-victory', 'log-defeat', 'log-scout', 'log-defense', 'banner-season', 'season-artifact', 'season-portal', 'banner-fame', 'news-discord', 'news-battle', 'news-record', 'news-conquest', 'news-alliance', 'news-boss', 'news-market', 'news-wanted', 'news-bounty', 'banner-market', 'banner-alliance', 'banner-bounty', 'banner-contract', 'contract-delivery', 'banner-convoy', 'banner-works', 'banner-workshop', 'banner-espionage', 'spy-post', 'spy-fake', 'banner-council', 'banner-swarm', 'swarm-nest', 'banner-wreck', 'banner-discovery', 'discovery-nebula', 'discovery-asteroids', 'discovery-pulsar', 'discovery-wormhole', 'discovery-wreck', 'discovery-asteroid', 'blueprint', 'contract-escort', 'discovery-blackbox', 'discovery-map', 'banner-intercept', 'fleet-group', 'fleet-late', 'fleet-raid', 'fleet-escort', 'contract-scout', 'contract-bounty', 'fairness-protection', 'fairness-ended', 'fairness-weaker', 'fairness-bounty', 'fairness-upkeep'];
 
         foreach (array_keys(TechnologyManager::TECHNOLOGIES) as $type) {
             $names[] = "technology-{$type}";

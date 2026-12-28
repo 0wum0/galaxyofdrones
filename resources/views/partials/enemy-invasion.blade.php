@@ -35,5 +35,9 @@
             </li>
         </ol>
         <small>{{ __('messages.invasion.prizes') }}</small>
+        <div class="fairness-notice mt-2 mb-0">
+            <img class="art" src="{{ App\Game\NewsManager::image('blueprint') }}" alt="">
+            <p>{{ __('messages.invasion.blueprint_hint') }}</p>
+        </div>
     </div>
 </template>

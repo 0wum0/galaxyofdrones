@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Events\UserUpdated;
 use App\Models\BattleLog;
 use App\Models\Message;
+use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\User;
@@ -78,6 +79,10 @@ class FairnessManager
     {
         if (! $defender || $attacker->is($defender) || Universe::isArtifact($planet)) {
             return null;
+        }
+
+        if ($planet && app(CouncilManager::class)->isTruce($planet->x, $planet->y)) {
+            return 'truce';
         }
 
         if ($this->isNewcomer($defender)) {
@@ -157,6 +162,8 @@ class FairnessManager
             ->join('movements', 'movements.id', '=', 'movement_unit.movement_id')
             ->join('units', 'units.id', '=', 'movement_unit.unit_id')
             ->where('movements.user_id', $user->id)
+            // The freighters of the market belong to the trade guild.
+            ->where('movements.type', '!=', Movement::TYPE_DELIVERY)
             ->sum(DB::raw(Universe::sql('movement_unit.quantity * units.supply')));
 
         return (int) ($planets + $mothership + $movements);

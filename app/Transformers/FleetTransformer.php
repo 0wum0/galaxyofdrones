@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\ContractManager;
 use App\Game\FairnessManager;
 use App\Game\FleetManager;
 use App\Models\Movement;
@@ -27,6 +28,7 @@ class FleetTransformer extends Transformer
         $status = $this->manager->status($user, $item);
         $isKnown = in_array($status, ['own', 'ally']);
         [$action, $reason] = $this->manager->action($user, $item);
+        $contract = $item->isConvoy() ? app(ContractManager::class)->escortOf($item) : null;
 
         return [
             'id' => $item->id,
@@ -63,7 +65,13 @@ class FleetTransformer extends Transformer
             // Strangers have to find out themselves who protects the convoy.
             'escorts' => $isKnown ? $this->fleets($item, Movement::TYPE_ESCORT) : [],
             'has_escort' => $this->hasEscort($item),
-            'planets' => $action ? $this->manager->hangars($user, $item) : [],
+            'contract' => $contract ? [
+                'reward' => $contract->reward,
+                'quantity' => $contract->quantity,
+            ] : null,
+            'can_hire' => $status === 'own' && ! $contract && $item->isConvoy() && $item->remaining >= ContractManager::ESCORT_TIME
+                && config('game.contract.is_enabled') && config('game.convoy.is_enabled'),
+            'planets' => $action || $contract ? $this->manager->hangars($user, $item) : [],
         ];
     }
 

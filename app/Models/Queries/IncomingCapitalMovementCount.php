@@ -15,7 +15,7 @@ trait IncomingCapitalMovementCount
     {
         return $this->incomingMovements()
             ->whereIn('type', [
-                Movement::TYPE_TRADE, Movement::TYPE_PATROL,
+                Movement::TYPE_TRADE, Movement::TYPE_PATROL, Movement::TYPE_DELIVERY,
             ])->count();
     }
 }

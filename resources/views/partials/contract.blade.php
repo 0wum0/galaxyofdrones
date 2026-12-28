@@ -128,6 +128,7 @@
                                 <option value="">{{ __('messages.contract.all') }}</option>
                                 <option value="delivery">{{ __('messages.contract.types.delivery') }}</option>
                                 <option value="scout">{{ __('messages.contract.types.scout') }}</option>
+                                <option value="escort">{{ __('messages.contract.types.escort') }}</option>
                             </select>
                         </div>
                         <div v-if="!contracts.length" class="modal-body separator text-center">
@@ -136,9 +137,15 @@
                         </div>
                         <article v-for="item in contracts" :key="item.id" class="modal-body separator contract-item">
                             <img v-if="item.type === 'scout'" class="art" src="{{ NewsManager::image('contract-scout') }}" alt="" loading="lazy">
+                            <img v-else-if="item.type === 'escort'" class="art" src="{{ NewsManager::image('contract-escort') }}" alt="" loading="lazy">
                             <img v-else class="art" src="{{ NewsManager::image('contract-delivery') }}" alt="" loading="lazy">
                             <div class="contract-text">
                                 <h5 v-if="item.type === 'scout'">{{ __('messages.contract.types.scout') }}: @{{ item.planet.name }}</h5>
+                                <template v-else-if="item.type === 'escort'">
+                                    <h5>{{ __('messages.contract.types.escort') }}</h5>
+                                    <div v-if="item.convoy">@{{ item.convoy.start }} <i class="fas fa-arrow-right"></i> @{{ item.convoy.end }}</div>
+                                    <div>{{ __('messages.contract.escort_ships') }}: @{{ format(item.quantity) }}</div>
+                                </template>
                                 <h5 v-else>
                                     <span class="item item-sm" :class="item.item | item(item.item.kind)"></span>
                                     @{{ format(item.remaining) }} @{{ item.item.name }}
@@ -160,7 +167,10 @@
                             <button v-else-if="item.type === 'scout'" type="button" class="btn btn-sm btn-success" @click="openPlanet(item)">
                                 {{ __('messages.contract.show_planet') }}
                             </button>
-                            <form v-else-if="available(item)" class="contract-deliver" @submit.prevent="deliver(item)">
+                            <button v-else-if="item.type === 'escort'" type="button" class="btn btn-sm btn-success" @click="openConvoy(item)">
+                                {{ __('messages.contract.show_convoy') }}
+                            </button>
+                            <form v-else-if="item.item && available(item)" class="contract-deliver" @submit.prevent="deliver(item)">
                                 <input class="form-control form-control-sm" type="number" min="1" step="1" required
                                        aria-label="{{ __('messages.market.quantity') }}"
                                        :max="available(item)"

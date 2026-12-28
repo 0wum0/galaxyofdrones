@@ -33,14 +33,14 @@ class ContractController extends Controller
     public function index(Request $request, ContractTransformer $transformer, MarketManager $marketManager)
     {
         $data = $request->validate([
-            'type' => 'nullable|in:delivery,scout',
+            'type' => 'nullable|in:delivery,scout,escort',
             'page' => 'nullable|integer|min:1',
             'own' => 'nullable|boolean',
         ]);
 
         $user = $request->user()->fresh();
 
-        $contracts = Contract::with('user', 'resource', 'unit', 'planet.user')
+        $contracts = Contract::with('user', 'resource', 'unit', 'planet.user', 'movement.start', 'movement.end', 'movement.resources')
             ->when($data['own'] ?? false,
                 fn ($query) => $query->where('user_id', $user->id),
                 fn ($query) => $query->open()->where('user_id', '!=', $user->id)->visibleTo($user)
@@ -72,11 +72,12 @@ class ContractController extends Controller
     public function store(Request $request, FairnessManager $fairnessManager)
     {
         $data = $request->validate([
-            'type' => 'required|in:delivery,scout,bounty',
+            'type' => 'required|in:delivery,scout,bounty,escort',
             'reward' => 'required|integer|min:1|max:9000000000000000',
             'kind' => 'required_if:type,delivery|in:resource,unit',
             'id' => ['required_if:type,delivery', 'integer', Rule::exists($request->input('kind') === 'unit' ? 'units' : 'resources', 'id')],
-            'quantity' => 'required_if:type,delivery|integer|min:1|max:4000000000',
+            'movement_id' => 'required_if:type,escort|integer',
+            'quantity' => 'required_if:type,delivery,escort|integer|min:1|max:4000000000',
             'planet_id' => 'required_if:type,scout|integer|exists:planets,id',
             'username' => 'required_if:type,bounty|string',
         ]);
@@ -90,6 +91,8 @@ class ContractController extends Controller
             $this->manager->requestDelivery($user, $item, (int) $data['quantity'], $reward);
         } elseif ($data['type'] === 'scout') {
             $this->manager->requestScout($user, Planet::find($data['planet_id']), $reward);
+        } elseif ($data['type'] === 'escort') {
+            $this->manager->requestEscort($user, $data['movement_id'], (int) $data['quantity'], $reward);
         } else {
             if (! config('game.contract.is_enabled')) {
                 throw ValidationException::withMessages(['contract' => trans('messages.contract.disabled')]);

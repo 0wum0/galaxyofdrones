@@ -42,6 +42,12 @@ class ContractTransformer extends Transformer
                 'resource_id' => $item->planet->resource_id,
                 'username' => $item->planet->user?->username,
             ] : null,
+            'convoy' => $item->movement ? [
+                'id' => $item->movement->id,
+                'start' => $item->movement->start->display_name,
+                'end' => $item->movement->end->display_name,
+                'remaining' => $item->movement->remaining,
+            ] : null,
             'expires_at' => $item->expires_at?->toDateTimeString(),
         ];
     }

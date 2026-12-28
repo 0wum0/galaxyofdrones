@@ -26,6 +26,7 @@ class MarketTest extends AdminTestCase
         parent::setUp();
 
         Queue::fake();
+        config()->set('game.market.has_delivery', false);
 
         $this->buyer = $this->start(User::factory()->create(['username' => 'anna']), 1100);
         $this->resource = Resource::where('id', '!=', $this->player->capital->resource_id)->orderBy('id')->first();

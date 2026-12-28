@@ -185,7 +185,7 @@ class SettingController extends Controller
             $errors['auth__verify_email'] = 'Dafür muss zuerst der E-Mail-Versand eingerichtet sein.';
         }
 
-        foreach (['game.mission.min_capacity' => 'game.mission.max_capacity', 'game.expedition.min_supply' => 'game.expedition.max_supply', 'game.contract.scout_min' => 'game.contract.scout_max'] as $min => $max) {
+        foreach (['game.mission.min_capacity' => 'game.mission.max_capacity', 'game.expedition.min_supply' => 'game.expedition.max_supply', 'game.contract.scout_min' => 'game.contract.scout_max', 'game.contract.escort_min' => 'game.contract.escort_max'] as $min => $max) {
             if (isset($values[$min]) && $values[$min] > $values[$max]) {
                 $errors[static::inputName($min)] = 'Der kleinste Wert darf nicht über dem größten liegen.';
             }
@@ -351,6 +351,9 @@ class SettingController extends Controller
                     Field::decimal('game.market.max_factor', 'Größter Preis', 0, 100000)->help('Faktor auf den Wert der Ware'),
                     Field::int('game.market.offer_limit', 'Angebote je Spieler', 1, 1000),
                     Field::int('game.market.lifetime', 'Angebote laufen ab nach (Sekunden)', 600, 31536000)->help('259200 = drei Tage'),
+                    Field::bool('game.market.has_delivery', 'Gekaufte Ware wird mit Frachtern geliefert')
+                        ->help('Die Frachter fliegen sichtbar durchs All und können überfallen oder begleitet werden. Ausgeschaltet ist die Ware sofort da.'),
+                    Field::int('game.market.max_delivery_time', 'Längste Lieferzeit (Sekunden)', 1, 31536000)->help('14400 = vier Stunden'),
                     Field::bool('game.bot.can_trade', 'Bots kaufen und verkaufen'),
                 ],
             ],
@@ -364,6 +367,8 @@ class SettingController extends Controller
                     Field::int('game.contract.scout_min', 'Kleinster Lohn für einen Spähauftrag', 1, 1000000000),
                     Field::int('game.contract.scout_max', 'Größter Lohn für einen Spähauftrag', 1, 1000000000)
                         ->help('Eine Grenze verhindert, dass sich Spieler mit Zweitkonten Energie schenken.'),
+                    Field::int('game.contract.escort_min', 'Kleinster Lohn für Begleitschutz', 1, 1000000000),
+                    Field::int('game.contract.escort_max', 'Größter Lohn für Begleitschutz', 1, 1000000000),
                     Field::int('game.contract.bounty_max', 'Höchstes Kopfgeld je Stufe des Gesuchten', 0, 1000000000)
                         ->help('Gilt für Kopfgelder, die Spieler aussetzen. 0 = Spieler können kein Kopfgeld aussetzen.'),
                 ],
@@ -424,12 +429,16 @@ class SettingController extends Controller
                     Field::int('game.invasion.duration', 'Dauer einer Invasion (Sekunden)', 600, 31536000),
                     Field::int('game.invasion.nest_count', 'Nester je aktivem Spieler', 1, 10)
                         ->help('Insgesamt höchstens 40.'),
+                    Field::int('game.invasion.blueprint_chance', 'Chance auf einen seltenen Bauplan nach einem Sieg in Prozent', 0, 100)
+                        ->help('Die beste Allianz hat die doppelte Chance.'),
                     Field::int('game.invasion.mining_penalty', 'Weniger Rohstoffabbau in der Nähe eines Nests in Prozent', 0, 100),
                     Field::decimal('game.invasion.reward_factor', 'Energie je Schadenspunkt nach einem Sieg', 0, 1000),
                     Field::bool('game.council.is_enabled', 'Der Galaktische Rat stimmt über Gesetze ab'),
                     Field::int('game.council.min_members', 'Mitglieder, ab denen eine Allianz im Rat sitzt', 1, 100),
                     Field::int('game.council.voting_time', 'Dauer der Abstimmung (Sekunden)', 60, 31536000),
                     Field::int('game.council.law_time', 'So lange gilt ein Gesetz (Sekunden)', 60, 31536000),
+                    Field::int('game.council.core_radius', 'Größe des Kernsektors', 0, 65536)
+                        ->help('Entfernung von der Mitte der Galaxie. Hier gilt der Waffenstillstand, wenn der Rat ihn beschließt.'),
                 ],
             ],
             'entdecken' => [
@@ -447,6 +456,7 @@ class SettingController extends Controller
                     Field::int('game.discovery.wreck_lifetime', 'Lebensdauer eines Trümmerfelds (Sekunden)', 600, 31536000),
                     Field::int('game.discovery.wreck_min_value', 'Trümmerfeld ab diesem zerstörten Wert (Energie)', 1, 4000000000),
                     Field::int('game.discovery.wreck_share', 'Rohstoffe im Trümmerfeld in Prozent des zerstörten Werts', 0, 100),
+                    Field::int('game.discovery.asteroid_count', 'Asteroiden je Asteroidenfeld', 0, 20)->help('Nur Bergbaudrohnen können sie abbauen.'),
                 ],
             ],
             'regeln' => [

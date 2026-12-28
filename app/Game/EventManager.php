@@ -67,7 +67,9 @@ class EventManager
      */
     public function factor($type)
     {
-        return 1 + $this->events($type)->filter->isRunning()->sum('bonus') / 100;
+        $law = $type === static::MINING ? app(CouncilManager::class)->bonus(CouncilManager::MINING) : 0;
+
+        return 1 + $this->events($type)->filter->isRunning()->sum('bonus') / 100 + $law;
     }
 
     /**
@@ -90,7 +92,10 @@ class EventManager
             $seconds += max(0, $overlap) * $event->bonus / 100;
         }
 
-        return $seconds;
+        // The council can speed up the mines too.
+        return $type === static::MINING
+            ? $seconds + app(CouncilManager::class)->seconds(CouncilManager::MINING, $from) * CouncilManager::LAWS[CouncilManager::MINING] / 100
+            : $seconds;
     }
 
     /**

@@ -2,6 +2,7 @@
     use App\Game\NewsManager;
 
     $stats = ['attack' => 'fa-crosshairs', 'defense' => 'fa-shield-alt', 'speed' => 'fa-rocket', 'capacity' => 'fa-boxes', 'detection' => 'fa-satellite-dish', 'time' => 'fa-clock'];
+    $specials = ['stealth' => 'fa-user-secret', 'breaker' => 'fa-bomb', 'drill' => 'fa-gem'];
 @endphp
 <workshop :is-enabled="isEnabled && isSelectedTab('workshop')"
           url="{{ route('api_design') }}"
@@ -44,13 +45,14 @@
                     </button>
                 </div>
                 <div v-if="slot !== undefined" class="workshop-modules">
-                    <button v-for="item in available()" :key="item.type" type="button" class="discovery-item" @click="choose(item.type)">
-                        <img class="art" :src="item.image" alt="" loading="lazy">
+                    <button v-for="item in available()" :key="item.type" type="button" class="discovery-item" :disabled="item.is_locked" @click="choose(item.type)">
+                        <img class="art" :class="{'art-muted': item.is_locked}" :src="item.image" alt="" loading="lazy">
                         <span>
                             <strong><i class="fas" :class="item.icon"></i> @{{ item.name }}</strong>
                             <small>@{{ item.description }}</small>
+                            <small v-if="item.is_locked" class="highlight-warning"><i class="fas fa-lock"></i> {{ __('messages.design.locked') }}</small>
                             <small>
-                                @foreach ($stats as $name => $icon)
+                                @foreach ($stats + $specials as $name => $icon)
                                     <span v-if="item.values.{{ $name }}" class="workshop-value" :class="isGood('{{ $name }}', item.values.{{ $name }}) ? 'highlight-success' : 'highlight-danger'">
                                         {{ __("messages.design.stats.{$name}") }} <span v-text="signed(item.values.{{ $name }})"></span>
                                     </span>

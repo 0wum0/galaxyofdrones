@@ -248,6 +248,19 @@ class DiscoveryManager
             ]))
             ->values();
 
+        $council = app(CouncilManager::class);
+
+        if ($council->isLaw(CouncilManager::TRUCE)) {
+            $features->push([
+                'type' => 'Feature',
+                'properties' => [
+                    'type' => 'discovery', 'kind' => 'core', 'id' => 0, 'image' => 'core',
+                    'name' => trans('messages.discovery.core'), 'radius' => $council->coreRadius(),
+                ],
+                'geometry' => ['type' => 'Point', 'coordinates' => [$council->center(), $council->center()]],
+            ]);
+        }
+
         foreach ($this->wormholes() as $wormhole) {
             foreach ([[$wormhole->x, $wormhole->y], [$wormhole->end_x, $wormhole->end_y]] as [$x, $y]) {
                 if ($isInside($x, $y)) {
@@ -267,8 +280,8 @@ class DiscoveryManager
 
         foreach ($wrecks as $wreck) {
             $features->push($feature('wreck', $wreck, $wreck->x, $wreck->y, [
-                'name' => trans($wreck->user_id ? 'messages.discovery.secret' : 'messages.discovery.wreck'),
-                'image' => 'wreck',
+                'name' => trans('messages.discovery.'.($wreck->is_asteroid ? 'asteroid' : ($wreck->user_id ? 'secret' : 'wreck'))),
+                'image' => $wreck->is_asteroid ? 'asteroid' : 'wreck',
                 'is_secret' => (bool) $wreck->user_id,
             ]));
         }
@@ -298,6 +311,13 @@ class DiscoveryManager
             }
 
             $count += $this->spawnWormhole($players) ? 1 : 0;
+
+            // A new asteroid drifts by every few hours.
+            foreach ($this->sectors()->where('type', Sector::ASTEROIDS) as $sector) {
+                if ($players->isNotEmpty() && mt_rand(1, 120) === 1) {
+                    $count += $this->spawnAsteroid($sector, $players) ? 1 : 0;
+                }
+            }
         }
 
         $this->sync();
@@ -401,6 +421,60 @@ class DiscoveryManager
     }
 
     /**
+     * Let a rich asteroid drift into the sector. Only mining drones can use it.
+     *
+     * @return Wreck|null
+     */
+    public function spawnAsteroid(Sector $sector, Collection $players)
+    {
+        $range = [$sector->radius * -0.6, $sector->radius * 0.6];
+
+        $asteroids = Wreck::where('is_asteroid', true)
+            ->whereBetween('x', [$sector->x - $sector->radius, $sector->x + $sector->radius])
+            ->whereBetween('y', [$sector->y - $sector->radius, $sector->y + $sector->radius])
+            ->count();
+
+        if ($asteroids >= config('game.discovery.asteroid_count')) {
+            return null;
+        }
+
+        $player = $players->sortBy(fn (User $user) => hypot($user->capital->x - $sector->x, $user->capital->y - $sector->y))->first();
+
+        return $this->createWreck(
+            $sector->x + mt_rand(...$range), $sector->y + mt_rand(...$range), 4 * $this->amount($player), false, null, true
+        );
+    }
+
+    /**
+     * Prepare the ships for the target. An asteroid needs the drill, it also makes room for more ore.
+     *
+     * @return Collection
+     */
+    protected function equip(User $user, $units, Wreck $wreck)
+    {
+        app(TechnologyManager::class)->tune($user, $units);
+
+        if (! $wreck->is_asteroid) {
+            return collect($units);
+        }
+
+        $drill = fn (Unit $unit) => app(DesignManager::class)->special($user, $unit->id, 'drill');
+
+        return collect($units)->filter(fn (Unit $unit) => $drill($unit) > 0)->values()
+            ->each(fn (Unit $unit) => $unit->load_factor = 1 + $drill($unit) / 100);
+    }
+
+    /**
+     * Get the room for the goods.
+     *
+     * @return int
+     */
+    protected function room(Unit $unit)
+    {
+        return (int) round($unit->capacity * ($unit->load_factor ?? 1));
+    }
+
+    /**
      * The usual amount grows with the empire.
      */
     protected function amount(User $user)
@@ -408,7 +482,7 @@ class DiscoveryManager
         return max(300, (int) round($user->planets()->sum('capacity') * 0.25));
     }
 
-    protected function createWreck($x, $y, $amount, $hasBlackbox, ?User $user = null)
+    protected function createWreck($x, $y, $amount, $hasBlackbox, ?User $user = null, $isAsteroid = false)
     {
         $resources = Resource::where('is_unlocked', true)->pluck('id')->shuffle()->take(mt_rand(1, 3));
         $quantity = (int) floor($amount / max(1, $resources->count()));
@@ -423,6 +497,7 @@ class DiscoveryManager
             'y' => $this->clamp($y),
             'resources' => $resources->mapWithKeys(fn ($id) => [$id => $quantity])->filter()->all(),
             'has_blackbox' => $hasBlackbox,
+            'is_asteroid' => $isAsteroid,
             'ended_at' => Carbon::now()->addSeconds(config('game.discovery.wreck_lifetime')),
         ]);
     }
@@ -535,7 +610,7 @@ class DiscoveryManager
         $user->loadMissing('units');
 
         return $user->planets()->with('populations.unit')->get()->map(function (Planet $planet) use ($user, $wreck) {
-            $units = $this->storageManager->hangar($planet, $user, static::SALVAGE_TYPES);
+            $units = $this->equip($user, $this->storageManager->hangar($planet, $user, static::SALVAGE_TYPES), $wreck);
 
             return [
                 'id' => $planet->id,
@@ -545,7 +620,7 @@ class DiscoveryManager
                     'id' => $unit->id,
                     'name' => $unit->translation('name'),
                     'quantity' => (int) $unit->available,
-                    'capacity' => (int) $unit->capacity,
+                    'capacity' => $this->room($unit),
                     'seconds' => $this->seconds($planet, $wreck, $unit->speed),
                 ])->values(),
             ];
@@ -587,7 +662,9 @@ class DiscoveryManager
                 }
             }
 
-            app(TechnologyManager::class)->tune($user, $units);
+            if ($this->equip($user, $units, $wreck)->count() !== $units->count()) {
+                $this->fail('no_drill');
+            }
 
             $endedAt = Carbon::now()->addSeconds($this->seconds($planet, $wreck, $units->min('speed')));
 
@@ -632,9 +709,7 @@ class DiscoveryManager
             return;
         }
 
-        app(TechnologyManager::class)->tune($user, $movement->units);
-
-        $capacity = (int) $movement->units->sum(fn (Unit $unit) => $unit->capacity * $unit->pivot->quantity);
+        $capacity = (int) $this->equip($user, $movement->units, $wreck)->sum(fn (Unit $unit) => $this->room($unit) * $unit->pivot->quantity);
         $resources = $wreck->resources;
         $cargo = [];
 

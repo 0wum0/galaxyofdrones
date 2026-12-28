@@ -8,6 +8,7 @@ export default Modal.extend({
     props: [
         'url',
         'storeUrl',
+        'contractUrl',
         'translations'
     ],
 
@@ -17,6 +18,8 @@ export default Modal.extend({
             data: undefined,
             isGone: false,
             isSubmitted: false,
+            isMercenary: false,
+            hireForm: { quantity: '', reward: '' },
             planetId: undefined,
             quantity: {},
             notice: '',
@@ -36,6 +39,11 @@ export default Modal.extend({
     },
 
     computed: {
+        // A mercenary protects the convoy of a stranger.
+        action() {
+            return this.isMercenary && this.data.contract ? 'escort' : this.data.action;
+        },
+
         elapsed() {
             return this.data.remaining - this.remaining;
         },
@@ -70,7 +78,7 @@ export default Modal.extend({
 
         // The allies wait for each other.
         groupSeconds() {
-            const others = this.data.action === 'escort'
+            const others = this.action === 'escort'
                 ? []
                 : _.map(this.data.interceptors, fleet => this.fleetSeconds(fleet));
 
@@ -91,8 +99,14 @@ export default Modal.extend({
     },
 
     methods: {
-        open(id) {
+        format(value) {
+            return Number(value || 0).toLocaleString(document.documentElement.lang);
+        },
+
+        open(id, isMercenary = false) {
             this.id = id;
+            this.isMercenary = isMercenary === true;
+            this.hireForm = { quantity: '', reward: '' };
             this.data = undefined;
             this.isGone = false;
             this.planetId = undefined;
@@ -175,12 +189,33 @@ export default Modal.extend({
 
             axios.post(this.storeUrl.replace('__fleet__', this.id), {
                 planet_id: this.planetId,
+                is_mercenary: this.isMercenary,
                 quantity: _.pickBy(this.quantity)
             }).then(() => {
                 this.notice = this.translations.sent;
                 this.quantity = {};
             }).catch(error => {
                 this.error = _.get(error.response, 'data.errors.fleet.0', this.translations.failed);
+            }).then(() => {
+                this.isSubmitted = false;
+                this.fetchData();
+            });
+        },
+
+        hire() {
+            this.isSubmitted = true;
+            this.notice = '';
+            this.error = '';
+
+            axios.post(this.contractUrl, {
+                type: 'escort',
+                movement_id: this.id,
+                ...this.hireForm
+            }).then(() => {
+                this.notice = this.translations.hired;
+            }).catch(error => {
+                this.error = _.first(_.flatten(_.values(_.get(error.response, 'data.errors'))))
+                    || this.translations.failed;
             }).then(() => {
                 this.isSubmitted = false;
                 this.fetchData();

@@ -145,6 +145,8 @@ return [
         'max_factor' => 5.0,
         'offer_limit' => 10,
         'lifetime' => 259200,
+        'has_delivery' => true,
+        'max_delivery_time' => 14400,
     ],
 
     'contract' => [
@@ -154,6 +156,8 @@ return [
         'scout_min' => 100,
         'scout_max' => 20000,
         'bounty_max' => 2000,
+        'escort_min' => 100,
+        'escort_max' => 50000,
     ],
 
     'convoy' => [
@@ -170,6 +174,7 @@ return [
         'interval' => 345600,
         'duration' => 172800,
         'nest_count' => 2,
+        'blueprint_chance' => 30,
         'mining_penalty' => 15,
         'reward_factor' => 1.0,
     ],
@@ -204,6 +209,7 @@ return [
         'min_members' => 2,
         'voting_time' => 172800,
         'law_time' => 432000,
+        'core_radius' => 2000,
     ],
     'discovery' => [
         'is_enabled' => true,
@@ -216,6 +222,7 @@ return [
         'wreck_lifetime' => 172800,
         'wreck_min_value' => 5000,
         'wreck_share' => 10,
+        'asteroid_count' => 2,
     ],
 
     'fairness' => [

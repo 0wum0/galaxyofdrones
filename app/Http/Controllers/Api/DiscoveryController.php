@@ -33,6 +33,10 @@ class DiscoveryController extends Controller
      */
     public function show(Request $request, DiscoveryTransformer $transformer, $kind, $discovery)
     {
+        if ($kind === 'core') {
+            return $transformer->core();
+        }
+
         $item = match ($kind) {
             'sector' => $this->manager->sectors()->firstWhere('id', $discovery),
             'wormhole' => $this->manager->wormholes()->firstWhere('id', $discovery),

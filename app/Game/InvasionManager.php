@@ -296,6 +296,19 @@ class InvasionManager
             event(new UserUpdated($user->id));
         }
 
+        // The best helpers find the blueprints more often. Who has all gets Solarion.
+        $chance = config('game.invasion.blueprint_chance') * ($place === 0 ? 2 : 1);
+        $blueprint = null;
+
+        if ($isWon && ! $user->is_bot && mt_rand(1, 100) <= $chance) {
+            $blueprint = app(DesignManager::class)->giveBlueprint($user);
+
+            if (! $blueprint) {
+                $user->incrementSolarionAndExperience(1, 0);
+                $solarion++;
+            }
+        }
+
         $number = fn ($value) => number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
 
         $lines = [
@@ -303,6 +316,7 @@ class InvasionManager
             trans('messages.invasion.message_damage', ['damage' => $number($score->damage)]),
             $place === null ? null : trans('messages.invasion.message_place', ['alliance' => $score->alliance->name, 'place' => $place + 1]),
             $energy ? trans('messages.invasion.message_reward', ['energy' => $number($energy), 'solarion' => $solarion]) : null,
+            $blueprint ? trans('messages.invasion.message_blueprint', ['name' => $blueprint]) : null,
         ];
 
         $this->tell([$user], implode("\n", array_filter($lines)));
