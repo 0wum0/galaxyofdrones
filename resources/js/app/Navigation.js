@@ -10,14 +10,6 @@ export default {
             EventBus.$emit('next-planet');
         },
 
-        zoomIn() {
-            EventBus.$emit('surface-zoom', 1.25);
-        },
-
-        zoomOut() {
-            EventBus.$emit('surface-zoom', 0.8);
-        },
-
         upgradeAll() {
             EventBus.$emit('upgrade-all-open');
         }
