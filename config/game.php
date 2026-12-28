@@ -85,6 +85,7 @@ return [
         'interval' => 900,
         'attack_cooldown' => 86400,
         'can_join_alliance' => true,
+        'can_fight_boss' => true,
     ],
 
     'task' => [
@@ -97,6 +98,18 @@ return [
         'cost' => 2500,
         'member_limit' => 30,
         'can_help' => true,
+    ],
+
+    'enemy' => [
+        'is_pirate_enabled' => true,
+        'pirate_interval' => 14400,
+        'pirate_limit' => 2,
+        'pirate_lifetime' => 86400,
+        'is_boss_enabled' => true,
+        'boss_cooldown' => 86400,
+        'boss_lifetime' => 172800,
+        'strength_factor' => 1.0,
+        'reward_factor' => 1.0,
     ],
 
 ];

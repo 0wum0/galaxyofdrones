@@ -116,6 +116,7 @@ class PlanetTransformer extends Transformer
                     'name' => $unit->translation('name'),
                     'type' => $unit->type,
                     'speed' => $unit->speed,
+                    'attack' => $unit->attack,
                     'description' => $unit->translation('description'),
                     'capacity' => $unit->capacity,
                     'quantity' => $populations->has($unit->id)

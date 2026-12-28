@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\ConstructionController;
 use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\MessageController;
@@ -360,6 +361,17 @@ Route::group([
     Route::post('daily/{id}', [TaskController::class, 'claimDaily'])
         ->name('task_daily')
         ->where('id', '\d+');
+});
+
+Route::group([
+    'prefix' => 'enemy',
+], function () {
+    Route::get('/', [EnemyController::class, 'index'])
+        ->name('enemy');
+
+    Route::post('boss', [EnemyController::class, 'summon'])
+        ->name('enemy_summon')
+        ->middleware('throttle:20,1,enemy');
 });
 
 Route::group([

@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\EnemyManager;
 use App\Models\Planet;
 use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Translation\Translator;
@@ -49,6 +50,9 @@ class PlanetShowTransformer extends Transformer
             'alliance' => $item->user?->alliance?->tag,
             'is_ally' => (bool) $this->user()?->isAlliedWith($item->user),
             'can_help' => (bool) $this->user()?->can('support', $item),
+            'enemy' => $this->user() && ! $item->user_id && $item->enemy
+                ? app(EnemyManager::class)->transform($item->enemy, $this->user())
+                : null,
             'can_occupy' => $this->canOccupy($item),
             'has_shield' => $item->hasShield(),
             'travel_time' => $this->travelTime($item),

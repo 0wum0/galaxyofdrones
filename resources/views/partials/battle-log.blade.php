@@ -88,6 +88,10 @@
                     </div>
                 </div>
                 <div class="modal-body separator collapse" :class="{show: isCollapsed(battle_log)}">
+                    <p v-if="battle_log.enemy" class="text-center">
+                        {{ __('messages.enemy.damage') }}: <strong class="highlight-success">@{{ battle_log.enemy.damage | number }}</strong>
+                        · {{ __('messages.enemy.remaining') }}: <strong>@{{ battle_log.enemy.health | number }}</strong>
+                    </p>
                     <div class="row">
                         <div class="col-lg-6">
                             <h5>

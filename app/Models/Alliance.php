@@ -39,6 +39,8 @@ class Alliance extends Model
      */
     protected $casts = [
         'is_open' => 'bool',
+        'boss_level' => 'int',
+        'boss_summoned_at' => 'datetime',
     ];
 
     /**
@@ -82,6 +84,11 @@ class Alliance extends Model
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
+    public function enemies()
+    {
+        return $this->hasMany(Enemy::class);
+    }
+
     public function messages()
     {
         return $this->hasMany(AllianceMessage::class);

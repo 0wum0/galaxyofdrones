@@ -105,6 +105,12 @@ export default Modal.extend({
                 || unit.type === this.unitTypes.heavyFighter);
         },
 
+        attackPower() {
+            return _.sumBy(
+                this.fighterUnits, unit => unit.attack * (Number(this.quantity[unit.id]) || 0)
+            );
+        },
+
         travelTime() {
             return Math.round(
                 this.selected.travel_time / this.slowestUnitSpeed

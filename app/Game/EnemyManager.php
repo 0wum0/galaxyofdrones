@@ -1,0 +1,498 @@
+<?php
+
+namespace App\Game;
+
+use App\Events\PlanetUpdated;
+use App\Events\UserUpdated;
+use App\Models\Alliance;
+use App\Models\BattleLog;
+use App\Models\Enemy;
+use App\Models\EnemyDamage;
+use App\Models\Message;
+use App\Models\Movement;
+use App\Models\Planet;
+use App\Models\Unit;
+use App\Models\User;
+use App\Notifications\MessageSended;
+use App\Starmap\Generator;
+use App\Support\Bounds;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+
+/**
+ * The pirates and the bosses.
+ */
+class EnemyManager
+{
+    /**
+     * The highest level of a boss.
+     *
+     * @var int
+     */
+    const MAX_BOSS_LEVEL = 20;
+
+    /**
+     * Pirates do not visit players who are away for more days.
+     *
+     * @var int
+     */
+    const ACTIVE_DAYS = 30;
+
+    /**
+     * The part of the damage that is needed to get solarion.
+     *
+     * @var float
+     */
+    const SOLARION_SHARE = 0.05;
+
+    /**
+     * The share of the units an attack costs, if the enemy is not weaker.
+     *
+     * @var array
+     */
+    const LOSS_RATE = [
+        Enemy::TYPE_PIRATE => 0.4,
+        Enemy::TYPE_BOSS => 0.25,
+    ];
+
+    public function __construct(protected BattleManager $battleManager)
+    {
+    }
+
+    /**
+     * Remove the old enemies and create new pirates.
+     *
+     * @return int
+     */
+    public function run($limit = 100)
+    {
+        Enemy::where('expires_at', '<=', Carbon::now())
+            ->orWhereHas('planet', fn ($query) => $query->whereNotNull('user_id'))
+            ->limit($limit)
+            ->get()
+            ->each(fn (Enemy $enemy) => $this->expire($enemy));
+
+        if (! config('game.enemy.is_pirate_enabled')) {
+            return 0;
+        }
+
+        return $this->pirateUsers()
+            ->where(fn ($query) => $query->whereNull('pirate_spawned_at')->orWhere(
+                'pirate_spawned_at', '<=', Carbon::now()->subSeconds(config('game.enemy.pirate_interval'))
+            ))
+            ->orderBy('pirate_spawned_at')
+            ->limit($limit)
+            ->get()
+            ->filter(fn (User $user) => $this->spawnPirate($user))
+            ->count();
+    }
+
+    /**
+     * Create new pirates for all players.
+     *
+     * @return int
+     */
+    public function spawnAll()
+    {
+        $count = 0;
+
+        $this->pirateUsers()->chunkById(200, function ($users) use (&$count) {
+            foreach ($users as $user) {
+                $count += $this->spawnPirate($user) ? 1 : 0;
+            }
+        });
+
+        return $count;
+    }
+
+    /**
+     * Create pirates near the capital of the player.
+     *
+     * @return Enemy|null
+     */
+    public function spawnPirate(User $user)
+    {
+        return DB::transaction(function () use ($user) {
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            $user->timestamps = false;
+            $user->update(['pirate_spawned_at' => Carbon::now()]);
+
+            $count = Enemy::where('user_id', $user->id)->count();
+
+            if ($count >= config('game.enemy.pirate_limit') || ! $user->capital) {
+                return null;
+            }
+
+            $planet = $this->findPlanets($user->capital->x, $user->capital->y, 8)->shuffle()->first();
+
+            if (! $planet) {
+                return null;
+            }
+
+            $level = max(1, $user->level + mt_rand(-1, 1));
+            $strength = $this->round(100 * $level ** 1.5);
+
+            $enemy = $this->create($planet, [
+                'type' => Enemy::TYPE_PIRATE,
+                'level' => $level,
+                'user_id' => $user->id,
+                'expires_at' => Carbon::now()->addSeconds(config('game.enemy.pirate_lifetime')),
+            ], $strength, 75 * $level, $level % 5 ? 0 : 1);
+
+            $this->refresh($enemy);
+
+            return $enemy;
+        });
+    }
+
+    /**
+     * Call the boss of the alliance.
+     *
+     * @return Enemy
+     */
+    public function summonBoss(User $user, $level)
+    {
+        return DB::transaction(function () use ($user, $level) {
+            $alliance = Alliance::whereKey($user->alliance_id)->lockForUpdate()->firstOrFail();
+
+            if (! config('game.enemy.is_boss_enabled')
+                || $level > $this->bossLevel($alliance)
+                || Enemy::where('alliance_id', $alliance->id)->exists()
+                || $this->bossReadyAt($alliance)?->isFuture()) {
+                throw new BadRequestHttpException();
+            }
+
+            // The way should be fair for all members.
+            $capitals = Planet::whereIn('id', $alliance->members()->where('is_bot', false)->select('capital_id'))->get(['x', 'y']);
+            $planet = $this->findPlanets($capitals->avg('x'), $capitals->avg('y'), 1)->first();
+
+            if (! $planet) {
+                throw ValidationException::withMessages(['level' => trans('messages.enemy.no_planet')]);
+            }
+
+            $enemy = $this->create($planet, [
+                'type' => Enemy::TYPE_BOSS,
+                'level' => $level,
+                'alliance_id' => $alliance->id,
+                'expires_at' => Carbon::now()->addSeconds(config('game.enemy.boss_lifetime')),
+            ], $this->bossStrength($level), 1000 * $level, 1 + intdiv($level, 5));
+
+            $alliance->update(['boss_summoned_at' => Carbon::now()]);
+
+            $this->log($enemy, $user, 'boss_summoned');
+            $this->refresh($enemy);
+
+            return $enemy;
+        });
+    }
+
+    /**
+     * Get the strength of a boss without the factor of the settings.
+     *
+     * @return int
+     */
+    public function bossStrength($level)
+    {
+        return $this->round(1000 * 1.8 ** ($level - 1));
+    }
+
+    /**
+     * Get the highest boss level the alliance can call.
+     *
+     * @return int
+     */
+    public function bossLevel(Alliance $alliance)
+    {
+        return min(static::MAX_BOSS_LEVEL, $alliance->boss_level + 1);
+    }
+
+    /**
+     * When can the alliance call the next boss?
+     *
+     * @return Carbon|null
+     */
+    public function bossReadyAt(Alliance $alliance)
+    {
+        return $alliance->boss_summoned_at?->copy()->addSeconds(config('game.enemy.boss_cooldown'));
+    }
+
+    /**
+     * Fight against the enemy.
+     *
+     * @return BattleLog
+     */
+    public function attack(Movement $movement, Enemy $enemy)
+    {
+        return DB::transaction(function () use ($movement, $enemy) {
+            $attack = (int) $movement->units->sum(fn (Unit $unit) => $unit->attack * $unit->pivot->quantity);
+            $damage = min($attack, $enemy->health);
+            $isDefeated = $damage >= $enemy->health;
+
+            // Like in the other battles a superior fleet loses less units.
+            $lossRate = static::LOSS_RATE[$enemy->type]
+                * min(1, ($enemy->health / max(1, $attack)) ** 1.5);
+
+            $enemy->update(['health' => $enemy->health - $damage]);
+
+            $battleLog = $this->battleManager->createLog(
+                $movement, $isDefeated ? BattleLog::WINNER_ATTACKER : BattleLog::WINNER_DEFENDER, $enemy, $damage
+            );
+
+            foreach ($movement->units as $unit) {
+                $losses = $unit->pivot->quantity * $lossRate;
+
+                $battleLog->attackerUnits()->attach($unit->id, [
+                    'owner' => BattleLog::OWNER_ATTACKER,
+                    'quantity' => $unit->pivot->quantity,
+                    // Many tiny attacks should not be free.
+                    'losses' => $isDefeated ? round($losses) : ceil($losses),
+                ]);
+            }
+
+            $record = $enemy->damages()->firstOrNew(['user_id' => $movement->user_id]);
+            $record->damage = (int) $record->damage + $damage;
+            $record->save();
+
+            if ($isDefeated) {
+                $this->defeat($enemy);
+            }
+
+            $this->refresh($enemy);
+
+            return $battleLog;
+        });
+    }
+
+    /**
+     * Get the enemy on the planet. The row stays locked during the battle.
+     *
+     * @return Enemy|null
+     */
+    public function find(Planet $planet)
+    {
+        return Enemy::where('planet_id', $planet->id)
+            ->where('expires_at', '>', Carbon::now())
+            ->lockForUpdate()
+            ->first();
+    }
+
+    /**
+     * Get the enemies the player should know.
+     *
+     * @return Collection
+     */
+    public function findByUser(User $user)
+    {
+        return Enemy::where('expires_at', '>', Carbon::now())
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->when($user->alliance_id, fn ($query) => $query->orWhere('alliance_id', $user->alliance_id));
+            })
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Get the data of the enemy for the browser.
+     *
+     * @return array
+     */
+    public function transform(Enemy $enemy, User $user)
+    {
+        $damages = $enemy->damages()->with('user')->orderByDesc('damage')->orderBy('id')->get();
+        $planet = $enemy->planet;
+
+        return [
+            'id' => $enemy->id,
+            'is_boss' => $enemy->isBoss(),
+            'name' => $enemy->name,
+            'level' => $enemy->level,
+            'health' => $enemy->health,
+            'max_health' => $enemy->max_health,
+            'alliance' => $enemy->alliance?->tag,
+            'expires_at' => $enemy->expires_at->toDateTimeString(),
+            'can_attack' => $enemy->isAttackableBy($user),
+            'reward' => $enemy->only(['energy', 'experience', 'solarion']),
+            'fleet_count' => Movement::where('enemy_id', $enemy->id)->count(),
+            'damages' => $damages->map(fn (EnemyDamage $damage) => [
+                'username' => $damage->user->username,
+                'damage' => $damage->damage,
+                'is_own' => $damage->user_id == $user->id,
+            ]),
+            'planet' => [
+                'id' => $planet->id,
+                'resource_id' => $planet->resource_id,
+                'name' => $planet->display_name,
+                'x' => $planet->x,
+                'y' => $planet->y,
+                'travel_time' => $user->current->travelTimeTo($planet),
+            ],
+        ];
+    }
+
+    /**
+     * Share the reward.
+     */
+    protected function defeat(Enemy $enemy)
+    {
+        $damages = $enemy->damages()->orderByDesc('damage')->orderBy('id')->get();
+        $total = max(1, $damages->sum('damage'));
+
+        // Always the same order, otherwise two battles could block each other.
+        foreach ($damages->sortBy('user_id') as $damage) {
+            $share = $damage->damage / $total;
+            $hasSolarion = $enemy->isBoss() ? $share >= static::SOLARION_SHARE : $damage->is($damages->first());
+
+            $reward = [
+                'energy' => (int) round($enemy->energy * $share),
+                'experience' => (int) round($enemy->experience * $share),
+                'solarion' => $hasSolarion ? $enemy->solarion : 0,
+            ];
+
+            $user = User::whereKey($damage->user_id)->lockForUpdate()->first();
+
+            $user->update([
+                'energy' => $user->energy + $reward['energy'],
+                'last_energy_changed' => Carbon::now(),
+                'experience' => $user->experience + $reward['experience'],
+                'solarion' => $user->solarion + $reward['solarion'],
+            ]);
+
+            $this->notify($enemy, $user, $reward, $share);
+
+            event(new UserUpdated($user->id));
+        }
+
+        if ($enemy->isBoss()) {
+            $alliance = $enemy->alliance;
+
+            if ($enemy->level > $alliance->boss_level) {
+                $alliance->update(['boss_level' => $enemy->level]);
+            }
+
+            $this->log($enemy, null, 'boss_defeated');
+        }
+
+        $enemy->delete();
+    }
+
+    /**
+     * Tell the player about the reward.
+     */
+    protected function notify(Enemy $enemy, User $user, array $reward, $share)
+    {
+        if ($user->is_bot) {
+            return;
+        }
+
+        $number = fn ($value) => number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+
+        $message = Message::create([
+            'recipient_id' => $user->id,
+            'message' => trans('messages.enemy.message', [
+                'name' => $enemy->name,
+                'level' => $enemy->level,
+                'share' => max(1, round($share * 100)),
+                'energy' => $number($reward['energy']),
+                'experience' => $number($reward['experience']),
+            ]).($reward['solarion'] ? "\n".trans('messages.enemy.message_solarion', ['count' => $reward['solarion']]) : ''),
+        ]);
+
+        $user->notify(new MessageSended($message->id, false));
+    }
+
+    protected function expire(Enemy $enemy)
+    {
+        DB::transaction(function () use ($enemy) {
+            if ($enemy->isBoss()) {
+                $this->log($enemy, null, 'boss_fled');
+            }
+
+            $enemy->delete();
+            $this->refresh($enemy);
+        });
+    }
+
+    protected function create(Planet $planet, array $values, $strength, $experience, $solarion)
+    {
+        $factor = config('game.enemy.reward_factor');
+        $health = max(1, (int) round($strength * config('game.enemy.strength_factor')));
+
+        return Enemy::create($values + [
+            'planet_id' => $planet->id,
+            'health' => $health,
+            'max_health' => $health,
+            'energy' => (int) round(4 * $strength * $factor),
+            'experience' => (int) round($experience * $factor),
+            'solarion' => $solarion,
+        ]);
+    }
+
+    protected function pirateUsers()
+    {
+        return User::where('is_bot', false)
+            ->where('is_enabled', true)
+            ->whereNotNull('started_at')
+            ->where('last_login', '>=', Carbon::now()->subDays(static::ACTIVE_DAYS));
+    }
+
+    /**
+     * Find the nearest free planets.
+     *
+     * @return Collection
+     */
+    protected function findPlanets($x, $y, $count)
+    {
+        $planets = collect();
+
+        for ($radius = 256; $radius <= Generator::SIZE * 2 && $planets->count() < $count; $radius *= 2) {
+            $planets = Planet::inBounds(new Bounds($x - $radius, $y - $radius, $x + $radius, $y + $radius))
+                ->whereNull('user_id')
+                ->whereDoesntHave('enemy')
+                ->whereDoesntHave('incomingMovements')
+                ->limit(1000)
+                ->get(['id', 'x', 'y']);
+        }
+
+        return $planets
+            ->sortBy(fn (Planet $planet) => ($planet->x - $x) ** 2 + ($planet->y - $y) ** 2)
+            ->take($count)
+            ->values();
+    }
+
+    protected function round($value)
+    {
+        $step = 10 ** max(0, (int) floor(log10($value)) - 1);
+
+        return (int) (round($value / $step) * $step);
+    }
+
+    /**
+     * Write to the chat of the alliance.
+     */
+    protected function log(Enemy $enemy, ?User $user, $event)
+    {
+        $enemy->alliance->messages()->create([
+            'user_id' => $user?->id,
+            'event' => $event,
+            'message' => trans('messages.enemy.title', ['name' => $enemy->name, 'level' => $enemy->level]),
+        ]);
+    }
+
+    protected function refresh(Enemy $enemy)
+    {
+        event(new PlanetUpdated($enemy->planet_id));
+
+        $ids = $enemy->isBoss()
+            ? User::where('alliance_id', $enemy->alliance_id)->where('is_bot', false)->pluck('id')
+            : [$enemy->user_id];
+
+        foreach (array_filter(collect($ids)->all()) as $id) {
+            event(new UserUpdated($id));
+        }
+    }
+}

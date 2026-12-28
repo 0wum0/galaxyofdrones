@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Models\AllianceRequest;
 use App\Models\BattleLog;
 use App\Models\Building;
+use App\Models\Enemy;
 use App\Models\Grid;
 use App\Models\Message;
 use App\Models\Movement;
@@ -525,6 +526,7 @@ class BotTurn
         // The planets near the capital do not raise the prices.
         $target = $this->findNearest($this->bot->capital, function ($query) use ($resourceIds) {
             $query->whereNull('user_id')
+                ->whereDoesntHave('enemy')
                 ->whereIn('resource_id', $resourceIds)
                 ->whereDoesntHave('incomingMovements', fn ($query) => $query->where('user_id', $this->bot->id));
         })->first(fn (Planet $target) => $this->bot->canOccupy($target));
@@ -543,7 +545,9 @@ class BotTurn
      */
     protected function attack(Planet $planet)
     {
-        if (! $this->isLucky(static::ATTACK_CHANCE[$this->bot->bot_behavior])) {
+        $boss = $this->findBoss();
+
+        if (! $boss && ! $this->isLucky(static::ATTACK_CHANCE[$this->bot->bot_behavior])) {
             return;
         }
 
@@ -561,6 +565,13 @@ class BotTurn
         }
 
         $units = Unit::findAllByIdsAndTypes($quantities->keys(), [Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER]);
+
+        if ($boss) {
+            $this->movementManager->createAttack($boss->planet, $units, $quantities);
+
+            return;
+        }
+
         $attack = $units->sum(fn (Unit $unit) => $unit->attack * $quantities->get($unit->id));
 
         $target = $this->findNearest($planet, function ($query) {
@@ -574,6 +585,23 @@ class BotTurn
         if ($target) {
             $this->movementManager->createAttack($target, $units, $quantities);
         }
+    }
+
+    /**
+     * Find the boss of the alliance. One fleet at the same time is enough.
+     *
+     * @return Enemy|null
+     */
+    protected function findBoss()
+    {
+        if (! $this->bot->alliance_id || ! config('game.bot.can_fight_boss')) {
+            return null;
+        }
+
+        return Enemy::where('alliance_id', $this->bot->alliance_id)
+            ->where('expires_at', '>', Carbon::now())
+            ->get()
+            ->first(fn (Enemy $enemy) => ! Movement::where('enemy_id', $enemy->id)->where('user_id', $this->bot->id)->exists());
     }
 
     /**

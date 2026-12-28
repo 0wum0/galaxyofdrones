@@ -258,6 +258,25 @@ class SettingController extends Controller
                     Field::bool('game.bot.can_join_alliance', 'Bots nehmen Einladungen an'),
                 ],
             ],
+            'gegner' => [
+                'title' => 'Piraten und Bosse',
+                'fields' => [
+                    Field::bool('game.enemy.is_pirate_enabled', 'Piraten tauchen auf'),
+                    Field::int('game.enemy.pirate_interval', 'Zeit zwischen zwei Piratennestern (Sekunden)', 60, 31536000)
+                        ->help('Je Spieler. 14400 = vier Stunden'),
+                    Field::int('game.enemy.pirate_limit', 'Höchstzahl der Piratennester je Spieler', 1, 100),
+                    Field::int('game.enemy.pirate_lifetime', 'Piraten verschwinden nach (Sekunden)', 600, 31536000),
+                    Field::bool('game.enemy.is_boss_enabled', 'Allianzen können Weltraum-Bosse rufen'),
+                    Field::int('game.enemy.boss_cooldown', 'Zeit zwischen zwei Bossen (Sekunden)', 0, 31536000)
+                        ->help('Je Allianz. 86400 = ein Tag'),
+                    Field::int('game.enemy.boss_lifetime', 'Bosse verschwinden nach (Sekunden)', 600, 31536000),
+                    Field::decimal('game.enemy.strength_factor', 'Stärke-Faktor', 0.01, 1000)
+                        ->help('Gilt für neue Gegner. 2 = doppelt so stark, bei gleicher Belohnung'),
+                    Field::decimal('game.enemy.reward_factor', 'Belohnungs-Faktor', 0, 1000)
+                        ->help('Gilt für neue Gegner. 2 = doppelte Energie und Erfahrung'),
+                    Field::bool('game.bot.can_fight_boss', 'Bots kämpfen gegen den Boss ihrer Allianz mit'),
+                ],
+            ],
             'regeln' => [
                 'title' => 'Spielregeln',
                 'fields' => [

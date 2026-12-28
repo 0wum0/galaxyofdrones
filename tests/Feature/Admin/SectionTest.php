@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Admin\Sections;
 use App\Game\AllianceManager;
+use App\Game\EnemyManager;
 use App\Models\BattleLog;
 use App\Models\Block;
 use App\Models\Building;
@@ -66,6 +67,8 @@ class SectionTest extends AdminTestCase
 
         $this->player->update(['energy' => 9000]);
         app(AllianceManager::class)->create($this->player, ['name' => 'Sternenbund', 'tag' => 'STB', 'is_open' => true]);
+        $this->planet(4000);
+        app(EnemyManager::class)->summonBoss($this->player->fresh(), 1);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

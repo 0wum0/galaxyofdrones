@@ -33,10 +33,11 @@ class PlanetFeatureTransformer extends Transformer
             'type' => 'Feature',
             'properties' => [
                 'id' => $item->id,
-                'name' => $item->display_name,
+                'name' => ! $item->user_id && $item->enemy ? $item->enemy->name : $item->display_name,
                 'type' => 'planet',
                 'size' => 32 + ($item->size * 16),
                 'status' => $this->status($item),
+                'is_boss' => ! $item->user_id && $item->enemy?->isBoss(),
             ],
             'geometry' => [
                 'type' => 'Point',
@@ -55,7 +56,7 @@ class PlanetFeatureTransformer extends Transformer
     protected function status(Planet $planet)
     {
         if (! $planet->user_id) {
-            return 'free';
+            return $planet->enemy ? 'enemy' : 'free';
         }
 
         /** @var \App\Models\User $user */

@@ -46,7 +46,9 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         Gate::define('hostile', function (User $user, Planet $planet) {
-            return $user->id != $planet->user_id && ! $user->isAlliedWith($planet->user);
+            return $user->id != $planet->user_id
+                && ! $user->isAlliedWith($planet->user)
+                && ($planet->user_id || ! $planet->enemy || $planet->enemy->isAttackableBy($user));
         });
 
         Gate::define('support', function (User $user, Planet $planet) {

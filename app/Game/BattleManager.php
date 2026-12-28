@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Models\BattleLog;
+use App\Models\Enemy;
 use App\Models\Movement;
 use App\Notifications\BattleLogCreated;
 
@@ -15,7 +16,7 @@ class BattleManager
      *
      * @return BattleLog
      */
-    public function createLog(Movement $movement, $winner = null)
+    public function createLog(Movement $movement, $winner = null, ?Enemy $enemy = null, $damage = null)
     {
         $battleLog = BattleLog::create([
             'attacker_id' => $movement->start->user_id,
@@ -26,6 +27,10 @@ class BattleManager
             'end_name' => $movement->end->display_name,
             'type' => $movement->type,
             'winner' => $winner ?: BattleLog::WINNER_ATTACKER,
+            'enemy_type' => $enemy?->type,
+            'enemy_level' => $enemy?->level,
+            'enemy_damage' => $damage,
+            'enemy_health' => $enemy?->health,
         ]);
 
         if ($battleLog->type == BattleLog::TYPE_SCOUT) {

@@ -23,6 +23,10 @@ trait CanOccupy
             return false;
         }
 
+        if ($planet->enemy) {
+            return false;
+        }
+
         if ($this->isStarted() && ! $this->hasResource($planet->resource)) {
             return false;
         }

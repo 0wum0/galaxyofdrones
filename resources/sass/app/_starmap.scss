@@ -41,6 +41,19 @@
         &.capital {
             border: 2px dotted rgba($warning, 0.7);
         }
+        &.enemy {
+            border: 2px dashed $danger;
+
+            i {
+                color: $danger;
+                font-size: 1.1rem;
+                position: absolute;
+                right: -4px;
+                text-shadow: 0 0 6px #000;
+                top: -4px;
+                z-index: 1;
+            }
+        }
         &.hostile {
             border: 2px dotted rgba($danger, 0.7);
         }

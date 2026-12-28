@@ -6,6 +6,16 @@ import { EventBus } from '../event-bus';
 
 export default {
     props: {
+        x: {
+            type: Number,
+            default: undefined
+        },
+
+        y: {
+            type: Number,
+            default: undefined
+        },
+
         size: {
             type: Number,
             required: true
@@ -109,7 +119,9 @@ export default {
                 zoomControl: false
             });
 
-            this.map.setView(this.center(), this.maxZoom);
+            this.map.setView(
+                _.isUndefined(this.x) ? this.center() : this.unproject(this.x, this.y), this.maxZoom
+            );
 
             L.tileLayer(this.tileUrl, {
                 noWrap: true,
@@ -252,8 +264,14 @@ export default {
                 ]
             };
 
+            if (geoJsonPoint.properties.status === 'enemy') {
+                const icon = geoJsonPoint.properties.is_boss ? 'dragon' : 'skull-crossbones';
+
+                options.html = `<i class="fas fa-${icon}"></i>`;
+            }
+
             if (this.map.getZoom() >= 8) {
-                options.html = `<span>${geoJsonPoint.properties.name}</span>`;
+                options.html = `${options.html || ''}<span>${geoJsonPoint.properties.name}</span>`;
             }
 
             const marker = L.marker(latLng, {

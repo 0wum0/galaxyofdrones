@@ -15,6 +15,7 @@
         @yield('content')
 
         @include('partials.alliance')
+        @include('partials.enemy')
         @include('partials.mailbox')
         @include('partials.message')
         @include('partials.mothership')

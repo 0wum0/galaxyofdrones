@@ -15,7 +15,9 @@ trait WinningBattleLogCount
     public function winningBattleLogCount()
     {
         return BattleLog::where(function (Builder $query) {
+            // The battles against pirates and bosses do not count.
             $query->where('attacker_id', $this->id)
+                ->whereNull('enemy_type')
                 ->where('winner', BattleLog::WINNER_ATTACKER);
         })->orWhere(function (Builder $query) {
             $query->where('defender_id', $this->id)

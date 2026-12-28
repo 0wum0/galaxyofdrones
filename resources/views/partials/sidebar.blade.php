@@ -210,6 +210,15 @@
                         <span v-if="allianceCount" class="notification" v-cloak>@{{ allianceCount }}</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.enemy.plural') }}"
+                       @click.prevent="openEnemy()">
+                        <i class="fas fa-skull-crossbones"></i>
+                        <span v-if="enemyCount" class="notification" v-cloak>@{{ enemyCount }}</span>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>

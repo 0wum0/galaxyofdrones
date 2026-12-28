@@ -8,6 +8,14 @@
         </button>
     </div>
     @include('partials.time')
+    <div v-if="selected.enemy" class="modal-body separator text-center">
+        {{ __('messages.enemy.power') }}:
+        <strong :class="attackPower >= selected.enemy.health ? 'highlight-success' : 'highlight-warning'">@{{ attackPower | number }}</strong>
+        / {{ __('messages.enemy.strength') }}: <strong>@{{ selected.enemy.health | number }}</strong>
+        <br>
+        <small v-if="selected.enemy.is_boss">{{ __('messages.enemy.boss_hint') }}</small>
+        <small v-else>{{ __('messages.enemy.pirate_hint') }}</small>
+    </div>
     <div class="modal-body separator">
         <div class="item-input-row">
             <div class="col-md-4 col-lg-3" v-for="unit in fighterUnits">

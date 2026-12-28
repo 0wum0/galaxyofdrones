@@ -20,6 +20,8 @@ export default {
             isEditActive: false,
             isSubscribed: false,
             allianceCount: 0,
+            enemyIds: [],
+            seenEnemyId: 0,
             taskCount: 0,
             selected: undefined,
             name: '',
@@ -48,11 +50,16 @@ export default {
 
     created() {
         this.fetchData();
+        this.loadSeenEnemy();
 
         EventBus.$on('sync', this.sync);
         EventBus.$on('prev-planet', this.prevPlanet);
         EventBus.$on('next-planet', this.nextPlanet);
-        EventBus.$on('user-updated', user => { this.allianceCount = user.alliance_notification_count; });
+        EventBus.$on('user-updated', user => {
+            this.allianceCount = user.alliance_notification_count;
+            this.enemyIds = user.enemy_ids;
+        });
+        EventBus.$on('enemy-seen', this.seeEnemies);
         EventBus.$on('alliance-read', count => { this.allianceCount = count; });
         EventBus.$on('task-updated', data => { this.taskCount = data.claimable_count; });
         EventBus.$on('change-planet', planet => { this.selected = planet; });
@@ -77,6 +84,10 @@ export default {
     },
 
     computed: {
+        enemyCount() {
+            return _.filter(this.enemyIds, id => id > this.seenEnemyId).length;
+        },
+
         isResourceFull() {
             return this.data.capacity === this.usedCapacity;
         },
@@ -296,6 +307,28 @@ export default {
 
         openTask() {
             EventBus.$emit('task-click');
+        },
+
+        loadSeenEnemy() {
+            try {
+                this.seenEnemyId = Number(window.localStorage.getItem('seen-enemy')) || 0;
+            } catch (e) {
+                // The browser does not allow to store anything.
+            }
+        },
+
+        seeEnemies() {
+            this.seenEnemyId = Math.max(this.seenEnemyId, _.max(this.enemyIds) || 0);
+
+            try {
+                window.localStorage.setItem('seen-enemy', this.seenEnemyId);
+            } catch (e) {
+                // The browser does not allow to store anything.
+            }
+        },
+
+        openEnemy() {
+            EventBus.$emit('enemy-click');
         },
 
         openAlliance() {

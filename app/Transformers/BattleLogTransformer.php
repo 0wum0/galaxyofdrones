@@ -4,6 +4,7 @@ namespace App\Transformers;
 
 use App\Models\BattleLog;
 use App\Models\Building;
+use App\Models\Enemy;
 use App\Models\Resource;
 use App\Models\Unit;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -67,15 +68,36 @@ class BattleLogTransformer extends Transformer
             ],
             'defender' => [
                 'id' => $item->defender_id,
-                'username' => $item->defender_id
-                    ? $item->defender->username
-                    : $this->translator->get('messages.free'),
+                'username' => $this->defenderName($item),
+            ],
+            'enemy' => $item->enemy_type === null ? null : [
+                'damage' => (int) $item->enemy_damage,
+                'health' => (int) $item->enemy_health,
             ],
             'resources' => $this->resources($item),
             'buildings' => $this->buildings($item),
             'attacker_units' => $this->attackerUnits($item),
             'defender_units' => $this->defenderUnits($item),
         ];
+    }
+
+    /**
+     * Get the name of the defender.
+     *
+     * @return string
+     */
+    protected function defenderName(BattleLog $battleLog)
+    {
+        if ($battleLog->enemy_type !== null) {
+            return $this->translator->get('messages.enemy.title', [
+                'name' => Enemy::nameOf($battleLog->enemy_type, $battleLog->enemy_level),
+                'level' => $battleLog->enemy_level,
+            ]);
+        }
+
+        return $battleLog->defender_id
+            ? $battleLog->defender->username
+            : $this->translator->get('messages.free');
     }
 
     /**

@@ -124,6 +124,29 @@
                                     </div>
                                 </template>
                             </div>
+                            <div v-else-if="data.enemy">
+                                <div class="mb-3">
+                                    <strong>
+                                        <template v-if="data.enemy.alliance">[@{{ data.enemy.alliance }}]</template>
+                                        @{{ data.enemy.name }}
+                                    </strong>
+                                    <small>{{ __('validation.attributes.level') }} @{{ data.enemy.level }}</small>
+                                    @include('partials.enemy-health', ['enemy' => 'data.enemy'])
+                                </div>
+                                <p>
+                                    {{ __('messages.enemy.reward') }}:
+                                    @include('partials.reward', ['reward' => 'data.enemy.reward'])
+                                </p>
+                                <button v-if="data.enemy.can_attack"
+                                        class="btn btn-danger btn-block"
+                                        type="button"
+                                        @click="openMove({{ App\Models\Movement::TYPE_ATTACK }})">
+                                    {{ __('messages.movement.attack') }}
+                                </button>
+                                <p v-else class="highlight-warning mb-0">
+                                    {{ __('messages.enemy.other_alliance') }}
+                                </p>
+                            </div>
                             <div v-else class="attribute-row">
                                 <div class="col-lg-4">
                                     <div class="form-group">

@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\AllianceManager;
+use App\Game\EnemyManager;
 
 class UserTransformer extends Transformer
 {
@@ -27,6 +28,7 @@ class UserTransformer extends Transformer
             'notification_count' => $item->notifications()->count(),
             'alliance_id' => $item->alliance_id,
             'alliance_notification_count' => app(AllianceManager::class)->notificationCount($item),
+            'enemy_ids' => app(EnemyManager::class)->findByUser($item)->modelKeys(),
             'is_notification_enabled' => $item->is_notification_enabled,
             'gravatar' => $item->gravatar([
                 's' => 100,

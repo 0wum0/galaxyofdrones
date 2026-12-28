@@ -142,6 +142,16 @@ class Planet extends Model implements PositionableContract
     ];
 
     /**
+     * Get the pirates or the boss on the free planet.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function enemy()
+    {
+        return $this->hasOne(Enemy::class);
+    }
+
+    /**
      * Get the incoming movements.
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
@@ -224,6 +234,7 @@ class Planet extends Model implements PositionableContract
 
         return $query
             ->whereNull('user_id')
+            ->whereDoesntHave('enemy')
             ->where('resource_id', $resourceId)
             ->where('size', static::SIZE_SMALL);
     }

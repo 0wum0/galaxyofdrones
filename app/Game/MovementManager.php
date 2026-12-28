@@ -66,9 +66,16 @@ class MovementManager
     protected $taskManager;
 
     /**
+     * The enemy manager instance.
+     *
+     * @var EnemyManager
+     */
+    protected $enemyManager;
+
+    /**
      * Constructor.
      */
-    public function __construct(Auth $auth, Bus $bus, Event $event, SimulatorContract $simulator, StorageManager $storageManager, TaskManager $taskManager)
+    public function __construct(Auth $auth, Bus $bus, Event $event, SimulatorContract $simulator, StorageManager $storageManager, TaskManager $taskManager, EnemyManager $enemyManager)
     {
         $this->auth = $auth;
         $this->bus = $bus;
@@ -76,6 +83,7 @@ class MovementManager
         $this->simulator = $simulator;
         $this->storageManager = $storageManager;
         $this->taskManager = $taskManager;
+        $this->enemyManager = $enemyManager;
     }
 
     /**
@@ -136,6 +144,7 @@ class MovementManager
             'end_id' => $planet->id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_ATTACK,
+            'enemy_id' => $planet->user_id ? null : $planet->enemy?->id,
             'ended_at' => Carbon::now()->addSeconds($travelTime),
         ]);
 
@@ -449,7 +458,18 @@ class MovementManager
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
-            $battleLog = $this->simulator->attack($movement);
+            $enemy = $movement->end->user_id ? null : $this->enemyManager->find($movement->end);
+
+            // The fleet does not attack others if its enemy is gone.
+            if ($movement->enemy_id != $enemy?->id || ($enemy && ! $enemy->isAttackableBy($movement->user))) {
+                $this->returnMovement($movement);
+
+                return;
+            }
+
+            $battleLog = $enemy
+                ? $this->enemyManager->attack($movement, $enemy)
+                : $this->simulator->attack($movement);
 
             $this->taskManager->track($movement->user, TaskManager::ATTACK);
 
@@ -464,7 +484,7 @@ class MovementManager
      */
     protected function finishOccupy(Movement $movement)
     {
-        if ($movement->end->hasShield() || $this->isFriendly($movement)) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement) || $movement->end->enemy) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */

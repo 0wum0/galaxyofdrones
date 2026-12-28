@@ -9,6 +9,7 @@ use App\Models\Alliance;
 use App\Models\AllianceMessage;
 use App\Models\Block;
 use App\Models\Bookmark;
+use App\Models\Enemy;
 use App\Models\Message;
 use App\Models\Planet;
 use App\Models\User;
@@ -27,6 +28,9 @@ class Players
         'member' => '(ist jetzt Mitglied)',
         'officer' => '(ist jetzt Offizier)',
         'leader' => '(ist jetzt Anführer)',
+        'boss_summoned' => '(Boss gerufen)',
+        'boss_defeated' => '(Boss besiegt)',
+        'boss_fled' => '(Boss entkommen)',
     ];
 
     /**
@@ -41,6 +45,7 @@ class Players
             static::messages(),
             static::alliances(),
             static::allianceMessages(),
+            static::enemies(),
             static::blocks(),
             static::bookmarks(),
         ];
@@ -214,6 +219,8 @@ class Players
                 Field::text('tag', 'Kürzel', 5)->rules('min:2', 'regex:/^[A-Z0-9]+$/')->help('2 bis 5 Großbuchstaben oder Ziffern'),
                 Field::textarea('description', 'Beschreibung')->optional(),
                 Field::bool('is_open', 'Jeder kann sofort beitreten'),
+                Field::int('boss_level', 'Höchste besiegte Boss-Stufe', 0, 20),
+                Field::datetime('boss_summoned_at', 'Letzter Boss gerufen')->optional()->help('Leer = die Allianz kann sofort wieder einen Boss rufen.'),
             ],
             check: function (Alliance $alliance, array $values) {
                 $errors = [];
@@ -229,7 +236,50 @@ class Players
             related: [
                 'Mitglieder' => ['spieler', 'alliance_id'],
                 'Allianz-Chat' => ['allianz-chat', 'alliance_id'],
+                'Bosse' => ['gegner', 'alliance_id'],
             ],
+        );
+    }
+
+    protected static function enemies()
+    {
+        return new Section(
+            key: 'gegner',
+            group: static::GROUP,
+            title: 'Piraten und Bosse',
+            singular: 'Gegner',
+            icon: 'fa-skull-crossbones',
+            model: Enemy::class,
+            label: fn ($enemy) => "{$enemy->name} (Stufe {$enemy->level})",
+            search: ['user.username', 'alliance.name', 'planet.name'],
+            filters: ['type', 'user_id', 'alliance_id'],
+            with: ['user', 'alliance', 'planet'],
+            canCreate: false,
+            help: 'Piraten erscheinen von selbst, neue auch unter „Werkzeuge“. Bosse rufen die Allianzen.',
+            columns: [
+                'Name' => fn ($enemy) => $enemy->name,
+                'Stufe' => 'level',
+                'Stärke' => fn ($enemy) => number_format($enemy->health, 0, ',', '.').' / '.number_format($enemy->max_health, 0, ',', '.'),
+                'Gehört zu' => fn ($enemy) => $enemy->alliance ? "[{$enemy->alliance->tag}]" : $enemy->user?->username,
+                'Planet' => fn ($enemy) => $enemy->planet?->display_name,
+                'Bis' => 'expires_at',
+            ],
+            fields: [
+                Field::select('type', 'Art', [Enemy::TYPE_PIRATE => 'Piraten', Enemy::TYPE_BOSS => 'Boss'])->readonly(),
+                Field::relation('planet_id', 'Planet', 'planeten')->readonly(),
+                Field::relation('user_id', 'Spieler', 'spieler')->readonly(),
+                Field::relation('alliance_id', 'Allianz', 'allianzen')->readonly(),
+                Field::int('level', 'Stufe', 1, 65535),
+                Field::int('health', 'Verbleibende Stärke', 1, 9000000000000000),
+                Field::int('max_health', 'Volle Stärke', 1, 9000000000000000),
+                Field::int('energy', 'Belohnung: Energie', 0, 9000000000000000),
+                Field::int('experience', 'Belohnung: Erfahrung', 0, 9000000000000000),
+                Field::int('solarion', 'Belohnung: Solarion', 0, 1000000),
+                Field::datetime('expires_at', 'Verschwindet am'),
+            ],
+            check: fn (Enemy $enemy, array $values) => $values['health'] > $values['max_health']
+                ? ['health' => 'Höchstens so viel wie die volle Stärke.']
+                : [],
         );
     }
 

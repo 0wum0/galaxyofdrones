@@ -136,3 +136,19 @@
         top: 8px;
     }
 }
+
+.enemy {
+    &-health {
+        height: 8px;
+        margin: 8px 0 5px;
+    }
+    &-actions {
+        flex-shrink: 0;
+        width: 100px;
+    }
+    &-damages {
+        font-size: .875rem;
+        margin: 10px 0 0;
+        padding-left: 25px;
+    }
+}

@@ -4,6 +4,7 @@ import Alliance from './app/Alliance';
 import Bookmark from './app/Bookmark';
 import Construction from './app/Construction';
 import Demolish from './app/Demolish';
+import Enemy from './app/Enemy';
 import Filters from './app/Filters';
 import Mailbox from './app/Mailbox';
 import Message from './app/Message';
@@ -80,6 +81,7 @@ const app = new Vue({
         Bookmark,
         Construction,
         Demolish,
+        Enemy,
         Mailbox,
         Message,
         Monitor,
