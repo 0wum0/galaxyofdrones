@@ -77,7 +77,7 @@ class BotTurn
 
         $bot->refresh();
 
-        $isSaving = $this->research();
+        $isSaving = $this->research() || $this->isSavingForSettlers();
 
         $planets = $bot->planets()->with('shield')->get()
             ->shuffle()
@@ -89,10 +89,12 @@ class BotTurn
             $this->deliver($planet);
             $this->transmute($planet);
 
+            // The settlers are more important than the buildings.
+            $this->train($planet, $isSaving);
+
             if (! $isSaving) {
                 $this->build($planet);
                 $this->upgrade($planet);
-                $this->train($planet);
             }
 
             if (! $this->expand($planet)) {
@@ -370,9 +372,27 @@ class BotTurn
     }
 
     /**
-     * Train new units.
+     * Is the energy saved for the settlers?
+     *
+     * @return bool
      */
-    protected function train(Planet $planet)
+    protected function isSavingForSettlers()
+    {
+        $settler = Unit::findByType(Unit::TYPE_SETTLER);
+
+        return $settler
+            && $this->bot->hasUnit($settler)
+            && $this->canExpand()
+            && $this->bot->hasEnergy(config('game.planet.settler_count') * $settler->train_cost * 0.4)
+            && $this->isLucky(60);
+    }
+
+    /**
+     * Train new units.
+     *
+     * @param bool $onlySettlers
+     */
+    protected function train(Planet $planet, $onlySettlers = false)
     {
         $grids = $planet->grids()
             ->whereHas('building', fn ($query) => $query->where('type', Building::TYPE_TRAINER))
@@ -383,7 +403,7 @@ class BotTurn
             $units = $grid->setRelation('planet', $planet)->trainingUnits()->where('pivot.is_researched', true);
             [$unit, $limit, $share] = $this->chooseUnit($planet, $units);
 
-            if (! $unit) {
+            if (! $unit || ($onlySettlers && $unit->type !== Unit::TYPE_SETTLER)) {
                 continue;
             }
 

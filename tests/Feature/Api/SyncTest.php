@@ -75,6 +75,9 @@ class SyncTest extends TestCase
 
     public function testExpiredConstructionIsFinished()
     {
+        // A slow computer must not change the result.
+        Carbon::setTestNow(Carbon::now()->startOfSecond());
+
         $building = Building::factory()->create();
         $grid = Grid::factory()->create(['planet_id' => $this->planet->id, 'building_id' => null]);
 
