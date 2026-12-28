@@ -1,7 +1,7 @@
 @php
     use App\Game\NewsManager;
 
-    $translations = Illuminate\Support\Arr::only(__('messages.discovery'), ['sent', 'failed']);
+    $translations = Illuminate\Support\Arr::only(__('messages.discovery'), ['sent', 'failed']) + __('messages.siege.sent');
     $bonuses = [
         'nebula' => config('game.discovery.nebula_penalty'),
         'asteroids' => config('game.discovery.sector_bonus'),
@@ -11,6 +11,7 @@
 <discovery list-url="{{ route('api_discovery') }}"
            url="{{ route('api_discovery_show', ['__kind__', '__discovery__']) }}"
            store-url="{{ route('api_discovery_store', '__wreck__') }}"
+           works-url="{{ route('api_discovery_works_store', '__structure__') }}"
            :translations='@json($translations, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP)' inline-template>
     <div class="discovery-modal modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg">
@@ -19,6 +20,7 @@
                     <h5 class="modal-title">
                         <template v-if="!data">{{ __('messages.discovery.title') }}</template>
                         <template v-else-if="data.kind === 'wormhole'">{{ __('messages.discovery.wormhole') }}</template>
+                        <template v-else-if="data.kind === 'works'">@{{ data.name }}</template>
                         <template v-else-if="data.kind === 'core'">{{ __('messages.discovery.core') }}</template>
                         <template v-else-if="data.is_asteroid">{{ __('messages.discovery.asteroid') }}</template>
                         <template v-else-if="data.is_secret">{{ __('messages.discovery.secret') }}</template>
@@ -44,12 +46,14 @@
                     <div v-if="isEmpty" class="modal-body">
                         <p class="mb-0">{{ __('messages.discovery.empty') }}</p>
                     </div>
-                    @foreach (['wrecks' => 'list_wrecks', 'wormholes' => 'list_wormholes', 'sectors' => 'list_sectors'] as $key => $title)
+                    @foreach (['works' => 'list_works', 'wrecks' => 'list_wrecks', 'wormholes' => 'list_wormholes', 'sectors' => 'list_sectors'] as $key => $title)
                         <div v-if="list.{{ $key }}.length" class="modal-body separator">
                             <h5>{{ __("messages.discovery.{$title}") }}</h5>
                             <div class="discovery-list">
                                 <button v-for="item in list.{{ $key }}" :key="item.id" type="button" class="discovery-item" @click="select(item)">
-                                    @if ($key === 'sectors')
+                                    @if ($key === 'works')
+                                        <img class="art" :src="item.image" alt="">
+                                    @elseif ($key === 'sectors')
                                         @foreach ($bonuses as $type => $bonus)
                                             <img v-if="item.type === '{{ $type }}'" class="art" src="{{ NewsManager::image("discovery-{$type}") }}" alt="">
                                         @endforeach
@@ -66,6 +70,8 @@
                                             @foreach ($bonuses as $type => $bonus)
                                                 <strong v-if="item.type === '{{ $type }}'">{{ __("messages.discovery.sectors.{$type}.name") }}</strong>
                                             @endforeach
+                                        @elseif ($key === 'works')
+                                            <strong :class="{'highlight-success': item.is_own}">@{{ item.name }} [@{{ item.alliance.tag }}]</strong>
                                         @elseif ($key === 'wrecks')
                                             <strong v-if="item.is_asteroid">{{ __('messages.discovery.asteroid') }}</strong>
                                             <strong v-else-if="item.is_secret">{{ __('messages.discovery.secret') }}</strong>
@@ -74,7 +80,9 @@
                                             <strong>{{ __('messages.discovery.wormhole') }}</strong>
                                         @endif
                                         <small>{{ __('messages.discovery.distance') }} @{{ item.distance | number(0) }}</small>
-                                        @if ($key !== 'sectors')
+                                        @if ($key === 'works')
+                                            <small>{{ __('messages.siege.health') }} @{{ item.health }} %</small>
+                                        @elseif ($key !== 'sectors')
                                             <small><i class="far fa-clock"></i> @{{ item.remaining | timer }}</small>
                                         @endif
                                         @if ($key === 'wrecks')
@@ -110,6 +118,17 @@
                                 <p>{{ __('messages.discovery.wormhole_help') }}</p>
                             </div>
                         </div>
+                        <div v-if="isWorks" class="fairness-notice">
+                            <img class="art" :src="data.image" alt="">
+                            <div>
+                                <p v-if="data.is_own">{{ __('messages.siege.help_own') }}</p>
+                                <p v-else>{{ __('messages.siege.help_foreign', ['share' => config('game.megastructure.loot_share')]) }}</p>
+                                <div class="progress">
+                                    <div class="progress-bar" :class="data.health > 50 ? 'bg-success' : 'bg-danger'" :style="{width: `${data.health}%`}"></div>
+                                </div>
+                                <small>{{ __('messages.siege.health') }} @{{ data.health }} %</small>
+                            </div>
+                        </div>
                         <div v-if="data.kind === 'core'" class="fairness-notice">
                             <img class="art" src="{{ NewsManager::image('law-truce') }}" alt="">
                             <div>
@@ -142,7 +161,19 @@
                                 <dt>{{ __('messages.discovery.saves') }}</dt>
                                 <dd>@{{ data.length | number(0) }}</dd>
                             </template>
-                            <template v-if="data.kind !== 'sector' && data.kind !== 'core'">
+                            <template v-if="isWorks">
+                                <dt>{{ __('messages.alliance.singular') }}</dt>
+                                <dd>[@{{ data.alliance.tag }}] @{{ data.alliance.name }}</dd>
+                                <dt>{{ __('validation.attributes.level') }}</dt>
+                                <dd>@{{ data.level }}</dd>
+                                <dt>{{ __('messages.siege.defense') }}</dt>
+                                <dd>@{{ data.defense | number(0) }} <small v-if="!data.is_own">{{ __('messages.siege.plus_guards') }}</small></dd>
+                                <template v-if="remaining > 0">
+                                    <dt>{{ __('messages.siege.protected') }}</dt>
+                                    <dd class="highlight-success"><i class="far fa-clock"></i> @{{ remaining | timer }}</dd>
+                                </template>
+                            </template>
+                            <template v-else-if="data.kind !== 'sector' && data.kind !== 'core'">
                                 <dt>{{ __('messages.discovery.closes') }}</dt>
                                 <dd><i class="far fa-clock"></i> @{{ remaining | timer }}</dd>
                             </template>
@@ -167,8 +198,45 @@
                             </button>
                         </div>
                     </div>
-                    <template v-if="data.kind === 'wreck'">
-                        <div class="modal-body separator">
+                    <template v-if="isWorks">
+                        <div v-if="data.sieges.length" class="modal-body separator">
+                            <div class="fairness-notice mb-0">
+                                <img class="art" src="{{ NewsManager::image('megastructure-siege') }}" alt="">
+                                <div>
+                                    <h5 class="highlight-danger">{{ __('messages.siege.under_attack') }}</h5>
+                                    <p v-for="fleet in data.sieges" :key="fleet.id">
+                                        <a href="#" @click.prevent="openFleet(fleet.id)">@{{ fleet.username }}</a>
+                                        · <i class="far fa-clock"></i> @{{ fleet.remaining | timer }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="data.is_own" class="modal-body separator">
+                            <div class="fairness-notice mb-0">
+                                <img class="art" src="{{ NewsManager::image('megastructure-guard') }}" alt="">
+                                <div>
+                                    <h5>{{ __('messages.siege.guards') }}</h5>
+                                    <p v-if="!data.guards.length" class="highlight-warning">{{ __('messages.siege.no_guards') }}</p>
+                                    <p v-for="fleet in data.guards" :key="fleet.id" :class="{'highlight-success': fleet.is_own}">
+                                        <strong>@{{ fleet.username }}</strong>:
+                                        <span v-for="(unit, index) in fleet.units" :key="unit.id"><template v-if="index">, </template>@{{ unit.quantity | number }} @{{ unit.name }}</span>
+                                        <small v-if="!fleet.is_joined"><i class="far fa-clock"></i> @{{ fleet.remaining | timer }}</small>
+                                    </p>
+                                    <button v-if="ownGuards.length" type="button" class="btn btn-sm btn-primary" :disabled="isSubmitted" @click="recall()">{{ __('messages.siege.recall') }}</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="data.reason" class="modal-body separator">
+                            <div class="fairness-notice mb-0">
+                                <img class="art" src="{{ NewsManager::image('megastructure-shield') }}" alt="">
+                                @foreach (['protected', 'newcomer_own', 'newcomer', 'weaker', 'truce'] as $reason)
+                                    <p v-if="data.reason === '{{ $reason }}'">{{ __("messages.siege.reason_{$reason}") }}</p>
+                                @endforeach
+                            </div>
+                        </div>
+                    </template>
+                    <template v-if="data.kind === 'wreck' || data.action">
+                        <div v-if="!isWorks" class="modal-body separator">
                             <h5>{{ __('messages.discovery.contents') }}</h5>
                             <div class="fleet-items">
                                 <span v-for="resource in data.resources"
@@ -191,9 +259,12 @@
                             <p v-if="error" class="highlight-danger mb-0" role="alert">@{{ error }}</p>
                         </div>
                         <div class="modal-body">
-                            <h5 v-if="data.is_asteroid">{{ __('messages.discovery.mine') }}</h5>
+                            <h5 v-if="data.action === 'guard'">{{ __('messages.siege.guard') }}</h5>
+                            <h5 v-else-if="data.action === 'siege'">{{ __('messages.siege.siege') }}</h5>
+                            <h5 v-else-if="data.is_asteroid">{{ __('messages.discovery.mine') }}</h5>
                             <h5 v-else>{{ __('messages.discovery.salvage') }}</h5>
                             <p v-if="!data.hangars.length && data.is_asteroid" class="highlight-warning mb-0">{{ __('messages.discovery.no_drill') }}</p>
+                            <p v-else-if="!data.hangars.length && isWorks" class="highlight-warning mb-0">{{ __('messages.fleet.no_fleet') }}</p>
                             <p v-else-if="!data.hangars.length" class="highlight-warning mb-0">{{ __('messages.discovery.no_fleet') }}</p>
                             <template v-else>
                                 <div class="fleet-planets">
@@ -216,11 +287,14 @@
                                         <span class="item item-sm" :class="unit | item('unit')"></span>
                                         <label :for="`discovery-unit-${unit.id}`">
                                             @{{ unit.name }}
-                                            <small><i class="far fa-clock"></i> @{{ unit.seconds | timer }} · {{ __('messages.fleet.capacity') }} @{{ unit.capacity | number }}</small>
+                                            <small><i class="far fa-clock"></i> @{{ unit.seconds | timer }} <template v-if="!isWorks">· {{ __('messages.fleet.capacity') }} @{{ unit.capacity | number }}</template></small>
                                         </label>
                                         <div class="input-group">
                                             <div class="input-group-prepend">
-                                                <button type="button" class="btn btn-primary" title="{{ __('messages.discovery.needed') }}" @click="setNeeded(unit)">
+                                                <button v-if="isWorks" type="button" class="btn btn-primary" title="{{ __('messages.fleet.all') }}" @click="$set(quantity, unit.id, unit.quantity)">
+                                                    <i class="fas fa-clipboard-check"></i>
+                                                </button>
+                                                <button v-else type="button" class="btn btn-primary" title="{{ __('messages.discovery.needed') }}" @click="setNeeded(unit)">
                                                     <i class="fas fa-clipboard-check"></i>
                                                 </button>
                                             </div>
@@ -236,10 +310,13 @@
                                     <p v-if="isLate" class="highlight-danger">{{ __('messages.discovery.too_late') }}</p>
                                     <p v-else-if="selectedUnits.length" class="fleet-summary">
                                         <i class="far fa-clock"></i> {{ __('messages.fleet.meets_in') }} <strong>@{{ seconds | timer }}</strong>
-                                        · {{ __('messages.fleet.capacity') }} <strong>@{{ capacity | number }} / @{{ data.total | number }}</strong>
+                                        <template v-if="isWorks">· {{ __('messages.siege.strength') }} <strong>@{{ strength | number }}</strong></template>
+                                        <template v-else>· {{ __('messages.fleet.capacity') }} <strong>@{{ capacity | number }} / @{{ data.total | number }}</strong></template>
                                     </p>
                                     <button class="btn btn-block btn-success" type="submit" :disabled="!canSend">
-                                        <template v-if="data.is_asteroid">{{ __('messages.discovery.mine_button') }}</template>
+                                        <template v-if="data.action === 'guard'">{{ __('messages.siege.guard_button') }}</template>
+                                        <template v-else-if="data.action === 'siege'">{{ __('messages.siege.siege_button') }}</template>
+                                        <template v-else-if="data.is_asteroid">{{ __('messages.discovery.mine_button') }}</template>
                                         <template v-else>{{ __('messages.discovery.salvage_button') }}</template>
                                     </button>
                                 </form>

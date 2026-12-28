@@ -125,6 +125,20 @@ class Movement extends Model
     const TYPE_DELIVERY = 10;
 
     /**
+     * The attack on a megastructure.
+     *
+     * @var int
+     */
+    const TYPE_SIEGE = 11;
+
+    /**
+     * The ships which guard a megastructure.
+     *
+     * @var int
+     */
+    const TYPE_GUARD = 12;
+
+    /**
      * These fleets fly between two planets and can use a wormhole.
      *
      * @var int[]
@@ -167,6 +181,16 @@ class Movement extends Model
     public function units()
     {
         return $this->belongsToMany(Unit::class)->withPivot('quantity');
+    }
+
+    /**
+     * Get the megastructure of a siege or a guard.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function megastructure()
+    {
+        return $this->belongsTo(Megastructure::class);
     }
 
     /**

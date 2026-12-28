@@ -217,6 +217,27 @@
     &-comment {
         font-style: italic;
     }
+    &-story {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 1rem;
+        overflow-wrap: anywhere;
+
+        p {
+            font-style: italic;
+            margin-bottom: 4px;
+            white-space: pre-line;
+        }
+        small {
+            color: $primary;
+        }
+        .art {
+            float: none;
+            height: 64px;
+            margin: 0;
+            width: 64px;
+        }
+    }
 }
 
 @include media-breakpoint-down(sm) {
@@ -228,6 +249,15 @@
             height: 90px;
             margin: 0 0 10px 10px;
             width: 90px;
+        }
+        &-story {
+            clear: both;
+
+            .art {
+                height: 64px;
+                margin: 0;
+                width: 64px;
+            }
         }
         dl {
             clear: both;

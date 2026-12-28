@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Game\MegastructureManager;
+use App\Game\SiegeManager;
 use Illuminate\Database\Eloquent\Model;
 
 class Megastructure extends Model
@@ -25,6 +26,7 @@ class Megastructure extends Model
         'level' => 0,
         'energy' => 0,
         'material' => 0,
+        'health' => 100,
     ];
 
     /**
@@ -34,6 +36,9 @@ class Megastructure extends Model
         'level' => 'int',
         'energy' => 'int',
         'material' => 'int',
+        'health' => 'int',
+        'damaged_at' => 'datetime',
+        'protected_until' => 'datetime',
     ];
 
     /**
@@ -60,6 +65,18 @@ class Megastructure extends Model
     public function getNameAttribute()
     {
         return trans("messages.megastructure.types.{$this->type}.name");
+    }
+
+    /**
+     * Get the health in percent. It grows with the time.
+     *
+     * @return int
+     */
+    public function getCurrentHealthAttribute()
+    {
+        $hours = $this->damaged_at ? $this->damaged_at->diffInSeconds(now(), false) / 3600 : 0;
+
+        return (int) min(100, $this->health + floor($hours * SiegeManager::REPAIR));
     }
 
     /**

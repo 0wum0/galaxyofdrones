@@ -16,7 +16,7 @@ trait PaginateBattleLogs
      */
     public function paginateBattleLogs($perPage = 5)
     {
-        return BattleLog::with('start', 'end', 'attacker', 'defender', 'resources', 'buildings', 'attackerUnits', 'defenderUnits')
+        return BattleLog::with('start', 'end', 'attacker', 'defender', 'resources', 'buildings', 'attackerUnits', 'defenderUnits', 'stories')
             ->where('attacker_id', $this->id)
             ->orWhere(function (Builder $query) {
                 $query->where('defender_id', $this->id)

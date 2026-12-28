@@ -63,6 +63,7 @@ class Universe
         'game.discovery.wormhole_interval',
         'game.discovery.wreck_interval',
         'game.discovery.wreck_lifetime',
+        'game.megastructure.protection',
     ];
 
     /**

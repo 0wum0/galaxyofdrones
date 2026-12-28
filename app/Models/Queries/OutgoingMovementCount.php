@@ -2,6 +2,8 @@
 
 namespace App\Models\Queries;
 
+use App\Models\Movement;
+
 trait OutgoingMovementCount
 {
     /**
@@ -13,6 +15,7 @@ trait OutgoingMovementCount
     {
         return $this->outgoingMovements()
             ->where('user_id', $this->user_id)
+            ->whereNot(fn ($query) => $query->where('type', Movement::TYPE_GUARD)->where('is_joined', true))
             ->count();
     }
 }

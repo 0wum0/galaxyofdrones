@@ -5,11 +5,9 @@ namespace App\Transformers;
 use App\Game\BattleReporter;
 use App\Models\BattleLog;
 use App\Models\Building;
-use App\Models\Enemy;
 use App\Models\Resource;
 use App\Models\Unit;
 use Illuminate\Contracts\Auth\Factory as Auth;
-use Illuminate\Contracts\Translation\Translator;
 
 class BattleLogTransformer extends Transformer
 {
@@ -21,19 +19,11 @@ class BattleLogTransformer extends Transformer
     protected $auth;
 
     /**
-     * The translator instance.
-     *
-     * @var Translator
-     */
-    protected $translator;
-
-    /**
      * Constructor.
      */
-    public function __construct(Auth $auth, Translator $translator, protected BattleReporter $reporter)
+    public function __construct(Auth $auth, protected BattleReporter $reporter)
     {
         $this->auth = $auth;
-        $this->translator = $translator;
     }
 
     /**
@@ -47,7 +37,7 @@ class BattleLogTransformer extends Transformer
         $user = $this->auth->guard()->user();
 
         // The lists below replace the models of the units.
-        $defender = $this->defenderName($item);
+        $defender = $this->reporter->defenderName($item);
         $report = $this->reporter->report($item, $user, $defender);
 
         return [
@@ -85,25 +75,6 @@ class BattleLogTransformer extends Transformer
             'attacker_units' => $this->attackerUnits($item),
             'defender_units' => $this->defenderUnits($item),
         ];
-    }
-
-    /**
-     * Get the name of the defender.
-     *
-     * @return string
-     */
-    protected function defenderName(BattleLog $battleLog)
-    {
-        if ($battleLog->enemy_type !== null) {
-            return $this->translator->get('messages.enemy.title', [
-                'name' => Enemy::nameOf($battleLog->enemy_type, $battleLog->enemy_level),
-                'level' => $battleLog->enemy_level,
-            ]);
-        }
-
-        return $battleLog->defender_id
-            ? $battleLog->defender->username
-            : $this->translator->get('messages.free');
     }
 
     /**

@@ -6,6 +6,7 @@ export default Modal.extend({
         'listUrl',
         'url',
         'storeUrl',
+        'worksUrl',
         'translations'
     ],
 
@@ -28,7 +29,7 @@ export default Modal.extend({
 
     computed: {
         isEmpty() {
-            return _.every(['wrecks', 'wormholes', 'sectors'], key => !this.list[key].length);
+            return _.every(['works', 'wrecks', 'wormholes', 'sectors'], key => !this.list[key].length);
         },
 
         planet() {
@@ -47,8 +48,23 @@ export default Modal.extend({
             return _.sumBy(this.selectedUnits, unit => unit.capacity * this.quantity[unit.id]) || 0;
         },
 
+        isWorks() {
+            return _.get(this.data, 'kind') === 'works';
+        },
+
+        // The strength of the selected ships at the megastructure.
+        strength() {
+            const key = this.data.action === 'siege' ? 'attack' : 'defense';
+
+            return _.sumBy(this.selectedUnits, unit => unit[key] * this.quantity[unit.id]) || 0;
+        },
+
+        ownGuards() {
+            return _.filter(this.data.guards, { is_own: true, is_joined: true });
+        },
+
         isLate() {
-            return this.seconds >= this.remaining;
+            return !this.isWorks && this.seconds >= this.remaining;
         },
 
         canSend() {
@@ -137,11 +153,17 @@ export default Modal.extend({
             this.notice = '';
             this.error = '';
 
-            axios.post(this.storeUrl.replace('__wreck__', this.data.id), {
+            const url = this.isWorks
+                ? this.worksUrl.replace('__structure__', this.data.id)
+                : this.storeUrl.replace('__wreck__', this.data.id);
+
+            axios.post(url, {
                 planet_id: this.planetId,
                 quantity: _.pickBy(this.quantity)
             }).then(() => {
-                this.notice = this.translations.sent;
+                this.notice = this.isWorks
+                    ? this.translations[this.data.action]
+                    : this.translations.sent;
                 this.quantity = {};
             }).catch(error => {
                 this.error = _.get(error.response, 'data.errors.discovery.0', this.translations.failed);
@@ -149,6 +171,24 @@ export default Modal.extend({
                 this.isSubmitted = false;
                 this.fetchData(this.data);
             });
+        },
+
+        recall() {
+            this.isSubmitted = true;
+            this.error = '';
+
+            axios.delete(this.worksUrl.replace('__structure__', this.data.id)).then(() => {
+                this.notice = this.translations.recalled;
+            }).catch(() => {
+                this.error = this.translations.failed;
+            }).then(() => {
+                this.isSubmitted = false;
+                this.fetchData(this.data);
+            });
+        },
+
+        openFleet(id) {
+            this.openAfterHidden(() => EventBus.$emit('fleet-click', id));
         },
 
         move(place) {

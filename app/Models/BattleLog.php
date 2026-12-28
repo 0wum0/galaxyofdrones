@@ -79,6 +79,13 @@ class BattleLog extends Model
     const TYPE_SPACE = 3;
 
     /**
+     * The siege type.
+     *
+     * @var int
+     */
+    const TYPE_SIEGE = 4;
+
+    /**
      * The winner is attacker.
      *
      * @var int
@@ -175,6 +182,14 @@ class BattleLog extends Model
         return $this->belongsToMany(Unit::class)
             ->wherePivot('owner', static::OWNER_DEFENDER)
             ->withPivot('quantity', 'losses');
+    }
+
+    /**
+     * Get the stories of the language model.
+     */
+    public function stories()
+    {
+        return $this->hasMany(BattleStory::class);
     }
 
     /**

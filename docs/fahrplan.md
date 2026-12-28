@@ -2,7 +2,17 @@
 
 Fertig: Piraten und Allianz-Bosse, Marktplatz, Erfolge, Galaxie-Ereignisse, Technologiebaum mit drei Pfaden, lebendige Welt (Galaktische Zeitung, Ruhmeshalle, Discord-Meldungen, Töne), Fairness (Neulingsschutz, Schutz vor Stärkeren, Kopfgeld, Flotten-Unterhalt), Söldner-Börse (Gesuche, Spähaufträge, Kopfgelder), Konvois (alle Flotten auf der Sternenkarte, Abwehren im All, Verbund, Überfälle, Begleitschutz), Entdecken (Planetentypen, Nebel, Asteroidenfelder, Pulsare, Wurmlöcher, Trümmerfelder mit Blackboxes), Allianzen (Großbauten, Schwarm-Invasionen, Galaktischer Rat), Flotten und Spionage (Drohnenwerkstatt mit Modulen, Horchposten mit Falschinformationen), Saisons (schnelle Runden in einer eigenen Galaxie mit Artefakt-Planet), Schlachtberichte im Logbuch-Stil (`App\Game\BattleReporter`, Textbausteine unter `messages.battle_log`).
 
-Damit sind alle geplanten Erweiterungen umgesetzt. Eine Handy-App (auch als installierbare PWA) ist nicht geplant.
+Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
+
+- Marktplatz und Söldner-Börse: Gekaufte Ware fliegt mit sichtbaren Frachtern, die überfallen werden können. Begleitschutz lässt sich als bezahlter Auftrag ausschreiben.
+- Großbauten stehen im All (`App\Game\SiegeManager`), haben einen Zustand und werden mit Wachen verteidigt.
+- Rat: doppelter Bergbau, Handelssteuer mit Ausschüttung, Waffenstillstand im Kernsektor.
+- Drohnenwerkstatt: Tarnung, Schildbrecher und Bergbaulaser, dazu drei seltene Baupläne des Schwarms.
+- Asteroiden, die nur Bergbaudrohnen abbauen können.
+- Discord meldet neue Marktplatz-Angebote.
+- Schlachtberichte: Auf Wunsch schreibt eine Sprach-KI im Hintergrund einen eigenen Text (`App\Game\StoryManager`). Dafür braucht es im Admin-Panel einen API-Schlüssel. Ohne Schlüssel gelten die Textbausteine.
+
+Eine Handy-App (auch als installierbare PWA) ist nicht geplant.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

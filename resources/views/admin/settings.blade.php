@@ -26,6 +26,9 @@
         <form class="panel" id="{{ $key }}" method="post" action="{{ route('admin_settings_update', $key) }}">
             @csrf
             <h2>{{ $group['title'] }}</h2>
+            @if ($group['note'] ?? null)
+                <p class="muted"><i class="fas fa-exclamation-triangle"></i> Letzte Meldung: {{ $group['note'] }}</p>
+            @endif
             <div class="fields">
                 @foreach ($group['fields'] as $field)
                     @php

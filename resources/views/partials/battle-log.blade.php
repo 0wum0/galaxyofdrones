@@ -102,6 +102,13 @@
                         <div>
                             <small>{{ __('messages.battle_log.entry') }} @{{ battle_log.id }}</small>
                             <h5>@{{ battle_log.report.title }}</h5>
+                            <div v-if="battle_log.report.story" class="logbook-story">
+                                <img class="art art-sm" :src="battle_log.report.story_image" alt="">
+                                <div>
+                                    <p>@{{ battle_log.report.story }}</p>
+                                    <small><i class="fas fa-robot"></i> {{ __('messages.battle_log.story') }}</small>
+                                </div>
+                            </div>
                             <dl>
                                 <template v-for="entry in battle_log.report.entries">
                                     <dt><i class="fas fa-fw" :class="entry.icon"></i> @{{ entry.title }}</dt>

@@ -172,6 +172,18 @@ class NewsManager
     }
 
     /**
+     * An alliance has lost a level of its megastructure.
+     */
+    public function siege(User $attacker, Alliance $alliance, Megastructure $structure)
+    {
+        $this->write('siege', 'megastructure-damaged', [
+            'user' => $attacker->username,
+            'alliance' => $alliance->name,
+            'structure' => ["messages.megastructure.types.{$structure->type}.name"],
+        ]);
+    }
+
+    /**
      * The swarm is coming.
      */
     public function invasion(Invasion $invasion)

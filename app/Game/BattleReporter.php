@@ -45,9 +45,32 @@ class BattleReporter
         'space_lost' => ['log-defeat', 'bad'],
         'convoy_won' => ['fleet-escort', 'good'],
         'convoy_lost' => ['log-defeat', 'bad'],
+        'siege_won' => ['megastructure-siege', 'good'],
+        'siege_lost' => ['log-defeat', 'bad'],
+        'guard_won' => ['megastructure-guard', 'good'],
+        'guard_lost' => ['megastructure-damaged', 'bad'],
         'enemy_won' => ['log-victory', 'good'],
         'enemy_lost' => ['news-boss', 'enemy'],
     ];
+
+    /**
+     * Get the name of the defender.
+     *
+     * @return string
+     */
+    public function defenderName(BattleLog $battleLog)
+    {
+        if ($battleLog->enemy_type !== null) {
+            return trans('messages.enemy.title', [
+                'name' => Enemy::nameOf($battleLog->enemy_type, $battleLog->enemy_level),
+                'level' => $battleLog->enemy_level,
+            ]);
+        }
+
+        return $battleLog->defender_id
+            ? $battleLog->defender->username
+            : trans('messages.free');
+    }
 
     /**
      * Tell the story from the view of the player.
@@ -104,6 +127,8 @@ class BattleReporter
             'title' => $this->text($battleLog, "title.{$result}", $values),
             'image' => NewsManager::image($battleLog->enemy_type === Enemy::TYPE_SWARM ? 'swarm-nest' : $image),
             'mood' => $mood,
+            'story' => $battleLog->stories->firstWhere('user_id', $user->id)?->texts[app()->getLocale()] ?? null,
+            'story_image' => NewsManager::image('log-story'),
             'entries' => collect($entries)->map(fn ($key, $phase) => [
                 'phase' => $phase,
                 'title' => trans("messages.battle_log.phases.{$phase}"),
@@ -122,6 +147,10 @@ class BattleReporter
 
         if ($battleLog->enemy_type !== null) {
             return "enemy_{$suffix}";
+        }
+
+        if ($battleLog->type == BattleLog::TYPE_SIEGE) {
+            return ($isAttacker ? 'siege' : 'guard')."_{$suffix}";
         }
 
         if ($battleLog->type == BattleLog::TYPE_SPACE) {
@@ -151,6 +180,7 @@ class BattleReporter
             BattleLog::TYPE_ATTACK => 'attack',
             BattleLog::TYPE_OCCUPY => 'occupy',
             BattleLog::TYPE_SPACE => 'space',
+            BattleLog::TYPE_SIEGE => 'siege',
         ][$battleLog->type];
 
         return "start.{$type}_".($isAttacker ? 'attack' : 'defense');

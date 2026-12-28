@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Admin\Field;
 use App\Game\DiscordManager;
 use App\Game\StateManager;
+use App\Game\StoryManager;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Support\GameConfig;
@@ -107,6 +108,10 @@ class SettingController extends Controller
 
         GameConfig::save($values);
 
+        if ($group === 'schlachtberichte') {
+            app(StoryManager::class)->resume();
+        }
+
         if (! empty($values['game.news.discord_url'])) {
             app(DiscordManager::class)->write(null, setting('title'), trans('messages.discord.connected_text'), 'news-discord');
         }
@@ -183,6 +188,15 @@ class SettingController extends Controller
 
         if ($group === 'server' && $values['auth.verify_email'] && config('mail.default') === 'array') {
             $errors['auth__verify_email'] = 'Dafür muss zuerst der E-Mail-Versand eingerichtet sein.';
+        }
+
+        if ($group === 'schlachtberichte' && $values['game.story.is_enabled']) {
+            $key = $values['game.story.api_key'] ?? config('game.story.api_key');
+            $problem = $key ? app(StoryManager::class)->check($key, $values['game.story.model']) : 'Bitte gib den API-Schlüssel an.';
+
+            if ($problem) {
+                $errors['game__story__api_key'] = $problem;
+            }
         }
 
         foreach (['game.mission.min_capacity' => 'game.mission.max_capacity', 'game.expedition.min_supply' => 'game.expedition.max_supply', 'game.contract.scout_min' => 'game.contract.scout_max', 'game.contract.escort_min' => 'game.contract.escort_max'] as $min => $max) {
@@ -267,6 +281,19 @@ class SettingController extends Controller
                     Field::bool('game.news.is_discord_enabled', 'Neue Artikel auch in deinen Discord-Kanal schreiben'),
                     (new Field('password', 'game.news.discord_url', 'Discord: Webhook-Adresse'))->rules('string', 'regex:'.DiscordManager::PATTERN)->optional()
                         ->help('In Discord: Kanal bearbeiten → Integrationen → Webhooks → Neuer Webhook → URL kopieren. Wird verschlüsselt gespeichert. Leer = nicht ändern.'),
+                ],
+            ],
+            'schlachtberichte' => [
+                'title' => 'Schlachtberichte mit Sprach-KI',
+                'note' => app(StoryManager::class)->problem(),
+                'fields' => [
+                    Field::bool('game.story.is_enabled', 'Eine Sprach-KI erzählt die Schlachten im Logbuch')
+                        ->help('Der Cronjob schreibt die Texte im Hintergrund auf Deutsch und Englisch. Ausgeschaltet gelten nur die eingebauten Texte.'),
+                    (new Field('password', 'game.story.api_key', 'API-Schlüssel von Anthropic'))->rules('string', 'regex:/^[\x21-\x7E]{20,255}$/D')->optional()
+                        ->help('Du bekommst ihn auf platform.claude.com. Dort wird nach Verbrauch abgerechnet. Er wird verschlüsselt gespeichert. Leer = nicht ändern.'),
+                    Field::select('game.story.model', 'Modell', StoryManager::MODELS),
+                    Field::int('game.story.daily_limit', 'Höchstzahl der Texte am Tag', 1, 10000)
+                        ->help('Je Galaxie. Jeder beteiligte Spieler bekommt seinen eigenen Text, Bots und Spähflüge bekommen keinen. Übertragen werden die Angaben des Berichts mit Spieler- und Planetennamen, keine E-Mail-Adressen.'),
                 ],
             ],
             'fairness' => [
@@ -424,6 +451,14 @@ class SettingController extends Controller
                         ->help('Ausgeschaltet wirken auch die fertigen Stufen nicht. Danach unter „Werkzeuge“ alles neu berechnen.'),
                     Field::decimal('game.megastructure.cost_factor', 'Kosten der Großbauten', 0.01, 1000)
                         ->help('1 = normal, 2 = doppelt so teuer'),
+                    Field::bool('game.megastructure.has_sieges', 'Großbauten stehen im All und können angegriffen werden')
+                        ->help('Ausgeschaltet verschwinden sie von der Sternenkarte, und die Wachen fliegen nach Hause.'),
+                    Field::int('game.megastructure.defense', 'Verteidigung eines Großbaus der Stufe 1', 0, 1000000000)
+                        ->help('Jede weitere Stufe verteidigt sich 80 % stärker.'),
+                    Field::int('game.megastructure.siege_damage', 'Schaden je verlorener Verteidigung in Prozent', 1, 100)
+                        ->help('Fällt der Zustand auf 0, verliert der Großbau eine Stufe.'),
+                    Field::int('game.megastructure.loot_share', 'Beute der Angreifer in Prozent der Stufenkosten', 0, 100),
+                    Field::int('game.megastructure.protection', 'Schutz nach einem Angriff (Sekunden)', 0, 31536000),
                     Field::bool('game.invasion.is_enabled', 'Der Schwarm greift an'),
                     Field::int('game.invasion.interval', 'Pause zwischen zwei Invasionen (Sekunden)', 60, 31536000),
                     Field::int('game.invasion.duration', 'Dauer einer Invasion (Sekunden)', 600, 31536000),

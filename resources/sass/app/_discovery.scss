@@ -46,6 +46,17 @@
         &.secret img {
             filter: drop-shadow(0 0 8px $warning);
         }
+        &.works img {
+            border: 2px solid rgba($white, .5);
+            border-radius: 50%;
+        }
+        &.works.ally img {
+            border-color: $success;
+            box-shadow: 0 0 12px rgba($success, .7);
+        }
+        &.core {
+            color: #7fe8c8;
+        }
         &.wormhole img {
             animation: wormhole 24s linear infinite;
         }
@@ -106,4 +117,12 @@
         flex-wrap: wrap;
         gap: 8px;
     }
+}
+
+.works-place {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    margin: .5rem 0;
 }

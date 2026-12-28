@@ -457,6 +457,15 @@ class MovementManager
             case Movement::TYPE_SALVAGE:
                 app(DiscoveryManager::class)->salvage($movement);
                 break;
+            case Movement::TYPE_SIEGE:
+            case Movement::TYPE_GUARD:
+                if (! app(SiegeManager::class)->arrive($movement)) {
+                    $this->dispatchEvents($movement);
+
+                    return;
+                }
+
+                break;
             case Movement::TYPE_INTERCEPT:
             case Movement::TYPE_ESCORT:
                 if (! app(FleetManager::class)->arrive($movement)) {

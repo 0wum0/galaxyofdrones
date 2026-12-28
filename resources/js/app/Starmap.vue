@@ -390,7 +390,7 @@ export default {
             const marker = L.marker(latLng, {
                 title: properties.name,
                 icon: L.divIcon({
-                    className: `leaflet-icon-discovery ${properties.image} ${secret}`,
+                    className: `leaflet-icon-discovery ${properties.kind} ${properties.image} ${properties.status || ''} ${secret}`,
                     iconSize: [size, size],
                     html: isSector
                         ? `<i class="fas fa-${SECTOR_ICONS[properties.image]}"></i>${name}`

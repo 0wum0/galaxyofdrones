@@ -20,6 +20,14 @@
                     <small v-if="item.effect" class="d-block highlight-success">@{{ item.effect }}</small>
                     <small v-if="item.next_effect" class="d-block">{{ __('messages.megastructure.next') }}: @{{ item.next_effect }}</small>
                     <small v-else class="d-block highlight-warning">{{ __('messages.megastructure.error.done') }}</small>
+                    <div v-if="item.place" class="works-place">
+                        <button type="button" class="btn btn-sm btn-primary" @click="openPlace(item)">
+                            <i class="fas fa-shield-alt"></i> {{ __('messages.siege.defend') }}
+                        </button>
+                        <small>{{ __('messages.siege.health') }} @{{ item.place.health }} %</small>
+                        <small>{{ __('messages.siege.guards') }}: @{{ item.place.guards | number(0) }}</small>
+                        <small v-if="item.place.sieges" class="highlight-danger">{{ __('messages.siege.under_attack') }}</small>
+                    </div>
                     <template v-if="item.cost">
                         <div class="progress">
                             <div class="progress-bar bg-warning" :style="{width: `${item.energy / item.cost.energy * 100}%`}"></div>

@@ -150,6 +150,13 @@ export default Modal.extend({
             axios.get(this.urls.council).then(response => { this.council = response.data; });
         },
 
+        openPlace(item) {
+            this.openAfterHidden(() => EventBus.$emit('discovery-click', {
+                kind: 'works',
+                id: item.place.id
+            }));
+        },
+
         startDonation(item) {
             this.reset();
             this.donation = this.donation.type === item.type ? {} : {

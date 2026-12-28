@@ -96,6 +96,12 @@ return [
         'reward_factor' => 1.0,
     ],
 
+    'story' => [
+        'is_enabled' => false,
+        'model' => 'claude-opus-5-6',
+        'daily_limit' => 50,
+        'api_key' => null,
+    ],
     'news' => [
         'is_enabled' => true,
         'is_public' => true,
@@ -168,6 +174,11 @@ return [
     'megastructure' => [
         'is_enabled' => true,
         'cost_factor' => 1.0,
+        'has_sieges' => true,
+        'defense' => 2000,
+        'siege_damage' => 50,
+        'loot_share' => 5,
+        'protection' => 28800,
     ],
     'invasion' => [
         'is_enabled' => true,

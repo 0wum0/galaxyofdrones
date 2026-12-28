@@ -601,10 +601,18 @@ Route::group([
 
     Route::get('{kind}/{discovery}', [DiscoveryController::class, 'show'])
         ->name('discovery_show')
-        ->where('kind', 'sector|wormhole|wreck|core')
+        ->where('kind', 'sector|wormhole|wreck|core|works')
         ->where('discovery', '\d+');
 
     Route::middleware('throttle:30,1,discovery')->post('wreck/{wreck}', [DiscoveryController::class, 'store'])
         ->name('discovery_store')
         ->where('wreck', '\d+');
+
+    Route::middleware('throttle:30,1,discovery')->post('works/{structure}', [DiscoveryController::class, 'storeWorks'])
+        ->name('discovery_works_store')
+        ->where('structure', '\d+');
+
+    Route::middleware('throttle:30,1,discovery')->delete('works/{structure}', [DiscoveryController::class, 'recall'])
+        ->name('discovery_works_recall')
+        ->where('structure', '\d+');
 });

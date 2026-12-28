@@ -46,6 +46,7 @@ return [
         'plural' => 'Battle Logs',
         'open' => 'Read the log',
         'entry' => 'Log book, entry',
+        'story' => 'Written by a language AI. The details of the report count.',
         'units' => '{0} no unit|{1} one unit|[2,*] :count units',
         'phases' => [
             'start' => 'Approach',
@@ -105,6 +106,22 @@ return [
                 'Our fleet was raided',
                 'Losses on the open route',
             ],
+            'siege_won' => [
+                'Victory at :end',
+                'Breakthrough at :end',
+            ],
+            'siege_lost' => [
+                'Attack on :end failed',
+                'The defense was too strong',
+            ],
+            'guard_won' => [
+                'Megastructure defended',
+                'Attack on :end repelled',
+            ],
+            'guard_lost' => [
+                'Megastructure damaged: :end',
+                'The defense has fallen',
+            ],
             'enemy_won' => [
                 ':defender defeated',
                 'End of a threat',
@@ -148,6 +165,14 @@ return [
             'space_defense' => [
                 'Caught on the way by :attacker. On our side: :own.',
                 'Foreign signatures appear in mid-flight. It is :attacker.',
+            ],
+            'siege_attack' => [
+                'Megastructure in sight: :end. Our attackers: :own.',
+                'We are approaching :end. In action: :own.',
+            ],
+            'siege_defense' => [
+                ':attacker is attacking our megastructure. Our guards: :own.',
+                'Alarm at the megastructure! :attacker opens fire. On guard: :own.',
             ],
             'enemy_attack' => [
                 'Target acquired: :defender at :end. In action from :start: :own.',
@@ -276,6 +301,22 @@ return [
                 'Our fleet has lost the fight.',
                 ':attacker was stronger on this route.',
             ],
+            'siege_won' => [
+                'The megastructure is damaged, the loot is on board.',
+                'The guns are silent. Our formation has won.',
+            ],
+            'siege_lost' => [
+                'The megastructure still stands. The attack has failed.',
+                'Our formation could not beat this defense.',
+            ],
+            'guard_won' => [
+                'The megastructure is safe.',
+                'No damage to the megastructure. :attacker is beaten.',
+            ],
+            'guard_lost' => [
+                'The megastructure is damaged. Repairs are running.',
+                ':attacker has broken through our defense.',
+            ],
             'enemy_won' => [
                 ':defender is destroyed. The area is safe again.',
                 'The threat at :end is removed.',
@@ -376,6 +417,7 @@ return [
         'sell' => 'Sell',
         'own_offers' => 'My offers',
         'help_buy' => 'The goods are on your mothership immediately.',
+        'help_delivery' => 'Freighters bring the goods to your capital. They can be raided on their way: Send an escort or hire one at the mercenary exchange.',
         'help_sell' => 'You sell from the mothership and the capital. The goods are stored until somebody buys them.',
         'help_own' => 'Withdrawn and expired goods return to your mothership.',
         'all' => 'All goods',
@@ -476,6 +518,8 @@ return [
             8 => 'Escort',
             9 => 'Salvage in a debris field',
             10 => 'Delivery from the market',
+            11 => 'Attack on a megastructure',
+            12 => 'Guard of a megastructure',
         ],
         'on_mothership' => 'On the mothership',
         'on_capital' => 'On the capital',
@@ -629,6 +673,10 @@ return [
             'boss_fled' => ':username has escaped.',
             'megastructure' => 'Finished: :username!',
             'council_opened' => 'The galactic council is in session. The options are: :username.',
+            'siege' => 'Alarm! Our megastructure ":username" is under attack.',
+            'siege_won' => 'The attack on ":username" has been repelled!',
+            'siege_damaged' => 'Our megastructure ":username" has been damaged.',
+            'siege_lost' => 'Our megastructure ":username" has lost a level.',
             'council_voted' => 'Our vote in the council goes to ":username".',
             'council_decided' => 'The council has decided: ":username" is now a law.',
             'invasion_won' => 'The swarm is defeated! We are in place :username.',
@@ -1085,6 +1133,44 @@ return [
         ],
     ],
 
+    'siege' => [
+        'defend' => 'Defend',
+        'health' => 'Condition',
+        'defense' => 'Defense',
+        'plus_guards' => 'and unknown guards',
+        'protected' => 'Protective shield',
+        'strength' => 'Strength',
+        'help_own' => 'This megastructure belongs to your alliance and stands in open space. Other alliances can attack it. If the condition drops to 0 %, it loses a level. It slowly repairs itself.',
+        'help_foreign' => 'Defeat the guns and the guards to damage the megastructure and to win :share % of its cost as energy. The fleets of an alliance wait for each other.',
+        'guards' => 'Guards',
+        'no_guards' => 'Nobody guards this megastructure!',
+        'recall' => 'Call the own guards back',
+        'under_attack' => 'Attack incoming!',
+        'guard' => 'Send guards',
+        'guard_button' => 'Guard',
+        'siege' => 'Attack the megastructure',
+        'siege_button' => 'Attack',
+        'sent' => [
+            'guard' => 'Your guards are on the way. They stay until you call them back.',
+            'siege' => 'Your fleet is on the way. The other alliance has been warned.',
+            'recalled' => 'Your guards are flying home.',
+        ],
+        'gone' => 'This megastructure does not exist anymore.',
+        'no_ships' => 'You do not have that many combat ships on this planet.',
+        'reason_protected' => 'After the last attack a shield protects this megastructure.',
+        'reason_newcomer_own' => 'You cannot attack megastructures while you are under newcomer protection.',
+        'reason_newcomer' => 'This alliance only has newcomers and is protected.',
+        'reason_weaker' => 'This alliance is much weaker than you. Find a target at eye level!',
+        'reason_truce' => 'There is a truce in the core sector.',
+        'warning_title' => 'Attack on ":name"',
+        'message_warning' => ':user is attacking your megastructure ":name"! Arrival: :time. Send guards or intercept the fleet.',
+        'message_canceled' => 'The attack on the megastructure was not possible anymore. Your fleet is turning around.',
+        'message_won' => 'The attack on your megastructure ":name" has been repelled!',
+        'message_damaged' => 'Your megastructure ":name" has been damaged. Condition: :health %.',
+        'message_lost' => 'Your megastructure ":name" has lost a level. It is now on level :level.',
+        'message_loot' => 'Victory at the megastructure ":name"! Your loot: :energy energy.',
+    ],
+
     'council' => [
         'title' => 'Galactic council',
         'banner' => 'Your vote decides about the whole galaxy.',
@@ -1305,6 +1391,7 @@ return [
         'list_wrecks' => 'Debris fields near you',
         'list_wormholes' => 'Open wormholes',
         'list_sectors' => 'Special sectors',
+        'list_works' => 'Megastructures of the alliances',
         'distance' => 'Distance',
         'position' => 'Position',
         'show_map' => 'Show on the map',
@@ -1573,6 +1660,14 @@ return [
                 ],
                 'body' => [
                     'The alliance ":alliance" has finished level :level of the megastructure ":structure".',
+                ],
+            ],
+            'siege' => [
+                'title' => [
+                    'Megastructure of ":alliance" hit',
+                ],
+                'body' => [
+                    ':user has broken through the defense. The megastructure ":structure" of the alliance ":alliance" has lost a level.',
                 ],
             ],
             'season_start' => [

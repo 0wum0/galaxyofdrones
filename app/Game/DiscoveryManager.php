@@ -261,6 +261,20 @@ class DiscoveryManager
             ]);
         }
 
+        $structures = app(SiegeManager::class)->structures()
+            ->whereBetween('x', [$bounds->minX(), $bounds->maxX()])
+            ->whereBetween('y', [$bounds->minY(), $bounds->maxY()])
+            ->limit(100)
+            ->get();
+
+        foreach ($structures as $structure) {
+            $features->push($feature('works', $structure, $structure->x, $structure->y, [
+                'name' => "{$structure->name} [{$structure->alliance->tag}]",
+                'image' => "works-{$structure->type}",
+                'status' => $structure->alliance_id == $user->alliance_id ? 'ally' : 'foreign',
+            ]));
+        }
+
         foreach ($this->wormholes() as $wormhole) {
             foreach ([[$wormhole->x, $wormhole->y], [$wormhole->end_x, $wormhole->end_y]] as [$x, $y]) {
                 if ($isInside($x, $y)) {
@@ -299,6 +313,7 @@ class DiscoveryManager
         Wormhole::where('ended_at', '<=', Carbon::now())->delete();
         Wreck::where('ended_at', '<=', Carbon::now())->delete();
         $this->forget();
+        app(SiegeManager::class)->run();
 
         $count = 0;
 

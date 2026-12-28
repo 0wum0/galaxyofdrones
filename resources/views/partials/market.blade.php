@@ -42,7 +42,7 @@
                     </div>
                     <div class="modal-body separator">
                         <p v-if="!data.is_enabled" class="highlight-warning mb-0">{{ __('messages.market.disabled') }}</p>
-                        <p v-else-if="isSelectedTab('buy')" class="mb-0">{{ __('messages.market.help_buy') }}</p>
+                        <p v-else-if="isSelectedTab('buy')" class="mb-0">{{ __(config('game.market.has_delivery') ? 'messages.market.help_delivery' : 'messages.market.help_buy') }}</p>
                         <p v-else-if="isSelectedTab('sell')" class="mb-0">{{ __('messages.market.help_sell') }}</p>
                         <p v-else class="mb-0">{{ __('messages.market.help_own') }}</p>
                         <p class="highlight-warning mb-0 mt-2"><i class="fas fa-bolt"></i> @{{ format(data.energy) }}</p>

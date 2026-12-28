@@ -46,6 +46,7 @@ return [
         'plural' => 'Kampfberichte',
         'open' => 'Logbuch lesen',
         'entry' => 'Logbuch, Eintrag',
+        'story' => 'Von einer Sprach-KI geschrieben. Es zählen die Angaben im Bericht.',
         'units' => '{0} keine Einheit|{1} eine Einheit|[2,*] :count Einheiten',
         'phases' => [
             'start' => 'Anflug',
@@ -105,6 +106,22 @@ return [
                 'Unsere Flotte wurde überfallen',
                 'Verluste auf freier Strecke',
             ],
+            'siege_won' => [
+                'Sieg am Großbau: :end',
+                'Durchbruch bei :end',
+            ],
+            'siege_lost' => [
+                'Angriff auf :end gescheitert',
+                'Zu starke Verteidigung',
+            ],
+            'guard_won' => [
+                'Großbau verteidigt',
+                'Angriff auf :end abgewehrt',
+            ],
+            'guard_lost' => [
+                'Großbau beschädigt: :end',
+                'Die Verteidigung ist gefallen',
+            ],
             'enemy_won' => [
                 ':defender besiegt',
                 'Ende einer Bedrohung',
@@ -148,6 +165,14 @@ return [
             'space_defense' => [
                 'Unterwegs von :attacker gestellt. An unserer Seite: :own.',
                 'Mitten im Flug tauchen fremde Signaturen auf. Es ist :attacker.',
+            ],
+            'siege_attack' => [
+                'Großbau in Sicht: :end. Unsere Angreifer: :own.',
+                'Wir nähern uns :end. Im Einsatz: :own.',
+            ],
+            'siege_defense' => [
+                ':attacker greift unseren Großbau an. Unsere Wachen: :own.',
+                'Alarm am Großbau! :attacker eröffnet das Feuer. Auf Wache: :own.',
             ],
             'enemy_attack' => [
                 'Ziel erfasst: :defender bei :end. Von :start aus im Einsatz: :own.',
@@ -276,6 +301,22 @@ return [
                 'Unsere Flotte hat das Gefecht verloren.',
                 ':attacker war auf dieser Strecke stärker.',
             ],
+            'siege_won' => [
+                'Der Großbau ist beschädigt, die Beute ist an Bord.',
+                'Die Geschütze schweigen. Unser Verband hat gewonnen.',
+            ],
+            'siege_lost' => [
+                'Der Großbau steht noch. Der Angriff ist gescheitert.',
+                'Gegen diese Verteidigung kam unser Verband nicht an.',
+            ],
+            'guard_won' => [
+                'Der Großbau ist sicher.',
+                'Kein Schaden am Großbau. :attacker ist geschlagen.',
+            ],
+            'guard_lost' => [
+                'Der Großbau ist beschädigt. Die Reparatur läuft.',
+                ':attacker hat unsere Verteidigung durchbrochen.',
+            ],
             'enemy_won' => [
                 ':defender ist vernichtet. Die Umgebung ist wieder sicher.',
                 'Die Bedrohung bei :end ist beseitigt.',
@@ -376,6 +417,7 @@ return [
         'sell' => 'Verkaufen',
         'own_offers' => 'Meine Angebote',
         'help_buy' => 'Gekaufte Ware liegt sofort in deinem Mutterschiff.',
+        'help_delivery' => 'Frachter bringen gekaufte Ware zu deinem Hauptplaneten. Unterwegs können sie überfallen werden: Schick Begleitschutz oder heuere ihn in der Söldner-Börse an.',
         'help_sell' => 'Du verkaufst aus dem Mutterschiff und vom Hauptplaneten. Die Ware ist bis zum Verkauf hinterlegt.',
         'help_own' => 'Zurückgezogene und abgelaufene Ware kommt in dein Mutterschiff zurück.',
         'all' => 'Alle Waren',
@@ -476,6 +518,8 @@ return [
             8 => 'Begleitschutz',
             9 => 'Bergung im Trümmerfeld',
             10 => 'Lieferung vom Marktplatz',
+            11 => 'Angriff auf einen Großbau',
+            12 => 'Wache an einem Großbau',
         ],
         'on_mothership' => 'Im Mutterschiff',
         'on_capital' => 'Auf dem Hauptplaneten',
@@ -629,6 +673,10 @@ return [
             'boss_fled' => ':username ist entkommen.',
             'megastructure' => 'Fertiggestellt: :username!',
             'council_opened' => 'Der Galaktische Rat tagt. Zur Wahl stehen: :username.',
+            'siege' => 'Alarm! Unser Großbau „:username“ wird angegriffen.',
+            'siege_won' => 'Der Angriff auf „:username“ ist abgewehrt!',
+            'siege_damaged' => 'Unser Großbau „:username“ wurde beschädigt.',
+            'siege_lost' => 'Unser Großbau „:username“ hat eine Stufe verloren.',
             'council_voted' => 'Unsere Stimme im Rat geht an „:username“.',
             'council_decided' => 'Der Rat hat entschieden: „:username“ ist jetzt Gesetz.',
             'invasion_won' => 'Der Schwarm ist besiegt! Wir sind auf Platz :username.',
@@ -1085,6 +1133,44 @@ return [
         ],
     ],
 
+    'siege' => [
+        'defend' => 'Verteidigen',
+        'health' => 'Zustand',
+        'defense' => 'Verteidigung',
+        'plus_guards' => 'und unbekannte Wachen',
+        'protected' => 'Schutzschild',
+        'strength' => 'Kampfkraft',
+        'help_own' => 'Dieser Großbau gehört eurer Allianz und steht frei im All. Fremde Allianzen können ihn angreifen. Fällt der Zustand auf 0 %, verliert er eine Stufe. Er repariert sich langsam selbst.',
+        'help_foreign' => 'Besiege die Geschütze und die Wachen, um den Großbau zu beschädigen und :share % seiner Baukosten als Energie zu erbeuten. Flotten einer Allianz warten aufeinander.',
+        'guards' => 'Wachen',
+        'no_guards' => 'Niemand bewacht diesen Großbau!',
+        'recall' => 'Eigene Wachen zurückrufen',
+        'under_attack' => 'Angriff im Anflug!',
+        'guard' => 'Wachen schicken',
+        'guard_button' => 'Bewachen',
+        'siege' => 'Großbau angreifen',
+        'siege_button' => 'Angreifen',
+        'sent' => [
+            'guard' => 'Deine Wachen sind unterwegs. Sie bleiben, bis du sie zurückrufst.',
+            'siege' => 'Deine Flotte ist unterwegs. Die andere Allianz ist gewarnt.',
+            'recalled' => 'Deine Wachen fliegen nach Hause.',
+        ],
+        'gone' => 'Diesen Großbau gibt es nicht mehr.',
+        'no_ships' => 'So viele Kampfschiffe hast du auf diesem Planeten nicht.',
+        'reason_protected' => 'Nach dem letzten Angriff schützt ein Schild diesen Großbau.',
+        'reason_newcomer_own' => 'Solange du unter Neulingsschutz stehst, kannst du keine Großbauten angreifen.',
+        'reason_newcomer' => 'Diese Allianz besteht nur aus Neulingen und ist geschützt.',
+        'reason_weaker' => 'Diese Allianz ist viel schwächer als du. Such dir ein Ziel auf Augenhöhe!',
+        'reason_truce' => 'Im Kernsektor gilt gerade Waffenstillstand.',
+        'warning_title' => 'Angriff auf „:name“',
+        'message_warning' => ':user greift euren Großbau „:name“ an! Ankunft: :time. Schickt Wachen oder fangt die Flotte ab.',
+        'message_canceled' => 'Der Angriff auf den Großbau war nicht mehr möglich. Deine Flotte kehrt um.',
+        'message_won' => 'Der Angriff auf euren Großbau „:name“ ist abgewehrt!',
+        'message_damaged' => 'Euer Großbau „:name“ wurde beschädigt. Zustand: :health %.',
+        'message_lost' => 'Euer Großbau „:name“ hat eine Stufe verloren. Er steht jetzt auf Stufe :level.',
+        'message_loot' => 'Sieg am Großbau „:name“! Deine Beute: :energy Energie.',
+    ],
+
     'council' => [
         'title' => 'Galaktischer Rat',
         'banner' => 'Eure Stimme entscheidet über die ganze Galaxie.',
@@ -1305,6 +1391,7 @@ return [
         'list_wrecks' => 'Trümmerfelder in deiner Nähe',
         'list_wormholes' => 'Offene Wurmlöcher',
         'list_sectors' => 'Besondere Sektoren',
+        'list_works' => 'Großbauten der Allianzen',
         'distance' => 'Entfernung',
         'position' => 'Position',
         'show_map' => 'Auf der Karte zeigen',
@@ -1573,6 +1660,14 @@ return [
                 ],
                 'body' => [
                     'Die Allianz „:alliance“ hat den Großbau „:structure“ auf Stufe :level fertiggestellt.',
+                ],
+            ],
+            'siege' => [
+                'title' => [
+                    'Großbau von „:alliance“ getroffen',
+                ],
+                'body' => [
+                    ':user hat die Verteidigung durchbrochen. Der Großbau „:structure“ der Allianz „:alliance“ hat eine Stufe verloren.',
                 ],
             ],
             'season_start' => [

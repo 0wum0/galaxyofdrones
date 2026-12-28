@@ -2,6 +2,8 @@
 
 namespace App\Models\Queries;
 
+use App\Models\Movement;
+
 trait FindOutgoingMovements
 {
     /**
@@ -16,6 +18,7 @@ trait FindOutgoingMovements
         return $this->outgoingMovements()
             ->with('start', 'end')
             ->where('user_id', $this->user_id)
+            ->whereNot(fn ($query) => $query->where('type', Movement::TYPE_GUARD)->where('is_joined', true))
             ->get($columns);
     }
 }

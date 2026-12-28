@@ -116,13 +116,14 @@ class MegastructureManager
      */
     public function state(User $user)
     {
+        $siegeManager = app(SiegeManager::class);
         $alliance = $user->alliance;
         $structures = Megastructure::where('alliance_id', $alliance->id)->get()->keyBy('type');
 
         return [
             'is_enabled' => $this->isEnabled(),
             'energy' => (int) $user->energy,
-            'items' => collect(array_keys(static::TYPES))->map(function ($type) use ($structures) {
+            'items' => collect(array_keys(static::TYPES))->map(function ($type) use ($structures, $siegeManager) {
                 $structure = $structures->get($type) ?? new Megastructure(['type' => $type]);
                 $level = min(static::MAX_LEVEL, $structure->level);
                 $isDone = $level >= static::MAX_LEVEL;
@@ -130,6 +131,12 @@ class MegastructureManager
 
                 return [
                     'type' => $type,
+                    'place' => $level && $structure->x !== null && $siegeManager->isEnabled() ? [
+                        'id' => $structure->id,
+                        'health' => $structure->current_health,
+                        'guards' => $siegeManager->guards($structure)->sum(fn ($guard) => $guard->units->sum('pivot.quantity')),
+                        'sieges' => $siegeManager->sieges($structure)->count(),
+                    ] : null,
                     'icon' => static::TYPES[$type][0],
                     'image' => NewsManager::image("megastructure-{$type}"),
                     'name' => $structure->name,
@@ -227,6 +234,10 @@ class MegastructureManager
             }
 
             $structure->save();
+
+            if ($isFinished && $structure->x === null) {
+                app(SiegeManager::class)->place($structure);
+            }
 
             if ($isFinished) {
                 $this->finish($alliance, $structure);

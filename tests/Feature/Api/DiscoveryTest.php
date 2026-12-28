@@ -81,6 +81,8 @@ class DiscoveryTest extends AdminTestCase
 
     public function testRunCreatesTheWorld()
     {
+        // Asteroids appear at random, they have their own test.
+        config(['game.discovery.asteroid_count' => 0]);
         $this->start(User::factory()->create(), 60000);
         User::query()->update(['last_login' => now()]);
 

@@ -4,15 +4,20 @@ namespace App\Transformers;
 
 use App\Game\CouncilManager;
 use App\Game\DiscoveryManager;
+use App\Game\NewsManager;
+use App\Game\SiegeManager;
+use App\Models\Megastructure;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Resource;
 use App\Models\Sector;
+use App\Models\Unit;
 use App\Models\Wormhole;
 use App\Models\Wreck;
 use App\Support\Bounds;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Factory as Auth;
+use Illuminate\Support\Arr;
 
 class DiscoveryTransformer extends Transformer
 {
@@ -47,6 +52,7 @@ class DiscoveryTransformer extends Transformer
                 ->get()
                 ->map(fn (Wreck $wreck) => $this->base($wreck)), 20),
             'wormholes' => $this->manager->wormholes()->map(fn (Wormhole $wormhole) => $this->base($wormhole))->values(),
+            'works' => $near(app(SiegeManager::class)->structures()->get()->map(fn (Megastructure $structure) => $this->base($structure)), 12),
             'sectors' => $near($this->manager->sectors()->map(fn (Sector $sector) => $this->base($sector)), 12),
         ];
     }
@@ -54,7 +60,7 @@ class DiscoveryTransformer extends Transformer
     /**
      * {@inheritdoc}
      *
-     * @param Sector|Wormhole|Wreck $item
+     * @param Sector|Wormhole|Wreck|Megastructure $item
      */
     public function transform($item)
     {
@@ -66,6 +72,10 @@ class DiscoveryTransformer extends Transformer
 
         if ($item instanceof Wormhole) {
             return $base;
+        }
+
+        if ($item instanceof Megastructure) {
+            return $base + $this->works($item);
         }
 
         $user = $this->auth->guard()->user();
@@ -130,6 +140,19 @@ class DiscoveryTransformer extends Transformer
             return $values + ['kind' => 'sector', 'type' => $item->type, 'radius' => (int) $item->radius];
         }
 
+        if ($item instanceof Megastructure) {
+            return $values + [
+                'kind' => 'works',
+                'type' => $item->type,
+                'name' => $item->name,
+                'image' => NewsManager::image("megastructure-{$item->type}"),
+                'level' => $item->level,
+                'health' => $item->current_health,
+                'alliance' => ['name' => $item->alliance->name, 'tag' => $item->alliance->tag],
+                'is_own' => $item->alliance_id == $this->auth->guard()->user()->alliance_id,
+            ];
+        }
+
         $values['remaining'] = max(0, (int) Carbon::now()->diffInSeconds($item->ended_at, false));
 
         if ($item instanceof Wreck) {
@@ -147,6 +170,45 @@ class DiscoveryTransformer extends Transformer
             'kind' => 'wormhole',
             'end' => $end,
             'length' => (int) round(hypot($item->end_x - $item->x, $item->end_y - $item->y)),
+        ];
+    }
+
+    /**
+     * Get the defense of the megastructure. Only the alliance knows the guards.
+     *
+     * @return array
+     */
+    protected function works(Megastructure $structure)
+    {
+        $user = $this->auth->guard()->user();
+        $manager = app(SiegeManager::class);
+        $isOwn = $structure->alliance_id == $user->alliance_id;
+        [$action, $reason] = $manager->action($user, $structure);
+
+        $fleet = fn (Movement $movement) => [
+            'id' => $movement->id,
+            'username' => $movement->user->username,
+            'is_own' => $movement->user_id == $user->id,
+            'is_joined' => $movement->is_joined,
+            'remaining' => $movement->is_joined ? 0 : $movement->remaining,
+            'units' => $movement->units->sortBy('sort_order')->map(fn (Unit $unit) => [
+                'id' => $unit->id,
+                'name' => $unit->translation('name'),
+                'quantity' => $unit->pivot->quantity,
+            ])->values(),
+        ];
+
+        return [
+            'remaining' => max(0, (int) Carbon::now()->diffInSeconds($structure->protected_until ?? Carbon::now(), false)),
+            'defense' => $manager->defense($structure),
+            'action' => $action,
+            'reason' => $reason,
+            'guards' => $isOwn ? $manager->guards($structure, false)->map($fleet) : [],
+            'sieges' => $manager->sieges($structure)
+                ->filter(fn (Movement $movement) => $isOwn || $movement->user_id == $user->id || $user->isAlliedWith($movement->user))
+                ->map(fn (Movement $movement) => Arr::except($fleet($movement), 'units'))
+                ->values(),
+            'hangars' => $action ? $manager->hangars($user, $structure) : [],
         ];
     }
 

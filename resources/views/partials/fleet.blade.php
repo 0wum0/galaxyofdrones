@@ -64,6 +64,14 @@
                                         <dt>{{ __('messages.fleet.target') }}</dt>
                                         <dd><a href="#" @click.prevent="openFleet(data.target.id)">{{ __('messages.fleet.title') }} @{{ data.target.username }}</a></dd>
                                     </template>
+                                    <template v-else-if="data.structure">
+                                        <dt>{{ __('messages.fleet.route') }}</dt>
+                                        <dd>
+                                            @{{ data.start.name }}
+                                            <i class="fas fa-arrow-right"></i>
+                                            @{{ data.structure }}
+                                        </dd>
+                                    </template>
                                     <template v-else-if="data.is_salvage">
                                         <dt>{{ __('messages.fleet.route') }}</dt>
                                         <dd>

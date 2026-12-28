@@ -161,11 +161,15 @@ class FleetManager
             return $this->isFriend($user, $movement->end->user);
         }
 
+        if ($movement->type == Movement::TYPE_SIEGE) {
+            return app(SiegeManager::class)->isThreat($user, $movement);
+        }
+
         return $movement->type == Movement::TYPE_INTERCEPT
             && $this->isFriend($user, $movement->target?->user);
     }
 
-    protected function isFriend(User $user, ?User $other)
+    public function isFriend(User $user, ?User $other)
     {
         return $other && ($user->id == $other->id || $user->isAlliedWith($other));
     }
@@ -215,7 +219,7 @@ class FleetManager
             return $movement->isConvoy() ? ['escort', null] : [null, null];
         }
 
-        if ($movement->isAttack()) {
+        if ($movement->isAttack() || $movement->type == Movement::TYPE_SIEGE) {
             return $this->isThreat($user, $movement) ? ['defend', null] : [null, 'foreign'];
         }
 
@@ -592,12 +596,12 @@ class FleetManager
      *
      * @return int
      */
-    protected function lostValue(Movement $fleet, Collection $losses)
+    public function lostValue(Movement $fleet, Collection $losses)
     {
         return $fleet->units->sum(fn (Unit $unit) => $losses[$fleet->id][$unit->id] * $unit->getRawOriginal('train_cost'));
     }
 
-    protected function strength(Movement $fleet, $attribute)
+    public function strength(Movement $fleet, $attribute)
     {
         return $this->technologyManager->tune($fleet->user, $fleet->units)
             ->sum(fn (Unit $unit) => $unit->{$attribute} * $unit->pivot->quantity);
@@ -606,7 +610,7 @@ class FleetManager
     /**
      * Get the lost ships. The transporters of a convoy can escape with the rest of the cargo.
      */
-    protected function losses(Movement $fleet, $rate, $transporterRate = null)
+    public function losses(Movement $fleet, $rate, $transporterRate = null)
     {
         return $fleet->units->mapWithKeys(fn (Unit $unit) => [
             $unit->id => (int) ($transporterRate !== null && $unit->type == Unit::TYPE_TRANSPORTER
@@ -664,7 +668,7 @@ class FleetManager
                 'start_id' => $fleet->start_id,
                 'end_id' => $target->start_id,
                 'start_name' => $fleet->start->display_name,
-                'end_name' => trans($target->isAttack() ? 'messages.fleet.log_fleet' : 'messages.fleet.log_convoy', [
+                'end_name' => trans(! $target->isConvoy() ? 'messages.fleet.log_fleet' : 'messages.fleet.log_convoy', [
                     'user' => $target->user->username,
                 ]),
                 'type' => BattleLog::TYPE_SPACE,
@@ -701,7 +705,7 @@ class FleetManager
         }
     }
 
-    protected function total($fleets, $losses)
+    public function total($fleets, $losses)
     {
         $total = [];
 
@@ -718,7 +722,7 @@ class FleetManager
     /**
      * @return bool is there anybody left?
      */
-    protected function applyLosses(Movement $fleet, $losses)
+    public function applyLosses(Movement $fleet, $losses)
     {
         foreach ($fleet->units as $unit) {
             $quantity = $unit->pivot->quantity - $losses[$unit->id];

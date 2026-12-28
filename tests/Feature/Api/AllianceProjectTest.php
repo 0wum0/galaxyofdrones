@@ -201,8 +201,8 @@ class AllianceProjectTest extends AdminTestCase
         $this->artisan('council:run');
         $this->assertSame($second, $session->fresh()->law);
         $this->assertSame('law', News::orderByDesc('id')->first()->type);
-        $this->assertGreaterThan(0, app(CouncilManager::class)->bonus($second));
-        $this->assertEquals(0, app(CouncilManager::class)->bonus($first));
+        $this->assertTrue(app(CouncilManager::class)->isLaw($second));
+        $this->assertFalse(app(CouncilManager::class)->isLaw($first));
         $this->getJson('/api/alliance/council')->assertJsonPath('law', $second)->assertJsonPath('is_voting', false);
         $this->postJson('/api/alliance/council', ['law' => $first])->assertStatus(422);
         $this->getJson('/api/task')->assertOk()->assertJsonPath('events.0.name', trans("messages.council.laws.{$second}.name"));
@@ -211,7 +211,7 @@ class AllianceProjectTest extends AdminTestCase
         $this->travel(5)->days();
         $this->artisan('council:run');
         $this->assertSame(2, CouncilSession::count());
-        $this->assertEquals(0, app(CouncilManager::class)->bonus($second));
+        $this->assertFalse(app(CouncilManager::class)->isLaw($second));
         $this->assertNotContains($second, CouncilSession::orderByDesc('id')->first()->laws);
         $this->travel(3)->days();
         $this->artisan('council:run');
@@ -437,7 +437,7 @@ class AllianceProjectTest extends AdminTestCase
     public function testAdmin()
     {
         $this->actingAs($this->admin);
-        $this->post('/admin/grossbauten', ['alliance_id' => $this->alliance->id, 'type' => 'dyson', 'level' => 3, 'energy' => 0, 'material' => 0])
+        $this->post('/admin/grossbauten', ['alliance_id' => $this->alliance->id, 'type' => 'dyson', 'level' => 3, 'health' => 100, 'energy' => 0, 'material' => 0])
             ->assertSessionHasNoErrors();
         $this->assertEqualsWithDelta(0.12, app(MegastructureManager::class)->bonus($this->player->fresh(), 'dyson'), 0.0001);
 
