@@ -22,6 +22,8 @@ class ScoutTest extends TestCase
     {
         parent::setUp();
 
+        $this->freezeSecond();
+
         $user = User::factory()->create();
 
         Passport::actingAs($user);
