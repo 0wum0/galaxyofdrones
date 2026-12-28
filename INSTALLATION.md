@@ -13,6 +13,10 @@ Oberfläche. Entwickler erstellen es mit `bin/build-release.sh`.
 2. **Datenbanken → Verwaltung:** eine neue, leere MySQL-Datenbank anlegen und Name, Benutzer und Passwort notieren.
 3. **SSL:** für die Domain aktivieren und HTTPS erzwingen.
 
+Die Website muss eine normale **PHP-/HTML-Website** sein, keine **Node.js-Web-App**. Verbinde auch nicht das
+GitHub-Repository: Dort liegt der Quellcode mit `package.json`, deshalb will Hostinger npm und Vue einrichten. Außerdem
+fehlt dort der Ordner `vendor`. Das fertige ZIP braucht kein npm.
+
 ## 3. Hochladen
 
 1. Im **Dateimanager** den Ordner `public_html` der Domain öffnen. Er sollte leer sein.
