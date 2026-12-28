@@ -93,11 +93,15 @@ class MovementManager
      *
      * @return Movement
      */
-    public function createScout(Planet $planet, Unit $unit, $quantity)
+    public function createScout(Planet $planet, Unit $unit, $quantity, $hasPost = false)
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
         app(TechnologyManager::class)->tune($user, $unit);
+
+        if ($hasPost) {
+            app(EspionageManager::class)->pay($user, $planet);
+        }
 
         $travelTime = round(
             $planet->travelTimeTo($user->current) / $unit->speed
@@ -108,6 +112,7 @@ class MovementManager
             'end_id' => $planet->id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_SCOUT,
+            'has_post' => (bool) $hasPost,
             'ended_at' => Carbon::now()->addSeconds($travelTime),
         ]);
 
@@ -470,10 +475,12 @@ class MovementManager
     protected function finishScout(Movement $movement)
     {
         if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isNewcomer($movement)) {
+            app(EspionageManager::class)->refund($movement);
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
             $battleLog = $this->simulator->scout($movement);
+            app(EspionageManager::class)->plant($movement, $battleLog);
             app(ContractManager::class)->scouted($battleLog);
 
             $this->taskManager->track($movement->user, TaskManager::SCOUT);

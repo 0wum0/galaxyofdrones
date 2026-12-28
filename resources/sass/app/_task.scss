@@ -289,3 +289,141 @@
         }
     }
 }
+
+.workshop-units,
+.workshop-slots,
+.workshop-modules {
+    display: grid;
+    gap: 10px;
+}
+
+.workshop-units {
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+}
+
+.workshop-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 480px;
+}
+
+.workshop-modules {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    margin-top: 15px;
+}
+
+.workshop-unit,
+.workshop-slot {
+    align-items: center;
+    background: rgba($primary, 0.08);
+    border: 1px solid rgba($primary, 0.35);
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 10px 5px;
+    text-align: center;
+
+    &:hover:not(:disabled) {
+        border-color: $primary;
+    }
+
+    &.active {
+        border-color: $success;
+    }
+
+    strong,
+    small {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+}
+
+.workshop-slot {
+    .art,
+    .workshop-empty {
+        height: 90px;
+        max-width: 100%;
+        width: 90px;
+    }
+
+    &.locked {
+        opacity: 0.6;
+    }
+}
+
+.workshop-empty {
+    align-items: center;
+    border: 1px dashed rgba($primary, 0.5);
+    display: flex;
+    font-size: 1.5rem;
+    justify-content: center;
+}
+
+.workshop-dots {
+    font-size: 0.5rem;
+}
+
+.workshop-value {
+    display: inline-block;
+    margin-right: 8px;
+}
+
+.workshop-stats {
+    list-style: none;
+    max-width: 480px;
+    padding: 0;
+
+    li {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        padding: 4px 0;
+    }
+}
+
+.spy-report {
+    border-left: 2px solid $primary;
+    margin-top: 15px;
+    padding-left: 15px;
+
+    h6 span {
+        margin-left: 10px;
+    }
+}
+
+.spy-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-bottom: 10px;
+
+    > span {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+    }
+
+    .item {
+        flex: none;
+        margin: 0;
+    }
+}
+
+.spy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.espionage-modal .discovery-item {
+    max-width: none;
+    width: 100%;
+}
+
+@include media-breakpoint-down(xs) {
+    .workshop-slot strong {
+        font-size: 0.75rem;
+    }
+}

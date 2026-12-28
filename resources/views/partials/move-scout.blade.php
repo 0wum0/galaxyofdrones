@@ -20,6 +20,20 @@
                 <p>
                     @{{ scoutUnit.description }}
                 </p>
+                <div v-if="selected.post" class="fairness-notice">
+                    <img class="art" src="{{ App\Game\NewsManager::image('spy-post') }}" alt="">
+                    <div>
+                        <div v-if="!selected.post.error" class="custom-control custom-checkbox">
+                            <input id="scout-post" v-model="hasPost" type="checkbox" class="custom-control-input">
+                            <label class="custom-control-label" for="scout-post">
+                                {{ __('messages.espionage.plant') }} (<i class="fas fa-bolt"></i> @{{ selected.post.cost | number }})
+                            </label>
+                        </div>
+                        <p v-else class="highlight-warning">@{{ selected.post.error }}</p>
+                        <small>{{ __('messages.espionage.plant_help') }}</small>
+                    </div>
+                </div>
+                <p v-if="error" class="highlight-danger" role="alert">@{{ error }}</p>
                 <div class="attribute-row">
                     <div class="col-lg-6">
                         <div class="form-group">

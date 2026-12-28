@@ -173,6 +173,21 @@ return [
         'mining_penalty' => 15,
         'reward_factor' => 1.0,
     ],
+    'design' => [
+        'is_enabled' => true,
+        'cost' => 2000,
+        'cooldown' => 21600,
+    ],
+    'espionage' => [
+        'is_enabled' => true,
+        'cost' => 1500,
+        'max_count' => 5,
+        'interval' => 10800,
+        'duration' => 259200,
+        'check_cost' => 500,
+        'sweep_cost' => 300,
+        'sweep_cooldown' => 3600,
+    ],
     'council' => [
         'is_enabled' => true,
         'min_members' => 2,

@@ -12,7 +12,9 @@ use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\FairnessController;
+use App\Http\Controllers\Api\DesignController;
 use App\Http\Controllers\Api\DiscoveryController;
+use App\Http\Controllers\Api\EspionageController;
 use App\Http\Controllers\Api\FleetController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
@@ -478,6 +480,37 @@ Route::group([
         Route::delete('{offer}', [MarketController::class, 'destroy'])
             ->name('market_destroy')
             ->where('offer', '\d+');
+    });
+});
+
+Route::prefix('design')->group(function () {
+    Route::get('/', [DesignController::class, 'index'])
+        ->name('design');
+
+    Route::middleware('throttle:30,1,design')->put('{unit}', [DesignController::class, 'update'])
+        ->name('design_update')
+        ->where('unit', '\d+');
+});
+
+Route::prefix('espionage')->group(function () {
+    Route::get('/', [EspionageController::class, 'index'])
+        ->name('espionage');
+
+    Route::middleware('throttle:60,1,espionage')->group(function () {
+        Route::post('sweep', [EspionageController::class, 'sweep'])
+            ->name('espionage_sweep');
+
+        Route::post('post/{post}/check', [EspionageController::class, 'check'])
+            ->name('espionage_check')
+            ->where('post', '\d+');
+
+        Route::delete('post/{post}', [EspionageController::class, 'destroy'])
+            ->name('espionage_destroy')
+            ->where('post', '\d+');
+
+        Route::post('found/{post}', [EspionageController::class, 'respond'])
+            ->name('espionage_respond')
+            ->where('post', '\d+');
     });
 });
 

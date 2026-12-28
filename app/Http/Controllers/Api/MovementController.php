@@ -45,9 +45,11 @@ class MovementController extends Controller
             throw new BadRequestHttpException();
         }
 
-        DB::transaction(function () use ($planet, $unit, $quantity, $movementManager) {
+        $hasPost = request()->boolean('has_post');
+
+        DB::transaction(function () use ($planet, $unit, $quantity, $hasPost, $movementManager) {
             $movementManager->createScout(
-                $planet, $unit, $quantity
+                $planet, $unit, $quantity, $hasPost
             );
         });
     }

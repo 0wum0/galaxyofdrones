@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Game\AchievementManager;
 use App\Game\AllianceManager;
 use App\Game\CouncilManager;
+use App\Game\DesignManager;
 use App\Game\DiscordManager;
 use App\Game\EventManager;
 use App\Game\MegastructureManager;
@@ -299,7 +300,7 @@ class NewsTest extends AdminTestCase
 
     public function testImages()
     {
-        $names = [...array_values(DiscordManager::TYPES), 'banner-news', 'banner-fame', 'news-discord', 'news-battle', 'news-record', 'news-conquest', 'news-alliance', 'news-boss', 'news-market', 'news-wanted', 'news-bounty', 'banner-market', 'banner-alliance', 'banner-bounty', 'banner-contract', 'contract-delivery', 'banner-convoy', 'banner-works', 'banner-council', 'banner-swarm', 'swarm-nest', 'banner-wreck', 'banner-discovery', 'discovery-nebula', 'discovery-asteroids', 'discovery-pulsar', 'discovery-wormhole', 'discovery-wreck', 'discovery-blackbox', 'discovery-map', 'banner-intercept', 'fleet-group', 'fleet-late', 'fleet-raid', 'fleet-escort', 'contract-scout', 'contract-bounty', 'fairness-protection', 'fairness-ended', 'fairness-weaker', 'fairness-bounty', 'fairness-upkeep'];
+        $names = [...array_values(DiscordManager::TYPES), 'banner-news', 'banner-fame', 'news-discord', 'news-battle', 'news-record', 'news-conquest', 'news-alliance', 'news-boss', 'news-market', 'news-wanted', 'news-bounty', 'banner-market', 'banner-alliance', 'banner-bounty', 'banner-contract', 'contract-delivery', 'banner-convoy', 'banner-works', 'banner-workshop', 'banner-espionage', 'spy-post', 'spy-fake', 'banner-council', 'banner-swarm', 'swarm-nest', 'banner-wreck', 'banner-discovery', 'discovery-nebula', 'discovery-asteroids', 'discovery-pulsar', 'discovery-wormhole', 'discovery-wreck', 'discovery-blackbox', 'discovery-map', 'banner-intercept', 'fleet-group', 'fleet-late', 'fleet-raid', 'fleet-escort', 'contract-scout', 'contract-bounty', 'fairness-protection', 'fairness-ended', 'fairness-weaker', 'fairness-bounty', 'fairness-upkeep'];
 
         foreach (array_keys(TechnologyManager::TECHNOLOGIES) as $type) {
             $names[] = "technology-{$type}";
@@ -307,6 +308,10 @@ class NewsTest extends AdminTestCase
 
         foreach (array_keys(MegastructureManager::TYPES) as $type) {
             $names[] = "megastructure-{$type}";
+        }
+
+        foreach (array_keys(DesignManager::MODULES) as $type) {
+            $names[] = "module-{$type}";
         }
 
         foreach (array_keys(CouncilManager::LAWS) as $law) {

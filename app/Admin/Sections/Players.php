@@ -6,8 +6,9 @@ use App\Admin\Field;
 use App\Admin\Section;
 use App\Game\AchievementManager;
 use App\Game\ContractManager;
-use App\Game\StateManager;
+use App\Game\DesignManager;
 use App\Game\MegastructureManager;
+use App\Game\StateManager;
 use App\Game\TechnologyManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
@@ -16,9 +17,11 @@ use App\Models\Bookmark;
 use App\Models\Contract;
 use App\Models\Enemy;
 use App\Models\MarketOffer;
+use App\Models\ListeningPost;
 use App\Models\Megastructure;
 use App\Models\Message;
 use App\Models\Planet;
+use App\Models\UnitDesign;
 use App\Models\User;
 use App\Models\UserAchievement;
 use App\Models\UserTechnology;
@@ -60,6 +63,8 @@ class Players
             static::contracts(),
             static::achievements(),
             static::technologies(),
+            static::designs(),
+            static::posts(),
             static::blocks(),
             static::bookmarks(),
         ];
@@ -171,6 +176,9 @@ class Players
                 'Flotten' => ['flotten', 'user_id'],
                 'Forschungen' => ['forschungen', 'user_id'],
                 'Technologien' => ['technologien', 'user_id'],
+                'Drohnen-Bauweisen' => ['bauweisen', 'user_id'],
+                'Eigene Horchposten' => ['horchposten', 'user_id'],
+                'Horchposten gegen den Spieler' => ['horchposten', 'target_id'],
                 'Missionen' => ['missionen', 'user_id'],
                 'Expeditionen' => ['expeditionen', 'user_id'],
                 'Nachrichten an den Spieler' => ['nachrichten', 'recipient_id'],
@@ -470,6 +478,82 @@ class Players
                 Field::int('tier', 'Stufe', 1, count(AchievementManager::REWARDS)),
             ],
             check: fn (UserAchievement $achievement, array $values) => Galaxy::checkPair(UserAchievement::class, $achievement, $values, 'user_id', 'type'),
+        );
+    }
+
+    protected static function designs()
+    {
+        $names = fn () => DesignManager::names();
+        $name = fn ($module) => $module ? ($names()[$module] ?? $module) : '–';
+
+        return new Section(
+            key: 'bauweisen',
+            group: static::GROUP,
+            title: 'Drohnen-Bauweisen',
+            singular: 'Bauweise',
+            icon: 'fa-drafting-compass',
+            model: UnitDesign::class,
+            label: fn ($design) => "{$design->unit?->translation('name')} von {$design->user?->username}",
+            search: ['user.username'],
+            filters: ['user_id', 'unit_id'],
+            with: ['user', 'unit'],
+            help: 'Die Module, die ein Spieler in der Werkstatt in seine Drohnen eingebaut hat. Plätze wirken erst ab der nötigen Spielerstufe ('.implode(', ', DesignManager::LEVELS).').',
+            columns: [
+                'Spieler' => fn ($design) => $design->user?->username,
+                'Einheit' => fn ($design) => $design->unit?->translation('name'),
+                'Platz 1' => fn ($design) => $name($design->slot_1),
+                'Platz 2' => fn ($design) => $name($design->slot_2),
+                'Platz 3' => fn ($design) => $name($design->slot_3),
+                'Letzter Umbau' => 'changed_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Spieler', 'spieler')->readonlyOnEdit(),
+                Field::relation('unit_id', 'Einheit', 'einheiten')->readonlyOnEdit(),
+                Field::select('slot_1', 'Platz 1', $names)->optional(),
+                Field::select('slot_2', 'Platz 2', $names)->optional(),
+                Field::select('slot_3', 'Platz 3', $names)->optional(),
+                Field::datetime('changed_at', 'Letzter Umbau')->optional()->help('Leer = der Spieler kann sofort umbauen.'),
+            ],
+            check: fn (UnitDesign $design, array $values) => Galaxy::checkPair(UnitDesign::class, $design, $values, 'user_id', 'unit_id'),
+        );
+    }
+
+    protected static function posts()
+    {
+        return new Section(
+            key: 'horchposten',
+            group: static::GROUP,
+            title: 'Horchposten',
+            singular: 'Horchposten',
+            icon: 'fa-user-secret',
+            model: ListeningPost::class,
+            label: fn ($post) => "Horchposten {$post->id}",
+            search: ['user.username', 'target.username'],
+            filters: ['user_id', 'target_id', 'planet_id'],
+            with: ['user', 'target', 'planet'],
+            canCreate: false,
+            help: 'Späher verstecken Horchposten auf fremden Planeten. Der Gegner kann sie finden und falsche Zahlen senden lassen.',
+            columns: [
+                'Spieler' => fn ($post) => $post->user?->username,
+                'Planet' => fn ($post) => $post->planet?->display_name,
+                'Gegner' => fn ($post) => $post->target?->username,
+                'Gefunden' => fn ($post) => $post->is_found ? 'ja' : 'nein',
+                'Nächster Bericht' => 'report_at',
+                'Ende' => 'expires_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Spieler', 'spieler')->readonly(),
+                Field::relation('planet_id', 'Planet', 'planeten')->readonly(),
+                Field::relation('target_id', 'Gegner', 'spieler')->readonly(),
+                Field::int('strength', 'Stärke der Tarnung', 0, 4000000000),
+                Field::bool('is_found', 'Vom Gegner gefunden'),
+                Field::select('mode', 'Falsche Zahlen', [
+                    ListeningPost::MODE_WEAK => 'Gegner wirkt schwächer',
+                    ListeningPost::MODE_STRONG => 'Gegner wirkt stärker',
+                ])->optional()->help('Leer = der Horchposten sendet echte Zahlen.'),
+                Field::datetime('report_at', 'Nächster Bericht'),
+                Field::datetime('expires_at', 'Ende'),
+            ],
         );
     }
 

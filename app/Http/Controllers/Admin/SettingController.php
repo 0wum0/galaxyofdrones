@@ -377,6 +377,24 @@ class SettingController extends Controller
                         ->help('Der Rest entkommt mit den übrigen Transportern.'),
                 ],
             ],
+            'spionage' => [
+                'title' => 'Drohnenwerkstatt und Horchposten',
+                'fields' => [
+                    Field::bool('game.design.is_enabled', 'Spieler können ihre Drohnen mit Modulen ausrüsten')
+                        ->help('Ausgeschaltet wirken auch eingebaute Module nicht.'),
+                    Field::int('game.design.cost', 'Energie für das Modul im ersten Platz', 0, 1000000000)
+                        ->help('Der zweite Platz kostet das Doppelte, der dritte das Dreifache.'),
+                    Field::int('game.design.cooldown', 'Pause zwischen zwei Umbauten derselben Drohne (Sekunden)', 0, 31536000),
+                    Field::bool('game.espionage.is_enabled', 'Späher können Horchposten verstecken'),
+                    Field::int('game.espionage.cost', 'Energie für einen Horchposten', 0, 1000000000),
+                    Field::int('game.espionage.max_count', 'Horchposten je Spieler', 1, 100),
+                    Field::int('game.espionage.interval', 'Zeit zwischen zwei Berichten (Sekunden)', 60, 31536000),
+                    Field::int('game.espionage.duration', 'Laufzeit eines Horchpostens (Sekunden)', 60, 31536000),
+                    Field::int('game.espionage.check_cost', 'Energie für die Echtheitsprüfung eines Berichts', 0, 1000000000),
+                    Field::int('game.espionage.sweep_cost', 'Energie für die Suche nach Horchposten je Planet', 0, 1000000000),
+                    Field::int('game.espionage.sweep_cooldown', 'Pause zwischen zwei Suchen (Sekunden)', 0, 31536000),
+                ],
+            ],
             'grossprojekte' => [
                 'title' => 'Großbauten, Schwarm und Rat',
                 'fields' => [

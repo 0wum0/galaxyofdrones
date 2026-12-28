@@ -182,19 +182,23 @@ class TechnologyManager
      * Give the units the values of their owner.
      *
      * @param iterable|Unit $units
+     * @param bool $hasDesign with the modules of the player
      *
      * @return iterable|Unit
      */
-    public function tune(?User $user, $units)
+    public function tune(?User $user, $units, $hasDesign = true)
     {
         $values = $this->values($user);
         $shipyard = app(MegastructureManager::class)->bonus($user, Megastructure::SHIPYARD);
+        $designs = $hasDesign ? app(DesignManager::class)->factors($user) : [];
 
         foreach ($units instanceof Unit ? [$units] : $units as $unit) {
             $isFighter = in_array($unit->type, [Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER]);
             $isPioneer = in_array($unit->type, [Unit::TYPE_SCOUT, Unit::TYPE_SETTLER]);
 
-            $unit->applyModifiers([
+            $design = $designs[$unit->id] ?? [];
+
+            $modifiers = [
                 'speed_factor' => 1 + ($values[static::ENGINE] + ($isPioneer ? $values[static::JUMP] : 0)) / 100,
                 'attack_factor' => 1 + $values[static::WEAPON] / 100,
                 'defense_factor' => 1 + $values[static::ARMOR] / 100,
@@ -202,7 +206,13 @@ class TechnologyManager
                 'capacity_factor' => 1 + ($isFighter ? $values[static::PLUNDER] : 0) / 100
                     + ($unit->type == Unit::TYPE_TRANSPORTER ? $values[static::CARGO] : 0) / 100,
                 'time_factor' => (1 - ($values[static::TRAINING] + ($isFighter ? $values[static::DOCKYARD] : 0)) / 100) * (1 - $shipyard),
-            ]);
+            ];
+
+            foreach ($design as $name => $factor) {
+                $modifiers["{$name}_factor"] *= $factor;
+            }
+
+            $unit->applyModifiers($modifiers);
         }
 
         return $units;

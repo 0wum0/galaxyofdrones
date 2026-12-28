@@ -88,6 +88,8 @@ class BotTurn
         app(MarketManager::class)->playBot($bot->fresh());
         app(ContractManager::class)->playBot($bot->fresh());
         app(MegastructureManager::class)->donateAsBot($bot->fresh());
+        app(DesignManager::class)->playBot($bot->fresh());
+        app(EspionageManager::class)->playBot($bot->fresh());
 
         $bot->refresh();
 

@@ -21,6 +21,8 @@ export default Modal.extend({
             isMove: true,
             type: undefined,
             mined: 0,
+            hasPost: false,
+            error: '',
             selected: {
                 id: undefined,
                 travel_time: 0
@@ -152,13 +154,18 @@ export default Modal.extend({
             this.selected = selected;
             this.quantity = {};
             this.escort = {};
+            this.hasPost = false;
+            this.error = '';
             this.$nextTick(() => this.$modal.modal());
         },
 
         scout() {
             axios.post(this.urls.scout.replace('__planet__', this.selected.id), {
-                quantity: this.quantity[this.scoutUnit.id]
-            }).then(this.close);
+                quantity: this.quantity[this.scoutUnit.id],
+                has_post: this.hasPost ? 1 : 0
+            }).then(this.close).catch(error => {
+                this.error = _.get(error.response, 'data.errors.espionage.0', '');
+            });
         },
 
         attack() {

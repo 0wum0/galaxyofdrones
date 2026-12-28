@@ -250,6 +250,14 @@
                         <span v-if="enemyCount" class="notification" v-cloak>@{{ enemyCount }}</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.espionage.title') }}"
+                       @click.prevent="openEspionage()">
+                        <i class="fas fa-user-secret"></i>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>

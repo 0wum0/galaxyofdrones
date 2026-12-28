@@ -341,6 +341,10 @@ export default {
             EventBus.$emit('contract-click');
         },
 
+        openEspionage() {
+            EventBus.$emit('espionage-click');
+        },
+
         openEnemy() {
             EventBus.$emit('enemy-click');
         },

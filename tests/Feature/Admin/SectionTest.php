@@ -16,6 +16,7 @@ use App\Models\ExpeditionLog;
 use App\Models\GalaxyEvent;
 use App\Models\Grid;
 use App\Models\Invasion;
+use App\Models\ListeningPost;
 use App\Models\MarketOffer;
 use App\Models\Megastructure;
 use App\Models\Message;
@@ -31,6 +32,7 @@ use App\Models\Shield;
 use App\Models\Star;
 use App\Models\Stock;
 use App\Models\Unit;
+use App\Models\UnitDesign;
 use App\Models\Upgrade;
 use App\Models\User;
 use App\Models\UserAchievement;
@@ -87,6 +89,10 @@ class SectionTest extends AdminTestCase
         Megastructure::create(['alliance_id' => 1, 'type' => 'gate', 'level' => 2, 'energy' => 5]);
         Invasion::create(['ended_at' => $time, 'nest_count' => 2]);
         CouncilSession::create(['laws' => ['trade', 'hunt', 'build'], 'voting_ended_at' => $time, 'ended_at' => $time]);
+        UnitDesign::create(['user_id' => $this->player->id, 'unit_id' => 1, 'slot_1' => 'engine']);
+        ListeningPost::create([
+            'user_id' => $this->player->id, 'planet_id' => 1, 'target_id' => $this->admin->id, 'report_at' => $time, 'expires_at' => $time,
+        ]);
         Sector::create(['type' => 'nebula', 'x' => 100, 'y' => 100, 'radius' => 500]);
         Wormhole::create(['x' => 1, 'y' => 2, 'end_x' => 3, 'end_y' => 4, 'ended_at' => $time]);
         Wreck::create($user + ['x' => 5, 'y' => 6, 'resources' => [1 => 7, 2 => 8], 'has_blackbox' => true, 'ended_at' => $time]);
