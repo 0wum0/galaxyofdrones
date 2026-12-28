@@ -7,6 +7,7 @@ use App\Contracts\Battle\Simulator as SimulatorContract;
 use App\Contracts\Starmap\Generator as GeneratorContract;
 use App\Contracts\Starmap\NameGenerator as NameGeneratorContract;
 use App\Contracts\Starmap\Renderer as RendererContract;
+use App\Database\MySqlConnector;
 use App\Game\BattleManager;
 use App\Game\CompletionManager;
 use App\Game\ConstructionManager;
@@ -67,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(RendererContract::class, Renderer::class);
         $this->app->singleton(SimulatorContract::class, Simulator::class);
 
+        $this->app->bind('db.connector.mysql', MySqlConnector::class);
         $this->app->bind(BaseMailChannel::class, MailChannel::class);
 
         $this->app->singleton(BattleManager::class);

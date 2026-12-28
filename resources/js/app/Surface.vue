@@ -178,6 +178,9 @@ export default {
         setup() {
             this.clearIntervals();
 
+            this.normalizeTexture(this.backgroundName(), this.width);
+            this.normalizeTexture('grid', Sprites.width);
+
             this.container.removeChildren();
             this.container.addChild(this.backgroundSprite());
 
@@ -265,6 +268,14 @@ export default {
 
         backgroundName() {
             return `background_${this.planet.resource_id}`;
+        },
+
+        normalizeTexture(name, width) {
+            // A CDN may deliver smaller images than the original ones, but the
+            // sprites and the positions are based on the original size.
+            const { baseTexture } = this.loader.resources[name].texture;
+
+            baseTexture.setResolution(baseTexture.realWidth / width);
         },
 
         backgroundSprite() {

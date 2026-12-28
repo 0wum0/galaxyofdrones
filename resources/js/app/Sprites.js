@@ -1,6 +1,8 @@
 import { Polygon, Rectangle } from 'pixi.js';
 
 export default {
+    width: 1920,
+
     hitArea: new Polygon([
         0, 120,
         160, 40,
