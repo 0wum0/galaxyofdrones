@@ -72,6 +72,9 @@ class UserTest extends TestCase
 
     public function testCapital()
     {
+        // The remaining seconds are compared.
+        $this->freezeSecond();
+
         $user = auth()->user();
 
         $planet = Planet::factory()->create([
