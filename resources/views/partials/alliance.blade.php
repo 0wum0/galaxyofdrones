@@ -37,6 +37,9 @@
                 </div>
 
                 <template v-if="isLoaded">
+                    <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-alliance') }}')">
+                        <p>{{ __('messages.alliance.banner') }}</p>
+                    </div>
                     <div v-if="alliance" class="modal-body">
                         <p v-if="alliance.description" class="message-text">@{{ alliance.description }}</p>
                         <ul class="nav nav-tabs nav-fill">

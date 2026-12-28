@@ -103,6 +103,7 @@ return [
     ],
 
     'market' => [
+        'banner' => 'Buy what you need and sell your surplus to other players.',
         'singular' => 'Market',
         'buy' => 'Buy',
         'sell' => 'Sell',
@@ -294,6 +295,7 @@ return [
     ],
 
     'alliance' => [
+        'banner' => 'Stronger together: allies help each other, trade and hunt bosses.',
         'singular' => 'Alliance',
         'plural' => 'Alliances',
         'own' => 'My Alliance',
@@ -684,6 +686,32 @@ return [
         ],
     ],
 
+    'fairness' => [
+        'wanted' => 'Bounties',
+        'wanted_description' => 'There is a bounty on superior players. Whoever destroys their fleets gets half of the destroyed value as energy until the bounty is used up.',
+        'wanted_empty' => 'Nobody is superior right now. The galaxy is in balance.',
+        'wanted_disabled' => 'No new bounties are being added at the moment.',
+        'wanted_self' => 'There is a bounty on you!',
+        'bounty' => 'Bounty',
+        'newcomer' => 'Newcomer protection',
+        'protection_active' => 'You are under newcomer protection',
+        'protection_help' => 'Nobody can attack you until :datetime. The protection ends earlier if you reach level :level or attack other players yourself. You can attack pirates, bosses and bots at any time.',
+        'protection_none' => 'Your newcomer protection has ended',
+        'protection_ratio' => 'Players with more than :ratio times your level still cannot attack you, unless you have attacked them in the last 7 days.',
+        'protection_shield' => 'Protect your planets yourself now: with shields, units and defensive buildings.',
+        'blocked_newcomer' => 'This player is under newcomer protection and cannot be attacked.',
+        'blocked_weaker' => 'This player is much weaker than you. Find a target at eye level!',
+        'ends_protection' => 'Attention: if you attack, your own newcomer protection ends immediately.',
+        'upkeep' => 'Upkeep of the fleet',
+        'upkeep_help' => 'Big fleets cost energy. Up to a size of :free everything is free.',
+        'fleet_supply' => 'Size of the fleet',
+        'upkeep_cost' => 'Upkeep per hour',
+        'failed' => 'The bounties could not be loaded. Please try again in a moment.',
+        'message_new' => "You are far superior to the other players. That is why there is now a bounty of :energy energy on you, and it grows every day.\nTake good care of your fleets!",
+        'message_hunter' => 'You have destroyed fleets of :user and get a bounty of :energy energy.',
+        'message_wanted' => ':user has destroyed your fleets and got a bounty of :energy energy. Your bounty has been reduced accordingly.',
+    ],
+
     'news' => [
         'singular' => 'Galactic newspaper',
         'description' => 'What is happening in the galaxy: battles, alliances, prices and heroes.',
@@ -773,6 +801,24 @@ return [
                 ],
                 'body' => [
                     ':user follows the path “:path” from today. The competitors are watching closely.',
+                ],
+            ],
+            'wanted' => [
+                'title' => [
+                    'Wanted: :user',
+                    'Bounty on :user',
+                ],
+                'body' => [
+                    ':user (level :level) is getting too powerful for the others. From now on there are :energy energy on the fleets.',
+                    'The galaxy fights back: whoever destroys fleets of :user (level :level) gets a share of :energy energy.',
+                ],
+            ],
+            'bounty' => [
+                'title' => [
+                    ':user collects a bounty',
+                ],
+                'body' => [
+                    ':user has destroyed fleets of :wanted and got a bounty of :energy energy.',
                 ],
             ],
             'price_up' => [

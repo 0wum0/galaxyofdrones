@@ -147,4 +147,19 @@ return [
         'lifetime' => 259200,
     ],
 
+    'fairness' => [
+        'protection_days' => 14,
+        'protection_level' => 10,
+        'level_ratio' => 2.0,
+        'is_bounty_enabled' => true,
+        'bounty_level' => 10,
+        'bounty_ratio' => 1.5,
+        'bounty_daily' => 100,
+        'bounty_days' => 10,
+        'is_upkeep_enabled' => true,
+        'upkeep_free' => 5000,
+        'upkeep_rate' => 0.05,
+        'upkeep_max' => 0.5,
+    ],
+
 ];

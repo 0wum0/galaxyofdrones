@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\AchievementManager;
+use App\Game\FairnessManager;
 use App\Models\Alliance;
 use App\Models\Planet;
 use App\Models\User;
@@ -54,6 +55,8 @@ class UserShowTransformer extends Transformer
             'title' => AchievementManager::title($item->title),
             'is_bot' => $item->isVisibleBot(),
             'alliance' => $item->alliance?->only(['id', 'name', 'tag']),
+            'bounty' => $item->bounty,
+            'is_newcomer' => app(FairnessManager::class)->isNewcomer($item),
             'can_invite' => $user->alliance_id
                 && $user->alliance_role >= Alliance::ROLE_OFFICER
                 && ! $item->alliance_id,

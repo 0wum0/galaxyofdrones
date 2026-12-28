@@ -33,6 +33,14 @@
                                 <i class="fas fa-medal"></i>
                                 @{{ data.title }}
                             </p>
+                            <p v-if="data.bounty" class="highlight-danger">
+                                <i class="fas fa-crosshairs"></i>
+                                {{ __('messages.fairness.bounty') }}: @{{ data.bounty | number }} {{ __('validation.attributes.energy') }}
+                            </p>
+                            <p v-if="data.is_newcomer" class="highlight-success">
+                                <i class="fas fa-shield-alt"></i>
+                                {{ __('messages.fairness.newcomer') }}
+                            </p>
                             <p v-if="data.alliance">
                                 <i class="fas fa-users"></i>
                                 <a href="#" @click.prevent="openAlliance()">[@{{ data.alliance.tag }}] @{{ data.alliance.name }}</a>

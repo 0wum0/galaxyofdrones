@@ -5,7 +5,8 @@ import Modal from './Modal';
 export default Modal.extend({
     props: [
         'url',
-        'fameUrl'
+        'fameUrl',
+        'fairnessUrl'
     ],
 
     mixins: [
@@ -18,7 +19,8 @@ export default Modal.extend({
             isFailed: false,
             page: 1,
             news: undefined,
-            fame: undefined
+            fame: undefined,
+            fairness: undefined
         };
     },
 
@@ -56,11 +58,13 @@ export default Modal.extend({
         show(tab) {
             this.selectTab(tab);
 
-            if (tab === 'fame') {
-                axios.get(this.fameUrl)
+            const url = { fame: this.fameUrl, wanted: this.fairnessUrl }[tab];
+
+            if (url) {
+                axios.get(url)
                     .then(response => {
                         this.isFailed = false;
-                        this.fame = response.data;
+                        this[tab === 'fame' ? 'fame' : 'fairness'] = response.data;
                     })
                     .catch(() => { this.isFailed = true; });
             }

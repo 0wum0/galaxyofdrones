@@ -106,6 +106,8 @@ class Players
                 Field::relation('capital_id', 'Hauptplanet', 'planeten')->optional()
                     ->help('Muss dem Spieler gehören.'),
                 Field::relation('current_id', 'Gerade gewählter Planet', 'planeten')->optional(),
+                Field::datetime('protected_until', 'Neulingsschutz bis')->optional(),
+                Field::int('bounty', 'Kopfgeld (Energie)', 0, 9000000000000000)->default('0'),
                 Field::datetime('donated_at', 'Unterstützer seit')->optional(),
                 Field::datetime('started_at', 'Spielstart')->readonly(),
                 Field::datetime('last_login', 'Letzte Anmeldung')->readonly(),

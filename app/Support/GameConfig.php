@@ -120,6 +120,6 @@ class GameConfig
     protected static function isAllowed($key)
     {
         return in_array($key, static::KEYS, true)
-            || preg_match('/^game\.(user|planet|movement|upgrade|shield|mission|expedition|bot|task|alliance|enemy|market|event|technology|news)\.[a-z_]+$/', $key);
+            || preg_match('/^game\.(user|planet|movement|upgrade|shield|mission|expedition|bot|task|alliance|enemy|market|event|technology|news|fairness)\.[a-z_]+$/', $key);
     }
 }

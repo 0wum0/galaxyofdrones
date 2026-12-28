@@ -192,7 +192,7 @@ class SectionTest extends AdminTestCase
     {
         $data = [
             'username' => 'neuer', 'email' => 'neuer@example.com', 'password' => 'geheim123', 'is_enabled' => '1', 'email_verified_at' => '1',
-            'is_notification_enabled' => '1', 'energy' => 500, 'solarion' => 5, 'experience' => 0,
+            'is_notification_enabled' => '1', 'energy' => 500, 'solarion' => 5, 'experience' => 0, 'bounty' => 0,
             'units' => [1 => ['quantity' => '7', 'is_researched' => '0']],
         ];
 

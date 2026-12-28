@@ -21,7 +21,7 @@ trait HasEnergy
         }
 
         $produced = round(
-            $this->production_rate / 3600 * app(EventManager::class)->seconds(EventManager::ENERGY, $this->last_energy_changed)
+            ($this->production_rate - $this->upkeep_rate) / 3600 * app(EventManager::class)->seconds(EventManager::ENERGY, $this->last_energy_changed)
         );
 
         return $energy + $produced;

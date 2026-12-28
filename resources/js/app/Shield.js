@@ -1,5 +1,6 @@
 import { EventBus } from '../event-bus';
 import Completion from './Completion';
+import Fairness from './Fairness';
 import Routing from './Routing';
 
 export default {
@@ -12,7 +13,8 @@ export default {
     ],
 
     components: {
-        Completion
+        Completion,
+        Fairness
     },
 
     mixins: [

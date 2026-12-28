@@ -657,7 +657,7 @@ class BotTurn
             return true;
         }
 
-        if (! config('game.bot.can_attack') || $user->level * 2 < $this->bot->level) {
+        if (! config('game.bot.can_attack') || app(FairnessManager::class)->isNewcomer($user) || $user->level * 2 < $this->bot->level) {
             return false;
         }
 

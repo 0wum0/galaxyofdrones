@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Auth\AppUserProvider;
+use App\Game\FairnessManager;
 use App\Models\Bookmark;
 use App\Models\Expedition;
 use App\Models\Mission;
@@ -48,6 +49,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('hostile', function (User $user, Planet $planet) {
             return $user->id != $planet->user_id
                 && ! $user->isAlliedWith($planet->user)
+                && ! app(FairnessManager::class)->blockReason($user, $planet->user)
                 && ($planet->user_id || ! $planet->enemy || $planet->enemy->isAttackableBy($user));
         });
 

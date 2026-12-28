@@ -37,6 +37,9 @@
                             </li>
                         </ul>
                     </div>
+                    <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-market') }}')">
+                        <p>{{ __('messages.market.banner') }}</p>
+                    </div>
                     <div class="modal-body separator">
                         <p v-if="!data.is_enabled" class="highlight-warning mb-0">{{ __('messages.market.disabled') }}</p>
                         <p v-else-if="isSelectedTab('buy')" class="mb-0">{{ __('messages.market.help_buy') }}</p>

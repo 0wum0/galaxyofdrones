@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\DiscordController;
 use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
+use App\Http\Controllers\Api\FairnessController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\MissionController;
@@ -487,6 +488,9 @@ Route::prefix('news')->group(function () {
     Route::get('fame', [NewsController::class, 'fame'])
         ->name('news_fame');
 });
+
+Route::get('fairness', [FairnessController::class, 'index'])
+    ->name('fairness');
 
 Route::prefix('discord')->group(function () {
     Route::get('/', [DiscordController::class, 'index'])

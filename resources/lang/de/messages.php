@@ -103,6 +103,7 @@ return [
     ],
 
     'market' => [
+        'banner' => 'Kaufe, was dir fehlt, und verkaufe deinen Überschuss an andere Spieler.',
         'singular' => 'Marktplatz',
         'buy' => 'Kaufen',
         'sell' => 'Verkaufen',
@@ -294,6 +295,7 @@ return [
     ],
 
     'alliance' => [
+        'banner' => 'Gemeinsam stärker: Verbündete helfen sich, handeln und jagen Bosse.',
         'singular' => 'Allianz',
         'plural' => 'Allianzen',
         'own' => 'Meine Allianz',
@@ -684,6 +686,32 @@ return [
         ],
     ],
 
+    'fairness' => [
+        'wanted' => 'Kopfgeld',
+        'wanted_description' => 'Auf übermächtige Spieler ist ein Kopfgeld ausgesetzt. Wer ihre Flotten zerstört, bekommt die Hälfte des zerstörten Werts als Energie, bis das Kopfgeld aufgebraucht ist.',
+        'wanted_empty' => 'Gerade ist niemand übermächtig. Die Galaxie ist im Gleichgewicht.',
+        'wanted_disabled' => 'Zurzeit kommt kein neues Kopfgeld dazu.',
+        'wanted_self' => 'Auf dich ist ein Kopfgeld ausgesetzt!',
+        'bounty' => 'Kopfgeld',
+        'newcomer' => 'Neulingsschutz',
+        'protection_active' => 'Du stehst unter Neulingsschutz',
+        'protection_help' => 'Bis zum :datetime kann dich niemand angreifen. Der Schutz endet früher, wenn du Stufe :level erreichst oder selbst andere Spieler angreifst. Piraten, Bosse und Bots darfst du jederzeit angreifen.',
+        'protection_none' => 'Dein Neulingsschutz ist zu Ende',
+        'protection_ratio' => 'Spieler, die mehr als :ratio-mal so hoch in der Stufe sind wie du, können dich trotzdem nicht angreifen, außer du hast sie in den letzten 7 Tagen selbst angegriffen.',
+        'protection_shield' => 'Schütze deine Planeten jetzt selbst: mit Schilden, Einheiten und Verteidigungsanlagen.',
+        'blocked_newcomer' => 'Dieser Spieler steht unter Neulingsschutz und kann nicht angegriffen werden.',
+        'blocked_weaker' => 'Dieser Spieler ist viel schwächer als du. Such dir ein Ziel auf Augenhöhe!',
+        'ends_protection' => 'Achtung: Wenn du angreifst, endet dein eigener Neulingsschutz sofort.',
+        'upkeep' => 'Unterhalt der Flotte',
+        'upkeep_help' => 'Große Flotten kosten Energie. Bis zu einer Größe von :free ist alles kostenlos.',
+        'fleet_supply' => 'Größe der Flotte',
+        'upkeep_cost' => 'Unterhalt pro Stunde',
+        'failed' => 'Das Kopfgeld konnte nicht geladen werden. Versuche es gleich noch einmal.',
+        'message_new' => "Du bist den anderen Spielern weit überlegen. Deshalb ist jetzt ein Kopfgeld von :energy Energie auf dich ausgesetzt, und es wächst jeden Tag weiter.\nPass gut auf deine Flotten auf!",
+        'message_hunter' => 'Du hast Flotten von :user zerstört und bekommst dafür :energy Energie Kopfgeld.',
+        'message_wanted' => ':user hat deine Flotten zerstört und dafür :energy Energie Kopfgeld bekommen. Dein Kopfgeld ist jetzt entsprechend kleiner.',
+    ],
+
     'news' => [
         'singular' => 'Galaktische Zeitung',
         'description' => 'Was gerade in der Galaxie passiert: Schlachten, Allianzen, Preise und Helden.',
@@ -773,6 +801,24 @@ return [
                 ],
                 'body' => [
                     ':user geht ab heute den Pfad „:path“. Die Konkurrenz schaut genau hin.',
+                ],
+            ],
+            'wanted' => [
+                'title' => [
+                    'Gesucht: :user',
+                    'Kopfgeld auf :user ausgesetzt',
+                ],
+                'body' => [
+                    ':user (Stufe :level) wird den anderen zu mächtig. Auf die Flotten sind ab sofort :energy Energie ausgesetzt.',
+                    'Die Galaxie wehrt sich: Wer Flotten von :user (Stufe :level) zerstört, bekommt einen Teil der :energy Energie Kopfgeld.',
+                ],
+            ],
+            'bounty' => [
+                'title' => [
+                    ':user kassiert Kopfgeld',
+                ],
+                'body' => [
+                    ':user hat Flotten von :wanted zerstört und dafür :energy Energie Kopfgeld bekommen.',
                 ],
             ],
             'price_up' => [

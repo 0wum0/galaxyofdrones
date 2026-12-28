@@ -160,6 +160,8 @@ class MovementManager
             ]);
         }
 
+        app(FairnessManager::class)->attack($user, $planet->user);
+
         $this->dispatchJobAndEvents($movement);
 
         if ($planet->user_id) {
@@ -207,6 +209,8 @@ class MovementManager
         $movement->units()->attach($unit->id, [
             'quantity' => config('game.planet.settler_count'),
         ]);
+
+        app(FairnessManager::class)->attack($user, $planet->user);
 
         $this->dispatchJobAndEvents($movement);
 
@@ -448,7 +452,7 @@ class MovementManager
      */
     protected function finishScout(Movement $movement)
     {
-        if ($movement->end->hasShield() || $this->isFriendly($movement)) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isNewcomer($movement)) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
@@ -467,7 +471,7 @@ class MovementManager
      */
     protected function finishAttack(Movement $movement)
     {
-        if ($movement->end->hasShield() || $this->isFriendly($movement)) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isNewcomer($movement)) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
@@ -486,6 +490,7 @@ class MovementManager
 
             $this->taskManager->track($movement->user, TaskManager::ATTACK);
             app(NewsManager::class)->battle($battleLog);
+            app(FairnessManager::class)->claim($battleLog);
 
             $this->returnMovement(
                 $movement, $battleLog->attackerUnits, $battleLog->resources
@@ -498,7 +503,7 @@ class MovementManager
      */
     protected function finishOccupy(Movement $movement)
     {
-        if ($movement->end->hasShield() || $this->isFriendly($movement) || $movement->end->enemy) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isNewcomer($movement) || $movement->end->enemy) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
@@ -515,6 +520,7 @@ class MovementManager
             }
 
             app(NewsManager::class)->battle($battleLog, $isOccupied ?? false);
+            app(FairnessManager::class)->claim($battleLog);
         }
     }
 
@@ -806,5 +812,15 @@ class MovementManager
     {
         return $movement->user_id == $movement->end->user_id
             || $movement->user->isAlliedWith($movement->end->user);
+    }
+
+    /**
+     * The planet could have got a new owner since the start of the fleet.
+     *
+     * @return bool
+     */
+    protected function isNewcomer(Movement $movement)
+    {
+        return $movement->end->user && app(FairnessManager::class)->isNewcomer($movement->end->user);
     }
 }

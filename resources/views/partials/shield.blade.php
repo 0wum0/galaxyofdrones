@@ -4,6 +4,25 @@
         :close="close"
         :planets="data.planets" inline-template>
     <div v-if="isEnabled" class="shield">
+        <fairness url="{{ route('api_fairness') }}" help="{{ __('messages.fairness.protection_help', ['datetime' => '__datetime__', 'level' => config('game.fairness.protection_level')]) }}" inline-template>
+            <div v-if="data" class="modal-body separator">
+                <div v-if="data.protected_until" class="fairness-notice">
+                    <img class="art" src="{{ App\Game\NewsManager::image('fairness-protection') }}" alt="">
+                    <div>
+                        <h5 class="highlight-success">{{ __('messages.fairness.protection_active') }}</h5>
+                        <p>@{{ protection }}</p>
+                    </div>
+                </div>
+                <div v-else class="fairness-notice">
+                    <img class="art" src="{{ App\Game\NewsManager::image('fairness-ended') }}" alt="">
+                    <div>
+                        <h5>{{ __('messages.fairness.protection_none') }}</h5>
+                        <p>{{ __('messages.fairness.protection_shield') }}</p>
+                        <p v-if="data.level_ratio >= 1">{{ __('messages.fairness.protection_ratio', ['ratio' => str_replace('.', app()->getLocale() === 'de' ? ',' : '.', (string) config('game.fairness.level_ratio'))]) }}</p>
+                    </div>
+                </div>
+            </div>
+        </fairness>
         <div class="shield-form modal-body separator">
             <div class="row">
                 <div class="col-lg-6 offset-lg-3 text-center">

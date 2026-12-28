@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\EnemyManager;
+use App\Game\FairnessManager;
 use App\Models\Planet;
 use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Translation\Translator;
@@ -55,6 +56,11 @@ class PlanetShowTransformer extends Transformer
                 : null,
             'can_occupy' => $this->canOccupy($item),
             'has_shield' => $item->hasShield(),
+            'block_reason' => $this->user()
+                ? app(FairnessManager::class)->blockReason($this->user(), $item->user)
+                : null,
+            'ends_protection' => $this->user() && app(FairnessManager::class)->endsProtection($this->user(), $item->user),
+            'bounty' => (int) $item->user?->bounty,
             'travel_time' => $this->travelTime($item),
         ];
     }

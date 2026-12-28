@@ -1,4 +1,4 @@
-<news url="{{ route('api_news') }}" fame-url="{{ route('api_news_fame') }}" inline-template>
+<news url="{{ route('api_news') }}" fame-url="{{ route('api_news_fame') }}" fairness-url="{{ route('api_fairness') }}" inline-template>
     <div class="news modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -12,7 +12,7 @@
                 </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
-                        @foreach (['news' => 'messages.news.singular', 'fame' => 'messages.news.fame'] as $tab => $title)
+                        @foreach (['news' => 'messages.news.singular', 'fame' => 'messages.news.fame', 'wanted' => 'messages.fairness.wanted'] as $tab => $title)
                             <li class="nav-item">
                                 <a class="nav-link"
                                    :class="{active: isSelectedTab('{{ $tab }}')}"
@@ -47,6 +47,37 @@
                         </div>
                     </article>
                     @include('partials.pager')
+                </template>
+
+                <template v-if="isSelectedTab('wanted') && fairness">
+                    <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-bounty') }}')">
+                        <p>{{ __('messages.fairness.wanted_description') }}</p>
+                    </div>
+                    <div v-if="fairness.bounty" class="modal-body separator">
+                        <p class="highlight-danger mb-0">
+                            <i class="fas fa-crosshairs"></i>
+                            {{ __('messages.fairness.wanted_self') }} (@{{ fairness.bounty | number }})
+                        </p>
+                    </div>
+                    <div v-if="!fairness.is_bounty_enabled" class="modal-body separator">
+                        <p class="highlight-warning mb-0">{{ __('messages.fairness.wanted_disabled') }}</p>
+                    </div>
+                    <div v-if="!fairness.wanted.length" class="modal-body separator">
+                        <p class="text-center mb-0">{{ __('messages.fairness.wanted_empty') }}</p>
+                    </div>
+                    <article v-for="item in fairness.wanted" :key="item.username" class="modal-body separator news-article">
+                        <img src="{{ App\Game\NewsManager::image('news-wanted') }}" alt="" loading="lazy">
+                        <div>
+                            <h5>
+                                <a href="#" @click.prevent="openUser(item.username)"><template v-if="item.alliance">[@{{ item.alliance }}]</template> @{{ item.username }}</a>
+                            </h5>
+                            <p>{{ __('validation.attributes.level') }} @{{ item.level }}</p>
+                            <strong class="highlight-warning">
+                                <i class="fas fa-crosshairs"></i>
+                                {{ __('messages.fairness.bounty') }}: @{{ item.bounty | number }} {{ __('validation.attributes.energy') }}
+                            </strong>
+                        </div>
+                    </article>
                 </template>
 
                 <template v-if="isSelectedTab('fame') && fame">

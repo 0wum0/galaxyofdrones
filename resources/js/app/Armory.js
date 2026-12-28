@@ -1,5 +1,6 @@
 import { EventBus } from '../event-bus';
 import Completion from './Completion';
+import Fairness from './Fairness';
 
 export default {
     props: [
@@ -9,7 +10,8 @@ export default {
     ],
 
     components: {
-        Completion
+        Completion,
+        Fairness
     },
 
     data() {

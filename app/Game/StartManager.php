@@ -40,6 +40,8 @@ class StartManager
             'started_at' => Carbon::now(),
         ]);
 
+        app(FairnessManager::class)->start($user);
+
         foreach (['resources' => Resource::class, 'units' => Unit::class] as $relation => $model) {
             $unlocked = $model::where('is_unlocked', true)->pluck('id');
             $existing = $user->{$relation}()->get()->modelKeys();

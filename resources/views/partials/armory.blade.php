@@ -2,6 +2,22 @@
         url="{{ route('api_expedition') }}"
         store-url="{{ route('api_expedition_store', '__expedition__') }}" inline-template>
     <div v-if="isEnabled" class="armory">
+        <fairness url="{{ route('api_fairness') }}" inline-template>
+            <div v-if="data && data.is_upkeep_enabled" class="modal-body separator">
+                <div class="fairness-notice">
+                    <img class="art" src="{{ App\Game\NewsManager::image('fairness-upkeep') }}" alt="">
+                    <div>
+                        <h5>{{ __('messages.fairness.upkeep') }}</h5>
+                        <p>{{ __('messages.fairness.upkeep_help', ['free' => number_format(config('game.fairness.upkeep_free'), 0, ',', app()->getLocale() === 'de' ? '.' : ',')]) }}</p>
+                        <p>
+                            {{ __('messages.fairness.fleet_supply') }}: <strong>@{{ data.fleet_supply | number }}</strong><br>
+                            {{ __('messages.fairness.upkeep_cost') }}:
+                            <strong :class="data.upkeep_rate ? 'highlight-warning' : 'highlight-success'"><i class="fas fa-bolt"></i> @{{ data.upkeep_rate | number }}</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </fairness>
         <div class="armory-summary modal-body separator text-center">
             <h6>{{ __('messages.movement.on_mothership') }}</h6>
             <span v-for="unit in data.units"

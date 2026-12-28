@@ -95,11 +95,13 @@ class StateManager
      */
     public function syncUser(User $user)
     {
+        $productionRate = (int) $user->planets()->sum('production_rate');
+
         $user->update([
             'energy' => $user->energy,
             'penalty_rate' => $user->calculatePenaltyRate(),
-            'production_rate' => $user->planets()->sum('production_rate'),
+            'production_rate' => $productionRate,
             'last_energy_changed' => Carbon::now(),
-        ]);
+        ] + app(FairnessManager::class)->fleet($user, $productionRate));
     }
 }

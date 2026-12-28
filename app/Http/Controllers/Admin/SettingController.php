@@ -269,6 +269,27 @@ class SettingController extends Controller
                         ->help('In Discord: Kanal bearbeiten → Integrationen → Webhooks → Neuer Webhook → URL kopieren. Wird verschlüsselt gespeichert. Leer = nicht ändern.'),
                 ],
             ],
+            'fairness' => [
+                'title' => 'Fairness',
+                'fields' => [
+                    Field::int('game.fairness.protection_days', 'Neulingsschutz (Tage)', 0, 365)
+                        ->help('Neue Spieler können so lange nicht angegriffen werden. Greifen sie selbst jemanden an, endet der Schutz. 0 = aus. Gilt für alle, die ab jetzt beginnen.'),
+                    Field::int('game.fairness.protection_level', 'Der Neulingsschutz endet mit Stufe', 1, 1000),
+                    Field::decimal('game.fairness.level_ratio', 'Schutz vor Stärkeren: Stufen-Verhältnis', 0, 1000)
+                        ->help('2 = niemand kann Spieler angreifen, die weniger als die halbe Stufe haben. 0 = aus. Bots sind davon ausgenommen.'),
+                    Field::bool('game.fairness.is_bounty_enabled', 'Kopfgeld auf übermächtige Spieler'),
+                    Field::int('game.fairness.bounty_level', 'Kopfgeld ab Stufe', 1, 1000),
+                    Field::decimal('game.fairness.bounty_ratio', 'Kopfgeld ab diesem Vielfachen der durchschnittlichen Stufe', 1, 1000),
+                    Field::int('game.fairness.bounty_daily', 'Kopfgeld je Stufe und Tag (Energie)', 0, 1000000),
+                    Field::int('game.fairness.bounty_days', 'Höchstens so viele Tage ansammeln', 1, 1000),
+                    Field::bool('game.fairness.is_upkeep_enabled', 'Unterhalt für große Flotten'),
+                    Field::int('game.fairness.upkeep_free', 'Flottengröße ohne Unterhalt', 0, 1000000000)
+                        ->help('Gezählt wird der Platz aller Einheiten, zum Beispiel braucht ein leichter Jäger 1 Platz.'),
+                    Field::decimal('game.fairness.upkeep_rate', 'Energie pro Stunde für jeden Platz darüber', 0, 1000),
+                    Field::decimal('game.fairness.upkeep_max', 'Höchster Anteil an der Energie-Produktion', 0, 1)
+                        ->help('0,5 = mindestens die Hälfte der Produktion bleibt immer übrig.'),
+                ],
+            ],
             'technologien' => [
                 'title' => 'Technologien',
                 'fields' => [

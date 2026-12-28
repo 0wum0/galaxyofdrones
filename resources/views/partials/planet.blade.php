@@ -148,12 +148,32 @@
                                 </p>
                             </div>
                             <div v-else class="attribute-row">
+                                <div v-if="data.block_reason || data.ends_protection || data.bounty" class="col-lg-12">
+                                    <div v-if="data.block_reason" class="fairness-notice">
+                                        <template v-if="data.block_reason === 'newcomer'">
+                                            <img class="art" src="{{ App\Game\NewsManager::image('fairness-protection') }}" alt="">
+                                            <p>{{ __('messages.fairness.blocked_newcomer') }}</p>
+                                        </template>
+                                        <template v-else>
+                                            <img class="art" src="{{ App\Game\NewsManager::image('fairness-weaker') }}" alt="">
+                                            <p>{{ __('messages.fairness.blocked_weaker') }}</p>
+                                        </template>
+                                    </div>
+                                    <div v-else-if="data.ends_protection" class="fairness-notice">
+                                        <img class="art" src="{{ App\Game\NewsManager::image('fairness-ended') }}" alt="">
+                                        <p class="highlight-warning">{{ __('messages.fairness.ends_protection') }}</p>
+                                    </div>
+                                    <div v-if="data.bounty" class="fairness-notice">
+                                        <img class="art" src="{{ App\Game\NewsManager::image('fairness-bounty') }}" alt="">
+                                        <p class="highlight-warning">{{ __('messages.fairness.bounty') }}: @{{ data.bounty | number }} {{ __('validation.attributes.energy') }}</p>
+                                    </div>
+                                </div>
                                 <div class="col-lg-4">
                                     <div class="form-group">
                                         <button class="btn btn-primary btn-block"
                                                 type="button"
                                                 @click="openMove({{ App\Models\Movement::TYPE_SCOUT }})"
-                                                :disabled="data.has_shield">
+                                                :disabled="data.has_shield || Boolean(data.block_reason)">
                                             {{ __('messages.movement.scout') }}
                                         </button>
                                     </div>
@@ -163,7 +183,7 @@
                                         <button class="btn btn-danger btn-block"
                                                 type="button"
                                                 @click="openMove({{ App\Models\Movement::TYPE_ATTACK }})"
-                                                :disabled="data.has_shield">
+                                                :disabled="data.has_shield || Boolean(data.block_reason)">
                                             {{ __('messages.movement.attack') }}
                                         </button>
                                     </div>
@@ -173,7 +193,7 @@
                                         <button class="btn btn-success btn-block"
                                                 type="button"
                                                 @click="openMove({{ App\Models\Movement::TYPE_OCCUPY }})"
-                                                :disabled="data.has_shield || !data.can_occupy">
+                                                :disabled="data.has_shield || Boolean(data.block_reason) || !data.can_occupy">
                                             {{ __('messages.movement.occupy') }}
                                         </button>
                                     </div>
