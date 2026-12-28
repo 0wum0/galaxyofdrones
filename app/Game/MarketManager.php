@@ -327,7 +327,7 @@ class MarketManager
     }
 
     /**
-     * Tell the players on Discord about the new offer. The bots offer too much.
+     * Tell the players about the new offer. The bots offer too much.
      */
     protected function announce(User $seller, MarketOffer $offer)
     {
@@ -335,7 +335,11 @@ class MarketManager
             return;
         }
 
-        $players = User::whereKeyNot($seller->id)->where('is_enabled', true)->whereNotNull('discord_webhook')->orderBy('id')->get();
+        $pushIds = app(PushManager::class)->wantedBy('offer');
+        $players = User::whereKeyNot($seller->id)->where('is_enabled', true)
+            ->where(fn ($query) => $query->whereNotNull('discord_webhook')->orWhereIn('id', $pushIds))
+            ->orderBy('id')
+            ->get();
 
         foreach ($players as $player) {
             app(DiscordManager::class)->notify($player, 'offer', trans('messages.discord.offer'), trans('messages.discord.offer_text', [

@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\ProducerController;
+use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\Api\RankController;
 use App\Http\Controllers\Api\ResearchController;
 use App\Http\Controllers\Api\ScoutController;
@@ -581,6 +582,17 @@ Route::prefix('contract')->group(function () {
 
 Route::get('fairness', [FairnessController::class, 'index'])
     ->name('fairness');
+
+Route::prefix('push')->group(function () {
+    Route::put('/', [PushController::class, 'update'])
+        ->name('push');
+
+    Route::post('test', [PushController::class, 'test'])
+        ->name('push_test');
+
+    Route::delete('/', [PushController::class, 'destroy'])
+        ->name('push_destroy');
+});
 
 Route::prefix('discord')->group(function () {
     Route::get('/', [DiscordController::class, 'index'])

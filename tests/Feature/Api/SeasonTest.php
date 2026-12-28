@@ -3,16 +3,20 @@
 namespace Tests\Feature\Api;
 
 use App\Game\MovementManager;
+use App\Game\PushManager;
 use App\Game\SeasonManager;
 use App\Models\GalaxyEvent;
 use App\Models\Message;
 use App\Models\Movement;
 use App\Models\News;
 use App\Models\Planet;
+use App\Models\PushMessage;
+use App\Models\PushSubscription;
 use App\Models\Season;
 use App\Models\SeasonResult;
 use App\Models\User;
 use App\Support\Universe;
+use App\Support\WebPush;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -351,6 +355,37 @@ class SeasonTest extends AdminTestCase
         $this->season('GET', '/api/starmap/geo-json/9/0,0,131071,131071')->assertOk()->assertJsonFragment(['type' => 'FeatureCollection']);
         $this->assertSame(0, Movement::count());
         $this->assertInstanceOf(MovementManager::class, app(MovementManager::class));
+    }
+
+    public function testPushMessages()
+    {
+        $this->startSeason();
+        Passport::actingAs($this->player);
+        $this->postJson('/api/season/join')->assertOk();
+        $sent = [];
+        $this->mock(WebPush::class)->shouldReceive('send')->andReturnUsing(function ($endpoint, $key, $auth, $payload) use (&$sent) {
+            $sent[] = [$endpoint, json_decode($payload, true)['tag']];
+
+            return 410;
+        });
+
+        app(PushManager::class)->subscribe($this->player, 'https://fcm.googleapis.com/x', 'x', 'x', ['attack']);
+
+        $this->inSeason(function () {
+            app(PushManager::class)->notify(User::find($this->player->id), 'attack', 'Angriff');
+            $this->assertSame([$this->player->id], app(PushManager::class)->wantedBy('attack'));
+            $this->assertSame(1, PushMessage::count());
+        });
+
+        $this->assertSame(0, PushMessage::count());
+        app(PushManager::class)->run();
+        $this->assertSame([], $sent);
+
+        // The device of the main game gets the message of the season.
+        $this->inSeason(fn () => app(PushManager::class)->run());
+        $this->assertSame([['https://fcm.googleapis.com/x', 'season-attack']], $sent);
+        $this->assertSame(0, $this->inSeason(fn () => PushMessage::count()));
+        $this->assertSame(0, PushSubscription::count());
     }
 
     public function testAdminPanel()

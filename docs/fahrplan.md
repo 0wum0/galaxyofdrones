@@ -12,7 +12,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Discord meldet neue Marktplatz-Angebote.
 - Schlachtberichte: Auf Wunsch schreibt eine Sprach-KI im Hintergrund einen eigenen Text (`App\Game\StoryManager`). Dafür braucht es im Admin-Panel einen API-Schlüssel. Ohne Schlüssel gelten die Textbausteine.
 
-Eine Handy-App (auch als installierbare PWA) ist nicht geplant.
+- App (PWA) mit Push-Nachrichten: Das Spiel lässt sich auf dem Startbildschirm installieren und warnt auch geschlossen vor Angriffen.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

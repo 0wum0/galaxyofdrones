@@ -71,6 +71,11 @@ class ConstructionManager
 
         app(TaskManager::class)->track($construction->grid->planet->user, TaskManager::BUILD);
 
+        app(PushManager::class)->notify($construction->grid->planet->user, 'build', trans('messages.push.build', [
+            'name' => $construction->building->translation('name'),
+            'level' => $construction->level,
+        ]), $construction->grid->planet->display_name);
+
         $construction->delete();
     }
 

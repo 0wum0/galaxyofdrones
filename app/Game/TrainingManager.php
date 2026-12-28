@@ -80,6 +80,11 @@ class TrainingManager
 
         app(TaskManager::class)->track($training->grid->planet->user, TaskManager::TRAIN, $training->quantity);
 
+        app(PushManager::class)->notify($training->grid->planet->user, 'build', trans('messages.push.training', [
+            'name' => $training->unit->translation('name'),
+            'quantity' => $training->quantity,
+        ]), $training->grid->planet->display_name);
+
         $training->delete();
 
         $this->event->dispatch(

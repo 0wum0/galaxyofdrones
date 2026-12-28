@@ -43,7 +43,17 @@ class BattleManager
      */
     public function notify(BattleLog $battleLog)
     {
-        if ($battleLog->type == BattleLog::TYPE_SCOUT) {
+        $isScout = $battleLog->type == BattleLog::TYPE_SCOUT;
+        $isDefended = $battleLog->winner == BattleLog::WINNER_DEFENDER;
+        $pushManager = app(PushManager::class);
+
+        $pushManager->battle($battleLog->attacker, true, ! $isDefended, $isScout, $battleLog->end_name);
+
+        if ($battleLog->defender_id && (! $isScout || $isDefended)) {
+            $pushManager->battle($battleLog->defender, false, $isDefended, $isScout, $battleLog->end_name);
+        }
+
+        if ($isScout) {
             $battleLog->attacker->notify(
                 new BattleLogCreated($battleLog->id)
             );

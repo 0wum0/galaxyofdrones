@@ -24,6 +24,7 @@ mix.options({ processCssUrls: false })
     .sass('resources/sass/admin.scss', 'public/css')
     .babel('resources/js/admin.js', 'public/js/admin.js')
     .copy('resources/images/favicon.ico', 'public')
+    .copy('resources/js/sw.js', 'public')
     .vue()
     .version()
     .extract();

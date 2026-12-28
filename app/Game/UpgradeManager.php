@@ -107,6 +107,11 @@ class UpgradeManager
 
         app(TaskManager::class)->track($upgrade->grid->planet->user, TaskManager::BUILD);
 
+        app(PushManager::class)->notify($upgrade->grid->planet->user, 'build', trans('messages.push.build', [
+            'name' => $building->translation('name'),
+            'level' => $building->level,
+        ]), $upgrade->grid->planet->display_name);
+
         $upgrade->delete();
     }
 

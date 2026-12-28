@@ -30,6 +30,12 @@
         <meta property="og:description" content="{{ $description ?: $title }}">
     @show
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="{{ App\Http\Controllers\Web\AppController::COLOR }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{{ $title }}">
+    <link rel="manifest" href="{{ route('app_manifest') }}">
+    <link rel="apple-touch-icon" href="{{ mix('images/app-icon-apple.png') }}">
 @endsection
 
 @prepend('stylesheets')
@@ -38,6 +44,7 @@
 
 @prepend('javascripts')
     <script>
+        window.SERVICE_WORKER_URL = '{{ mix('sw.js') }}';
         window.Translations = {
             error: {
                 whoops: '{{ __('messages.error.whoops') }}',

@@ -33,10 +33,13 @@ class DiscordManager
     const MAX_ATTEMPTS = 5;
 
     /**
-     * Send a message to the player if it is wanted.
+     * Send a message to Discord and to the devices of the player if it is wanted.
      */
     public function notify(?User $user, $type, $title, $text = '')
     {
+        // The devices of the player have their own choice.
+        app(PushManager::class)->notify($user, $type, $title, $text);
+
         if (! $user || ! $user->hasDiscord() || ! in_array($type, $user->discord_types ?? [], true)) {
             return;
         }

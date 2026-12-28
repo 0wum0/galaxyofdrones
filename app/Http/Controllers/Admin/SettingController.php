@@ -283,6 +283,13 @@ class SettingController extends Controller
                         ->help('In Discord: Kanal bearbeiten → Integrationen → Webhooks → Neuer Webhook → URL kopieren. Wird verschlüsselt gespeichert. Leer = nicht ändern.'),
                 ],
             ],
+            'push' => [
+                'title' => 'App und Push-Nachrichten',
+                'fields' => [
+                    Field::bool('game.push.is_enabled', 'Spieler können Push-Nachrichten einschalten')
+                        ->help('Der Cronjob verschickt sie jede Minute über die Dienste von Google, Apple, Mozilla und Microsoft. Der Inhalt ist verschlüsselt, nur das Gerät des Spielers kann ihn lesen.'),
+                ],
+            ],
             'schlachtberichte' => [
                 'title' => 'Schlachtberichte mit Sprach-KI',
                 'note' => app(StoryManager::class)->problem(),

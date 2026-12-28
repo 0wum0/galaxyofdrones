@@ -12,7 +12,7 @@
                 </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
-                        @foreach (App\Support\Universe::isSeason() ? ['sound' => 'messages.sound.plural'] : ['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'discord' => 'Discord'] + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)
+                        @foreach (App\Support\Universe::isSeason() ? ['sound' => 'messages.sound.plural'] : ['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'discord' => 'Discord'] + (config('game.push.is_enabled') ? ['push' => 'messages.push.singular'] : []) + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)
                             <li class="nav-item">
                                 <a class="nav-link"
                                    :class="{active: isSelectedTab('{{ $tab }}')}"
@@ -28,6 +28,9 @@
                 @unless (App\Support\Universe::isSeason())
                     @include('partials.setting-profile')
                     @include('partials.setting-discord')
+                    @if (config('game.push.is_enabled'))
+                        @include('partials.setting-push')
+                    @endif
                 @endunless
 
                 @include('partials.setting-sound')

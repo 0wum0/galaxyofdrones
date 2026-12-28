@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Game\PushManager;
+use App\Http\Controllers\Controller;
+use App\Models\PushSubscription;
+use App\Support\WebPush;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class PushController extends Controller
+{
+    /**
+     * Constructor.
+     */
+    public function __construct(protected PushManager $manager)
+    {
+        $this->middleware('auth:api');
+        $this->middleware('verified');
+        $this->middleware('player');
+        $this->middleware('throttle:6,1')->only('test');
+    }
+
+    /**
+     * Save the device.
+     */
+    public function update(Request $request)
+    {
+        abort_unless(config('game.push.is_enabled'), 404);
+
+        $data = $request->validate([
+            'endpoint' => ['required', 'string', 'max:2000', 'regex:'.WebPush::PATTERN],
+            // An uncompressed point of the curve and 16 random bytes.
+            'public_key' => ['required', 'string', 'regex:/^B[A-Za-z0-9_-]{86}=?$/D'],
+            'auth_token' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{22}(?:==)?$/D'],
+            'types' => 'present|array',
+            'types.*' => [Rule::in(array_keys(PushManager::TYPES))],
+        ]);
+
+        $this->manager->subscribe($request->user(), $data['endpoint'], $data['public_key'], $data['auth_token'], $data['types']);
+
+        return response()->noContent();
+    }
+
+    /**
+     * Send a message to the device, so the player sees that it works.
+     */
+    public function test(Request $request)
+    {
+        $data = $request->validate(['endpoint' => 'required|string|max:2000']);
+
+        $subscription = PushSubscription::where('user_id', $request->user()->id)
+            ->where('hash', hash('sha256', $data['endpoint']))
+            ->firstOrFail();
+
+        return ['is_sent' => $this->manager->test($subscription)];
+    }
+
+    /**
+     * Remove the device.
+     */
+    public function destroy(Request $request)
+    {
+        $data = $request->validate(['endpoint' => 'required|string|max:2000']);
+
+        $this->manager->unsubscribe($request->user(), $data['endpoint']);
+
+        return response()->noContent();
+    }
+}

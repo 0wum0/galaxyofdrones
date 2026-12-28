@@ -5,6 +5,14 @@
         window.IMAGES = @json(App\Support\Appearance::map());
         window.SYNC_URL = '{{ route('api_sync') }}';
         window.SYNC_INTERVAL = {{ config('app.sync_interval') * 1000 }};
+        @if (config('game.push.is_enabled') && ! App\Support\Universe::isSeason())
+            window.PUSH = {{ Illuminate\Support\Js::from([
+                'user' => auth()->id(),
+                'key' => app(App\Support\WebPush::class)->publicKey(),
+                'url' => route('api_push'),
+                'testUrl' => route('api_push_test'),
+            ]) }};
+        @endif
     </script>
     <section id="app" class="container-app">
         @include('partials.sidebar')
@@ -14,6 +22,9 @@
             @include('partials.season-bar')
             @include('partials.galaxy-event')
             @include('partials.news-ticker')
+            @if (config('game.push.is_enabled') && ! App\Support\Universe::isSeason())
+                @include('partials.push-hint')
+            @endif
             @include('partials.tutorial')
         </div>
 

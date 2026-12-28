@@ -102,6 +102,10 @@ return [
         'daily_limit' => 50,
         'api_key' => null,
     ],
+    'push' => [
+        'is_enabled' => true,
+        'key_file' => env('GAME_PUSH_KEY_FILE', storage_path('app/push-keys.json')),
+    ],
     'news' => [
         'is_enabled' => true,
         'is_public' => true,

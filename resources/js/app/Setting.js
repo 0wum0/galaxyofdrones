@@ -3,12 +3,14 @@ import DeveloperSetting from './DeveloperSetting';
 import DiscordSetting from './DiscordSetting';
 import Form from './Form';
 import HasTab from './HasTab';
+import PushSetting from './PushSetting';
 import SoundSetting from './SoundSetting';
 
 export default Form.extend({
     components: {
         DeveloperSetting,
         DiscordSetting,
+        PushSetting,
         SoundSetting
     },
 
@@ -39,7 +41,11 @@ export default Form.extend({
     },
 
     methods: {
-        open() {
+        open(tab) {
+            if (tab) {
+                this.selectTab(tab);
+            }
+
             this.form = this.values();
 
             this.$nextTick(() => this.$modal.modal());

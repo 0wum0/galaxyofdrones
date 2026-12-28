@@ -35,7 +35,7 @@
                             </li>
                         @endcan
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('logout') }}">
+                            <a class="nav-link" href="{{ route('logout') }}" data-logout>
                                 <i class="fas fa-power-off"></i>
                             </a>
                         </li>

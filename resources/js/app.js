@@ -23,6 +23,7 @@ import Planet from './app/Planet';
 import Player from './app/Player';
 import Popover from './app/Popover';
 import Profile from './app/Profile';
+import PushHint from './app/PushHint';
 import Routing from './app/Routing';
 import Season from './app/Season';
 import SeasonBar from './app/SeasonBar';
@@ -108,6 +109,7 @@ const app = new Vue({
         Planet,
         Player,
         Profile,
+        PushHint,
         Season,
         SeasonBar,
         Setting,

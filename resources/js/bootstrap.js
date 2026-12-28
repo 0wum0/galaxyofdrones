@@ -1,3 +1,4 @@
+import Push from './app/Push';
 import Sync from './app/Sync';
 
 window._ = require('lodash');
@@ -92,6 +93,14 @@ window.axios.interceptors.response.use(response => {
 
     return Promise.reject(error);
 });
+
+/**
+ * We will prepare the app and its push messages.
+ */
+
+if (window.SERVICE_WORKER_URL) {
+    Push.start(window.SERVICE_WORKER_URL);
+}
 
 /**
  * We will start the background updates of the game page.

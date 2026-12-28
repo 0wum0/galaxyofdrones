@@ -58,6 +58,8 @@ class Kernel extends ConsoleKernel
         $this->scheduleCommand($schedule, 'expedition:generate')->cron("0 */{$hours} * * *");
         $this->scheduleCommand($schedule, 'mission:generate')->cron("0 */{$hours} * * *");
         $this->scheduleCommand($schedule, 'rank:update')->hourly();
+        // At the end, so it also has the messages of the other commands.
+        $this->scheduleCommand($schedule, 'push:run')->everyMinute();
     }
 
     /**

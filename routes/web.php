@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Web\AppController;
 use App\Http\Controllers\Web\ForgotPasswordController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LoginController;
@@ -106,6 +107,12 @@ Route::group([
     Route::get('{section}', [Admin\SectionController::class, 'index'])->name('admin_index');
     Route::post('{section}', [Admin\SectionController::class, 'store'])->name('admin_store');
 });
+
+Route::get('manifest.webmanifest', [AppController::class, 'manifest'])
+    ->name('app_manifest');
+
+Route::get('offline', [AppController::class, 'offline'])
+    ->name('app_offline');
 
 Route::get('/{vue?}', [HomeController::class, 'index'])
     ->name('home')

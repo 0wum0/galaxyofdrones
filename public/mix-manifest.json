@@ -1,9 +1,14 @@
 {
-    "/js/app.js": "/js/app.js?id=62779aee07110359fe1f5a568fd8bffc",
+    "/js/app.js": "/js/app.js?id=d54bb9ba012c6fa1c84101c53af71552",
     "/js/manifest.js": "/js/manifest.js?id=bdb55797a19e7389d1304a14a3e52aeb",
     "/css/app.css": "/css/app.css?id=3f6bf8d04ad0e39543f69828f7c47e20",
     "/css/admin.css": "/css/admin.css?id=a07e3e852b2b68000149c77866a66347",
     "/js/vendor.js": "/js/vendor.js?id=de729162fb5df88f2cbc147dbb09be8b",
+    "/images/app-badge.png": "/images/app-badge.png?id=d27c43cfb3e559abdbab549b635e2618",
+    "/images/app-icon-192.png": "/images/app-icon-192.png?id=048d3d71cf1b7e535b78115420b368a1",
+    "/images/app-icon-512.png": "/images/app-icon-512.png?id=76559cd2711a2cde5d00cc40b9894c56",
+    "/images/app-icon-apple.png": "/images/app-icon-apple.png?id=77944f32258173d38ace19366b576843",
+    "/images/app-icon-maskable.png": "/images/app-icon-maskable.png?id=76559cd2711a2cde5d00cc40b9894c56",
     "/images/artifact-planet.webp": "/images/artifact-planet.webp?id=3422cdb7c697cf007338066ec34772ae",
     "/images/discovery-asteroid.webp": "/images/discovery-asteroid.webp?id=2aba7e12e31d662b13e40cf1b9b7099a",
     "/images/discovery-asteroids.webp": "/images/discovery-asteroids.webp?id=9c4af1092ed2cd51d9ce08ad5135861b",
@@ -54,6 +59,7 @@
     "/images/art/achievement-trade.jpg": "/images/art/achievement-trade.jpg?id=ec7040b8de99e8d1b025c800bb5bba40",
     "/images/art/achievement-train.jpg": "/images/art/achievement-train.jpg?id=bdee2baa8cfad5d8b6e203941d6327af",
     "/images/art/achievement-transmute.jpg": "/images/art/achievement-transmute.jpg?id=0605166b0c6b02ef6b57d57cbb2d714a",
+    "/images/art/app-offline.jpg": "/images/art/app-offline.jpg?id=587c7ea397ca8303addf60f08bcec60c",
     "/images/art/banner-alliance.jpg": "/images/art/banner-alliance.jpg?id=6917f7d1c543dec1ec81cdd2b0d565b8",
     "/images/art/banner-bounty.jpg": "/images/art/banner-bounty.jpg?id=072490626ac8facbbd435bcde6a2378f",
     "/images/art/banner-contract.jpg": "/images/art/banner-contract.jpg?id=02eb7448bb0bd1f8352014e3eed4abb5",
@@ -144,6 +150,9 @@
     "/images/art/path-explorer.jpg": "/images/art/path-explorer.jpg?id=2aaa31a476da4cdcb51a919a0e6e0f6d",
     "/images/art/path-trader.jpg": "/images/art/path-trader.jpg?id=9db6d0ba4b7cdb1db45a3ecea11f9ee7",
     "/images/art/path-warrior.jpg": "/images/art/path-warrior.jpg?id=1868f2c9516221dcaaa47a32ebe46223",
+    "/images/art/push-alert.jpg": "/images/art/push-alert.jpg?id=9f9da2f01f138117b11e753bd0c4232e",
+    "/images/art/push-build.jpg": "/images/art/push-build.jpg?id=b907c9a1e35164638d36a90558564b19",
+    "/images/art/push-message.jpg": "/images/art/push-message.jpg?id=26f99c02faaea944646efb99dfab3a21",
     "/images/art/season-artifact.jpg": "/images/art/season-artifact.jpg?id=26e3c60669bbeb764d28e5688d9e9731",
     "/images/art/season-portal.jpg": "/images/art/season-portal.jpg?id=75f52efdd571ae847b978632385fa995",
     "/images/art/spy-fake.jpg": "/images/art/spy-fake.jpg?id=6befa27059d91baf96f7a65f86381f3a",
@@ -168,5 +177,6 @@
     "/images/art/technology-training.jpg": "/images/art/technology-training.jpg?id=f488b03b172185fe9740b4f915f5d35c",
     "/images/art/technology-weapon.jpg": "/images/art/technology-weapon.jpg?id=0c2fdea9c408a13ef51b13cb2c57daba",
     "/js/admin.js": "/js/admin.js?id=290176a4c60798cb02b7b89d3fcdda0e",
-    "/favicon.ico": "/favicon.ico?id=36918ffa5197ed45f0a88f4be28f34c9"
+    "/favicon.ico": "/favicon.ico?id=36918ffa5197ed45f0a88f4be28f34c9",
+    "/sw.js": "/sw.js?id=68bda4ae7107495b7d060c2fb2108408"
 }

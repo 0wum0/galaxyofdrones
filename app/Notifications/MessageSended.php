@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\Message;
+use App\Notifications\Channels\PushChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -43,7 +45,7 @@ class MessageSended extends Notification
      */
     public function via($notifiable)
     {
-        $via = ['database', 'broadcast'];
+        $via = ['database', 'broadcast', PushChannel::class];
 
         if ($this->hasMail && $notifiable->hasVerifiedEmail() && $notifiable->is_notification_enabled) {
             return array_merge($via, [
@@ -82,5 +84,26 @@ class MessageSended extends Notification
         return [
             'message_id' => $this->messageId,
         ];
+    }
+
+    /**
+     * Get the push message. The reports of the game have their own ones and
+     * the text is not shown on the locked screen.
+     *
+     * @param mixed $notifiable
+     *
+     * @return array|null
+     */
+    public function toPush($notifiable)
+    {
+        $message = Message::with('sender')->find($this->messageId);
+
+        if (! $message || $message->sender_id === $notifiable->id || (! $message->sender_id && ! $this->hasMail)) {
+            return null;
+        }
+
+        return ['message', $message->sender
+            ? trans('messages.push.message', ['name' => $message->sender->username])
+            : trans('messages.message.new')];
     }
 }
