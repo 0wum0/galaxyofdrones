@@ -12,9 +12,11 @@ const glob = require('glob');
  |
  */
 
-glob.sync('resources/images/**/!(favicon.ico)').map(
+glob.sync('resources/images/!(favicon.ico|art)').map(
     file => mix.copy(file, 'public/images')
 );
+
+mix.copyDirectory('resources/images/art', 'public/images/art');
 
 mix.options({ processCssUrls: false })
     .js('resources/js/app.js', 'public/js')

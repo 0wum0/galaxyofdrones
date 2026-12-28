@@ -8,7 +8,9 @@
     position: relative;
 
     &-standalone {
+        background-repeat: repeat-y;
         height: auto;
+        max-height: none;
         min-height: 100vh;
         @extend .container-fluid;
 

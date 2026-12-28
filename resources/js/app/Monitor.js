@@ -1,4 +1,5 @@
 import { EventBus } from '../event-bus';
+import Sound from './Sound';
 
 export default {
     props: ['url'],
@@ -12,6 +13,8 @@ export default {
     },
 
     created() {
+        Sound.start();
+
         EventBus.$on('user-updated', () => this.fetchData());
     },
 
@@ -24,7 +27,10 @@ export default {
     methods: {
         fetchData() {
             axios.get(this.url).then(
-                response => { this.data = response.data; }
+                response => {
+                    this.data = response.data;
+                    Sound.watch(this.data.incoming);
+                }
             );
         },
 

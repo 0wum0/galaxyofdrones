@@ -44,7 +44,7 @@ class GeneratorTest extends TestCase
     {
         Resource::factory()->create();
 
-        $this->config->set('starmap.density', 0.001);
+        $this->config->set('starmap.density', 0.01);
         $this->config->set('starmap.ratio', 0.2);
 
         $this->generator->generate();

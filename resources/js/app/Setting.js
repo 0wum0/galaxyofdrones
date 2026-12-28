@@ -1,11 +1,15 @@
 import { EventBus } from '../event-bus';
 import DeveloperSetting from './DeveloperSetting';
+import DiscordSetting from './DiscordSetting';
 import Form from './Form';
 import HasTab from './HasTab';
+import SoundSetting from './SoundSetting';
 
 export default Form.extend({
     components: {
-        DeveloperSetting
+        DeveloperSetting,
+        DiscordSetting,
+        SoundSetting
     },
 
     mixins: [

@@ -38,6 +38,7 @@ class AllianceManager
             $alliance = Alliance::create($values);
 
             $this->addMember($alliance, $user, Alliance::ROLE_LEADER, 'founded');
+            app(NewsManager::class)->alliance($alliance, $user);
 
             return $alliance;
         });

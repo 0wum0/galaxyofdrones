@@ -684,4 +684,146 @@ return [
         ],
     ],
 
+    'news' => [
+        'singular' => 'Galaktische Zeitung',
+        'description' => 'Was gerade in der Galaxie passiert: Schlachten, Allianzen, Preise und Helden.',
+        'fame' => 'Ruhmeshalle',
+        'fame_description' => 'Die besten Spieler und die größten Schlachten aller Zeiten.',
+        'empty' => 'Es gibt noch keine Nachrichten. Sorge für die erste Schlagzeile!',
+        'disabled' => 'Die Redaktion macht gerade Pause.',
+        'latest' => 'Neues aus der Galaxie',
+        'failed' => 'Die Zeitung konnte nicht geladen werden. Versuche es gleich noch einmal.',
+        'battles' => 'Die größten Schlachten',
+        'no_battles' => 'Noch keine Schlacht war groß genug für die Geschichtsbücher.',
+        'against' => 'gegen',
+        'losses' => 'Zerstörte Einheiten',
+        'value' => 'Wert in Energie',
+        'winner' => 'Sieger',
+        'records' => [
+            'level' => 'Höchste Stufe',
+            'planet' => 'Größtes Reich (Planeten)',
+            'battle' => 'Meiste gewonnene Kämpfe',
+            'expedition' => 'Meiste Expeditionen',
+            'boss' => 'Stärkste Allianz (besiegte Boss-Stufe)',
+        ],
+        'types' => [
+            'battle' => [
+                'title' => [
+                    'Große Schlacht bei :planet',
+                    'Trümmerfeld bei :planet',
+                ],
+                'body' => [
+                    ':attacker und :defender lieferten sich eine Schlacht, die :losses Einheiten zerstörte. Der Sieg ging an :winner.',
+                    ':losses Einheiten sind nach dem Kampf zwischen :attacker und :defender nur noch Schrott. :winner hat gewonnen, :loser leckt die Wunden.',
+                ],
+            ],
+            'record' => [
+                'title' => [
+                    'Rekordschlacht bei :planet!',
+                ],
+                'body' => [
+                    'So etwas hat die Galaxie noch nicht gesehen: :losses zerstörte Einheiten beim Kampf zwischen :attacker und :defender. :winner geht als Sieger in die Ruhmeshalle ein.',
+                ],
+            ],
+            'conquest' => [
+                'title' => [
+                    ':planet ist gefallen',
+                    'Neue Herrschaft auf :planet',
+                ],
+                'body' => [
+                    ':attacker hat :planet von :defender erobert.',
+                    'Bisher gehörte :planet zum Reich von :defender. Jetzt weht dort die Flagge von :attacker.',
+                ],
+            ],
+            'alliance' => [
+                'title' => [
+                    'Neue Allianz: [:tag] :alliance',
+                ],
+                'body' => [
+                    ':user hat die Allianz „:alliance“ gegründet und sucht Verbündete.',
+                ],
+            ],
+            'boss' => [
+                'title' => [
+                    ':boss vernichtet!',
+                ],
+                'body' => [
+                    'Die Allianz „:alliance“ hat :boss (Stufe :level) besiegt. Beteiligte Piloten: :count.',
+                ],
+            ],
+            'event' => [
+                'title' => [
+                    'Eilmeldung: :event',
+                ],
+                'body' => [
+                    'Das Ereignis „:event“ hat begonnen. Der Bonus beträgt :bonus %.',
+                ],
+            ],
+            'title' => [
+                'title' => [
+                    'Ein Held der Galaxie: :user',
+                ],
+                'body' => [
+                    ':user hat die höchste Stufe eines Erfolgs erreicht und darf sich jetzt „:title“ nennen.',
+                ],
+            ],
+            'path' => [
+                'title' => [
+                    ':user hat sich entschieden',
+                ],
+                'body' => [
+                    ':user geht ab heute den Pfad „:path“. Die Konkurrenz schaut genau hin.',
+                ],
+            ],
+            'price_up' => [
+                'title' => [
+                    'Preissprung bei :item',
+                ],
+                'body' => [
+                    ':item kostet auf dem Marktplatz :percent % mehr als gestern. Wer noch Vorräte hat, freut sich.',
+                ],
+            ],
+            'price_down' => [
+                'title' => [
+                    'Preissturz bei :item',
+                ],
+                'body' => [
+                    ':item kostet auf dem Marktplatz :percent % weniger als gestern. Jetzt schlagen die Schnäppchenjäger zu.',
+                ],
+            ],
+        ],
+    ],
+
+    'discord' => [
+        'description' => 'Lass dir wichtige Meldungen in deinen eigenen Discord-Kanal schicken. In Discord: Kanal bearbeiten → Integrationen → Webhooks → Neuer Webhook → URL kopieren.',
+        'webhook' => 'Webhook-Adresse',
+        'keep' => 'Gespeichert. Leer lassen, um sie zu behalten.',
+        'connect' => 'Verbinden',
+        'disconnect' => 'Verbindung trennen',
+        'is_connected' => 'Discord ist verbunden.',
+        'saved' => 'Gespeichert. Eine neue Verbindung bekommt in den nächsten Minuten eine Testnachricht.',
+        'invalid' => 'Das ist keine gültige Webhook-Adresse von Discord.',
+        'failed' => 'Das hat nicht geklappt. Versuche es gleich noch einmal.',
+        'connected' => 'Verbindung steht',
+        'connected_text' => 'Ab jetzt kommen hier Meldungen aus der Galaxie an.',
+        'attack' => 'Angriff auf :planet!',
+        'attack_text' => 'Eine feindliche Flotte ist unterwegs. Ankunft: :time',
+        'research' => 'Erforscht: :name',
+        'technology' => 'Technologie erforscht: :name, Stufe :level',
+        'types' => [
+            'attack' => 'Angriffe auf meine Planeten',
+            'research' => 'Abgeschlossene Forschungen',
+            'market' => 'Verkäufe auf dem Marktplatz',
+        ],
+    ],
+
+    'sound' => [
+        'plural' => 'Töne',
+        'ping' => 'Radar-Ping, wenn eine feindliche Flotte anfliegt',
+        'ambient' => 'Weltraum-Klang im Hintergrund',
+        'volume' => 'Lautstärke',
+        'test' => 'Radar-Ping anhören',
+        'description' => 'Diese Einstellungen gelten nur für dieses Gerät.',
+    ],
+
 ];

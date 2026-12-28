@@ -1,0 +1,161 @@
+/**
+ * All sounds are made by the browser, so there are no files to load.
+ */
+const KEY = 'sound';
+const PING_INTERVAL = 30000;
+
+export default {
+    settings: { ping: true, ambient: false, volume: 40 },
+    context: undefined,
+    ambient: undefined,
+    interval: undefined,
+    incoming: 0,
+
+    start() {
+        try {
+            Object.assign(this.settings, JSON.parse(window.localStorage.getItem(KEY)));
+        } catch (e) {
+            // Nothing is stored or it is not allowed.
+        }
+
+        // The browsers allow sounds only after the first click.
+        const unlock = () => {
+            ['pointerdown', 'keydown'].forEach(type => document.removeEventListener(type, unlock));
+            this.unlock();
+        };
+
+        ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, unlock));
+
+        document.addEventListener('visibilitychange', () => this.updateAmbient());
+    },
+
+    unlock() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContext) {
+            return;
+        }
+
+        this.context = this.context || new AudioContext();
+        this.context.resume();
+        this.updateAmbient();
+    },
+
+    save(settings) {
+        this.settings = { ...settings };
+
+        try {
+            window.localStorage.setItem(KEY, JSON.stringify(this.settings));
+        } catch (e) {
+            // The browser does not allow to store anything.
+        }
+
+        this.unlock();
+        this.watch(this.incoming);
+    },
+
+    /**
+     * Ping for a new fleet and from time to time until it has arrived.
+     */
+    watch(incoming) {
+        if (incoming > this.incoming) {
+            this.warn();
+        }
+
+        this.incoming = incoming;
+        this.interval = clearInterval(this.interval);
+
+        if (incoming > 0 && this.settings.ping) {
+            this.interval = setInterval(() => this.warn(), PING_INTERVAL);
+        }
+    },
+
+    warn() {
+        if (this.settings.ping) {
+            this.ping();
+        }
+    },
+
+    ping() {
+        if (!this.context || this.context.state !== 'running') {
+            return;
+        }
+
+        const now = this.context.currentTime;
+
+        // A tone with two quiet echoes.
+        [1, 0.35, 0.12].forEach((loudness, index) => {
+            const peak = Math.max(0.0002, this.volume(0.35) * loudness);
+            const start = now + (index * 0.38);
+            const oscillator = this.context.createOscillator();
+            const gain = this.context.createGain();
+
+            oscillator.frequency.setValueAtTime(1250, start);
+            oscillator.frequency.exponentialRampToValueAtTime(1050, start + 0.5);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(peak, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.9);
+
+            oscillator.connect(gain).connect(this.context.destination);
+            oscillator.start(start);
+            oscillator.stop(start + 1);
+        });
+    },
+
+    updateAmbient() {
+        if (!this.context) {
+            return;
+        }
+
+        if (this.settings.ambient && !this.ambient) {
+            this.ambient = this.createAmbient();
+        }
+
+        if (this.ambient) {
+            const volume = this.settings.ambient && !document.hidden ? this.volume(0.25) : 0;
+
+            this.ambient.gain.setTargetAtTime(volume, this.context.currentTime, 0.8);
+        }
+    },
+
+    /**
+     * A deep chord with a slowly moving filter.
+     */
+    createAmbient() {
+        const { context } = this;
+        const output = context.createGain();
+        const filter = context.createBiquadFilter();
+
+        output.gain.value = 0;
+        filter.type = 'lowpass';
+        filter.frequency.value = 380;
+        filter.Q.value = 2;
+
+        const wave = (frequency, target, loudness, type = 'sine') => {
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            gain.gain.value = loudness;
+            oscillator.connect(gain).connect(target);
+            oscillator.start();
+        };
+
+        [55, 82.5, 110.4, 164.6].forEach((frequency, index) => {
+            wave(frequency, filter, 0.3 / (index + 1), 'sawtooth');
+            wave(frequency * 1.004, filter, 0.3 / (index + 1), 'triangle');
+        });
+
+        wave(0.05, filter.frequency, 220);
+        wave(0.013, filter.detune, 600);
+
+        filter.connect(output).connect(context.destination);
+
+        return output;
+    },
+
+    volume(max) {
+        return max * ((this.settings.volume / 100) ** 2);
+    }
+};

@@ -23,6 +23,7 @@ export default {
             enemyIds: [],
             seenEnemyId: 0,
             taskCount: 0,
+            newsCount: 0,
             selected: undefined,
             name: '',
             usedCapacity: 0,
@@ -62,6 +63,7 @@ export default {
         EventBus.$on('enemy-seen', this.seeEnemies);
         EventBus.$on('alliance-read', count => { this.allianceCount = count; });
         EventBus.$on('task-updated', data => { this.taskCount = data.claimable_count; });
+        EventBus.$on('news-unread', count => { this.newsCount = count; });
         EventBus.$on('change-planet', planet => { this.selected = planet; });
     },
 
@@ -303,6 +305,10 @@ export default {
 
         openTrophy() {
             EventBus.$emit('trophy-click');
+        },
+
+        openNews() {
+            EventBus.$emit('news-click');
         },
 
         openTask() {

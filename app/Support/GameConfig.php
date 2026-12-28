@@ -17,7 +17,7 @@ class GameConfig
      *
      * @var array
      */
-    const SECRETS = ['mail.mailers.smtp.password'];
+    const SECRETS = ['mail.mailers.smtp.password', 'game.news.discord_url'];
 
     /**
      * The allowed keys which are not a rule of the game.
@@ -120,6 +120,6 @@ class GameConfig
     protected static function isAllowed($key)
     {
         return in_array($key, static::KEYS, true)
-            || preg_match('/^game\.(user|planet|movement|upgrade|shield|mission|expedition|bot|task|alliance|enemy|market|event|technology)\.[a-z_]+$/', $key);
+            || preg_match('/^game\.(user|planet|movement|upgrade|shield|mission|expedition|bot|task|alliance|enemy|market|event|technology|news)\.[a-z_]+$/', $key);
     }
 }

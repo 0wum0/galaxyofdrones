@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Admin\Field;
+use App\Game\DiscordManager;
 use App\Game\StateManager;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
@@ -105,6 +106,10 @@ class SettingController extends Controller
         $speed = config('app.speed');
 
         GameConfig::save($values);
+
+        if (! empty($values['game.news.discord_url'])) {
+            app(DiscordManager::class)->write(null, setting('title'), trans('messages.discord.connected_text'), 'news-discord');
+        }
 
         // The rates of the planets are saved with the speed.
         if ($group === 'server' && (float) $speed !== (float) config('app.speed')) {
@@ -248,6 +253,20 @@ class SettingController extends Controller
                     Field::bool('game.task.is_achievement_enabled', 'Erfolge und Titel'),
                     Field::decimal('game.task.reward_factor', 'Belohnungs-Faktor', 0, 1000)
                         ->help('Gilt für Energie und Erfahrung. 2 = doppelte Belohnung'),
+                ],
+            ],
+            'zeitung' => [
+                'title' => 'Galaktische Zeitung und Discord',
+                'fields' => [
+                    Field::bool('game.news.is_enabled', 'Die Zeitung schreibt neue Artikel'),
+                    Field::bool('game.news.is_public', 'Die neuesten Artikel stehen auf der Anmeldeseite')
+                        ->help('Dort sieht sie jeder, auch ohne Konto.'),
+                    Field::int('game.news.min_losses', 'Nötige Verluste für einen Artikel über eine Schlacht', 1, 1000000000)
+                        ->help('Einheiten beider Seiten zusammen. Schlachten zwischen zwei Bots brauchen fünfmal so viele.'),
+                    Field::int('game.news.keep_days', 'So viele Tage bleiben Artikel stehen', 1, 3650),
+                    Field::bool('game.news.is_discord_enabled', 'Neue Artikel auch in deinen Discord-Kanal schreiben'),
+                    (new Field('password', 'game.news.discord_url', 'Discord: Webhook-Adresse'))->rules('string', 'regex:'.DiscordManager::PATTERN)->optional()
+                        ->help('In Discord: Kanal bearbeiten → Integrationen → Webhooks → Neuer Webhook → URL kopieren. Wird verschlüsselt gespeichert. Leer = nicht ändern.'),
                 ],
             ],
             'technologien' => [

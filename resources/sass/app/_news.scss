@@ -1,0 +1,160 @@
+.art {
+    border: 1px solid $blue-dark;
+    flex-shrink: 0;
+    height: 64px;
+    object-fit: cover;
+    width: 64px;
+
+    &-sm {
+        height: 48px;
+        width: 48px;
+    }
+    &-muted {
+        filter: grayscale(.4) brightness(.8);
+    }
+    &-banner {
+        align-items: flex-end;
+        background: center / cover no-repeat;
+        border-top: 1px solid $blue-dark;
+        display: flex;
+        min-height: 150px;
+
+        p {
+            background: linear-gradient(transparent, rgba($black, .85));
+            margin: 0;
+            padding: 40px 1rem 12px;
+            text-shadow: 0 1px 3px $black;
+            width: 100%;
+        }
+        &-square {
+            align-items: center;
+            min-height: 0;
+            padding: 1rem 0 1rem 1rem;
+
+            img {
+                @extend .art;
+                height: 96px;
+                width: 96px;
+            }
+            p {
+                background: none;
+                padding: 0 1rem;
+            }
+        }
+    }
+}
+
+.news-article {
+    display: flex;
+    gap: 15px;
+
+    img {
+        border: 1px solid $blue-dark;
+        flex-shrink: 0;
+        height: 110px;
+        object-fit: cover;
+        width: 110px;
+    }
+    > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    p {
+        margin-bottom: 4px;
+    }
+    @include media-breakpoint-down(xs) {
+        img {
+            height: 72px;
+            width: 72px;
+        }
+    }
+}
+
+.container-app-standalone .news-public {
+    max-width: 640px;
+
+    .news-article + .news-article {
+        border-top: 1px solid $blue-dark;
+    }
+}
+
+.news-ticker {
+    align-items: flex-start;
+    background: $card-bg;
+    border: 1px solid $primary;
+    display: flex;
+    padding: 8px;
+
+    a {
+        color: $white;
+        display: flex;
+        flex: 1;
+        font-size: .875rem;
+        gap: 8px;
+        line-height: 1.3;
+        min-width: 0;
+
+        @include hover-focus {
+            color: $white;
+            text-decoration: none;
+            text-shadow: 0 0 15px $glow-color;
+        }
+    }
+    span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    small {
+        color: $primary;
+        display: block;
+    }
+    img {
+        flex-shrink: 0;
+        height: 44px;
+        width: 44px;
+    }
+    .close {
+        font-size: 1.25rem;
+        margin: 0 0 0 4px;
+        padding: 0;
+    }
+}
+
+.fame {
+    &-records {
+        display: grid;
+        gap: 15px;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+    &-record {
+        align-items: center;
+        border: 1px solid $modal-header-border-color;
+        display: flex;
+        flex-direction: column;
+        overflow-wrap: anywhere;
+        padding-bottom: 10px;
+        text-align: center;
+
+        img {
+            aspect-ratio: 1;
+            margin-bottom: 8px;
+            object-fit: cover;
+            width: 100%;
+        }
+        small {
+            flex: 1;
+            padding: 0 6px;
+        }
+    }
+    &-battles {
+        margin: 0;
+        padding-left: 24px;
+
+        li + li {
+            margin-top: 12px;
+        }
+        small {
+            display: block;
+        }
+    }
+}

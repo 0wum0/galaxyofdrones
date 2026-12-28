@@ -257,6 +257,7 @@ class TechnologyManager
             'paths' => array_map(fn ($path) => [
                 'key' => $path,
                 'icon' => static::PATHS[$path][0],
+                'image' => NewsManager::image("path-{$path}"),
                 'name' => trans("messages.technology.paths.{$path}.name"),
                 'description' => trans("messages.technology.paths.{$path}.description"),
                 'branches' => $branches(static::PATHS[$path][1]),
@@ -360,6 +361,10 @@ class TechnologyManager
                 throw new BadRequestHttpException();
             }
 
+            if (! $user->technology_path) {
+                app(NewsManager::class)->path($user, $path);
+            }
+
             $user->update([
                 'technology_path' => $path,
                 'solarion' => $user->solarion - $state['change_cost'],
@@ -382,9 +387,13 @@ class TechnologyManager
             'ended_at' => null,
         ]);
 
-        User::findOrFail($technology->user_id)->incrementExperience(
-            (int) round($this->cost($technology->type, $technology->level) / 4)
-        );
+        $user = User::findOrFail($technology->user_id);
+        $user->incrementExperience((int) round($this->cost($technology->type, $technology->level) / 4));
+
+        app(DiscordManager::class)->notify($user, 'research', trans('messages.discord.technology', [
+            'name' => trans("messages.technology.types.{$technology->type}.name"),
+            'level' => $technology->level,
+        ]));
 
         $this->sync($technology->user_id);
     }
@@ -454,6 +463,7 @@ class TechnologyManager
         return [
             'type' => $type,
             'icon' => $icon,
+            'image' => NewsManager::image("technology-{$type}"),
             'name' => trans("messages.technology.types.{$type}.name"),
             'level' => $level,
             'max_level' => static::MAX_LEVEL,

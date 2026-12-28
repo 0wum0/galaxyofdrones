@@ -85,6 +85,10 @@ class ResearchManager
             $research->researchable->getResearchExperienceAttribute()
         );
 
+        app(DiscordManager::class)->notify($research->user, 'research', trans('messages.discord.research', [
+            'name' => $research->researchable->translation('name'),
+        ]));
+
         $research->delete();
     }
 

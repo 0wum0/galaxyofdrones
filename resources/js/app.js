@@ -13,6 +13,8 @@ import Monitor from './app/Monitor';
 import Mothership from './app/Mothership';
 import Move from './app/Move';
 import Navigation from './app/Navigation';
+import News from './app/News';
+import NewsTicker from './app/NewsTicker';
 import Planet from './app/Planet';
 import Player from './app/Player';
 import Popover from './app/Popover';
@@ -91,6 +93,8 @@ const app = new Vue({
         Mothership,
         Move,
         Navigation,
+        News,
+        NewsTicker,
         Planet,
         Player,
         Profile,

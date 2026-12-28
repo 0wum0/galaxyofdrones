@@ -11,6 +11,7 @@ use App\Game\StateManager;
 use App\Models\Building;
 use App\Models\GalaxyEvent;
 use App\Models\Grid;
+use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Shield;
@@ -45,6 +46,7 @@ class Galaxy
     {
         return [
             static::events(),
+            static::news(),
             static::planets(),
             static::grids(),
             static::stocks(),
@@ -52,6 +54,27 @@ class Galaxy
             static::shields(),
             static::stars(),
         ];
+    }
+
+    protected static function news()
+    {
+        return new Section(
+            key: 'zeitung',
+            group: static::GROUP,
+            title: 'Zeitung',
+            singular: 'Artikel',
+            icon: 'fa-newspaper',
+            model: News::class,
+            label: fn ($news) => $news->title,
+            canCreate: false,
+            canEdit: false,
+            help: 'Die Artikel schreibt das Spiel selbst. Hier kannst du einzelne löschen. Was die Zeitung darf, steht in den Einstellungen.',
+            columns: [
+                'Überschrift' => fn ($news) => $news->title,
+                'Text' => fn ($news) => $news->body,
+                'Zeit' => 'created_at',
+            ],
+        );
     }
 
     protected static function events()

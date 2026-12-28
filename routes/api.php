@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\ConstructionController;
 use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\DiscordController;
 use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\MissionLogController;
 use App\Http\Controllers\Api\MonitorController;
 use App\Http\Controllers\Api\MovementController;
+use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\RankController;
@@ -476,4 +478,23 @@ Route::prefix('technology')->group(function () {
     Route::post('{type}', [TechnologyController::class, 'store'])
         ->name('technology_store')
         ->where('type', '[a-z]+');
+});
+
+Route::prefix('news')->group(function () {
+    Route::get('/', [NewsController::class, 'index'])
+        ->name('news');
+
+    Route::get('fame', [NewsController::class, 'fame'])
+        ->name('news_fame');
+});
+
+Route::prefix('discord')->group(function () {
+    Route::get('/', [DiscordController::class, 'index'])
+        ->name('discord');
+
+    Route::put('/', [DiscordController::class, 'update'])
+        ->name('discord_update');
+
+    Route::delete('/', [DiscordController::class, 'destroy'])
+        ->name('discord_destroy');
 });

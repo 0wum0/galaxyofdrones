@@ -5,7 +5,7 @@
              class="technology-item"
              :class="{locked: !item.level && !item.is_available, running: isRunning(item), done: item.level >= item.max_level}">
             <div class="technology-head">
-                <i class="fas fa-fw technology-icon" :class="[item.icon, {'highlight-warning': item.level}]"></i>
+                <img class="art" :class="{'art-muted': !item.level && !item.is_available}" :src="item.image" alt="" loading="lazy">
                 <div>
                     <strong>@{{ item.name }}</strong>
                     <span class="technology-dots" role="img" :aria-label="`{{ __('validation.attributes.level') }} ${item.level} / ${item.max_level}`">

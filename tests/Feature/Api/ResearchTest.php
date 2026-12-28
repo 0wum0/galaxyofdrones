@@ -19,6 +19,8 @@ class ResearchTest extends TestCase
     {
         parent::setUp();
 
+        $this->freezeSecond();
+
         $user = User::factory()->create([
             'started_at' => Carbon::now(),
         ]);

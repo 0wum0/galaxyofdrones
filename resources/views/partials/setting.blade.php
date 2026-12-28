@@ -10,30 +10,24 @@
                         &times;
                     </button>
                 </div>
-                @can('viewDeveloperSetting')
-                    <div class="modal-body">
-                        <ul class="nav nav-tabs nav-fill">
+                <div class="modal-body">
+                    <ul class="nav nav-tabs nav-fill">
+                        @foreach (['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'discord' => 'Discord'] + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)
                             <li class="nav-item">
                                 <a class="nav-link"
-                                   :class="{active: isSelectedTab('profile')}"
+                                   :class="{active: isSelectedTab('{{ $tab }}')}"
                                    href="#"
-                                   @click.prevent="selectTab('profile')">
-                                    {{ __('messages.profile') }}
+                                   @click.prevent="selectTab('{{ $tab }}')">
+                                    {{ __($title) }}
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   :class="{active: isSelectedTab('developer')}"
-                                   href="#"
-                                   @click.prevent="selectTab('developer')">
-                                    {{ __('messages.developer') }}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                @endcan
+                        @endforeach
+                    </ul>
+                </div>
 
                 @include('partials.setting-profile')
+                @include('partials.setting-sound')
+                @include('partials.setting-discord')
 
                 @can('viewDeveloperSetting')
                     @include('partials.setting-developer')

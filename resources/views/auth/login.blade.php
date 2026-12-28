@@ -84,6 +84,7 @@
                 </div>
             </form>
         </div>
+        @include('partials.news-public')
     </section>
 @endsection
 

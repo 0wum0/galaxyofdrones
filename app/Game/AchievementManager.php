@@ -109,6 +109,7 @@ class AchievementManager
             $items[] = [
                 'type' => $type,
                 'icon' => $icon,
+                'image' => NewsManager::image("achievement-{$type}"),
                 'name' => trans("messages.achievement.types.{$type}.name"),
                 'tier' => $tier,
                 'tier_count' => count($targets),
@@ -141,6 +142,10 @@ class AchievementManager
             $isFirst = ! UserAchievement::where('user_id', $user->id)->exists();
 
             UserAchievement::updateOrCreate(['user_id' => $user->id, 'type' => $type], ['tier' => $tier]);
+
+            if ($tier === count(static::REWARDS)) {
+                app(NewsManager::class)->title($user, $type, $tier);
+            }
 
             // The first title is shown at once, then the player can choose.
             return ['reward' => $item['reward']] + ($isFirst && ! $user->title ? ['title' => "{$type}-{$tier}"] : []);

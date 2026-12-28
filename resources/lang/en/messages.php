@@ -684,4 +684,146 @@ return [
         ],
     ],
 
+    'news' => [
+        'singular' => 'Galactic newspaper',
+        'description' => 'What is happening in the galaxy: battles, alliances, prices and heroes.',
+        'fame' => 'Hall of fame',
+        'fame_description' => 'The best players and the biggest battles of all time.',
+        'empty' => 'There is no news yet. Make the first headline!',
+        'disabled' => 'The editors are having a break.',
+        'latest' => 'News from the galaxy',
+        'failed' => 'The newspaper could not be loaded. Please try it again soon.',
+        'battles' => 'The biggest battles',
+        'no_battles' => 'No battle has been big enough for the history books yet.',
+        'against' => 'against',
+        'losses' => 'Destroyed units',
+        'value' => 'Value in energy',
+        'winner' => 'Winner',
+        'records' => [
+            'level' => 'Highest level',
+            'planet' => 'Biggest empire (planets)',
+            'battle' => 'Most won battles',
+            'expedition' => 'Most expeditions',
+            'boss' => 'Strongest alliance (defeated boss level)',
+        ],
+        'types' => [
+            'battle' => [
+                'title' => [
+                    'Big battle at :planet',
+                    'Field of debris at :planet',
+                ],
+                'body' => [
+                    ':attacker and :defender fought a battle which destroyed :losses units. The victory goes to :winner.',
+                    ':losses units are only scrap after the fight between :attacker and :defender. :winner has won, :loser is licking the wounds.',
+                ],
+            ],
+            'record' => [
+                'title' => [
+                    'Record battle at :planet!',
+                ],
+                'body' => [
+                    'The galaxy has never seen this before: :losses destroyed units in the fight between :attacker and :defender. :winner enters the hall of fame as the winner.',
+                ],
+            ],
+            'conquest' => [
+                'title' => [
+                    ':planet has fallen',
+                    'New rule on :planet',
+                ],
+                'body' => [
+                    ':attacker has conquered :planet from :defender.',
+                    ':planet used to be a part of the empire of :defender. Now it flies the flag of :attacker.',
+                ],
+            ],
+            'alliance' => [
+                'title' => [
+                    'New alliance: [:tag] :alliance',
+                ],
+                'body' => [
+                    ':user has founded the alliance “:alliance” and is looking for allies.',
+                ],
+            ],
+            'boss' => [
+                'title' => [
+                    ':boss destroyed!',
+                ],
+                'body' => [
+                    'The alliance “:alliance” has defeated :boss (level :level). Pilots involved: :count.',
+                ],
+            ],
+            'event' => [
+                'title' => [
+                    'Breaking news: :event',
+                ],
+                'body' => [
+                    'The event “:event” has started. The bonus is :bonus %.',
+                ],
+            ],
+            'title' => [
+                'title' => [
+                    'A hero of the galaxy: :user',
+                ],
+                'body' => [
+                    ':user has reached the highest tier of an achievement and may now use the title “:title”.',
+                ],
+            ],
+            'path' => [
+                'title' => [
+                    ':user has decided',
+                ],
+                'body' => [
+                    ':user follows the path “:path” from today. The competitors are watching closely.',
+                ],
+            ],
+            'price_up' => [
+                'title' => [
+                    'Price jump: :item',
+                ],
+                'body' => [
+                    ':item costs :percent % more on the market than yesterday. Good for everybody who still has supplies.',
+                ],
+            ],
+            'price_down' => [
+                'title' => [
+                    'Price drop: :item',
+                ],
+                'body' => [
+                    ':item costs :percent % less on the market than yesterday. The bargain hunters are coming.',
+                ],
+            ],
+        ],
+    ],
+
+    'discord' => [
+        'description' => 'Get important messages in your own Discord channel. In Discord: Edit channel → Integrations → Webhooks → New webhook → Copy webhook URL.',
+        'webhook' => 'Webhook address',
+        'keep' => 'Saved. Leave it empty to keep it.',
+        'connect' => 'Connect',
+        'disconnect' => 'Disconnect',
+        'is_connected' => 'Discord is connected.',
+        'saved' => 'Saved. A new connection gets a test message within the next minutes.',
+        'invalid' => 'This is not a valid webhook address of Discord.',
+        'failed' => 'That did not work. Please try it again soon.',
+        'connected' => 'Connected',
+        'connected_text' => 'Messages from the galaxy will arrive here from now on.',
+        'attack' => 'Attack on :planet!',
+        'attack_text' => 'A hostile fleet is on its way. Arrival: :time',
+        'research' => 'Researched: :name',
+        'technology' => 'Technology researched: :name, level :level',
+        'types' => [
+            'attack' => 'Attacks on my planets',
+            'research' => 'Finished researches',
+            'market' => 'Sales on the market',
+        ],
+    ],
+
+    'sound' => [
+        'plural' => 'Sounds',
+        'ping' => 'Radar ping if a hostile fleet is approaching',
+        'ambient' => 'Space sound in the background',
+        'volume' => 'Volume',
+        'test' => 'Listen to the radar ping',
+        'description' => 'These settings are only for this device.',
+    ],
+
 ];

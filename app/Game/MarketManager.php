@@ -146,6 +146,10 @@ class MarketManager
                 app(TaskManager::class)->track($user, TaskManager::MARKET);
             }
 
+            app(NewsManager::class)->sale(
+                $offer->unit_id ? 'unit' : 'resource', $offer->unit_id ?: $offer->resource_id, $offer->quantity, $offer->price
+            );
+
             $this->message($seller, 'sold', $offer, [
                 'buyer' => $buyer->username,
                 'price' => $this->number($offer->price),
@@ -314,15 +318,16 @@ class MarketManager
             return;
         }
 
-        $message = Message::create([
-            'recipient_id' => $user->id,
-            'message' => trans("messages.market.message_{$type}", $values + [
-                'quantity' => $this->number($offer->quantity),
-                'item' => $offer->item->translation('name'),
-            ]),
+        $text = trans("messages.market.message_{$type}", $values + [
+            'quantity' => $this->number($offer->quantity),
+            'item' => $offer->item->translation('name'),
         ]);
 
+        $message = Message::create(['recipient_id' => $user->id, 'message' => $text]);
+
         $user->notify(new MessageSended($message->id, false));
+
+        app(DiscordManager::class)->notify($user, 'market', trans('messages.market.singular'), $text);
     }
 
     protected function number($value)

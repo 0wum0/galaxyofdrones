@@ -384,6 +384,7 @@ class EnemyManager
             }
 
             $this->log($enemy, null, 'boss_defeated');
+            app(NewsManager::class)->boss($enemy, $alliance, $damages->count());
         }
 
         $enemy->delete();

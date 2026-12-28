@@ -166,6 +166,12 @@ class MovementManager
             $planet->user->notify(
                 new UnderAttack()
             );
+
+            app(DiscordManager::class)->notify($planet->user, 'attack', trans('messages.discord.attack', [
+                'planet' => $planet->display_name,
+            ]), trans('messages.discord.attack_text', [
+                'time' => $movement->ended_at->copy()->setTimezone(config('game.admin_timezone'))->format('d.m.Y H:i'),
+            ]));
         }
 
         return $movement;
@@ -479,6 +485,7 @@ class MovementManager
                 : $this->simulator->attack($movement);
 
             $this->taskManager->track($movement->user, TaskManager::ATTACK);
+            app(NewsManager::class)->battle($battleLog);
 
             $this->returnMovement(
                 $movement, $battleLog->attackerUnits, $battleLog->resources
@@ -502,8 +509,12 @@ class MovementManager
                     $this->returnMovement(
                         $movement, $battleLog->attackerUnits
                     );
+                } else {
+                    $isOccupied = true;
                 }
             }
+
+            app(NewsManager::class)->battle($battleLog, $isOccupied ?? false);
         }
     }
 

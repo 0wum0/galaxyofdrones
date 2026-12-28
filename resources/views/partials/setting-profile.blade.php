@@ -1,5 +1,5 @@
 <form v-if="isSelectedTab('profile')" method="post" @submit.prevent="submit()">
-    <div class="modal-body {{ auth()->user()->can('viewDeveloperSetting') ? 'separator' : '' }}">
+    <div class="modal-body separator">
         <div class="form-group">
             <label class="required" for="email">
                 {{ __('validation.attributes.email') }}

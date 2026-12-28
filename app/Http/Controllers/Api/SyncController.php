@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Game\CompletionManager;
 use App\Http\Controllers\Controller;
+use App\Models\News;
 
 class SyncController extends Controller
 {
@@ -37,6 +38,7 @@ class SyncController extends Controller
                 'id' => $user->current_id,
                 'version' => (int) $user->current->sync_version,
             ],
+            'news' => (int) News::max('id'),
             'next' => $manager->secondsUntilNext(),
         ];
     }

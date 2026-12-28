@@ -38,7 +38,8 @@
             </template>
             <p v-else-if="data.path">{{ __('messages.technology.change_description', ['count' => config('game.technology.change_cost')]) }}</p>
             <div class="technology-paths">
-                <div v-for="path in data.paths" :key="path.key" class="technology-item" :class="{done: path.key === data.path}">
+                <div v-for="path in data.paths" :key="path.key" class="technology-item technology-path" :class="{done: path.key === data.path}">
+                    <img :src="path.image" alt="" loading="lazy">
                     <div class="technology-head">
                         <i class="fas fa-fw technology-icon" :class="path.icon"></i>
                         <strong>@{{ path.name }}</strong>
@@ -46,7 +47,7 @@
                     <p>@{{ path.description }}</p>
                     <ul class="technology-list">
                         <template v-for="branch in path.branches">
-                            <li v-for="item in branch" :key="item.type"><i class="fas fa-fw" :class="item.icon"></i> @{{ item.name }}</li>
+                            <li v-for="item in branch" :key="item.type"><img class="art art-sm" :src="item.image" alt="" loading="lazy"> @{{ item.name }}</li>
                         </template>
                     </ul>
                     <small v-if="path.key === data.path" class="technology-action highlight-success">

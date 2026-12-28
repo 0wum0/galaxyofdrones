@@ -66,7 +66,7 @@
                         <p v-else class="mb-0">{{ __('messages.achievement.description') }}</p>
                     </div>
                     <div v-for="item in data.achievements" :key="item.type" class="modal-body separator task-item">
-                        <i class="fas fa-fw achievement-icon" :class="[item.icon, {'highlight-warning': item.tier}]"></i>
+                        <img class="art" :class="{'art-muted': !item.tier}" :src="item.image" alt="" loading="lazy">
                         <div class="task-text">
                             <strong>@{{ item.name }}</strong>
                             <span class="achievement-tier">
@@ -106,7 +106,7 @@
                         <p class="text-center mb-0">{{ __('messages.event.empty') }}</p>
                     </div>
                     <div v-for="event in data.events" :key="event.id" class="modal-body separator task-item">
-                        <i class="fas fa-fw achievement-icon" :class="[event.icon, {'highlight-warning': event.is_running}]"></i>
+                        <img class="art" :class="{'art-muted': !event.is_running}" :src="event.image" alt="" loading="lazy">
                         <div class="task-text">
                             <strong>@{{ event.name }}</strong>
                             <p>@{{ event.description }}</p>

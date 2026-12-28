@@ -194,6 +194,15 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
+                       title="{{ __('messages.news.singular') }}"
+                       @click.prevent="openNews()">
+                        <i class="fas fa-newspaper"></i>
+                        <span v-if="newsCount" class="notification" v-cloak>@{{ newsCount }}</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
                        @click.prevent="openTrophy()">
                         <i class="fas fa-trophy"></i>
                     </a>

@@ -18,6 +18,7 @@ use App\Models\Message;
 use App\Models\Mission;
 use App\Models\MissionLog;
 use App\Models\Movement;
+use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Research;
@@ -75,6 +76,7 @@ class SectionTest extends AdminTestCase
         app(EnemyManager::class)->summonBoss($this->player->fresh(), 1);
         MarketOffer::create($user + ['resource_id' => 1, 'quantity' => 5, 'price' => 10, 'expires_at' => $time]);
         GalaxyEvent::create(['type' => 'mining', 'bonus' => 50, 'starts_at' => $time, 'ended_at' => $time->copy()->addHour()]);
+        News::create(['type' => 'path', 'image' => 'path-trader', 'data' => ['user' => 'X', 'path' => 'Y']]);
         UserAchievement::create($user + ['type' => 'planet', 'tier' => 2]);
         UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
 

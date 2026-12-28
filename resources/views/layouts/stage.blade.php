@@ -12,6 +12,7 @@
         @include('partials.monitor')
         <div class="player-notes">
             @include('partials.galaxy-event')
+            @include('partials.news-ticker')
             @include('partials.tutorial')
         </div>
 
@@ -23,6 +24,7 @@
         @include('partials.mailbox')
         @include('partials.message')
         @include('partials.mothership')
+        @include('partials.news')
         @include('partials.profile')
         @include('partials.setting')
         @include('partials.task')

@@ -34,6 +34,7 @@
 
                     <div v-for="item in enemies" :key="item.id" class="modal-body separator">
                         <div class="task-item">
+                            <img class="art" :src="item.is_boss ? '{{ App\Game\NewsManager::image('achievement-boss') }}' : '{{ App\Game\NewsManager::image('achievement-pirate') }}'" alt="">
                             <div class="task-text">
                                 <strong>
                                     <i class="fas" :class="item.is_boss ? 'fa-dragon' : 'fa-skull-crossbones'"></i>

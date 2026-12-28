@@ -108,6 +108,7 @@ class EventManager
                 'name' => $event->name,
                 'description' => $event->description,
                 'icon' => static::TYPES[$event->type] ?? 'fa-star',
+                'image' => NewsManager::image("event-{$event->type}"),
                 'is_running' => $event->isRunning(),
                 'starts_at' => $event->starts_at->toDateTimeString(),
                 'ended_at' => $event->ended_at->toDateTimeString(),
@@ -144,6 +145,7 @@ class EventManager
             }
 
             $started->each(fn (GalaxyEvent $event) => $this->announce($event));
+            $started->each(fn (GalaxyEvent $event) => app(NewsManager::class)->event($event));
         });
     }
 

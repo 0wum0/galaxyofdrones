@@ -168,7 +168,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      * {@inheritdoc}
      */
     protected $hidden = [
-        'password', 'remember_token',
+        'password', 'remember_token', 'discord_webhook',
     ];
 
     /**
@@ -196,6 +196,8 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'bot_behavior' => 'int',
         'bot_next_at' => 'datetime',
         'email_verified_at' => 'datetime',
+        'discord_webhook' => 'encrypted',
+        'discord_types' => 'array',
         'is_notification_enabled' => 'bool',
         'tutorial_step' => 'int',
         'is_tutorial_hidden' => 'bool',
@@ -359,6 +361,16 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     public function receivesBroadcastNotificationsOn()
     {
         return "user.{$this->id}";
+    }
+
+    /**
+     * Has the player connected a channel? The address itself is not decrypted.
+     *
+     * @return bool
+     */
+    public function hasDiscord()
+    {
+        return ! empty($this->attributes['discord_webhook']);
     }
 
     /**

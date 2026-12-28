@@ -96,6 +96,15 @@ return [
         'reward_factor' => 1.0,
     ],
 
+    'news' => [
+        'is_enabled' => true,
+        'is_public' => true,
+        'min_losses' => 50,
+        'keep_days' => 60,
+        'is_discord_enabled' => false,
+        'discord_url' => null,
+    ],
+
     'technology' => [
         'is_enabled' => true,
         'cost_factor' => 1.0,
