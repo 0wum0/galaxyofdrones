@@ -49,11 +49,15 @@ export default {
             );
         },
 
+        available(item) {
+            const stored = _.find(this.data.resources, { id: item.id });
+
+            // The mothership orbits the capital, both storages count.
+            return _.get(stored, 'quantity', 0) + _.get(stored, 'planet_quantity', 0);
+        },
+
         isCompletable(mission) {
-            return !_.some(mission.resources,
-                resource => resource.quantity > _.find(this.data.resources, {
-                    id: resource.id
-                }).quantity);
+            return _.every(mission.resources, item => item.quantity <= this.available(item));
         },
 
         store(mission) {

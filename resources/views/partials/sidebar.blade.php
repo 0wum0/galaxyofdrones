@@ -55,10 +55,13 @@
                             <h6>
                                 {{ __('validation.attributes.incoming') }}
                             </h6>
-                            <h5>
+                            <h5 v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('messages.movement.all') }}'}">
+                                <i class="fas fa-rocket"></i>
                                 @{{ data.incoming_movement }}
                             </h5>
-                            <h5 class="highlight-danger">
+                            <h5 class="highlight-danger"
+                                v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('messages.movement.attack_only') }}'}">
+                                <i class="fas fa-crosshairs"></i>
                                 @{{ data.incoming_attack_movement }}
                             </h5>
                         </div>
@@ -68,10 +71,13 @@
                             <h6>
                                 {{ __('validation.attributes.outgoing') }}
                             </h6>
-                            <h5>
+                            <h5 v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('messages.movement.all') }}'}">
+                                <i class="fas fa-rocket"></i>
                                 @{{ data.outgoing_movement }}
                             </h5>
-                            <h5 class="highlight-warning">
+                            <h5 class="highlight-warning"
+                                v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('messages.movement.attack_scout_only') }}'}">
+                                <i class="fas fa-crosshairs"></i>
                                 @{{ data.outgoing_attack_movement }}
                             </h5>
                         </div>

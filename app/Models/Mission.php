@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\StorageManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -68,18 +69,8 @@ class Mission extends Model
      */
     public function isCompletable()
     {
-        $userResources = $this->user->resources()
-            ->whereIn('resource_id', $this->resources->modelKeys())
-            ->get();
+        $manager = app(StorageManager::class);
 
-        foreach ($this->resources as $resource) {
-            $userResource = $userResources->firstWhere('id', $resource->id);
-
-            if ($userResource->pivot->quantity < $resource->pivot->quantity) {
-                return false;
-            }
-        }
-
-        return true;
+        return $manager->covers($manager->resourceQuantities($this->user), $this->resources);
     }
 }

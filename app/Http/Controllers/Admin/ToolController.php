@@ -37,6 +37,8 @@ class ToolController extends Controller
         return view('admin.tools', [
             'tools' => static::TOOLS,
             'log' => $this->log(),
+            'recipientCount' => $this->recipients()->whereKeyNot(auth()->id())->count(),
+            'botCount' => User::where('is_bot', true)->count(),
         ]);
     }
 
@@ -73,10 +75,7 @@ class ToolController extends Controller
 
         @set_time_limit(300);
 
-        User::where('is_enabled', true)
-            ->where('is_bot', false)
-            ->whereNotNull('started_at')
-            ->whereKeyNot($request->user()->id)
+        $this->recipients()
             ->chunkById(200, function ($users) use ($request, $data, &$count) {
                 foreach ($users as $user) {
                     $message = Message::create([
@@ -85,13 +84,17 @@ class ToolController extends Controller
                         'message' => $data['message'],
                     ]);
 
-                    $user->notify(new MessageSended($message->id));
-
-                    ++$count;
+                    $isSender = $user->is($request->user());
+                    $user->notify(new MessageSended($message->id, ! $isSender));
+                    $count += $isSender ? 0 : 1;
                 }
             });
 
-        return back()->with('admin_success', "Die Nachricht wurde an {$count} Spieler geschickt.");
+        if (! $count) {
+            return back()->with('admin_error', 'Außer dir gibt es noch keinen echten Spieler. Die Nachricht liegt nur in deinem eigenen Postfach.');
+        }
+
+        return back()->with('admin_success', "Die Nachricht wurde an {$count} Spieler geschickt. Eine Kopie liegt in deinem Postfach.");
     }
 
     /**
@@ -125,6 +128,14 @@ class ToolController extends Controller
         });
 
         return back()->with('admin_success', "{$count} Spieler haben das Geschenk bekommen.");
+    }
+
+    /**
+     * Everyone who can read a message. The bots can't, the sender gets a copy.
+     */
+    protected function recipients()
+    {
+        return User::where('is_enabled', true)->where('is_bot', false);
     }
 
     /**

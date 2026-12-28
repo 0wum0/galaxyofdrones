@@ -2,6 +2,7 @@
 
 namespace App\Game;
 
+use App\Events\PlanetUpdated;
 use App\Models\Building;
 use App\Models\Message;
 use App\Models\Mission;
@@ -15,6 +16,21 @@ use Carbon\Carbon;
 
 class MissionManager
 {
+    /**
+     * The storage manager instance.
+     *
+     * @var StorageManager
+     */
+    protected $storageManager;
+
+    /**
+     * Constructor.
+     */
+    public function __construct(StorageManager $storageManager)
+    {
+        $this->storageManager = $storageManager;
+    }
+
     /**
      * Create rand.
      *
@@ -136,23 +152,15 @@ class MissionManager
             $mission->energy, $mission->experience
         );
 
-        $userResources = $mission->user->resources()
-            ->whereIn('resource_id', $mission->resources->modelKeys())
-            ->get();
-
-        foreach ($mission->resources as $resource) {
-            $userResource = $userResources->firstWhere('id', $resource->id);
-
-            $userResource->pivot->update([
-                'quantity' => max(0, $userResource->pivot->quantity - $resource->pivot->quantity),
-            ]);
-        }
+        $this->storageManager->takeResources($mission->user, $mission->resources);
 
         $this->createLog($mission);
 
         app(TaskManager::class)->track($mission->user, TaskManager::MISSION);
 
         $mission->delete();
+
+        event(new PlanetUpdated($mission->user->capital_id));
     }
 
     /**

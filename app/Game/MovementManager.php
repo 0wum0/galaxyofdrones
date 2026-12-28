@@ -771,9 +771,10 @@ class MovementManager
             new PlanetUpdated($movement->end_id)
         );
 
-        if ($movement->end->user_id) {
+        // The fleets of the player are shown on every planet.
+        foreach (array_unique(array_filter([$movement->end->user_id, $movement->user_id])) as $userId) {
             $this->event->dispatch(
-                new UserUpdated($movement->end->user_id)
+                new UserUpdated($userId)
             );
         }
     }

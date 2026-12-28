@@ -108,9 +108,7 @@ class BotTest extends AdminTestCase
 
         Message::create(['sender_id' => $this->player->id, 'recipient_id' => $bot->id, 'message' => 'Hallo']);
 
-        // The first turn delivers, the second one completes.
-        app(BotManager::class)->act($bot->id);
-        $this->assertSame(200, (int) $bot->resources()->find($resource->id)->pivot->quantity);
+        // The stock of the capital counts immediately.
         app(BotManager::class)->act($bot->id);
         $this->assertSame(1, $bot->missionLogs()->count());
         $this->assertSame(0, $bot->notifications()->count());

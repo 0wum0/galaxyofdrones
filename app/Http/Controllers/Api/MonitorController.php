@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Transformers\MovementScoutTransformer;
 use App\Transformers\MovementTransformer;
 
 class MonitorController extends Controller
@@ -37,7 +38,7 @@ class MonitorController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function show(MovementTransformer $transformer)
+    public function show(MovementTransformer $transformer, MovementScoutTransformer $fleetTransformer)
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
@@ -45,6 +46,9 @@ class MonitorController extends Controller
         return [
             'incoming_movements' => $transformer->transformCollection(
                 $user->findIncomingUserAttackMovements()
+            ),
+            'fleets' => $fleetTransformer->transformCollection(
+                $user->findFleets()
             ),
         ];
     }

@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\StorageManager;
 use App\Models\Message;
 use App\Models\Mission;
 use App\Models\Resource;
@@ -42,6 +43,7 @@ class MessageTransformer extends Transformer
             'sender' => $item->sender ? [
                 'id' => $item->sender->id,
                 'username' => $item->sender->username,
+                'is_own' => $item->sender->id === $user->id,
                 'is_blocked' => ! empty($user->findByBlocked($item->sender)),
                 'is_blocked_by' => ! empty($item->sender->findByBlocked($user)),
             ] : null,
@@ -58,10 +60,10 @@ class MessageTransformer extends Transformer
      */
     protected function mission(User $user, Mission $mission)
     {
-        $quantities = $user->resources->pluck('pivot.quantity', 'id');
+        $quantities = app(StorageManager::class)->resourceQuantities($user);
 
         $resources = $mission->resources->map(function (Resource $resource) use ($quantities) {
-            $quantity = (int) $quantities->get($resource->id, 0);
+            $quantity = $quantities['storage']->get($resource->id, 0) + $quantities['planet']->get($resource->id, 0);
 
             return [
                 'id' => $resource->id,

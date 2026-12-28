@@ -9,6 +9,7 @@
         <form class="panel" method="post" action="{{ route('admin_tools_message') }}" data-confirm="Diese Nachricht an alle Spieler schicken?">
             @csrf
             <h2>Nachricht an alle Spieler</h2>
+            <p class="help">Empfänger: <strong>{{ $recipientCount }} Spieler</strong>@if ($botCount) ({{ $botCount }} Bots lesen keine Nachrichten)@endif. Du bekommst eine Kopie in dein Postfach.</p>
             <div class="field">
                 <label for="message" class="required">Nachricht</label>
                 <textarea class="form-control" id="message" name="message" rows="5" required>{{ old('message') }}</textarea>

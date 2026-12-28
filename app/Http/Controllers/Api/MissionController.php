@@ -6,6 +6,7 @@ use App\Game\MissionManager;
 use App\Http\Controllers\Controller;
 use App\Models\Mission;
 use App\Models\Resource;
+use App\Models\User;
 use App\Transformers\MissionTransformer;
 use App\Transformers\ResourceMissionTransformer;
 use Illuminate\Support\Facades\DB;
@@ -52,11 +53,14 @@ class MissionController extends Controller
     {
         $this->authorize('complete', $mission);
 
-        if (! $mission->isCompletable()) {
-            throw new BadRequestHttpException();
-        }
-
         DB::transaction(function () use ($mission, $manager) {
+            // A second click must not complete it twice.
+            User::lockForUpdate()->findOrFail($mission->user_id);
+
+            if (! $mission->newQuery()->whereKey($mission->id)->exists() || ! $mission->isCompletable()) {
+                throw new BadRequestHttpException();
+            }
+
             $manager->finish($mission);
         });
     }

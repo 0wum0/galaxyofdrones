@@ -3,6 +3,7 @@
        store-url="{{ route('api_mission_store', '__mission__') }}" inline-template>
     <div v-if="isEnabled" class="cargo">
         <div class="cargo-summary modal-body separator text-center">
+            <h6>{{ __('messages.movement.on_mothership') }}</h6>
             <span v-for="resource in data.resources"
                   class="item item-sm"
                   :class="resource | item('resource')"
@@ -14,6 +15,16 @@
                 @{{ data.solarion | number }}
             </span>
         </div>
+        <div class="cargo-summary modal-body separator text-center">
+            <h6>{{ __('messages.movement.on_capital') }}</h6>
+            <span v-for="resource in data.resources"
+                  class="item item-sm"
+                  :class="resource | item('resource')"
+                  v-popover="{placement: 'top', trigger: 'hover', title: resource.name, content: resource.planet_quantity}">
+                @{{ resource.planet_quantity | number }}
+            </span>
+            <p class="summary-hint">{{ __('messages.movement.cargo_hint') }}</p>
+        </div>
         <div v-if="isEmpty" class="modal-body separator">
             <p class="text-center">
                 {{ __('messages.mission.empty') }}
@@ -22,6 +33,7 @@
         <completion v-else v-for="mission in data.missions"
                     :key="mission.id"
                     :completion="mission"
+                    :available="available"
                     :is-completable="isCompletable"
                     :store="store" inline-template>
             <div class="modal-body separator">
@@ -30,9 +42,16 @@
                         <span v-for="resource in completion.resources"
                               class="item item-sm"
                               :class="resource | item('resource')"
-                              v-popover="{placement: 'top', trigger: 'hover', title: resource.name, content: resource.quantity}">
+                              v-popover="{placement: 'top', trigger: 'hover', title: resource.name, content: `${available(resource)} / ${resource.quantity}`}">
                             @{{ resource.quantity | number }}
                         </span>
+                        <ul class="completion-goals">
+                            <li v-for="resource in completion.resources"
+                                :class="available(resource) >= resource.quantity ? 'highlight-success' : 'highlight-warning'">
+                                <i class="fas" :class="available(resource) >= resource.quantity ? 'fa-check' : 'fa-angle-right'"></i>
+                                @{{ resource.name }}: @{{ available(resource) | number }} / @{{ resource.quantity | number }}
+                            </li>
+                        </ul>
                     </div>
                     <div class="col-lg-3 pt-lg-2 text-center">
                         <h5>

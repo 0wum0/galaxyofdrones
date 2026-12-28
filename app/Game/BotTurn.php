@@ -203,22 +203,16 @@ class BotTurn
     protected function complete()
     {
         foreach ($this->bot->findNotExpiredMissions() as $mission) {
-            if ($this->isOwned($mission->resources, $this->bot->resources()) && $mission->isCompletable()) {
+            if ($mission->isCompletable()) {
                 $this->missionManager->finish($mission);
             }
         }
 
         foreach ($this->bot->findNotExpiredExpeditions() as $expedition) {
-            if ($this->isOwned($expedition->units, $this->bot->units()) && $expedition->isCompletable()) {
+            if ($expedition->isCompletable()) {
                 $this->expeditionManager->finish($expedition);
             }
         }
-    }
-
-    protected function isOwned($items, $relation)
-    {
-        return $items->isNotEmpty()
-            && $items->pluck('id')->diff($relation->get()->pluck('id'))->isEmpty();
     }
 
     /**

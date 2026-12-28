@@ -3,6 +3,7 @@ import Remaining from './Remaining';
 export default Remaining.extend({
     props: [
         'completion',
+        'available',
         'isCompletable',
         'store'
     ],

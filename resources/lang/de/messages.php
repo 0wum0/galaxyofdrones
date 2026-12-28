@@ -125,8 +125,8 @@ return [
     'mission' => [
         'empty' => 'Keine Missionen.',
         'center' => 'Missionszentrale',
-        'delivered' => 'geliefert',
-        'message' => "Wir brauchen Rohstoffe! Liefere an das Mutterschiff:\n:resources\n\nSo geht’s:\n1. Baue auf deinem Planeten das Gebäude „:trader“.\n2. Öffne es und schicke die Rohstoffe zum Mutterschiff. Von anderen Planeten brauchst du dafür Transporter.\n3. Öffne das Mutterschiff, wähle „Fracht“ und klicke bei der Mission auf „Abschließen“.",
+        'delivered' => 'vorhanden',
+        'message' => "Wir brauchen Rohstoffe:\n:resources\n\nSo geht’s:\n1. Sammle die Rohstoffe auf deinem Hauptplaneten. Was dort oder im Mutterschiff liegt, zählt sofort.\n2. Von anderen Planeten schickst du sie mit dem Gebäude „:trader“ und Transportern zum Mutterschiff.\n3. Öffne das Mutterschiff, wähle „Fracht“ und klicke bei der Mission auf „Abschließen“.",
         'open' => 'Zur Mission',
         'ready' => 'Alles da – jetzt abschließen!',
         'new' => 'Neue Mission',
@@ -146,6 +146,26 @@ return [
     'movement' => [
         'attack' => 'Angreifen',
         'empty' => 'Keine Flottenbewegungen.',
+        'attacks' => 'Angriffe auf dich',
+        'no_attacks' => 'Kein Angriff ist auf dem Weg zu dir.',
+        'fleets' => 'Meine Flotten unterwegs',
+        'no_fleets' => 'Keine deiner Flotten ist unterwegs.',
+        'types' => [
+            0 => 'Spähen',
+            1 => 'Angriff',
+            2 => 'Besetzung',
+            3 => 'Unterstützung oder Rückflug',
+            4 => 'Transport',
+            5 => 'Handel zum Mutterschiff',
+            6 => 'Patrouille zum Mutterschiff',
+        ],
+        'on_mothership' => 'Im Mutterschiff',
+        'on_capital' => 'Auf dem Hauptplaneten',
+        'cargo_hint' => 'Für Missionen zählt beides zusammen.',
+        'armory_hint' => 'Für Expeditionen zählt beides zusammen. Flotten unterwegs siehst du unter „Radar“.',
+        'all' => 'Alle Flotten',
+        'attack_only' => 'davon Angriffe',
+        'attack_scout_only' => 'davon Angriffe, Besetzungen und Spähflüge',
         'occupy' => 'Besetzen',
         'scout' => 'Spähen',
         'support' => 'Unterstützen',
@@ -382,7 +402,7 @@ return [
             ],
             'trader' => [
                 'title' => 'Baue „:trader“',
-                'description' => 'Damit schickst du Rohstoffe zum Mutterschiff. Das brauchst du für Missionen.',
+                'description' => 'Damit schickst du Rohstoffe und Einheiten zum Mutterschiff, auch von deinen anderen Planeten.',
             ],
             'trainer' => [
                 'title' => 'Baue „:trainer“',
@@ -398,7 +418,7 @@ return [
             ],
             'mission' => [
                 'title' => 'Schließe eine Mission ab',
-                'description' => 'Missionen stehen in deinem Postfach. Liefere die Rohstoffe zum Mutterschiff und schließe die Mission dort unter „Fracht“ ab. Neue Missionen kommen alle 6 Stunden.',
+                'description' => 'Missionen stehen in deinem Postfach. Sammle die Rohstoffe auf deinem Hauptplaneten und schließe die Mission im Mutterschiff unter „Fracht“ ab. Neue Missionen kommen alle 6 Stunden.',
             ],
             'planet' => [
                 'title' => 'Hol dir einen zweiten Planeten',

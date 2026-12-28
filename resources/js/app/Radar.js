@@ -21,19 +21,15 @@ export default {
     data() {
         return {
             data: {
-                incoming_movements: []
+                incoming_movements: [],
+                fleets: []
             }
         };
     },
 
     created() {
         EventBus.$on('user-update', () => this.fetchData());
-    },
-
-    computed: {
-        isEmpty() {
-            return !this.data.incoming_movements.length;
-        }
+        EventBus.$on('planet-update', () => this.fetchData());
     },
 
     watch: {

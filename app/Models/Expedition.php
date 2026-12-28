@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\StorageManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -73,18 +74,8 @@ class Expedition extends Model
      */
     public function isCompletable()
     {
-        $userUnits = $this->user->units()
-            ->whereIn('unit_id', $this->units->modelKeys())
-            ->get();
+        $manager = app(StorageManager::class);
 
-        foreach ($this->units as $unit) {
-            $userUnit = $userUnits->firstWhere('id', $unit->id);
-
-            if ($userUnit->pivot->quantity < $unit->pivot->quantity) {
-                return false;
-            }
-        }
-
-        return true;
+        return $manager->covers($manager->unitQuantities($this->user), $this->units);
     }
 }

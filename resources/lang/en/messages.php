@@ -125,8 +125,8 @@ return [
     'mission' => [
         'empty' => 'No missions.',
         'center' => 'Mission Control',
-        'delivered' => 'delivered',
-        'message' => "We need resources! Deliver to the mothership:\n:resources\n\nHow it works:\n1. Construct the building “:trader” on your planet.\n2. Open it and send the resources to the mothership. You need transporters from other planets.\n3. Open the mothership, select “Cargo” and click “Complete” next to the mission.",
+        'delivered' => 'available',
+        'message' => "We need resources:\n:resources\n\nHow it works:\n1. Collect the resources on your capital. Everything there or on the mothership counts immediately.\n2. Send them from other planets to the mothership with the building “:trader” and transporters.\n3. Open the mothership, select “Cargo” and click “Complete” next to the mission.",
         'open' => 'Open mission',
         'ready' => 'Everything is there – complete it now!',
         'new' => 'New mission',
@@ -146,6 +146,26 @@ return [
     'movement' => [
         'attack' => 'Attack',
         'empty' => 'No movements.',
+        'attacks' => 'Attacks on you',
+        'no_attacks' => 'No attack is on the way to you.',
+        'fleets' => 'My fleets on the way',
+        'no_fleets' => 'None of your fleets is on the way.',
+        'types' => [
+            0 => 'Scouting',
+            1 => 'Attack',
+            2 => 'Occupation',
+            3 => 'Support or return',
+            4 => 'Transport',
+            5 => 'Trade to the mothership',
+            6 => 'Patrol to the mothership',
+        ],
+        'on_mothership' => 'On the mothership',
+        'on_capital' => 'On the capital',
+        'cargo_hint' => 'Both count together for missions.',
+        'armory_hint' => 'Both count together for expeditions. Fleets on the way are shown under "Radar".',
+        'all' => 'All fleets',
+        'attack_only' => 'attacks',
+        'attack_scout_only' => 'attacks, occupations and scouting',
         'occupy' => 'Occupy',
         'scout' => 'Scout',
         'support' => 'Support',
@@ -382,7 +402,7 @@ return [
             ],
             'trader' => [
                 'title' => 'Build ":trader"',
-                'description' => 'It sends resources to the mothership. You need this for missions.',
+                'description' => 'It sends resources and units to the mothership, also from your other planets.',
             ],
             'trainer' => [
                 'title' => 'Build ":trainer"',
@@ -398,7 +418,7 @@ return [
             ],
             'mission' => [
                 'title' => 'Complete a mission',
-                'description' => 'You find the missions in your mailbox. Deliver the resources to the mothership and complete the mission there under "Cargo". New missions arrive every 6 hours.',
+                'description' => 'You find the missions in your mailbox. Collect the resources on your capital and complete the mission on the mothership under "Cargo". New missions arrive every 6 hours.',
             ],
             'planet' => [
                 'title' => 'Get a second planet',

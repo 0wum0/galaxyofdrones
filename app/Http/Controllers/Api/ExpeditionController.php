@@ -6,6 +6,7 @@ use App\Game\ExpeditionManager;
 use App\Http\Controllers\Controller;
 use App\Models\Expedition;
 use App\Models\Unit;
+use App\Models\User;
 use App\Transformers\ExpeditionTransformer;
 use App\Transformers\UnitExpeditionTransformer;
 use Illuminate\Support\Facades\DB;
@@ -51,11 +52,14 @@ class ExpeditionController extends Controller
     {
         $this->authorize('complete', $expedition);
 
-        if (! $expedition->isCompletable()) {
-            throw new BadRequestHttpException();
-        }
-
         DB::transaction(function () use ($expedition, $manager) {
+            // A second click must not complete it twice.
+            User::lockForUpdate()->findOrFail($expedition->user_id);
+
+            if (! $expedition->newQuery()->whereKey($expedition->id)->exists() || ! $expedition->isCompletable()) {
+                throw new BadRequestHttpException();
+            }
+
             $manager->finish($expedition);
         });
     }

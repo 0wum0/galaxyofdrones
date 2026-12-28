@@ -2,6 +2,7 @@
 
 namespace App\Game;
 
+use App\Events\PlanetUpdated;
 use App\Models\Expedition;
 use App\Models\ExpeditionLog;
 use App\Models\Unit;
@@ -12,6 +13,21 @@ use Carbon\Carbon;
 
 class ExpeditionManager
 {
+    /**
+     * The storage manager instance.
+     *
+     * @var StorageManager
+     */
+    protected $storageManager;
+
+    /**
+     * Constructor.
+     */
+    public function __construct(StorageManager $storageManager)
+    {
+        $this->storageManager = $storageManager;
+    }
+
     /**
      * Create rand.
      *
@@ -97,23 +113,15 @@ class ExpeditionManager
             $expedition->solarion, $expedition->experience
         );
 
-        $userUnits = $expedition->user->units()
-            ->whereIn('unit_id', $expedition->units->modelKeys())
-            ->get();
-
-        foreach ($expedition->units as $unit) {
-            $userUnit = $userUnits->firstWhere('id', $unit->id);
-
-            $userUnit->pivot->update([
-                'quantity' => max(0, $userUnit->pivot->quantity - $unit->pivot->quantity),
-            ]);
-        }
+        $this->storageManager->takeUnits($expedition->user, $expedition->units);
 
         $this->createLog($expedition);
 
         app(TaskManager::class)->track($expedition->user, TaskManager::EXPEDITION);
 
         $expedition->delete();
+
+        event(new PlanetUpdated($expedition->user->capital_id));
     }
 
     /**

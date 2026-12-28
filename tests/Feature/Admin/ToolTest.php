@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Http\Controllers\Admin\ToolController;
 use App\Models\Message;
+use App\Models\User;
 use App\Support\GameConfig;
 use Illuminate\Support\Facades\Mail;
 
@@ -40,7 +41,19 @@ class ToolTest extends AdminTestCase
         $this->assertSame(1, $this->player->missions()->count());
 
         $this->post('/admin/werkzeuge/nachricht', ['message' => 'An alle'])->assertSessionHas('admin_success');
-        $this->assertSame([$this->player->id], Message::whereNull('mission_id')->pluck('recipient_id')->all());
+        // The sender gets a copy, a new player can read it later and a bot never does.
+        $this->assertSame([$this->admin->id, $this->player->id], Message::whereNull('mission_id')->orderBy('recipient_id')->pluck('recipient_id')->all());
+
+        $new = User::factory()->create(['is_enabled' => true, 'started_at' => null]);
+        User::factory()->create(['is_enabled' => true, 'is_bot' => true]);
+        $this->post('/admin/werkzeuge/nachricht', ['message' => 'Noch einmal'])->assertSessionHas('admin_success', fn ($text) => str_contains($text, 'an 2 Spieler'));
+        $this->assertSame(1, Message::where('recipient_id', $new->id)->count());
+
+        User::whereKeyNot($this->admin->id)->update(['is_enabled' => false]);
+        $this->get('/admin/werkzeuge')->assertSee('0 Spieler');
+        $this->post('/admin/werkzeuge/nachricht', ['message' => 'Niemand da'])->assertSessionHas('admin_error');
+        User::query()->update(['is_enabled' => true]);
+        $new->delete();
 
         $solarion = $this->player->solarion;
         $this->post('/admin/werkzeuge/geschenk', ['solarion' => '3', 'energy' => ''])->assertSessionHas('admin_success');

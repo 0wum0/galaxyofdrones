@@ -33,7 +33,8 @@
                         <small>@{{ message.created_at | fromNow }}</small>
                     </div>
                     <p class="message-text" v-html="message.message"></p>
-                    <button class="btn btn-sm btn-success"
+                    <button v-if="!message.sender.is_own"
+                            class="btn btn-sm btn-success"
                             :disabled="message.sender.is_blocked || message.sender.is_blocked_by"
                             @click="sendMessage(message.sender.username)">
                         <i class="fas fa-reply"></i>

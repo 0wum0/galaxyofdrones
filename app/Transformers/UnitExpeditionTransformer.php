@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\StorageManager;
 use Illuminate\Contracts\Auth\Factory as Auth;
 
 class UnitExpeditionTransformer extends Transformer
@@ -12,6 +13,13 @@ class UnitExpeditionTransformer extends Transformer
      * @var Auth
      */
     protected $auth;
+
+    /**
+     * The quantities on the mothership and the capital.
+     *
+     * @var array|null
+     */
+    protected $quantities;
 
     /**
      * Constructor.
@@ -29,18 +37,14 @@ class UnitExpeditionTransformer extends Transformer
     public function transform($item)
     {
         /** @var \App\Models\User $user */
-        $user = $this->auth->guard()->user();
-
-        /** @var \App\Models\Unit $unit */
-        $unit = $user->units->firstWhere('id', $item->id);
+        $this->quantities ??= app(StorageManager::class)->unitQuantities($this->auth->guard()->user());
 
         return [
             'id' => $item->id,
             'name' => $item->translation('name'),
             'description' => $item->translation('description'),
-            'quantity' => $unit
-                ? $unit->pivot->quantity
-                : 0,
+            'quantity' => $this->quantities['storage']->get($item->id, 0),
+            'planet_quantity' => $this->quantities['planet']->get($item->id, 0),
         ];
     }
 }

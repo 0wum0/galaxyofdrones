@@ -111,6 +111,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         Queries\FindByIdOrUsername,
         Queries\FindByUsername,
         Queries\FindExpeditionStar,
+        Queries\FindFleets,
         Queries\FindIncomingUserAttackMovements,
         Queries\FindMissionResources,
         Queries\FindNotDonated,
