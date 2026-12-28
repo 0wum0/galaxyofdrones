@@ -18,7 +18,8 @@ export default Form.extend({
 
     data() {
         return {
-            selectedTab: 'profile',
+            // The account belongs to the main game.
+            selectedTab: window.STORAGE_SUFFIX ? 'sound' : 'profile',
             user: {
                 email: '',
                 is_notification_enabled: true

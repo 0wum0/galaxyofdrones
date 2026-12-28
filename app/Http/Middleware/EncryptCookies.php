@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Universe;
 use Illuminate\Cookie\Middleware\EncryptCookies as Middleware;
 
 class EncryptCookies extends Middleware
@@ -11,5 +12,7 @@ class EncryptCookies extends Middleware
      *
      * @var array
      */
-    protected $except = [];
+    protected $except = [
+        Universe::COOKIE, Universe::ADMIN_COOKIE,
+    ];
 }

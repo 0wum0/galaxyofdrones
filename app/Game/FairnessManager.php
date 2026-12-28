@@ -5,9 +5,11 @@ namespace App\Game;
 use App\Events\UserUpdated;
 use App\Models\BattleLog;
 use App\Models\Message;
+use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -67,13 +69,14 @@ class FairnessManager
     }
 
     /**
-     * Get the reason why the player must not attack the other one.
+     * Get the reason why the player must not attack the other one. Nobody is
+     * protected on the planet with the artifact.
      *
      * @return string|null
      */
-    public function blockReason(User $attacker, ?User $defender)
+    public function blockReason(User $attacker, ?User $defender, ?Planet $planet = null)
     {
-        if (! $defender || $attacker->is($defender)) {
+        if (! $defender || $attacker->is($defender) || Universe::isArtifact($planet)) {
             return null;
         }
 
@@ -143,18 +146,18 @@ class FairnessManager
             ->join('planets', 'planets.id', '=', 'populations.planet_id')
             ->join('units', 'units.id', '=', 'populations.unit_id')
             ->where('planets.user_id', $user->id)
-            ->sum(DB::raw('populations.quantity * units.supply'));
+            ->sum(DB::raw(Universe::sql('populations.quantity * units.supply')));
 
         $mothership = DB::table('unit_user')
             ->join('units', 'units.id', '=', 'unit_user.unit_id')
             ->where('unit_user.user_id', $user->id)
-            ->sum(DB::raw('unit_user.quantity * units.supply'));
+            ->sum(DB::raw(Universe::sql('unit_user.quantity * units.supply')));
 
         $movements = DB::table('movement_unit')
             ->join('movements', 'movements.id', '=', 'movement_unit.movement_id')
             ->join('units', 'units.id', '=', 'movement_unit.unit_id')
             ->where('movements.user_id', $user->id)
-            ->sum(DB::raw('movement_unit.quantity * units.supply'));
+            ->sum(DB::raw(Universe::sql('movement_unit.quantity * units.supply')));
 
         return (int) ($planets + $mothership + $movements);
     }

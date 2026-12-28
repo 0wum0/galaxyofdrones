@@ -6,6 +6,7 @@ use App\Models\Building;
 use App\Models\Grid;
 use App\Models\Planet;
 use App\Models\User;
+use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Cache\Repository as Cache;
@@ -87,7 +88,14 @@ class BotManager
                 'bot_skill' => $skill,
                 'bot_behavior' => $behavior,
                 'bot_next_at' => Carbon::now()->addSeconds(mt_rand(0, config('game.bot.interval'))),
-            ])->save();
+            ]);
+
+            // The numbers of the players are the same as in the main game.
+            if (Universe::isSeason()) {
+                $bot->id = max(Universe::FIRST_BOT_ID, User::max('id') + 1);
+            }
+
+            $bot->save();
 
             $this->startManager->start($bot, $capital, false);
 

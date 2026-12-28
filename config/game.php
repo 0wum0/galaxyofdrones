@@ -188,6 +188,17 @@ return [
         'sweep_cost' => 300,
         'sweep_cooldown' => 3600,
     ],
+    'season' => [
+        'is_enabled' => true,
+        'speed' => 4,
+        'duration' => 1209600,
+        'pause' => 259200,
+        'size' => 10,
+        'bot_count' => 12,
+        'artifact_after' => 60,
+        'hold_time' => 86400,
+        'reward_factor' => 1.0,
+    ],
     'council' => [
         'is_enabled' => true,
         'min_members' => 2,

@@ -85,6 +85,8 @@ Route::group([
     Route::post('einstellungen/testmail', [Admin\SettingController::class, 'mail'])->name('admin_settings_mail');
     Route::post('einstellungen/{group}', [Admin\SettingController::class, 'update'])->name('admin_settings_update');
 
+    Route::post('galaxie', [Admin\DashboardController::class, 'universe'])->name('admin_universe');
+
     Route::get('werkzeuge', [Admin\ToolController::class, 'index'])->name('admin_tools');
     Route::post('werkzeuge/nachricht', [Admin\ToolController::class, 'message'])->name('admin_tools_message');
     Route::post('werkzeuge/geschenk', [Admin\ToolController::class, 'gift'])->name('admin_tools_gift');

@@ -40,6 +40,17 @@ if (token) {
 }
 
 /**
+ * The page belongs to one galaxy. Every call has to use the same one.
+ */
+
+const universe = document.head.querySelector('meta[name="universe"]');
+
+if (universe) {
+    window.axios.defaults.headers.common['X-Universe'] = universe.content;
+    window.STORAGE_SUFFIX = `-${universe.content}`;
+}
+
+/**
  * We will import the required libs.
  */
 

@@ -17,7 +17,7 @@ export default {
 
     created() {
         try {
-            this.seenId = Number(window.localStorage.getItem('seen-news')) || 0;
+            this.seenId = Number(window.localStorage.getItem(`seen-news${window.STORAGE_SUFFIX || ''}`)) || 0;
         } catch (e) {
             // The browser does not allow to store anything.
         }
@@ -69,7 +69,7 @@ export default {
             this.seenId = Math.max(this.seenId, id);
 
             try {
-                window.localStorage.setItem('seen-news', this.seenId);
+                window.localStorage.setItem(`seen-news${window.STORAGE_SUFFIX || ''}`, this.seenId);
             } catch (e) {
                 // The browser does not allow to store anything.
             }

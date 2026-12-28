@@ -337,6 +337,7 @@ class Generator implements GeneratorContract
      */
     protected function randPosition()
     {
+        $scale = static::SCALE * $this->config->get('starmap.scale', 1);
         $armDistance = 2 * pi() / static::ARM_COUNT;
         $center = static::SIZE / 2;
 
@@ -355,8 +356,8 @@ class Generator implements GeneratorContract
 
         $angle = (int) (Util::randFloat() * 2 * pi() / $armDistance) * $armDistance + $squaredArmOffset + $rotation;
 
-        $this->x = (int) ((cos($angle) * $distance + $this->randCoordinateOffset()) * static::SCALE + $center);
-        $this->y = (int) ((sin($angle) * $distance + $this->randCoordinateOffset()) * static::SCALE + $center);
+        $this->x = (int) ((cos($angle) * $distance + $this->randCoordinateOffset()) * $scale + $center);
+        $this->y = (int) ((sin($angle) * $distance + $this->randCoordinateOffset()) * $scale + $center);
     }
 
     /**

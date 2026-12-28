@@ -49,6 +49,10 @@ class RouteServiceProvider extends ServiceProvider
                 ->name('tile')
                 ->where(['z' => '\d', 'x' => '\d{1,3}', 'y' => '\d{1,3}']);
 
+            Route::get('tile-season/{z}/{x}/{y}.png', [TileController::class, 'show'])
+                ->name('tile_season')
+                ->where(['z' => '\d', 'x' => '\d{1,3}', 'y' => '\d{1,3}']);
+
             Route::middleware('web')
                 ->namespace($this->namespace)
                 ->group(base_path('routes/web.php'));

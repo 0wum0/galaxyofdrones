@@ -46,4 +46,26 @@ return [
 
     'texture_dir' => base_path('resources/tile'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Starmap Version File
+    |--------------------------------------------------------------------------
+    |
+    | The file is changed when the tiles are deleted.
+    |
+    */
+
+    'version_file' => storage_path('app/starmap-version'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Starmap Scale
+    |--------------------------------------------------------------------------
+    |
+    | A smaller galaxy uses only the center of the map.
+    |
+    */
+
+    'scale' => 1.0,
+
 ];

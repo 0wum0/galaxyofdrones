@@ -41,6 +41,20 @@
         &.capital {
             border: 2px dotted rgba($warning, 0.7);
         }
+        &.artifact {
+            box-shadow: 0 0 25px $warning;
+            z-index: 1000 !important;
+
+            img {
+                height: 100%;
+                left: 0;
+                position: absolute;
+                top: 0;
+                width: 100%;
+                z-index: 1;
+            }
+        }
+
         &.enemy {
             border: 2px dashed $danger;
 

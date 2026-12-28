@@ -25,6 +25,14 @@
                 <span class="sr-only">Menü</span>
             </button>
             <a class="admin-brand" href="{{ route('admin') }}">{{ setting('title') }}</a>
+            @if (App\Support\Universe::isSeason() || App\Models\Season::running())
+                <form class="admin-universe" method="POST" action="{{ route('admin_universe') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-exchange-alt"></i> {{ request()->cookies->get(App\Support\Universe::ADMIN_COOKIE) === App\Support\Universe::SEASON ? 'Zum Hauptspiel' : 'Saison verwalten' }}
+                    </button>
+                </form>
+            @endif
             <a class="btn btn-sm btn-outline-primary" href="{{ route('home') }}">
                 <i class="fas fa-gamepad"></i> Zum Spiel
             </a>
@@ -62,6 +70,9 @@
             @endforeach
         </nav>
         <main class="admin-main">
+            @if ($season = App\Support\Universe::season())
+                <p class="notice"><i class="fas fa-hourglass-half"></i> Du verwaltest gerade die Galaxie von Saison {{ $season->number }}. Das Hauptspiel bleibt unverändert.</p>
+            @endif
             @if (session('admin_success'))
                 <p class="notice notice-success" role="status"><i class="fas fa-check-circle"></i> {{ session('admin_success') }}</p>
             @endif

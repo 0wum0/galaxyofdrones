@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Models\BattleLog;
 use App\Models\Grid;
 use App\Models\Population;
+use App\Models\SeasonResult;
 use App\Models\User;
 use App\Models\UserAchievement;
 use App\Models\UserActivity;
@@ -33,6 +34,8 @@ class AchievementManager
         'boss' => ['fa-dragon', [1, 10, 40]],
         'market' => ['fa-store', [5, 50, 250]],
         'login' => ['fa-calendar-check', [7, 30, 100]],
+        'season' => ['fa-hourglass-half', [1, 5, 15]],
+        'artifact' => ['fa-gem', [1, 3, 5]],
     ];
 
     /**
@@ -197,6 +200,8 @@ class AchievementManager
             'pirate' => $count(TaskManager::PIRATE),
             'boss' => $count(TaskManager::BOSS),
             'market' => $count(TaskManager::MARKET),
+            'season' => SeasonResult::where('user_id', $user->id)->count(),
+            'artifact' => SeasonResult::where('user_id', $user->id)->where('place', 1)->count(),
             'login' => $count(TaskManager::LOGIN, $user->login_streak),
         ];
     }

@@ -24,6 +24,8 @@ import Player from './app/Player';
 import Popover from './app/Popover';
 import Profile from './app/Profile';
 import Routing from './app/Routing';
+import Season from './app/Season';
+import SeasonBar from './app/SeasonBar';
 import Setting from './app/Setting';
 import Sidebar from './app/Sidebar';
 import Star from './app/Star';
@@ -106,6 +108,8 @@ const app = new Vue({
         Planet,
         Player,
         Profile,
+        Season,
+        SeasonBar,
         Setting,
         Sidebar,
         Star,

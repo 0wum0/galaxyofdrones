@@ -8,6 +8,7 @@ use App\Game\EspionageManager;
 use App\Game\FairnessManager;
 use App\Game\InvasionManager;
 use App\Models\Planet;
+use App\Support\Universe;
 use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Translation\Translator;
 
@@ -60,7 +61,7 @@ class PlanetShowTransformer extends Transformer
             'can_occupy' => $this->canOccupy($item),
             'has_shield' => $item->hasShield(),
             'block_reason' => $this->user()
-                ? app(FairnessManager::class)->blockReason($this->user(), $item->user)
+                ? app(FairnessManager::class)->blockReason($this->user(), $item->user, $item)
                 : null,
             'ends_protection' => $this->user() && app(FairnessManager::class)->endsProtection($this->user(), $item->user),
             'bounty' => (int) $item->user?->bounty,
@@ -68,6 +69,7 @@ class PlanetShowTransformer extends Transformer
             'has_passage' => $this->hasPassage($item),
             'is_infested' => app(InvasionManager::class)->isInfested($item->x, $item->y),
             'post' => $this->post($item),
+            'is_artifact' => Universe::isArtifact($item),
             'has_world' => app(DiscoveryManager::class)->isEnabled(),
             'sector' => app(DiscoveryManager::class)->sectorAt($item->x, $item->y)?->type,
         ];

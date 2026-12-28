@@ -14,6 +14,7 @@ use App\Models\Population;
 use App\Models\Resource;
 use App\Models\Unit;
 use App\Notifications\UnderAttack;
+use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Bus\Dispatcher as Bus;
@@ -873,7 +874,7 @@ class MovementManager
      */
     protected function isNewcomer(Movement $movement)
     {
-        return $movement->end->user && app(FairnessManager::class)->isNewcomer($movement->end->user);
+        return $movement->end->user && ! Universe::isArtifact($movement->end) && app(FairnessManager::class)->isNewcomer($movement->end->user);
     }
 
     /**

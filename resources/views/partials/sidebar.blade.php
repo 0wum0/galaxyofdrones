@@ -258,6 +258,14 @@
                         <i class="fas fa-user-secret"></i>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.season.plural') }}"
+                       @click.prevent="openSeason()">
+                        <i class="fas fa-hourglass-half"></i>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>

@@ -12,7 +12,7 @@
                 </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
-                        @foreach (['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'discord' => 'Discord'] + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)
+                        @foreach (App\Support\Universe::isSeason() ? ['sound' => 'messages.sound.plural'] : ['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'discord' => 'Discord'] + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)
                             <li class="nav-item">
                                 <a class="nav-link"
                                    :class="{active: isSelectedTab('{{ $tab }}')}"
@@ -25,9 +25,12 @@
                     </ul>
                 </div>
 
-                @include('partials.setting-profile')
+                @unless (App\Support\Universe::isSeason())
+                    @include('partials.setting-profile')
+                    @include('partials.setting-discord')
+                @endunless
+
                 @include('partials.setting-sound')
-                @include('partials.setting-discord')
 
                 @can('viewDeveloperSetting')
                     @include('partials.setting-developer')

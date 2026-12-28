@@ -310,6 +310,11 @@ export default {
                     : `<i class="fas fa-${icon}"></i>`;
             }
 
+            if (geoJsonPoint.properties.is_artifact) {
+                options.className += ' artifact';
+                options.html = `<img src="${this.imagePath}/artifact-planet.webp" alt="">`;
+            }
+
             if (this.map.getZoom() >= 8) {
                 options.html = `${options.html || ''}<span>${geoJsonPoint.properties.name}</span>`;
             }

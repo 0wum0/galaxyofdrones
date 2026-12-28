@@ -11,6 +11,7 @@
         @include('partials.player')
         @include('partials.monitor')
         <div class="player-notes">
+            @include('partials.season-bar')
             @include('partials.galaxy-event')
             @include('partials.news-ticker')
             @include('partials.tutorial')
@@ -29,6 +30,7 @@
         @include('partials.mothership')
         @include('partials.news')
         @include('partials.profile')
+        @include('partials.season')
         @include('partials.setting')
         @include('partials.task')
         @include('partials.trophy')

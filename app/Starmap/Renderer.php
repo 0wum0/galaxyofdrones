@@ -181,7 +181,7 @@ class Renderer implements RendererContract
      */
     protected static function versionFile()
     {
-        return storage_path('app/starmap-version');
+        return config('starmap.version_file');
     }
 
     /**

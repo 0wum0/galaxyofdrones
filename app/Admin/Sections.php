@@ -7,6 +7,7 @@ use App\Admin\Sections\Content;
 use App\Admin\Sections\Galaxy;
 use App\Admin\Sections\Logs;
 use App\Admin\Sections\Players;
+use App\Admin\Sections\Seasons;
 
 class Sections
 {
@@ -27,7 +28,7 @@ class Sections
         if (static::$sections === null) {
             static::$sections = [];
 
-            foreach ([Players::class, Content::class, Galaxy::class, Activity::class, Logs::class] as $group) {
+            foreach ([Players::class, Content::class, Galaxy::class, Seasons::class, Activity::class, Logs::class] as $group) {
                 foreach ($group::sections() as $section) {
                     static::$sections[$section->key] = $section;
                 }

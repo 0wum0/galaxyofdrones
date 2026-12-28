@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Universe;
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
+use Illuminate\Support\Facades\Cookie;
 
 class Authenticate extends Middleware
 {
@@ -16,6 +18,13 @@ class Authenticate extends Middleware
     protected function redirectTo($request)
     {
         if (! $request->expectsJson()) {
+            // The player has not joined the season, so show the main game.
+            if (Universe::isSeason() && ! $request->is('admin', 'admin/*')) {
+                Cookie::queue(Cookie::forget(Universe::COOKIE));
+
+                return route('home');
+            }
+
             return route('login');
         }
     }

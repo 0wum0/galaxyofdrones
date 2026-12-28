@@ -75,14 +75,16 @@ class ToolController extends Controller
     {
         $data = $request->validate(['message' => 'required|string|max:10000'], [], ['message' => 'Nachricht']);
         $count = 0;
+        // The administrator does not have to play the season.
+        $senderId = User::whereKey($request->user()->id)->value('id');
 
         @set_time_limit(300);
 
         $this->recipients()
-            ->chunkById(200, function ($users) use ($request, $data, &$count) {
+            ->chunkById(200, function ($users) use ($request, $senderId, $data, &$count) {
                 foreach ($users as $user) {
                     $message = Message::create([
-                        'sender_id' => $request->user()->id,
+                        'sender_id' => $senderId,
                         'recipient_id' => $user->id,
                         'message' => $data['message'],
                     ]);

@@ -11,6 +11,7 @@ use App\Models\Population;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\UserActivity;
+use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -82,7 +83,7 @@ class TaskManager
         UserActivity::upsert(
             [['user_id' => $user->id, 'type' => $type, 'count' => $amount]],
             ['user_id', 'type'],
-            ['count' => DB::raw('user_activities.count + '.(int) $amount)]
+            ['count' => DB::raw(Universe::sql('user_activities.count + ').(int) $amount)]
         );
 
         if (config('game.task.is_enabled')) {

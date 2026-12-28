@@ -395,6 +395,23 @@ class SettingController extends Controller
                     Field::int('game.espionage.sweep_cooldown', 'Pause zwischen zwei Suchen (Sekunden)', 0, 31536000),
                 ],
             ],
+            'saisons' => [
+                'title' => 'Saisons',
+                'fields' => [
+                    Field::bool('game.season.is_enabled', 'Neue Saisons beginnen von selbst')
+                        ->help('Eine laufende Saison geht auch ausgeschaltet normal zu Ende.'),
+                    Field::decimal('game.season.speed', 'Tempo gegenüber dem Hauptspiel', 1, 100)
+                        ->help('4 = viermal so schnell. Alle Werte hier gelten für die nächste geplante Saison.'),
+                    Field::int('game.season.duration', 'Dauer einer Saison (Sekunden)', 3600, 31536000),
+                    Field::int('game.season.pause', 'Pause bis zur nächsten Saison (Sekunden)', 0, 31536000),
+                    Field::int('game.season.size', 'Größe der Galaxie (Prozent des Hauptspiels)', 2, 100),
+                    Field::int('game.season.bot_count', 'Bots in der Saison', 0, 50),
+                    Field::int('game.season.artifact_after', 'Das Artefakt erscheint nach (Prozent der Dauer)', 1, 99),
+                    Field::int('game.season.hold_time', 'So lange muss man das Artefakt halten (Sekunden)', 600, 31536000),
+                    Field::decimal('game.season.reward_factor', 'Belohnungen', 0, 1000)
+                        ->help('1 = normal, 2 = doppelt so viel'),
+                ],
+            ],
             'grossprojekte' => [
                 'title' => 'Großbauten, Schwarm und Rat',
                 'fields' => [

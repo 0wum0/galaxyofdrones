@@ -64,6 +64,12 @@
                                     </div>
                                 </div>
                             </div>
+                            @if (App\Support\Universe::isSeason())
+                                <div v-if="data.is_artifact" class="fairness-notice">
+                                    <img class="art" src="{{ App\Game\NewsManager::image('season-artifact') }}" alt="">
+                                    <p class="highlight-warning">{{ __('messages.season.artifact_planet') }}</p>
+                                </div>
+                            @endif
                             <div v-if="data.is_infested" class="fairness-notice">
                                 <img class="art" src="{{ App\Game\NewsManager::image('swarm-nest') }}" alt="">
                                 <p class="highlight-warning">{{ __('messages.invasion.infested', ['value' => config('game.invasion.mining_penalty')]) }}</p>

@@ -551,6 +551,14 @@ return [
                 'name' => 'Claimed login bonuses',
                 'titles' => [1 => 'Regular', 'Loyal Soul', 'Veteran'],
             ],
+            'season' => [
+                'name' => 'Finished seasons',
+                'titles' => [1 => 'Season Rookie', 'Season Pro', 'Time Traveller'],
+            ],
+            'artifact' => [
+                'name' => 'Won seasons',
+                'titles' => [1 => 'Artifact Hunter', 'Artifact Master', 'Keeper of the Artifact'],
+            ],
         ],
     ],
 
@@ -890,6 +898,56 @@ return [
         ],
     ],
 
+    'season' => [
+        'singular' => 'Season',
+        'plural' => 'Seasons',
+        'title' => 'Season :number',
+        'overview' => 'Overview',
+        'ranking' => 'Ranking',
+        'history' => 'Archive',
+        'banner' => 'A new galaxy, the same start for everyone. Who holds the artifact?',
+        'help' => 'A season is a fast round in its own galaxy. Everyone starts there from zero. Your main game keeps running, and you can switch at any time.',
+        'speed' => 'Speed',
+        'players' => 'Players',
+        'level' => 'Level',
+        'planets' => 'Planets',
+        'ends' => 'Ends',
+        'join' => 'Join the season',
+        'enter' => 'Go to the season',
+        'leave' => 'Back to the main game',
+        'artifact' => 'The artifact',
+        'artifact_soon' => 'The artifact planet appears',
+        'artifact_free' => 'The artifact planet is still free. Send settlers!',
+        'holder' => 'Held by',
+        'wins' => 'Wins the season',
+        'show' => 'Show on the map',
+        'rule' => 'Whoever holds the artifact planet without a break, or owns it at the end, wins the season. Required time:',
+        'hours' => 'hours',
+        'artifact_planet' => 'The artifact lies on this planet. Whoever holds it long enough wins the season. No shield and no newcomer protection works here.',
+        'none' => 'No season is planned at the moment.',
+        'building' => 'The new galaxy is being created. It starts in a moment!',
+        'next' => 'The next season starts',
+        'rewards' => 'Rewards in the main game',
+        'place' => 'Place',
+        'others' => 'Everyone else',
+        'rewards_help' => 'You get a reward if you reach at least level 2 in the season. There are also achievements with their own titles.',
+        'no_players' => 'Nobody has joined yet. Be the first!',
+        'no_history' => 'No season has ended yet. The first trophy is waiting.',
+        'winner' => 'Winner',
+        'no_winner' => 'Nobody has won.',
+        'own_place' => 'Your place',
+        'error' => [
+            'closed' => 'There is no season at the moment.',
+            'full' => 'There is no free start planet left in this galaxy.',
+            'failed' => 'That did not work. Please try again in a moment.',
+        ],
+        'message' => [
+            'start' => 'Season :number has started! Everyone starts from zero in a new galaxy, and everything is :speed times as fast. The season ends on :time at the latest. To join, tap the hourglass in the menu on the left. Your main game keeps running.',
+            'artifact' => 'The artifact planet “:planet” has appeared! Send settlers there. Whoever holds it for :hours hours without a break, or owns it on :time, wins the season. The hourglass in the menu on the left shows you the way.',
+            'result' => 'Season :number is over. The winner is :winner. You reached place :place and receive :energy energy and :solarion solarion.',
+        ],
+    ],
+
     'espionage' => [
         'title' => 'Espionage',
         'posts' => 'Listening posts',
@@ -1202,6 +1260,38 @@ return [
                 ],
                 'body' => [
                     'The alliance ":alliance" has finished level :level of the megastructure ":structure".',
+                ],
+            ],
+            'season_start' => [
+                'title' => [
+                    'Season :number has started!',
+                ],
+                'body' => [
+                    'A new galaxy is open, and everyone starts from zero. Who will take the artifact?',
+                ],
+            ],
+            'season_artifact' => [
+                'title' => [
+                    'Artifact discovered!',
+                ],
+                'body' => [
+                    'The planet “:planet” holds the artifact. Whoever keeps it for :hours hours wins the season.',
+                ],
+            ],
+            'season_holder' => [
+                'title' => [
+                    ':user holds the artifact',
+                ],
+                'body' => [
+                    'The planet “:planet” now belongs to :user. If nobody takes it back, the season is decided on :time.',
+                ],
+            ],
+            'season_end' => [
+                'title' => [
+                    ':user wins season :number!',
+                ],
+                'body' => [
+                    'The season is decided: :user has beaten everyone else. The next galaxy is already waiting.',
                 ],
             ],
             'invasion' => [

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Policies\BookmarkPolicy;
 use App\Policies\ExpeditionPolicy;
 use App\Policies\MissionPolicy;
+use App\Support\Universe;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -49,7 +50,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('hostile', function (User $user, Planet $planet) {
             return $user->id != $planet->user_id
                 && ! $user->isAlliedWith($planet->user)
-                && ! app(FairnessManager::class)->blockReason($user, $planet->user)
+                && ! app(FairnessManager::class)->blockReason($user, $planet->user, $planet)
                 && ($planet->user_id || ! $planet->enemy || $planet->enemy->isAttackableBy($user));
         });
 
@@ -63,7 +64,7 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         Gate::define('viewDeveloperSetting', function ($user) {
-            return $user->isAdmin();
+            return $user->isAdmin() && ! Universe::isSeason();
         });
 
         Gate::define('admin', function (User $user) {

@@ -551,6 +551,14 @@ return [
                 'name' => 'Login-Bonus abgeholt',
                 'titles' => [1 => 'Stammgast', 'Treue Seele', 'Urgestein'],
             ],
+            'season' => [
+                'name' => 'Beendete Saisons',
+                'titles' => [1 => 'Neuling der Saison', 'Saisonprofi', 'Zeitreisender'],
+            ],
+            'artifact' => [
+                'name' => 'Gewonnene Saisons',
+                'titles' => [1 => 'Artefaktjäger', 'Artefaktmeister', 'Hüter des Artefakts'],
+            ],
         ],
     ],
 
@@ -890,6 +898,56 @@ return [
         ],
     ],
 
+    'season' => [
+        'singular' => 'Saison',
+        'plural' => 'Saisons',
+        'title' => 'Saison :number',
+        'overview' => 'Übersicht',
+        'ranking' => 'Rangliste',
+        'history' => 'Archiv',
+        'banner' => 'Neue Galaxie, gleicher Start für alle. Wer hält das Artefakt?',
+        'help' => 'Eine Saison ist eine schnelle Spielrunde in einer eigenen Galaxie. Alle fangen dort bei null an. Dein Hauptspiel läuft normal weiter, und du kannst jederzeit wechseln.',
+        'speed' => 'Tempo',
+        'players' => 'Spieler',
+        'level' => 'Stufe',
+        'planets' => 'Planeten',
+        'ends' => 'Endet',
+        'join' => 'An der Saison teilnehmen',
+        'enter' => 'Zur Saison wechseln',
+        'leave' => 'Zum Hauptspiel',
+        'artifact' => 'Das Artefakt',
+        'artifact_soon' => 'Der Artefakt-Planet erscheint',
+        'artifact_free' => 'Der Artefakt-Planet ist noch frei. Schicke Siedler hin!',
+        'holder' => 'Im Besitz von',
+        'wins' => 'Gewinnt die Saison',
+        'show' => 'Auf der Karte zeigen',
+        'rule' => 'Wer den Artefakt-Planeten ohne Unterbrechung hält oder ihn am Ende besitzt, gewinnt die Saison. Nötige Haltezeit:',
+        'hours' => 'Stunden',
+        'artifact_planet' => 'Auf diesem Planeten liegt das Artefakt. Wer ihn lange genug hält, gewinnt die Saison. Hier schützt kein Schild und kein Neulingsschutz.',
+        'none' => 'Zurzeit ist keine Saison geplant.',
+        'building' => 'Die neue Galaxie entsteht gerade. Gleich geht es los!',
+        'next' => 'Die nächste Saison beginnt',
+        'rewards' => 'Belohnungen im Hauptspiel',
+        'place' => 'Platz',
+        'others' => 'Alle anderen',
+        'rewards_help' => 'Du bekommst eine Belohnung, wenn du in der Saison mindestens Stufe 2 erreichst. Dazu gibt es Erfolge mit eigenen Titeln.',
+        'no_players' => 'Noch spielt niemand mit. Sei der Erste!',
+        'no_history' => 'Noch ist keine Saison zu Ende gegangen. Der erste Pokal wartet.',
+        'winner' => 'Sieger',
+        'no_winner' => 'Niemand hat gewonnen.',
+        'own_place' => 'Dein Platz',
+        'error' => [
+            'closed' => 'Zurzeit läuft keine Saison.',
+            'full' => 'In dieser Galaxie ist kein Startplanet mehr frei.',
+            'failed' => 'Das hat nicht geklappt. Versuche es gleich noch einmal.',
+        ],
+        'message' => [
+            'start' => 'Saison :number hat begonnen! In einer neuen Galaxie starten alle bei null, und alles läuft :speed-mal so schnell. Die Saison endet spätestens am :time Uhr. Mitmachen: links im Menü auf die Sanduhr tippen. Dein Hauptspiel läuft normal weiter.',
+            'artifact' => 'Der Artefakt-Planet „:planet“ ist aufgetaucht! Schicke Siedler dorthin. Wer ihn :hours Stunden ohne Unterbrechung hält oder ihn am :time Uhr besitzt, gewinnt die Saison. Den Weg zeigt dir die Sanduhr links im Menü.',
+            'result' => 'Saison :number ist vorbei. Gewonnen hat :winner. Du hast Platz :place erreicht und bekommst dafür :energy Energie und :solarion Solarion.',
+        ],
+    ],
+
     'espionage' => [
         'title' => 'Spionage',
         'posts' => 'Horchposten',
@@ -1202,6 +1260,38 @@ return [
                 ],
                 'body' => [
                     'Die Allianz „:alliance“ hat den Großbau „:structure“ auf Stufe :level fertiggestellt.',
+                ],
+            ],
+            'season_start' => [
+                'title' => [
+                    'Saison :number hat begonnen!',
+                ],
+                'body' => [
+                    'Eine neue Galaxie ist offen, und alle starten bei null. Wer holt sich das Artefakt?',
+                ],
+            ],
+            'season_artifact' => [
+                'title' => [
+                    'Artefakt entdeckt!',
+                ],
+                'body' => [
+                    'Der Planet „:planet“ birgt das Artefakt. Wer ihn :hours Stunden lang hält, gewinnt die Saison.',
+                ],
+            ],
+            'season_holder' => [
+                'title' => [
+                    ':user hält das Artefakt',
+                ],
+                'body' => [
+                    'Der Planet „:planet“ gehört jetzt :user. Holt ihn niemand zurück, ist die Saison am :time Uhr entschieden.',
+                ],
+            ],
+            'season_end' => [
+                'title' => [
+                    ':user gewinnt Saison :number!',
+                ],
+                'body' => [
+                    'Die Saison ist entschieden: :user hat sich gegen alle anderen durchgesetzt. Die nächste Galaxie wartet schon.',
                 ],
             ],
             'invasion' => [

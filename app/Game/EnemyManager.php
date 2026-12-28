@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Starmap\Generator;
 use App\Support\Bounds;
+use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -514,6 +515,7 @@ class EnemyManager
         for ($radius = 256; $radius <= Generator::SIZE * 2 && $planets->count() < $count; $radius *= 2) {
             $planets = Planet::inBounds(new Bounds($x - $radius, $y - $radius, $x + $radius, $y + $radius))
                 ->whereNull('user_id')
+                ->whereKeyNot(Universe::season()?->artifact_planet_id ?? 0)
                 ->whereDoesntHave('enemy')
                 ->whereDoesntHave('incomingMovements')
                 ->limit(1000)

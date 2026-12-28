@@ -12,6 +12,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Support\Bounds;
+use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -74,7 +75,7 @@ class FleetManager
         foreach ([[$x, $bounds->minX(), $bounds->maxX()], [$y, $bounds->minY(), $bounds->maxY()]] as [$columns, $min, $max]) {
             foreach (['>=' => $min, '<=' => $max] as $operator => $value) {
                 $query->whereRaw(
-                    '('.implode(' or ', array_map(fn ($column) => "{$column} {$operator} ? + 0", $columns)).')',
+                    Universe::sql('('.implode(' or ', array_map(fn ($column) => "{$column} {$operator} ? + 0", $columns)).')'),
                     array_fill(0, count($columns), (float) $value)
                 );
             }
@@ -83,7 +84,7 @@ class FleetManager
         return $this->visibleTo($query, $user)
             ->with('start.user', 'end.user', 'user', 'units', 'resources')
             // The own fleets are never cut off.
-            ->orderByRaw('case when movements.user_id = ? then 0 else 1 end', [$user->id])
+            ->orderByRaw(Universe::sql('case when movements.user_id = ? then 0 else 1 end'), [$user->id])
             ->orderBy('movements.ended_at')
             ->limit(static::MAP_LIMIT)
             ->get()

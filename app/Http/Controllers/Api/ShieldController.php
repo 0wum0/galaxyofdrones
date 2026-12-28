@@ -6,6 +6,7 @@ use App\Game\ShieldManager;
 use App\Http\Controllers\Controller;
 use App\Models\Planet;
 use App\Models\Shield;
+use App\Support\Universe;
 use App\Transformers\ShieldTransformer;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -51,7 +52,7 @@ class ShieldController extends Controller
     {
         $this->authorize('friendly', $planet);
 
-        if (! $planet->user->hasSolarion(config('game.shield.solarion_count'))) {
+        if (Universe::isArtifact($planet) || ! $planet->user->hasSolarion(config('game.shield.solarion_count'))) {
             throw new BadRequestHttpException();
         }
 

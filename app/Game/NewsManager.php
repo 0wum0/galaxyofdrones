@@ -15,6 +15,7 @@ use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Wormhole;
+use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -386,8 +387,8 @@ class NewsManager
             ->where('battle_logs.type', '!=', BattleLog::TYPE_SCOUT)
             ->groupBy('battle_logs.id', 'battle_logs.attacker_id', 'battle_logs.defender_id', 'battle_logs.winner', 'battle_logs.end_name', 'battle_logs.created_at')
             ->select('battle_logs.id', 'battle_logs.attacker_id', 'battle_logs.defender_id', 'battle_logs.winner', 'battle_logs.end_name', 'battle_logs.created_at')
-            ->selectRaw('sum(battle_log_unit.losses) as losses, sum(battle_log_unit.losses * units.train_cost) as value')
-            ->havingRaw('sum(battle_log_unit.losses) > 0')
+            ->selectRaw(Universe::sql('sum(battle_log_unit.losses) as losses, sum(battle_log_unit.losses * units.train_cost) as value'))
+            ->havingRaw(Universe::sql('sum(battle_log_unit.losses) > 0'))
             ->orderByDesc('value')
             ->orderBy('battle_logs.id');
     }

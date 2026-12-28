@@ -9,10 +9,13 @@ use App\Models\Message;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Research;
+use App\Models\Season;
 use App\Models\Training;
 use App\Models\Upgrade;
 use App\Models\User;
+use App\Support\Universe;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -48,6 +51,18 @@ class DashboardController extends Controller
             'topUsers' => User::orderByDesc('experience')->limit(6)->withCount('planets')->get(),
             'status' => $this->status(),
         ]);
+    }
+
+    /**
+     * Change between the main game and the season.
+     */
+    public function universe(Request $request)
+    {
+        $isSeason = $request->cookies->get(Universe::ADMIN_COOKIE) !== Universe::SEASON && Season::running();
+
+        return redirect()->route('admin')->withCookie(
+            $isSeason ? cookie(Universe::ADMIN_COOKIE, Universe::SEASON, 1440) : cookie()->forget(Universe::ADMIN_COOKIE)
+        );
     }
 
     /**

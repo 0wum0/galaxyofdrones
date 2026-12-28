@@ -2,6 +2,7 @@
 
 namespace App\Auth;
 
+use App\Support\Universe;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +10,28 @@ use Illuminate\Support\Str;
 
 class AppUserProvider extends EloquentUserProvider
 {
+    /**
+     * {@inheritdoc}
+     *
+     * The administrator is always the one of the main game.
+     */
+    public function retrieveById($identifier)
+    {
+        return Universe::isSeason() && request()->is('admin', 'admin/*')
+            ? Universe::inMain(fn () => parent::retrieveById($identifier))
+            : parent::retrieveById($identifier);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function retrieveByToken($identifier, $token)
+    {
+        return Universe::isSeason() && request()->is('admin', 'admin/*')
+            ? Universe::inMain(fn () => parent::retrieveByToken($identifier, $token))
+            : parent::retrieveByToken($identifier, $token);
+    }
+
     /**
      * {@inheritdoc}
      */

@@ -5,16 +5,16 @@ use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\ConstructionController;
-use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\ContractController;
+use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\DesignController;
 use App\Http\Controllers\Api\DiscordController;
+use App\Http\Controllers\Api\DiscoveryController;
 use App\Http\Controllers\Api\EnemyController;
+use App\Http\Controllers\Api\EspionageController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\FairnessController;
-use App\Http\Controllers\Api\DesignController;
-use App\Http\Controllers\Api\DiscoveryController;
-use App\Http\Controllers\Api\EspionageController;
 use App\Http\Controllers\Api\FleetController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\RankController;
 use App\Http\Controllers\Api\ResearchController;
 use App\Http\Controllers\Api\ScoutController;
+use App\Http\Controllers\Api\SeasonController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\ShieldController;
 use App\Http\Controllers\Api\StarController;
@@ -490,6 +491,19 @@ Route::prefix('design')->group(function () {
     Route::middleware('throttle:30,1,design')->put('{unit}', [DesignController::class, 'update'])
         ->name('design_update')
         ->where('unit', '\d+');
+});
+
+Route::prefix('season')->group(function () {
+    Route::get('/', [SeasonController::class, 'index'])
+        ->name('season');
+
+    Route::middleware('throttle:20,1,season')->group(function () {
+        Route::post('join', [SeasonController::class, 'join'])
+            ->name('season_join');
+
+        Route::post('leave', [SeasonController::class, 'leave'])
+            ->name('season_leave');
+    });
 });
 
 Route::prefix('espionage')->group(function () {

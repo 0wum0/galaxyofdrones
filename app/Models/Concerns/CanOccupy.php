@@ -5,6 +5,7 @@ namespace App\Models\Concerns;
 use App\Models\Building;
 use App\Models\Grid;
 use App\Models\Planet;
+use App\Support\Universe;
 
 trait CanOccupy
 {
@@ -20,6 +21,11 @@ trait CanOccupy
         }
 
         if ($this->where('capital_id', $planet->id)->exists()) {
+            return false;
+        }
+
+        // The bots do not play for the victory of the season.
+        if ($this->is_bot && Universe::isArtifact($planet)) {
             return false;
         }
 

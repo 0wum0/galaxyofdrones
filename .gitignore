@@ -3,6 +3,7 @@
 /public/hot
 
 /public/tile
+/public/tile-season
 /public/storage
 /storage/*.key
 /vendor

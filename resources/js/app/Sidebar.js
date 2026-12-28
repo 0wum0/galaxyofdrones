@@ -317,7 +317,7 @@ export default {
 
         loadSeenEnemy() {
             try {
-                this.seenEnemyId = Number(window.localStorage.getItem('seen-enemy')) || 0;
+                this.seenEnemyId = Number(window.localStorage.getItem(`seen-enemy${window.STORAGE_SUFFIX || ''}`)) || 0;
             } catch (e) {
                 // The browser does not allow to store anything.
             }
@@ -327,7 +327,7 @@ export default {
             this.seenEnemyId = Math.max(this.seenEnemyId, _.max(this.enemyIds) || 0);
 
             try {
-                window.localStorage.setItem('seen-enemy', this.seenEnemyId);
+                window.localStorage.setItem(`seen-enemy${window.STORAGE_SUFFIX || ''}`, this.seenEnemyId);
             } catch (e) {
                 // The browser does not allow to store anything.
             }
@@ -339,6 +339,10 @@ export default {
 
         openContract() {
             EventBus.$emit('contract-click');
+        },
+
+        openSeason() {
+            EventBus.$emit('season-click');
         },
 
         openEspionage() {

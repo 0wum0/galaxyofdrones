@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\UserUpdateRequest;
 use App\Models\Planet;
 use App\Models\User;
+use App\Support\Universe;
 use App\Transformers\UserCapitalTransformer;
 use App\Transformers\UserShowTransformer;
 use App\Transformers\UserTransformer;
@@ -71,6 +72,11 @@ class UserController extends Controller
      */
     public function update(UserUpdateRequest $request)
     {
+        // The account belongs to the main game.
+        if (Universe::isSeason()) {
+            throw new BadRequestHttpException();
+        }
+
         DB::transaction(function () use ($request) {
             $request->persist();
         });
@@ -87,7 +93,7 @@ class UserController extends Controller
     {
         $this->authorize('friendly', $planet);
 
-        if (! $planet->user->canChangeCapital()) {
+        if (Universe::isArtifact($planet) || ! $planet->user->canChangeCapital()) {
             throw new BadRequestHttpException();
         }
 

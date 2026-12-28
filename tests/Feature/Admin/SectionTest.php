@@ -27,6 +27,7 @@ use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Research;
+use App\Models\Season;
 use App\Models\Sector;
 use App\Models\Shield;
 use App\Models\Star;
@@ -98,6 +99,10 @@ class SectionTest extends AdminTestCase
         Wreck::create($user + ['x' => 5, 'y' => 6, 'resources' => [1 => 7, 2 => 8], 'has_blackbox' => true, 'ended_at' => $time]);
         News::create(['type' => 'path', 'image' => 'path-trader', 'data' => ['user' => 'X', 'path' => 'Y']]);
         UserAchievement::create($user + ['type' => 'planet', 'tier' => 2]);
+        Season::create([
+            'number' => 1, 'speed' => 4, 'size' => 10, 'bot_count' => 2, 'hold_time' => 3600,
+            'starts_at' => $time, 'artifact_at' => $time, 'ended_at' => $time->copy()->addHour(),
+        ])->results()->create($user + ['place' => 1, 'level' => 3, 'planet_count' => 2]);
         UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
 
         foreach (Sections::all() as $key => $section) {

@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Support\Universe;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -35,6 +36,13 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        if (! Universe::isSeason()) {
+            $this->scheduleCommand($schedule, 'season:run')->everyMinute();
+        }
+
+        // The missions are as fast as the season.
+        $hours = Universe::isSeason() ? max(1, (int) round(6 / Universe::season()->speed)) : 6;
+
         $this->scheduleCommand($schedule, 'game:tick')->everyMinute();
         $this->scheduleCommand($schedule, 'bot:run')->everyMinute();
         $this->scheduleCommand($schedule, 'enemy:run')->everyMinute();
@@ -47,8 +55,8 @@ class Kernel extends ConsoleKernel
         $this->scheduleCommand($schedule, 'discovery:run')->everyMinute();
         $this->scheduleCommand($schedule, 'news:run')->everyMinute();
         $this->scheduleCommand($schedule, 'fairness:run')->everyFiveMinutes();
-        $this->scheduleCommand($schedule, 'expedition:generate')->cron('0 */6 * * *');
-        $this->scheduleCommand($schedule, 'mission:generate')->cron('0 */6 * * *');
+        $this->scheduleCommand($schedule, 'expedition:generate')->cron("0 */{$hours} * * *");
+        $this->scheduleCommand($schedule, 'mission:generate')->cron("0 */{$hours} * * *");
         $this->scheduleCommand($schedule, 'rank:update')->hourly();
     }
 

@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Models\Planet;
+use App\Support\Universe;
 use Illuminate\Contracts\Auth\Factory as Auth;
 
 class PlanetFeatureTransformer extends Transformer
@@ -38,6 +39,7 @@ class PlanetFeatureTransformer extends Transformer
                 'size' => 32 + ($item->size * 16),
                 'status' => $this->status($item),
                 'is_boss' => ! $item->user_id && $item->enemy?->isBoss(),
+                'is_artifact' => Universe::isArtifact($item),
                 'is_swarm' => ! $item->user_id && $item->enemy?->isSwarm(),
             ],
             'geometry' => [
