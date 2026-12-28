@@ -19,7 +19,7 @@ class PhpMailTransportTest extends TestCase
     public function testSend()
     {
         $transport = $this->transport(true);
-        $transport->send((new Email())->from(new Address('info@example.com', 'Spiel'))->to('a@example.com')->bcc('b@example.com')
+        $transport->send((new Email())->from(new Address('info@example.com', 'Spiel'))->to('a@example.com')->bcc('geheim@example.com')
             ->subject('Grüße vom langen Betreff, der über mehrere Zeilen der Kopfdaten gefaltet werden muss')->html('<p>Hallo</p>')->text('Hallo'));
 
         $this->assertCount(2, $transport->mails);
@@ -28,7 +28,7 @@ class PhpMailTransportTest extends TestCase
         $this->assertSame('a@example.com', $to);
         $this->assertStringStartsWith('Grüße vom langen', iconv_mime_decode($subject, 0, 'UTF-8'));
         $this->assertStringNotContainsString('Subject:', $headers);
-        $this->assertStringNotContainsString('b@example.com', $headers);
+        $this->assertStringNotContainsString('geheim@example.com', $headers);
         $this->assertStringContainsString('From: Spiel <info@example.com>', $headers);
         $this->assertStringContainsString('Hallo', $body);
         $this->assertSame('-finfo@example.com', $parameters);
