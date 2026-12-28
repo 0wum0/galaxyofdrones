@@ -10,7 +10,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Drohnenwerkstatt: Tarnung, Schildbrecher und Bergbaulaser, dazu drei seltene Baupläne des Schwarms.
 - Asteroiden, die nur Bergbaudrohnen abbauen können.
 - Discord meldet neue Marktplatz-Angebote.
-- Schlachtberichte: Auf Wunsch schreibt eine Sprach-KI im Hintergrund einen eigenen Text (`App\Game\StoryManager`). Dafür braucht es im Admin-Panel einen API-Schlüssel. Ohne Schlüssel gelten die Textbausteine.
+- Schlachtberichte: Auf Wunsch schreibt eine Sprach-KI im Hintergrund einen eigenen Text (`App\Game\StoryManager`). Dafür braucht es im Admin-Panel mindestens einen API-Schlüssel. Groq, Cloudflare und OpenRouter sind kostenlos und springen füreinander ein, Anthropic kostet Geld und kommt zuletzt (`App\Support\LanguageModel`). Ohne Schlüssel gelten die Textbausteine.
 
 - App (PWA) mit Push-Nachrichten: Das Spiel lässt sich auf dem Startbildschirm installieren und warnt auch geschlossen vor Angriffen.
 

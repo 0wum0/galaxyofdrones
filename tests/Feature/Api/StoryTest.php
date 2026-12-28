@@ -6,6 +6,7 @@ use App\Game\StoryManager;
 use App\Models\BattleLog;
 use App\Models\BattleStory;
 use App\Models\User;
+use App\Support\LanguageModel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
@@ -155,17 +156,80 @@ class StoryTest extends AdminTestCase
         Http::assertNothingSent();
     }
 
+    protected function free($texts = ['de' => 'Frei.', 'en' => 'Free.'], $reason = 'stop')
+    {
+        return ['choices' => [['finish_reason' => $reason, 'message' => ['content' => "```json\n".json_encode($texts)."\n```"]]]];
+    }
+
+    public function testFreeModels()
+    {
+        config([
+            'game.story.groq_key' => 'groq-key', 'game.story.cloudflare_key' => 'cloudflare-key',
+            'game.story.cloudflare_account' => 'abc', 'game.story.openrouter_key' => 'openrouter-key',
+        ]);
+        Http::fake([
+            'api.groq.com/*' => Http::sequence()->push($this->free())->push(['error' => ['message' => 'Rate limit']], 429, ['retry-after' => '120'])->push($this->free()),
+            'api.cloudflare.com/*' => Http::sequence()->push(['errors' => [['message' => 'neurons']]], 429)->push($this->free()),
+            'openrouter.ai/*' => Http::sequence()->push($this->free())->push(['error' => ['code' => 502, 'message' => 'busy']]),
+            'api.anthropic.com/*' => Http::response($this->answer()),
+        ]);
+
+        $manager = app(StoryManager::class);
+        $hosts = function () use ($manager) {
+            $count = count(Http::recorded());
+            $this->log();
+            $this->assertSame(1, $manager->run());
+
+            return Http::recorded()->slice($count)->map(fn ($pair) => parse_url($pair[0]->url(), PHP_URL_HOST))->values()->all();
+        };
+
+        $this->assertSame(['api.groq.com'], $hosts());
+        $this->assertSame('Free.', BattleStory::sole()->texts['en']);
+        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer groq-key') && $request['model'] === 'openai/gpt-oss-120b');
+
+        // The next one helps and the paid one is the last one.
+        $this->assertSame(['api.groq.com', 'api.cloudflare.com', 'openrouter.ai'], $hosts());
+        $this->assertStringContainsString('Groq: Das Limit', $manager->problem());
+        $this->assertStringContainsString('Cloudflare: Das Limit', $manager->problem());
+        $this->assertSame(['openrouter.ai', 'api.anthropic.com'], $hosts());
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'openrouter') && count($request['models']) === 3
+            && collect($request['models'])->every(fn ($model) => str_ends_with($model, ':free')));
+
+        $this->travel(121)->seconds();
+        $this->assertSame(['api.groq.com'], $hosts());
+        $this->assertStringNotContainsString('Groq', $manager->problem());
+    }
+
+    public function testUnusableFreeAnswer()
+    {
+        config(['game.story.groq_key' => 'x', 'game.story.openrouter_key' => 'x', 'game.story.model' => 'none']);
+        Http::fake([
+            'api.groq.com/*' => Http::sequence()->push($this->free(reason: 'length'))->push(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => 'x']]]]),
+            'openrouter.ai/*' => Http::sequence()->push($this->free())->push($this->free(['de' => ['x'], 'en' => 'x'])),
+        ]);
+
+        $this->log();
+        app(StoryManager::class)->run();
+        $this->assertSame('Frei.', BattleStory::sole()->texts['de']);
+
+        $this->log();
+        app(StoryManager::class)->run();
+        $this->assertSame(1, BattleStory::whereNull('texts')->count());
+        Http::assertSentCount(4);
+    }
+
     public function testSettings()
     {
         $file = tempnam(sys_get_temp_dir(), 'god');
         config(['game.config_file' => $file, 'game.story.api_key' => null]);
         Http::fake(['api.anthropic.com/*' => Http::sequence()->push(['error' => ['message' => 'invalid x-api-key']], 401)->push(['id' => 'x'])]);
 
-        $values = ['game__story__is_enabled' => '1', 'game__story__model' => 'claude-haiku-5-5', 'game__story__daily_limit' => '20'];
+        $values = ['game__story__is_enabled' => '1', 'game__story__model' => 'claude-haiku-5-5', 'game__story__daily_limit' => '20',
+            'game__story__groq_model' => 'openai/gpt-oss-120b', 'game__story__cloudflare_model' => 'none', 'game__story__openrouter_model' => 'z-ai/glm-5.3:free', ];
         $url = '/admin/einstellungen/schlachtberichte';
 
         $this->by($this->player)->post($url, $values)->assertNotFound();
-        $this->by($this->admin)->post($url, $values)->assertSessionHasErrors('game__story__api_key');
+        $this->by($this->admin)->post($url, $values)->assertSessionHasErrors('game__story__is_enabled');
         $this->post($url, ['game__story__model' => 'x'] + $values)->assertSessionHasErrors('game__story__model');
         Http::assertNothingSent();
 
@@ -175,6 +239,19 @@ class StoryTest extends AdminTestCase
         $this->assertStringNotContainsString(static::KEY, file_get_contents($file));
         $this->assertSame(static::KEY, Crypt::decryptString(json_decode(file_get_contents($file), true)['game.story.api_key']));
         $this->assertSame('claude-haiku-5-5', config('game.story.model'));
+
+        // A saved service is not asked again, but a new one is.
+        $this->post($url, $values)->assertSessionHasNoErrors();
+        Http::assertSentCount(2);
+        Http::fake(['api.groq.com/*' => Http::response(['id' => 'x']), 'api.cloudflare.com/*' => Http::response(['success' => true])]);
+        $this->post($url, $values + ['game__story__groq_key' => 'gsk_0123456789-abcdefgh'])->assertSessionHasNoErrors();
+        $this->assertSame(['groq', 'anthropic'], app(LanguageModel::class)->providers());
+        $cloudflare = ['game__story__cloudflare_model' => '@cf/openai/gpt-oss-120b', 'game__story__cloudflare_key' => 'cf-0123456789-abcdefgh'] + $values;
+        $this->post($url, $cloudflare)->assertSessionHasErrors('game__story__cloudflare_key');
+        $this->post($url, $cloudflare + ['game__story__cloudflare_account' => '../../x'])->assertSessionHasErrors('game__story__cloudflare_account');
+        $this->post($url, $cloudflare + ['game__story__cloudflare_account' => str_repeat('a1', 16)])->assertSessionHasNoErrors();
+        $this->assertStringNotContainsString('gsk_', file_get_contents($file));
+        $this->get('/admin/einstellungen')->assertOk()->assertDontSee('gsk_0123')->assertDontSee('cf-0123')->assertSee('console.groq.com');
 
         // Switching it off needs no connection.
         $this->post($url, ['game__story__is_enabled' => '0'] + $values)->assertSessionHasNoErrors();

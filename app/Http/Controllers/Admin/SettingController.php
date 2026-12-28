@@ -9,6 +9,7 @@ use App\Game\StoryManager;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Support\GameConfig;
+use App\Support\LanguageModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -164,6 +165,40 @@ class SettingController extends Controller
     }
 
     /**
+     * Does the language model have to be checked?
+     *
+     * @return bool
+     */
+    protected function isStoryChanged($provider, array $values)
+    {
+        $keys = [LanguageModel::PROVIDERS[$provider]['key'], LanguageModel::PROVIDERS[$provider]['model']];
+
+        if ($provider === 'cloudflare') {
+            $keys[] = 'game.story.cloudflare_account';
+        }
+
+        return ! config('game.story.is_enabled')
+            || collect($keys)->contains(fn ($key) => isset($values[$key]) && $values[$key] !== config($key));
+    }
+
+    /**
+     * Get the inputs for one language model.
+     *
+     * @return array
+     */
+    protected function storyFields($provider, $help)
+    {
+        ['title' => $title, 'key' => $key, 'model' => $model, 'models' => $models] = LanguageModel::PROVIDERS[$provider];
+        $state = config($key) ? 'Ein Schlüssel ist gespeichert.' : 'Noch kein Schlüssel gespeichert.';
+
+        return [
+            (new Field('password', $key, "{$title}: API-Schlüssel"))->rules('string', 'regex:/^[\x21-\x7E]{20,255}$/D')->optional()
+                ->help("{$help} {$state} Er wird verschlüsselt gespeichert. Leer = nicht ändern."),
+            Field::select($model, "{$title}: Modell", $models),
+        ];
+    }
+
+    /**
      * Check the values which depend on each other.
      */
     protected function check($group, array $values)
@@ -191,11 +226,22 @@ class SettingController extends Controller
         }
 
         if ($group === 'schlachtberichte' && $values['game.story.is_enabled']) {
-            $key = $values['game.story.api_key'] ?? config('game.story.api_key');
-            $problem = $key ? app(StoryManager::class)->check($key, $values['game.story.model']) : 'Bitte gib den API-Schlüssel an.';
+            $model = app(LanguageModel::class);
+            $providers = $model->providers($values);
 
-            if ($problem) {
-                $errors['game__story__api_key'] = $problem;
+            if (! $providers) {
+                $errors['game__story__is_enabled'] = 'Bitte gib mindestens einen API-Schlüssel an und wähle dazu ein Modell.';
+            }
+
+            foreach ($providers as $provider) {
+                // A saved service with a problem must not block the other settings.
+                if (! $this->isStoryChanged($provider, $values)) {
+                    continue;
+                }
+
+                if ($problem = $model->check($provider, $values)) {
+                    $errors[static::inputName(LanguageModel::PROVIDERS[$provider]['key'])] = $problem;
+                }
             }
         }
 
@@ -295,10 +341,13 @@ class SettingController extends Controller
                 'note' => app(StoryManager::class)->problem(),
                 'fields' => [
                     Field::bool('game.story.is_enabled', 'Eine Sprach-KI erzählt die Schlachten im Logbuch')
-                        ->help('Der Cronjob schreibt die Texte im Hintergrund auf Deutsch und Englisch. Ausgeschaltet gelten nur die eingebauten Texte.'),
-                    (new Field('password', 'game.story.api_key', 'API-Schlüssel von Anthropic'))->rules('string', 'regex:/^[\x21-\x7E]{20,255}$/D')->optional()
-                        ->help('Du bekommst ihn auf platform.claude.com. Dort wird nach Verbrauch abgerechnet. Er wird verschlüsselt gespeichert. Leer = nicht ändern.'),
-                    Field::select('game.story.model', 'Modell', StoryManager::MODELS),
+                        ->help('Der Cronjob schreibt die Texte im Hintergrund auf Deutsch und Englisch. Trage unten eine oder mehrere KIs ein: Sie werden der Reihe nach gefragt, und wenn eine ihr Limit erreicht hat, springt die nächste ein. Ausgeschaltet gelten nur die eingebauten Texte.'),
+                    ...$this->storyFields('groq', 'Kostenlos, ohne Kreditkarte: auf console.groq.com anmelden und unter „API Keys“ einen Schlüssel anlegen. Etwa 100 Texte am Tag.'),
+                    ...$this->storyFields('cloudflare', 'Kostenlos, ohne Kreditkarte: auf dash.cloudflare.com anmelden, „Workers AI“ öffnen und unter „REST API“ einen Schlüssel anlegen. Etwa 90 Texte am Tag.'),
+                    Field::text('game.story.cloudflare_account', 'Cloudflare: Konto-ID', 32)->rules('regex:/^[a-f0-9]{32}$/D')->optional()
+                        ->help('Die „Account ID“ steht auf derselben Seite wie der Schlüssel.'),
+                    ...$this->storyFields('openrouter', 'Kostenlos, ohne Kreditkarte: auf openrouter.ai anmelden und unter „Keys“ einen Schlüssel anlegen. Etwa 50 Texte am Tag. Manche kostenlosen Modelle dürfen die Texte zum Lernen benutzen.'),
+                    ...$this->storyFields('anthropic', 'Kostet Geld und wird nur benutzt, wenn keine kostenlose KI antwortet: platform.claude.com.'),
                     Field::int('game.story.daily_limit', 'Höchstzahl der Texte am Tag', 1, 10000)
                         ->help('Je Galaxie. Jeder beteiligte Spieler bekommt seinen eigenen Text, Bots und Spähflüge bekommen keinen. Übertragen werden die Angaben des Berichts mit Spieler- und Planetennamen, keine E-Mail-Adressen.'),
                 ],

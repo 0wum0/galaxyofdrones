@@ -17,7 +17,7 @@ class GameConfig
      *
      * @var array
      */
-    const SECRETS = ['mail.mailers.smtp.password', 'game.news.discord_url', 'game.story.api_key'];
+    const SECRETS = ['mail.mailers.smtp.password', 'game.news.discord_url', 'game.story.api_key', 'game.story.groq_key', 'game.story.cloudflare_key', 'game.story.openrouter_key'];
 
     /**
      * The allowed keys which are not a rule of the game.

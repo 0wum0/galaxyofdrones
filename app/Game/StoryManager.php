@@ -5,31 +5,18 @@ namespace App\Game;
 use App\Models\BattleLog;
 use App\Models\BattleStory;
 use App\Models\User;
+use App\Support\LanguageModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * A language model writes the reports of the battles. The cronjob does the
- * work, so nobody has to wait. Without a key the players only see the texts of
+ * work, so nobody has to wait. If one service has reached its limit, the next
+ * one helps. Without a key the players only see the texts of
  * the battle reporter.
  */
 class StoryManager
 {
-    const URL = 'https://api.anthropic.com/v1/';
-
-    const VERSION = '2026-10-21';
-
-    /**
-     * What the admin can choose.
-     */
-    const MODELS = [
-        'claude-opus-5-6' => 'Claude Opus 5.6 (schreibt am besten, teuer)',
-        'claude-sonnet-5-6' => 'Claude Sonnet 5.6 (halber Preis)',
-        'claude-haiku-5-5' => 'Claude Haiku 5.5 (mit Abstand am billigsten)',
-    ];
-
     const LOCALES = ['de', 'en'];
 
     /**
@@ -40,9 +27,11 @@ class StoryManager
     const MAX_LENGTH = 1500;
 
     /**
-     * The seconds without a further request after an error.
+     * The seconds without a further request to a service after an error.
      */
     const PAUSE = 900;
+
+    const MAX_PAUSE = 3600;
 
     const PROMPT = <<<'TEXT'
 You are the on-board computer of the flagship of one player in the space strategy browser game "Galaxy of Drones". Write the entry of the ship's log about one battle.
@@ -57,7 +46,7 @@ The user message holds the same facts in both languages as JSON, told from the v
 Write the same entry twice: "de" in natural German (informal "du") and "en" in natural English.
 TEXT;
 
-    public function __construct(protected BattleReporter $reporter)
+    public function __construct(protected BattleReporter $reporter, protected LanguageModel $model)
     {
     }
 
@@ -66,17 +55,25 @@ TEXT;
      */
     public function isEnabled()
     {
-        return config('game.story.is_enabled') && config('game.story.api_key');
+        return config('game.story.is_enabled') && $this->model->providers();
     }
 
     /**
-     * Get the last problem for the admin.
+     * Get the last problems for the admin.
      *
      * @return string|null
      */
     public function problem()
     {
-        return Cache::get('story-problem');
+        $problems = [];
+
+        foreach (LanguageModel::PROVIDERS as $provider => $values) {
+            if ($problem = Cache::get("story-problem-{$provider}")) {
+                $problems[] = "{$values['title']}: {$problem}";
+            }
+        }
+
+        return implode(' ', $problems) ?: null;
     }
 
     /**
@@ -86,7 +83,7 @@ TEXT;
      */
     public function run($limit = 2)
     {
-        if (! $this->isEnabled() || Cache::has('story-pause')) {
+        if (! $this->isEnabled() || ! $this->ready()) {
             return 0;
         }
 
@@ -136,45 +133,54 @@ TEXT;
     }
 
     /**
-     * Let the model tell one battle.
+     * Get the services without a problem.
+     *
+     * @return array
+     */
+    protected function ready()
+    {
+        return array_filter($this->model->providers(), fn ($provider) => ! Cache::has("story-pause-{$provider}"));
+    }
+
+    /**
+     * Let the first service with a usable answer tell one battle.
      *
      * @return bool
      */
     protected function tell(BattleLog $battleLog, User $user)
     {
-        try {
-            $response = $this->client()->timeout(60)->post(static::URL.'messages', [
-                'model' => config('game.story.model'),
-                'max_tokens' => 4000,
-                'system' => static::PROMPT,
-                'messages' => [['role' => 'user', 'content' => $this->facts($battleLog, $user)]],
-                'output_config' => [
-                    'effort' => 'low',
-                    'format' => ['type' => 'json_schema', 'schema' => [
-                        'type' => 'object',
-                        'properties' => array_fill_keys(static::LOCALES, ['type' => 'string']),
-                        'required' => static::LOCALES,
-                        'additionalProperties' => false,
-                    ]],
-                ],
-            ]);
-        } catch (Throwable $e) {
-            // The request holds the key, so the error is not written to the log.
-            return $this->pause('Der Dienst war nicht erreichbar.');
+        $facts = $this->facts($battleLog, $user);
+        $hasAnswer = false;
+        $texts = null;
+
+        foreach ($this->ready() as $provider) {
+            $answer = $this->model->ask($provider, static::PROMPT, $facts, static::LOCALES);
+
+            if (isset($answer['problem'])) {
+                $this->pause($provider, $answer['problem'], $answer['pause']);
+
+                continue;
+            }
+
+            Cache::forget("story-problem-{$provider}");
+
+            $hasAnswer = true;
+
+            if ($texts = $this->texts($answer['texts'])) {
+                break;
+            }
         }
 
-        if (! $response->successful()) {
-            return $this->pause($this->explain($response->status(), $response->json('error.message')));
+        if (! $hasAnswer) {
+            return false;
         }
 
-        // An unusable answer is paid too, so it is not asked for again.
+        // An unusable answer counts too, so it is not asked for again.
         BattleStory::create([
             'battle_log_id' => $battleLog->id,
             'user_id' => $user->id,
-            'texts' => $response->json('stop_reason') === 'end_turn' ? $this->texts($response->json('content')) : null,
+            'texts' => $texts,
         ]);
-
-        Cache::forget('story-problem');
 
         return true;
     }
@@ -206,13 +212,12 @@ TEXT;
     }
 
     /**
-     * Read the texts of the answer.
+     * Check the texts of the answer.
      *
      * @return array|null
      */
-    protected function texts($content)
+    protected function texts($data)
     {
-        $data = json_decode((string) (collect($content)->firstWhere('type', 'text')['text'] ?? ''), true);
         $texts = [];
 
         foreach (static::LOCALES as $locale) {
@@ -229,63 +234,22 @@ TEXT;
     }
 
     /**
-     * Check the key. This request is free.
-     *
-     * @return string|null
-     */
-    public function check($key, $model)
-    {
-        try {
-            $response = $this->client($key)->timeout(10)->get(static::URL."models/{$model}");
-        } catch (Throwable $e) {
-            return 'Der Dienst ist gerade nicht erreichbar. Bitte versuche es später noch einmal.';
-        }
-
-        return $response->successful() ? null : $this->explain($response->status(), $response->json('error.message'));
-    }
-
-    /**
-     * Forget the last problem.
+     * Forget the last problems.
      */
     public function resume()
     {
-        Cache::forget('story-pause');
-        Cache::forget('story-problem');
-    }
-
-    protected function client($key = null)
-    {
-        return Http::connectTimeout(5)->withoutRedirecting()->withHeaders([
-            'x-api-key' => $key ?: config('game.story.api_key'),
-            'anthropic-version' => static::VERSION,
-        ]);
+        foreach (array_keys(LanguageModel::PROVIDERS) as $provider) {
+            Cache::forget("story-pause-{$provider}");
+            Cache::forget("story-problem-{$provider}");
+        }
     }
 
     /**
-     * @return bool
+     * Leave the service alone for a while.
      */
-    protected function pause($problem)
+    protected function pause($provider, $problem, $seconds)
     {
-        Cache::put('story-pause', true, static::PAUSE);
-        Cache::put('story-problem', $problem, 86400);
-
-        return false;
-    }
-
-    /**
-     * @return string
-     */
-    protected function explain($status, $message)
-    {
-        $text = match (true) {
-            $status === 401 => 'Der API-Schlüssel ist ungültig.',
-            $status === 403 => 'Der API-Schlüssel darf das nicht.',
-            $status === 404 => 'Der API-Schlüssel hat keinen Zugriff auf dieses Modell.',
-            $status === 429 => 'Das Limit des API-Kontos ist erreicht.',
-            $status >= 500 => 'Der Dienst ist gerade überlastet.',
-            default => 'Der Dienst hat die Anfrage abgelehnt.',
-        };
-
-        return is_string($message) ? $text.' ('.mb_substr($message, 0, 200).')' : $text;
+        Cache::put("story-pause-{$provider}", true, min(max($seconds ?? static::PAUSE, 60), static::MAX_PAUSE));
+        Cache::put("story-problem-{$provider}", $problem, 86400);
     }
 }

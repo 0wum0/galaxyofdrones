@@ -101,6 +101,13 @@ return [
         'model' => 'claude-opus-5-6',
         'daily_limit' => 50,
         'api_key' => null,
+        'groq_model' => 'openai/gpt-oss-120b',
+        'groq_key' => null,
+        'cloudflare_model' => '@cf/openai/gpt-oss-120b',
+        'cloudflare_account' => null,
+        'cloudflare_key' => null,
+        'openrouter_model' => 'z-ai/glm-5.3:free',
+        'openrouter_key' => null,
     ],
     'push' => [
         'is_enabled' => true,
