@@ -29,6 +29,7 @@ class LoginTest extends DuskTestCase
                 ->type('password', 'badpassword')
                 ->uncheck('remember')
                 ->press('Login')
+                ->waitForText('These credentials do not match our records.')
                 ->assertSee('These credentials do not match our records.');
         });
     }
@@ -44,6 +45,7 @@ class LoginTest extends DuskTestCase
                 ->type('password', 'havefun')
                 ->uncheck('remember')
                 ->press('Login')
+                ->waitForLocation('/start')
                 ->assertDontSee('These credentials do not match our records.')
                 ->assertPathIs('/start');
         });
