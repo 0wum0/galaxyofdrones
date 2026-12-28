@@ -10,7 +10,8 @@
                   :key="movement.id"
                   :movement="movement"
                   :can-move="isRouteName('starmap')"
-                  :move="move" inline-template>
+                  :move="move"
+                  :open="open" inline-template>
             <div  class="modal-body separator">
                 <div class="row">
                     <div class="col-lg-2 text-center text-lg-left">
@@ -32,6 +33,9 @@
                         </span>
                     </div>
                     <div class="col-lg-3 pt-lg-3">
+                        <button class="btn btn-danger btn-block" @click="open(movement)">
+                            {{ __('messages.fleet.show_attack') }}
+                        </button>
                         <button class="btn btn-primary btn-block"
                                 :disabled="!canMove"
                                 @click="move(movement)">
@@ -49,7 +53,8 @@
                   :key="`fleet-${movement.id}`"
                   :movement="movement"
                   :can-move="isRouteName('starmap')"
-                  :move="move" inline-template>
+                  :move="move"
+                  :open="open" inline-template>
             <div class="modal-body separator fleet">
                 <div class="row">
                     <div class="col-lg-9">
@@ -82,6 +87,9 @@
                         </div>
                     </div>
                     <div class="col-lg-3 pt-lg-3">
+                        <button class="btn btn-success btn-block" @click="open(movement)">
+                            {{ __('messages.fleet.show') }}
+                        </button>
                         <button class="btn btn-primary btn-block"
                                 :disabled="!canMove"
                                 @click="move(movement)">

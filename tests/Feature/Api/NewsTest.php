@@ -297,7 +297,7 @@ class NewsTest extends AdminTestCase
 
     public function testImages()
     {
-        $names = [...array_values(DiscordManager::TYPES), 'banner-news', 'banner-fame', 'news-discord', 'news-battle', 'news-record', 'news-conquest', 'news-alliance', 'news-boss', 'news-market', 'news-wanted', 'news-bounty', 'banner-market', 'banner-alliance', 'banner-bounty', 'banner-contract', 'contract-delivery', 'contract-scout', 'contract-bounty', 'fairness-protection', 'fairness-ended', 'fairness-weaker', 'fairness-bounty', 'fairness-upkeep'];
+        $names = [...array_values(DiscordManager::TYPES), 'banner-news', 'banner-fame', 'news-discord', 'news-battle', 'news-record', 'news-conquest', 'news-alliance', 'news-boss', 'news-market', 'news-wanted', 'news-bounty', 'banner-market', 'banner-alliance', 'banner-bounty', 'banner-contract', 'contract-delivery', 'banner-convoy', 'banner-intercept', 'fleet-group', 'fleet-late', 'fleet-raid', 'fleet-escort', 'contract-scout', 'contract-bounty', 'fairness-protection', 'fairness-ended', 'fairness-weaker', 'fairness-bounty', 'fairness-upkeep'];
 
         foreach (array_keys(TechnologyManager::TECHNOLOGIES) as $type) {
             $names[] = "technology-{$type}";

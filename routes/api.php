@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\FairnessController;
+use App\Http\Controllers\Api\FleetController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\MissionController;
@@ -488,6 +489,16 @@ Route::prefix('news')->group(function () {
 
     Route::get('fame', [NewsController::class, 'fame'])
         ->name('news_fame');
+});
+
+Route::prefix('fleet')->group(function () {
+    Route::get('{fleet}', [FleetController::class, 'show'])
+        ->name('fleet_show')
+        ->where('fleet', '\d+');
+
+    Route::middleware('throttle:30,1,fleet')->post('{fleet}', [FleetController::class, 'store'])
+        ->name('fleet_store')
+        ->where('fleet', '\d+');
 });
 
 Route::prefix('contract')->group(function () {

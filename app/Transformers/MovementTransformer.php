@@ -18,7 +18,8 @@ class MovementTransformer extends Transformer
             'type' => $item->type,
             'remaining' => $item->remaining,
             'start' => $this->planet($item->start),
-            'end' => $this->planet($item->end),
+            // A fleet which follows another one flies to the same direction.
+            'end' => $this->planet($item->target ? $item->target->end : $item->end),
         ];
     }
 

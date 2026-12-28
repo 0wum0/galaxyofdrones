@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\FleetManager;
 use App\Game\MovementManager;
 use App\Game\StorageManager;
 use App\Game\TechnologyManager;
@@ -161,6 +162,7 @@ class MovementController extends Controller
             throw new BadRequestHttpException();
         }
 
+        $escort = $this->escort($storageManager);
         $resources = Resource::findAllByIds($quantities->keys());
 
         foreach ($resources as $resource) {
@@ -169,9 +171,9 @@ class MovementController extends Controller
             }
         }
 
-        DB::transaction(function () use ($planet, $unit, $resources, $quantity, $quantities, $movementManager) {
+        DB::transaction(function () use ($planet, $unit, $resources, $quantity, $quantities, $escort, $movementManager) {
             $movementManager->createTransport(
-                $planet, $unit, $resources, $quantity, $quantities
+                $planet, $unit, $resources, $quantity, $quantities, $escort
             );
         });
     }
@@ -199,6 +201,7 @@ class MovementController extends Controller
             throw new BadRequestHttpException();
         }
 
+        $escort = $this->escort($storageManager);
         $resources = Resource::findAllByIds($quantities->keys());
 
         foreach ($resources as $resource) {
@@ -211,14 +214,14 @@ class MovementController extends Controller
             'level' => $grid->level,
         ]);
 
-        DB::transaction(function () use ($grid, $unit, $resources, $quantity, $quantities, $movementManager) {
+        DB::transaction(function () use ($grid, $unit, $resources, $quantity, $quantities, $escort, $movementManager) {
             if ($grid->planet->isCapital()) {
                 $movementManager->createCapitalTrade(
                     $resources, $quantities
                 );
             } else {
                 $movementManager->createTrade(
-                    $grid->building, $unit, $resources, $quantity, $quantities
+                    $grid->building, $unit, $resources, $quantity, $quantities, $escort
                 );
             }
         });
@@ -260,5 +263,35 @@ class MovementController extends Controller
                 );
             }
         });
+    }
+
+    /**
+     * Get the combat ships which protect the transporters.
+     *
+     * @return \Illuminate\Support\Collection|int[]
+     */
+    protected function escort(StorageManager $storageManager)
+    {
+        $data = request()->validate(['escort' => 'nullable|array', 'escort.*' => 'nullable|integer|min:0']);
+        $escort = collect($data['escort'] ?? [])->map(fn ($quantity) => (int) $quantity)->filter();
+
+        if ($escort->isEmpty()) {
+            return $escort;
+        }
+
+        $units = Unit::findAllByIds($escort->keys());
+
+        if ($units->count() != $escort->count()) {
+            throw new BadRequestHttpException();
+        }
+
+        foreach ($units as $unit) {
+            if (! in_array($unit->type, FleetManager::COMBAT_TYPES)
+                || ! $storageManager->hasPopulation(auth()->user()->current, $unit, $escort->get($unit->id))) {
+                throw new BadRequestHttpException();
+            }
+        }
+
+        return $escort;
     }
 }

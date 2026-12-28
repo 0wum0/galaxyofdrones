@@ -49,6 +49,17 @@ export default {
             );
         },
 
+        open(movement) {
+            const handler = () => {
+                EventBus.$off('modal-hidden', handler);
+                EventBus.$emit('fleet-click', movement.id);
+            };
+
+            EventBus.$on('modal-hidden', handler);
+
+            this.close();
+        },
+
         move(movement) {
             EventBus.$emit(
                 'starmap-move', movement.end.x, movement.end.y

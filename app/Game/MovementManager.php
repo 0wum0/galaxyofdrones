@@ -255,14 +255,16 @@ class MovementManager
      *
      * @return Movement
      */
-    public function createTransport(Planet $planet, Unit $unit, Collection $resources, $quantity, BaseCollection $quantities)
+    public function createTransport(Planet $planet, Unit $unit, Collection $resources, $quantity, BaseCollection $quantities, ?BaseCollection $escort = null)
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
         app(TechnologyManager::class)->tune($user, $unit);
 
+        $speed = $this->escortSpeed($user, $unit, $escort);
+
         $travelTime = round(
-            $planet->travelTimeTo($user->current) / $unit->speed
+            $planet->travelTimeTo($user->current) / $speed
         );
 
         $movement = Movement::create([
@@ -274,7 +276,7 @@ class MovementManager
         ]);
 
         return $this->createTransportOrTrade(
-            $movement, $unit, $resources, $quantity, $quantities
+            $movement, $unit, $resources, $quantity, $quantities, $escort
         );
     }
 
@@ -286,14 +288,16 @@ class MovementManager
      *
      * @return Movement
      */
-    public function createTrade(Building $building, Unit $unit, Collection $resources, $quantity, BaseCollection $quantities)
+    public function createTrade(Building $building, Unit $unit, Collection $resources, $quantity, BaseCollection $quantities, ?BaseCollection $escort = null)
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
         app(TechnologyManager::class)->tune($user, $unit);
 
+        $speed = $this->escortSpeed($user, $unit, $escort);
+
         $travelTime = round(
-            $user->capital->travelTimeTo($user->current) / $unit->speed * (1 - $building->trade_time_bonus)
+            $user->capital->travelTimeTo($user->current) / $speed * (1 - $building->trade_time_bonus)
         );
 
         $movement = Movement::create([
@@ -305,7 +309,7 @@ class MovementManager
         ]);
 
         return $this->createTransportOrTrade(
-            $movement, $unit, $resources, $quantity, $quantities
+            $movement, $unit, $resources, $quantity, $quantities, $escort
         );
     }
 
@@ -440,8 +444,18 @@ class MovementManager
             case Movement::TYPE_PATROL:
                 $this->finishPatrol($movement);
                 break;
+            case Movement::TYPE_INTERCEPT:
+            case Movement::TYPE_ESCORT:
+                if (! app(FleetManager::class)->arrive($movement)) {
+                    $this->dispatchEvents($movement);
+
+                    return;
+                }
+
+                break;
         }
 
+        app(FleetManager::class)->release($movement);
         $movement->delete();
 
         $this->dispatchEvents($movement);
@@ -609,7 +623,7 @@ class MovementManager
      *
      * @return Movement
      */
-    protected function createTransportOrTrade(Movement $movement, Unit $unit, Collection $resources, $quantity, BaseCollection $quantities)
+    protected function createTransportOrTrade(Movement $movement, Unit $unit, Collection $resources, $quantity, BaseCollection $quantities, ?BaseCollection $escort = null)
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
@@ -621,6 +635,16 @@ class MovementManager
         $movement->units()->attach($unit->id, [
             'quantity' => $quantity,
         ]);
+
+        foreach ($escort ? Unit::findAllByIds($escort->keys()) : [] as $ship) {
+            $this->storageManager->decrementPopulation(
+                $user->current, $ship, $escort->get($ship->id)
+            );
+
+            $movement->units()->attach($ship->id, [
+                'quantity' => $escort->get($ship->id),
+            ]);
+        }
 
         foreach ($resources as $resource) {
             $this->storageManager->decrementStock(
@@ -765,6 +789,14 @@ class MovementManager
     }
 
     /**
+     * Start the fleet.
+     */
+    public function launch(Movement $movement)
+    {
+        $this->dispatchJobAndEvents($movement);
+    }
+
+    /**
      * Dispatch the job and events.
      */
     protected function dispatchJobAndEvents(Movement $movement)
@@ -823,5 +855,17 @@ class MovementManager
     protected function isNewcomer(Movement $movement)
     {
         return $movement->end->user && app(FairnessManager::class)->isNewcomer($movement->end->user);
+    }
+
+    /**
+     * The convoy is as fast as its slowest ship.
+     */
+    protected function escortSpeed($user, Unit $unit, ?BaseCollection $escort)
+    {
+        if (! $escort || $escort->isEmpty()) {
+            return $unit->speed;
+        }
+
+        return min($unit->speed, app(TechnologyManager::class)->tune($user, Unit::findAllByIds($escort->keys()))->min('speed'));
     }
 }

@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\FleetManager;
 use App\Http\Controllers\Controller;
 use App\Models\Planet;
 use App\Models\Star;
 use App\Support\Bounds;
 use App\Transformers\ExpeditionFeatureTransformer;
-use App\Transformers\MovementFeatureTransformer;
-use App\Transformers\MovementUnitFeatureTransformer;
+use App\Transformers\FleetFeatureTransformer;
 use App\Transformers\PlanetFeatureTransformer;
 use App\Transformers\StarFeatureTransformer;
-use Illuminate\Database\Eloquent\Collection;
 
 class StarmapController extends Controller
 {
@@ -71,33 +70,9 @@ class StarmapController extends Controller
             /** @var \App\Models\User $user */
             $user = auth()->user();
 
-            $incomingMovements = $user->current->findIncomingMovements();
-            $outgoingMovements = $user->current->findOutgoingMovements();
-
-            $movementFeatureTransformer = app(MovementFeatureTransformer::class);
-            $movementUnitFeatureTransformer = app(MovementUnitFeatureTransformer::class);
-
             $features = $features->merge(
-                $movementFeatureTransformer->transformCollection(
-                    Collection::make($incomingMovements)
-                )
-            );
-
-            $features = $features->merge(
-                $movementUnitFeatureTransformer->transformCollection(
-                    $incomingMovements
-                )
-            );
-
-            $features = $features->merge(
-                $movementFeatureTransformer->transformCollection(
-                    Collection::make($outgoingMovements)
-                )
-            );
-
-            $features = $features->merge(
-                $movementUnitFeatureTransformer->transformCollection(
-                    $outgoingMovements
+                app(FleetFeatureTransformer::class)->transformCollection(
+                    app(FleetManager::class)->inBounds($user, $bounds)
                 )
             );
 

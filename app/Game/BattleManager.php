@@ -33,6 +33,16 @@ class BattleManager
             'enemy_health' => $enemy?->health,
         ]);
 
+        $this->notify($battleLog);
+
+        return $battleLog;
+    }
+
+    /**
+     * Notify the players.
+     */
+    public function notify(BattleLog $battleLog)
+    {
         if ($battleLog->type == BattleLog::TYPE_SCOUT) {
             $battleLog->attacker->notify(
                 new BattleLogCreated($battleLog->id)
@@ -54,7 +64,5 @@ class BattleManager
                 );
             }
         }
-
-        return $battleLog;
     }
 }

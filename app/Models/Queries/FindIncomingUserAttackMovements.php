@@ -16,12 +16,9 @@ trait FindIncomingUserAttackMovements
      */
     public function findIncomingUserAttackMovements($columns = ['*'])
     {
-        return Movement::with('start', 'end')
-            ->whereHas('end', function (Builder $query) {
-                $query->where('user_id', $this->id);
-            })
-            ->whereIn('type', [
-                Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY,
-            ])->get($columns);
+        return $this->incomingUserAttackMovements()
+            ->with('start', 'end', 'target.end')
+            ->orderBy('ended_at')
+            ->get($columns);
     }
 }

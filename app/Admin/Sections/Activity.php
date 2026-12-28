@@ -32,6 +32,8 @@ class Activity
         Movement::TYPE_TRANSPORT => 'Transport',
         Movement::TYPE_TRADE => 'Handel (zum Mutterschiff)',
         Movement::TYPE_PATROL => 'Patrouille (zum Mutterschiff)',
+        Movement::TYPE_INTERCEPT => 'Abfangen im All',
+        Movement::TYPE_ESCORT => 'Begleitschutz',
     ];
 
     /**
@@ -86,6 +88,11 @@ class Activity
             check: function (Movement $movement, array $values) {
                 $errors = [];
                 $user = User::find($values['user_id']);
+
+                if (in_array($values['type'], [Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT])) {
+                    return ['type' => 'Diese Flotten folgen einer anderen Flotte und starten nur im Spiel.'];
+                }
+
                 $end = Planet::find($values['end_id']);
 
                 // A returning fleet starts at a foreign planet.

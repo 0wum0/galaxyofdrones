@@ -20,12 +20,13 @@ export default {
     watch: {
         isEnabled() {
             this.quantity = {};
+            this.escort = {};
         }
     },
 
     computed: {
         travelTime() {
-            return Math.round((this.data.travel_time / this.transporterUnit.speed)
+            return Math.round((this.data.travel_time / this.convoySpeed)
                 * (1 - this.building.trade_time_bonus));
         }
     },
@@ -33,7 +34,8 @@ export default {
     methods: {
         transport() {
             axios.post(this.storeUrl.replace('__grid__', this.grid.id), {
-                quantity: this.quantity
+                quantity: this.quantity,
+                escort: _.pickBy(this.escort)
             }).then(this.close);
         },
 

@@ -21,6 +21,7 @@
         @include('partials.alliance')
         @include('partials.contract')
         @include('partials.enemy')
+        @include('partials.fleet')
         @include('partials.market')
         @include('partials.mailbox')
         @include('partials.message')

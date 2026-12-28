@@ -96,6 +96,20 @@ class Movement extends Model
     const TYPE_PATROL = 6;
 
     /**
+     * The intercept type. The fleet meets another one in space.
+     *
+     * @var int
+     */
+    const TYPE_INTERCEPT = 7;
+
+    /**
+     * The escort type. The fleet joins a convoy.
+     *
+     * @var int
+     */
+    const TYPE_ESCORT = 8;
+
+    /**
      * {@inheritdoc}
      */
     protected $guarded = [
@@ -107,6 +121,7 @@ class Movement extends Model
      */
     protected $casts = [
         'ended_at' => 'datetime',
+        'is_joined' => 'boolean',
     ];
 
     /**
@@ -127,5 +142,59 @@ class Movement extends Model
     public function units()
     {
         return $this->belongsToMany(Unit::class)->withPivot('quantity');
+    }
+
+    /**
+     * Get the fleet which this one follows.
+     */
+    public function target()
+    {
+        return $this->belongsTo(self::class, 'target_id');
+    }
+
+    public function isAttack()
+    {
+        return in_array($this->type, [static::TYPE_ATTACK, static::TYPE_OCCUPY]);
+    }
+
+    /**
+     * Every fleet with cargo is a convoy, also one with loot.
+     */
+    public function isConvoy()
+    {
+        return ! in_array($this->type, [static::TYPE_SCOUT, static::TYPE_ATTACK, static::TYPE_OCCUPY])
+            && $this->resources->isNotEmpty();
+    }
+
+    /**
+     * Get the point where the fleet started.
+     */
+    public function origin()
+    {
+        return [(int) ($this->start_x ?? $this->start->x), (int) ($this->start_y ?? $this->start->y)];
+    }
+
+    /**
+     * Get the point where the fleet arrives.
+     */
+    public function destination()
+    {
+        return [(int) ($this->end_x ?? $this->end->x), (int) ($this->end_y ?? $this->end->y)];
+    }
+
+    /**
+     * Get the point where the fleet is at the time.
+     */
+    public function position($time = null)
+    {
+        $total = max(1, $this->created_at->diffInSeconds($this->ended_at, false));
+        $progress = min(1, max(0, $this->created_at->diffInSeconds($time ?: now(), false) / $total));
+        [$startX, $startY] = $this->origin();
+        [$endX, $endY] = $this->destination();
+
+        return [
+            (int) round($startX + ($endX - $startX) * $progress),
+            (int) round($startY + ($endY - $startY) * $progress),
+        ];
     }
 }

@@ -56,3 +56,10 @@ $popover-bg: $blue-darker;
 $popover-border-color: $blue;
 $progress-bg: #243141;
 $table-border-color: $blue-dark;
+
+$fleet-colors: (
+    'own': $blue,
+    'ally': $green,
+    'neutral': #a9b4c2,
+    'hostile': $red
+);

@@ -368,6 +368,15 @@ class SettingController extends Controller
                         ->help('Gilt für Kopfgelder, die Spieler aussetzen. 0 = Spieler können kein Kopfgeld aussetzen.'),
                 ],
             ],
+            'konvois' => [
+                'title' => 'Konvois und Flottenkämpfe',
+                'fields' => [
+                    Field::bool('game.convoy.is_enabled', 'Flotten können im All abgefangen und begleitet werden')
+                        ->help('Ausgeschaltet bleiben die Flotten auf der Karte sichtbar. Wer schon unterwegs ist, kehrt am Treffpunkt um.'),
+                    Field::int('game.convoy.loot_share', 'Höchste Beute je Überfall in Prozent der Ladung', 0, 100)
+                        ->help('Der Rest entkommt mit den übrigen Transportern.'),
+                ],
+            ],
             'regeln' => [
                 'title' => 'Spielregeln',
                 'fields' => [

@@ -72,6 +72,13 @@ class BattleLog extends Model
     const TYPE_OCCUPY = 2;
 
     /**
+     * The space type. Two fleets met on their way.
+     *
+     * @var int
+     */
+    const TYPE_SPACE = 3;
+
+    /**
      * The winner is attacker.
      *
      * @var int
@@ -168,5 +175,13 @@ class BattleLog extends Model
         return $this->belongsToMany(Unit::class)
             ->wherePivot('owner', static::OWNER_DEFENDER)
             ->withPivot('quantity', 'losses');
+    }
+
+    /**
+     * Get the units of both sides.
+     */
+    public function units()
+    {
+        return $this->belongsToMany(Unit::class)->withPivot('owner', 'quantity', 'losses');
     }
 }

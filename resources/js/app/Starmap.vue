@@ -3,6 +3,11 @@
 </template>
 <script>
 import { EventBus } from '../event-bus';
+import image from './Image';
+
+const FLEET_INTERVAL = 20000;
+const FLEET_SIZE = 64;
+const MIN_FLEET_SIZE = 28;
 
 export default {
     props: {
@@ -62,6 +67,7 @@ export default {
             geoJsonLayer: undefined,
             map: undefined,
             zoom: 0,
+            fleetInterval: undefined,
             planet: {
                 id: undefined,
                 x: 0,
@@ -77,11 +83,19 @@ export default {
     mounted() {
         EventBus.$on('planet-updated', this.planetUpdated);
         EventBus.$on('starmap-move', this.starmapMove);
+
+        // The other players do not tell us when they start.
+        this.fleetInterval = setInterval(() => {
+            if (this.map && !document.hidden) {
+                this.reload();
+            }
+        }, FLEET_INTERVAL);
     },
 
     beforeDestroy() {
         EventBus.$off('planet-updated', this.planetUpdated);
         EventBus.$off('starmap-move', this.starmapMove);
+        clearInterval(this.fleetInterval);
 
         this.destoryLeaflet();
     },
@@ -95,10 +109,23 @@ export default {
             if (!this.map) {
                 this.initLeaflet();
             } else if (isSamePlanet) {
-                this.geoJsonLayer.refresh();
+                this.reload();
             } else {
                 this.map.setView(this.center(), this.maxZoom);
             }
+        },
+
+        // Replace the objects only if the new ones are here, so nothing flickers.
+        reload() {
+            const url = this.geoJson();
+
+            axios.get(url, { isSilent: true }).then(response => {
+                if (this.map && url === this.geoJson()) {
+                    this.geoJsonLayer.clearLayers();
+                    this.geoJsonLayer.addData(response.data);
+                    this.geoJsonLayer.urls = [url];
+                }
+            }).catch(() => {});
         },
 
         starmapMove(x, y) {
@@ -136,9 +163,12 @@ export default {
                 coordsToLatLng,
 
                 pointToLayer: (geoJsonPoint, latLng) => {
-                    if (geoJsonPoint.properties.is_movement) {
-                        return this.movementMarker(
-                            latLng, coordsToLatLng(geoJsonPoint.properties.end), geoJsonPoint
+                    if (geoJsonPoint.properties.type === 'fleet') {
+                        return this.fleetMarker(
+                            latLng,
+                            coordsToLatLng(geoJsonPoint.properties.start),
+                            coordsToLatLng(geoJsonPoint.properties.end),
+                            geoJsonPoint
                         );
                     }
 
@@ -148,7 +178,7 @@ export default {
                 style: feature => {
                     if (feature.geometry.type === 'LineString') {
                         return {
-                            className: `leaflet-movement ${this.movementClassName(feature)}`
+                            className: `leaflet-movement ${feature.properties.type}`
                         };
                     }
 
@@ -284,65 +314,58 @@ export default {
             return marker;
         },
 
-        movementMarker(latLng, endLatLng, geoJsonPoint) {
-            L.MovementMarker = L.Marker.extend({
-                options: {
-                    end: endLatLng,
-                    interval: geoJsonPoint.properties.interval
-                },
+        fleetMarker(latLng, startLatLng, endLatLng, geoJsonPoint) {
+            const { properties } = geoJsonPoint;
+            const size = Math.max(MIN_FLEET_SIZE, FLEET_SIZE / this.multiplier());
 
+            L.FleetMarker = L.FleetMarker || L.Marker.extend({
                 onAdd(map) {
                     L.Marker.prototype.onAdd.call(this, map);
 
-                    if (this._icon) {
-                        this._icon.style[L.DomUtil.TRANSITION] = `all ${this.options.interval - 1}s linear`;
-                    }
+                    this._icon.style[L.DomUtil.TRANSITION] = `transform ${this.options.interval}s linear`;
+                    this.flyTimeout = setTimeout(() => this.setLatLng(this.options.end), 50);
+                },
 
-                    if (this._shadow) {
-                        this._shadow.style[L.DomUtil.TRANSITION] = `all ${this.options.interval - 1}s linear`;
-                    }
-
-                    setTimeout(
-                        () => this.setLatLng(this.options.end), 1000
-                    );
+                onRemove(map) {
+                    clearTimeout(this.flyTimeout);
+                    L.Marker.prototype.onRemove.call(this, map);
                 }
             });
 
-            const size = 32 / this.multiplier();
+            const name = _.escape(properties.username);
+            const ship = `<i class="fleet-ship unit-${image('unit', properties.unit_id)}" style="transform: ${this.fleetTransform(properties)}"></i>`;
 
-            const options = {
-                className: `leaflet-icon-movement ${this.movementClassName(geoJsonPoint)} size-${size}`,
-                iconSize: [
-                    size, size
-                ]
-            };
-
-            if (this.map.getZoom() >= 8) {
-                const angleOffset = 45;
-                const angle = Math.atan2(endLatLng.lng - latLng.lng, endLatLng.lat - latLng.lat);
-
-                const angleDeg = ((angle > 0
-                    ? angle
-                    : (2 * Math.PI + angle)) * 360) / (2 * Math.PI) - angleOffset;
-
-                options.html = `<i class="fas fa-rocket" style="${L.DomUtil.TRANSFORM}: translateX(-50%) translateY(-50%) rotate(${angleDeg}deg)"></i>`;
-            }
-
-            return new L.MovementMarker(latLng, {
-                icon: L.divIcon(options)
+            const marker = new L.FleetMarker(latLng, {
+                title: properties.username,
+                interval: Math.max(1, properties.interval),
+                end: endLatLng,
+                zIndexOffset: 1000,
+                icon: L.divIcon({
+                    className: `leaflet-icon-fleet ${properties.status}`,
+                    iconSize: [size, size],
+                    html: this.map.getZoom() >= 8 ? `${ship}<span>${name}</span>` : ship
+                })
             });
+
+            marker.on('click', () => EventBus.$emit('fleet-click', properties.id));
+
+            const line = L.polyline([startLatLng, endLatLng], {
+                className: `leaflet-movement ${properties.status}`,
+                interactive: false
+            });
+
+            return L.featureGroup([line, marker]);
         },
 
-        movementClassName(feature) {
-            if (feature.properties.type === 'expedition') {
-                return feature.properties.type;
-            }
+        // The ships of the images fly to the bottom left.
+        fleetTransform({ start, end }) {
+            const x = end[0] - start[0];
+            const y = end[1] - start[1];
+            const isFlipped = x > 0;
+            const base = isFlipped ? 37 : 143;
+            const angle = Math.round((Math.atan2(y, x) * 180) / Math.PI) - base;
 
-            if (feature.properties.type < 3) {
-                return `${feature.properties.status}-attack`;
-            }
-
-            return feature.properties.status;
+            return `rotate(${angle}deg)${isFlipped ? ' scaleX(-1)' : ''}`;
         }
     }
 };

@@ -1,6 +1,8 @@
 @php
     $unitTypes = [
         'transporter' => App\Models\Unit::TYPE_TRANSPORTER,
+        'fighter' => App\Models\Unit::TYPE_FIGHTER,
+        'heavyFighter' => App\Models\Unit::TYPE_HEAVY_FIGHTER,
     ];
 @endphp
 <trade :is-enabled="isEnabled && isSelectedTab('trade')"

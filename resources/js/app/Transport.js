@@ -2,13 +2,15 @@ export default {
     data() {
         return {
             isMove: false,
-            quantity: {}
+            quantity: {},
+            escort: {}
         };
     },
 
     computed: {
         canTransport() {
             return this.hasResources
+                && this.hasValidEscort
                 && this.transporterQuantity <= this.unitQuantity(this.transporterUnit);
         },
 
@@ -27,6 +29,26 @@ export default {
             });
 
             return hasResources;
+        },
+
+        escortUnits() {
+            return _.filter(this.planet.units, unit => (unit.type === this.unitTypes.fighter
+                || unit.type === this.unitTypes.heavyFighter) && this.unitQuantity(unit) > 0);
+        },
+
+        selectedEscort() {
+            return _.filter(this.escortUnits, unit => this.escort[unit.id] > 0);
+        },
+
+        hasValidEscort() {
+            return _.every(
+                this.selectedEscort, unit => this.escort[unit.id] <= this.unitQuantity(unit)
+            );
+        },
+
+        // The convoy is as fast as its slowest ship.
+        convoySpeed() {
+            return _.min(_.map([this.transporterUnit, ...this.selectedEscort], 'speed'));
         },
 
         transporterUnit() {
@@ -51,6 +73,10 @@ export default {
     },
 
     methods: {
+        setTotalEscort(unit) {
+            this.$set(this.escort, unit.id, this.unitQuantity(unit));
+        },
+
         setTotalResource(resource) {
             const total = this.resourceQuantity(resource);
 

@@ -67,34 +67,35 @@
             width: 128px;
         }
     }
-    .leaflet-icon-movement {
+    .leaflet-icon-fleet {
+        background: none;
         border: none;
-        border-radius: 50%;
 
-        &.incoming {
-            background: $success;
+        &:hover {
+            z-index: 100000 !important;
 
-            &-attack {
-                background: $danger;
+            .fleet-ship {
+                opacity: 1;
             }
         }
-        &.outgoing {
-            background: $success;
-
-            &-attack {
-                background: $warning;
-            }
-        }
-        &.size-32 i {
-            font-size: 1.125rem;
-        }
-        i {
-            color: #fff;
+        span {
+            bottom: 0;
+            color: $gray-400;
             left: 50%;
             position: absolute;
             text-align: center;
-            top: 50%;
-            transform: translateX(-50%) translateY(-50%);
+            text-shadow: 0 0 4px #000, 0 0 4px #000;
+            transform: translateX(-50%) translateY(80%);
+            white-space: nowrap;
+        }
+        @each $status, $color in $fleet-colors {
+            &.#{$status} {
+                color: $color;
+
+                span {
+                    color: $color;
+                }
+            }
         }
     }
     .leaflet-left .leaflet-bar {
@@ -149,18 +150,10 @@
         stroke-dashoffset: 6;
         stroke-width: 2;
 
-        &.incoming {
-            stroke: $success;
-
-            &-attack {
-                stroke: $danger;
-            }
-        }
-        &.outgoing {
-            stroke: $success;
-
-            &-attack {
-                stroke: $warning;
+        @each $status, $color in $fleet-colors {
+            &.#{$status} {
+                stroke: $color;
+                stroke-opacity: .6;
             }
         }
     }

@@ -4,7 +4,8 @@ export default Remaining.extend({
     props: [
         'movement',
         'canMove',
-        'move'
+        'move',
+        'open'
     ],
 
     created() {

@@ -156,6 +156,11 @@ return [
         'bounty_max' => 2000,
     ],
 
+    'convoy' => [
+        'is_enabled' => true,
+        'loot_share' => 50,
+    ],
+
     'fairness' => [
         'protection_days' => 14,
         'protection_level' => 10,

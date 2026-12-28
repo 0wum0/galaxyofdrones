@@ -14,10 +14,22 @@ trait IncomingUserAttackMovementCount
      */
     public function incomingUserAttackMovementCount()
     {
-        return Movement::whereHas('end', function (Builder $query) {
-            $query->where('user_id', $this->id);
-        })->whereIn('type', [
-            Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY,
-        ])->count();
+        return $this->incomingUserAttackMovements()->count();
+    }
+
+    /**
+     * Get the fleets which attack the planets or the convoys of the user.
+     *
+     * @return Builder
+     */
+    protected function incomingUserAttackMovements()
+    {
+        return Movement::where(function (Builder $query) {
+            $query->whereIn('type', [Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY])
+                ->whereHas('end', fn (Builder $query) => $query->where('user_id', $this->id));
+        })->orWhere(function (Builder $query) {
+            $query->where('type', Movement::TYPE_INTERCEPT)
+                ->whereHas('target', fn (Builder $query) => $query->where('user_id', $this->id));
+        });
     }
 }

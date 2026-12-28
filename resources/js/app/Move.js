@@ -127,7 +127,7 @@ export default Modal.extend({
             }
 
             if (this.isTransportType) {
-                return this.transporterUnit.speed;
+                return this.convoySpeed;
             }
 
             if (this.isSupportType) {
@@ -151,6 +151,7 @@ export default Modal.extend({
             this.type = type;
             this.selected = selected;
             this.quantity = {};
+            this.escort = {};
             this.$nextTick(() => this.$modal.modal());
         },
 
@@ -180,7 +181,8 @@ export default Modal.extend({
 
         transport() {
             axios.post(this.urls.transport.replace('__planet__', this.selected.id), {
-                quantity: this.quantity
+                quantity: this.quantity,
+                escort: _.pickBy(this.escort)
             }).then(this.close);
         }
     }
