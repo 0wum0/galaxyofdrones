@@ -5,11 +5,14 @@ namespace App\Models;
 use App\Events\UserUpdated;
 use App\Support\Util;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Notifications\Dispatcher as NotificationDispatcher;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use Symfony\Component\Mailer\Exception\ExceptionInterface as MailerException;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 
 /**
  * User.
@@ -167,7 +170,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      * {@inheritdoc}
      */
     protected $guarded = [
-        'id', 'is_admin', 'remember_token', 'created_at', 'updated_at',
+        'id', 'is_admin', 'is_bot', 'bot_skill', 'bot_behavior', 'bot_next_at', 'remember_token', 'created_at', 'updated_at',
     ];
 
     /**
@@ -182,6 +185,10 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'sync_version' => 'int',
         'is_enabled' => 'bool',
         'is_admin' => 'bool',
+        'is_bot' => 'bool',
+        'bot_skill' => 'int',
+        'bot_behavior' => 'int',
+        'bot_next_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'is_notification_enabled' => 'bool',
     ];
@@ -343,19 +350,62 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     }
 
     /**
+     * Do the other players see that it is a bot?
+     *
+     * @return bool
+     */
+    public function isVisibleBot()
+    {
+        return $this->is_bot && config('game.bot.is_visible');
+    }
+
+    /**
+     * Send the notification. A bot does not read anything, neither in the game
+     * nor by email.
+     *
+     * @param mixed $instance
+     */
+    public function notify($instance)
+    {
+        if ($this->is_bot) {
+            return;
+        }
+
+        try {
+            app(NotificationDispatcher::class)->send($this, $instance);
+        } catch (MailerException|MimeException $e) {
+            // A broken mail server must not stop an attack or a mission, but
+            // the player has to know that there is no mail for a new password.
+            if (! str_starts_with(get_class($instance), 'App\\Notifications\\')) {
+                throw $e;
+            }
+
+            report($e);
+        }
+    }
+
+    /**
      * Delete the notifications by type.
      *
-     * @param string $type
+     * @param string     $type
+     * @param string     $key
+     * @param array|null $values Only the notifications with these values
      */
-    public function deleteNotificationsByType($type)
+    public function deleteNotificationsByType($type, $key = null, ?array $values = null)
     {
-        $count = $this->notifications()
+        $notifications = $this->notifications()
             ->where('type', $type)
-            ->count();
+            ->get();
 
-        if ($count) {
+        if ($values !== null) {
+            $notifications = $notifications->filter(
+                fn ($notification) => in_array($notification->data[$key] ?? null, $values)
+            );
+        }
+
+        if ($notifications->isNotEmpty()) {
             $this->notifications()
-                ->where('type', $type)
+                ->whereKey($notifications->modelKeys())
                 ->delete();
 
             event(

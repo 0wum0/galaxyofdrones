@@ -57,6 +57,18 @@ return [
         'unblock' => 'Unblock',
     ],
 
+    'bot' => [
+        'singular' => 'Bot',
+        'description' => 'This player is controlled by the computer.',
+        'replies' => [
+            'Understood, commander. I will contact you if I need something.',
+            'Thanks for the message! I am busy with my constructions.',
+            'Interesting. My drones and I will think about it.',
+            'Have a good journey through the galaxy!',
+            'My sensors have received your message.',
+        ],
+    ],
+
     'building' => [
         'name_with_level' => ':name (Level :level)',
     ],
@@ -99,10 +111,25 @@ return [
         'reply' => 'Reply',
         'send' => 'Send Message',
         'singular' => 'Message',
+        'all' => 'All',
+        'players' => 'Players',
+        'missions' => 'Missions',
+        'to' => 'Name of the player',
+        'write' => 'Write a message',
+        'no_player' => 'No player found.',
+        'older' => 'Older messages',
+        'start' => 'Write the first message!',
+        'failed' => 'The message was not sent. Try it again in a moment.',
     ],
 
     'mission' => [
         'empty' => 'No missions.',
+        'center' => 'Mission Control',
+        'delivered' => 'delivered',
+        'message' => "We need resources! Deliver to the mothership:\n:resources\n\nHow it works:\n1. Construct the building “:trader” on your planet.\n2. Open it and send the resources to the mothership. You need transporters from other planets.\n3. Open the mothership, select “Cargo” and click “Complete” next to the mission.",
+        'open' => 'Open mission',
+        'ready' => 'Everything is there – complete it now!',
+        'new' => 'New mission',
     ],
 
     'mission_log' => [

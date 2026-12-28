@@ -19,10 +19,18 @@ class MessageSended extends Notification
     protected $messageId;
 
     /**
+     * Can the player get it by email, too?
+     *
+     * @var bool
+     */
+    protected $hasMail;
+
+    /**
      * Constructor.
      */
-    public function __construct(int $messageId)
+    public function __construct(int $messageId, bool $hasMail = true)
     {
+        $this->hasMail = $hasMail;
         $this->messageId = $messageId;
     }
 
@@ -37,7 +45,7 @@ class MessageSended extends Notification
     {
         $via = ['database', 'broadcast'];
 
-        if ($notifiable->hasVerifiedEmail() && $notifiable->is_notification_enabled) {
+        if ($this->hasMail && $notifiable->hasVerifiedEmail() && $notifiable->is_notification_enabled) {
             return array_merge($via, [
                 'mail',
             ]);

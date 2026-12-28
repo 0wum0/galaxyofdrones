@@ -164,7 +164,8 @@ class SectionTest extends AdminTestCase
         $this->assertGreaterThanOrEqual(7, Stock::where('planet_id', $other->capital_id)->where('resource_id', 1)->first()->quantity);
 
         $this->post('/admin/nachrichten', ['sender_id' => 1, 'recipient_id' => $this->player->id, 'message' => 'Hallo'])->assertSessionHasNoErrors();
-        $this->assertSame(1, $this->player->notifications()->count());
+        // The message and the new mission.
+        $this->assertSame(2, $this->player->notifications()->count());
         $this->post('/admin/blockierungen', ['user_id' => 1, 'blocked_id' => 1])->assertSessionHasErrors('blocked_id');
         $this->post('/admin/lager', ['planet_id' => $other->capital_id, 'resource_id' => 4, 'quantity' => 9])->assertSessionHasNoErrors();
         $this->post('/admin/lager', ['planet_id' => $other->capital_id, 'resource_id' => 4, 'quantity' => 9])->assertSessionHasErrors('resource_id');

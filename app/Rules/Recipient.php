@@ -46,7 +46,7 @@ class Recipient implements Rule
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
 
-        if ($user->findByBlocked($recipient)) {
+        if ($user->id == $recipient->id || $user->findByBlocked($recipient)) {
             return false;
         }
 

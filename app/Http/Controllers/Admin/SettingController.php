@@ -225,6 +225,20 @@ class SettingController extends Controller
                         ->help('Wird verschlüsselt gespeichert. Leer = nicht ändern.'),
                 ],
             ],
+            'bots' => [
+                'title' => 'Bots',
+                'fields' => [
+                    Field::bool('game.bot.is_enabled', 'Bots spielen')->help('Aus = alle Bots stehen still.'),
+                    Field::bool('game.bot.is_visible', 'Bots kennzeichnen')->help('Spieler sehen dann im Profil und in der Rangliste, wer ein Bot ist.'),
+                    Field::bool('game.bot.can_attack', 'Bots dürfen echte Spieler angreifen')
+                        ->help('Bots greifen nur Spieler an, die mindestens halb so weit sind wie sie selbst. Schutzschilde gelten immer.'),
+                    Field::int('game.bot.attack_cooldown', 'Ruhe nach einem Bot-Angriff (Sekunden)', 0, 31536000)
+                        ->help('So lange greift kein Bot denselben Spieler noch einmal an. 86400 = ein Tag'),
+                    Field::bool('game.bot.can_reply', 'Bots antworten auf Nachrichten')->help('Mit kurzen, vorbereiteten Sätzen.'),
+                    Field::int('game.bot.interval', 'Zeit zwischen zwei Zügen (Sekunden)', 60, 86400)
+                        ->help('Anfänger brauchen doppelt so lange, Profis halb so lange.'),
+                ],
+            ],
             'regeln' => [
                 'title' => 'Spielregeln',
                 'fields' => [

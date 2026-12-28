@@ -28,6 +28,10 @@
                             <h5>
                                 @{{ data.username_with_level }}
                             </h5>
+                            <p v-if="data.is_bot">
+                                <i class="fas fa-robot"></i>
+                                {{ __('messages.bot.description') }}
+                            </p>
                             <p>
                                 @{{ joined }}
                             </p>

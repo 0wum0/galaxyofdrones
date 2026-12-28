@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Game;
+
+use App\Models\Planet;
+use App\Models\Resource;
+use App\Models\Unit;
+use App\Models\User;
+use Carbon\Carbon;
+
+class StartManager
+{
+    /**
+     * The shield manager instance.
+     *
+     * @var ShieldManager
+     */
+    protected $shieldManager;
+
+    /**
+     * Constructor.
+     */
+    public function __construct(ShieldManager $shieldManager)
+    {
+        $this->shieldManager = $shieldManager;
+    }
+
+    /**
+     * Start the game on the planet.
+     *
+     * @param bool $withShield
+     */
+    public function start(User $user, Planet $capital, $withShield = true)
+    {
+        $user->occupy($capital);
+
+        $user->update([
+            'capital_id' => $capital->id,
+            'current_id' => $capital->id,
+            'started_at' => Carbon::now(),
+        ]);
+
+        foreach (['resources' => Resource::class, 'units' => Unit::class] as $relation => $model) {
+            $unlocked = $model::where('is_unlocked', true)->pluck('id');
+            $existing = $user->{$relation}()->get()->modelKeys();
+
+            $user->{$relation}()->attach($unlocked->diff($existing), [
+                'is_researched' => true,
+                'quantity' => 0,
+            ]);
+
+            foreach ($unlocked->intersect($existing) as $id) {
+                $user->{$relation}()->updateExistingPivot($id, ['is_researched' => true]);
+            }
+        }
+
+        if ($withShield) {
+            $this->shieldManager->create(
+                $capital, config('game.shield.start_expiration_time')
+            );
+        }
+    }
+}

@@ -4,6 +4,7 @@ namespace App\Admin\Sections;
 
 use App\Admin\Field;
 use App\Admin\Section;
+use App\Game\MissionManager;
 use App\Models\Building;
 use App\Models\Construction;
 use App\Models\Expedition;
@@ -291,7 +292,13 @@ class Activity
                 static::endedAt('Endet', 259200),
                 Field::quantities('resources', 'Verlangte Rohstoffe', 'rohstoffe'),
             ],
-            saved: fn (Mission $mission) => static::attachMissing($mission->user, 'resources', $mission->resources()->get()),
+            saved: function (Mission $mission) {
+                static::attachMissing($mission->user, 'resources', $mission->resources()->get());
+
+                if ($mission->wasRecentlyCreated && ! $mission->user->is_bot) {
+                    app(MissionManager::class)->createMessage($mission);
+                }
+            },
         );
     }
 

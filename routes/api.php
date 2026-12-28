@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\ConstructionController;
+use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\MessageController;
@@ -83,7 +84,14 @@ Route::group([
         ->name('message');
 
     Route::post('/', [MessageController::class, 'store'])
+        ->middleware('throttle:20,1,message')
         ->name('message_store');
+
+    Route::get('recipient', [ConversationController::class, 'recipients'])
+        ->name('message_recipient');
+
+    Route::get('conversation/{user}', [ConversationController::class, 'show'])
+        ->name('message_conversation');
 });
 
 Route::group([

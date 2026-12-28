@@ -77,4 +77,13 @@ return [
         'expiration_time' => 259200,
     ],
 
+    'bot' => [
+        'is_enabled' => true,
+        'is_visible' => true,
+        'can_attack' => true,
+        'can_reply' => true,
+        'interval' => 900,
+        'attack_cooldown' => 86400,
+    ],
+
 ];

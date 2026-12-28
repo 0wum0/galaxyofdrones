@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\MessageStoreRequest;
 use App\Notifications\MessageSended;
 use App\Transformers\MessageTransformer;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class MessageController extends Controller
@@ -25,7 +26,7 @@ class MessageController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function index(MessageTransformer $transformer)
+    public function index(Request $request, MessageTransformer $transformer)
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
@@ -33,7 +34,7 @@ class MessageController extends Controller
         $user->deleteNotificationsByType(MessageSended::class);
 
         return $transformer->transformCollection(
-            $user->paginateMessages()
+            $user->paginateMessages($request->query('type'))
         );
     }
 

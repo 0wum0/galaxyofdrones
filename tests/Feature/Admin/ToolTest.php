@@ -40,7 +40,7 @@ class ToolTest extends AdminTestCase
         $this->assertSame(1, $this->player->missions()->count());
 
         $this->post('/admin/werkzeuge/nachricht', ['message' => 'An alle'])->assertSessionHas('admin_success');
-        $this->assertSame([$this->player->id], Message::pluck('recipient_id')->all());
+        $this->assertSame([$this->player->id], Message::whereNull('mission_id')->pluck('recipient_id')->all());
 
         $solarion = $this->player->solarion;
         $this->post('/admin/werkzeuge/geschenk', ['solarion' => '3', 'energy' => ''])->assertSessionHas('admin_success');

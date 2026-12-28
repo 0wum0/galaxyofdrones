@@ -14,7 +14,7 @@ trait PaginatePveUsers
     public static function paginatePveUsers($perPage = 10)
     {
         return static::join('users', 'ranks.user_id', '=', 'users.id')
-            ->select(['ranks.*', 'users.username', 'users.experience'])
+            ->select(['ranks.*', 'users.username', 'users.is_bot', 'users.experience'])
             ->orderBy('users.experience', 'desc')
             ->paginate($perPage);
     }

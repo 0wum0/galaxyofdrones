@@ -49,6 +49,7 @@ class UserShowTransformer extends Transformer
                 'username' => $item->username,
                 'level' => $item->level,
             ]),
+            'is_bot' => $item->isVisibleBot(),
             'experience' => $item->experience,
             'mission_count' => $item->missionLogs()->count(),
             'expedition_count' => $item->expeditionLogs()->count(),

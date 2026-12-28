@@ -2,9 +2,13 @@
 
 namespace App\Game;
 
+use App\Models\Building;
+use App\Models\Message;
 use App\Models\Mission;
 use App\Models\MissionLog;
+use App\Models\Resource;
 use App\Models\User;
+use App\Notifications\MessageSended;
 use App\Notifications\MissionLogCreated;
 use App\Support\Util;
 use Carbon\Carbon;
@@ -58,7 +62,41 @@ class MissionManager
 
         $mission->save();
 
+        if (! $user->is_bot) {
+            $this->createMessage($mission);
+        }
+
         return $mission;
+    }
+
+    /**
+     * Tell the player what to do. The message is deleted with the mission.
+     *
+     * @return Message
+     */
+    public function createMessage(Mission $mission)
+    {
+        $trader = Building::findByType(Building::TYPE_TRADER);
+
+        $resources = $mission->resources()->orderBy('sort_order')->get()->map(function (Resource $resource) {
+            return '- '.number_format($resource->pivot->quantity, 0, ',', '.').' '.$resource->translation('name');
+        });
+
+        $message = Message::create([
+            'recipient_id' => $mission->user_id,
+            'mission_id' => $mission->id,
+            'message' => trans('messages.mission.message', [
+                'resources' => $resources->implode("\n"),
+                'trader' => $trader ? $trader->translation('name') : '',
+            ]),
+        ]);
+
+        // There are a few missions a day, too many for an email.
+        $mission->user->notify(
+            new MessageSended($message->id, false)
+        );
+
+        return $message;
     }
 
     /**

@@ -43,7 +43,7 @@ class Players
             model: User::class,
             label: fn ($user) => $user->username,
             search: ['username', 'email'],
-            filters: ['is_enabled'],
+            filters: ['is_enabled', 'is_bot'],
             help: 'Einen Planeten bekommt ein neuer Spieler, sobald er sich anmeldet und das Spiel startet.',
             columns: [
                 'Benutzername' => 'username',
@@ -52,6 +52,7 @@ class Players
                 'Planeten' => fn ($user) => $user->planets()->count(),
                 'Zuletzt da' => 'last_login',
                 'Aktiv' => 'is_enabled',
+                'Bot' => 'is_bot',
             ],
             fields: [
                 Field::text('username', 'Benutzername', 20)->rules('min:3', 'regex:/^[a-zA-Z0-9\.\-_]+$/u'),
@@ -60,6 +61,7 @@ class Players
                     ->help('Mindestens 8 Zeichen. Leer = nicht ändern.'),
                 Field::bool('is_enabled', 'Aktiv')->default('1')
                     ->help('Gesperrte Spieler können sich nicht mehr anmelden.'),
+                Field::bool('is_bot', 'Bot')->readonly(),
                 Field::bool('email_verified_at', 'E-Mail bestätigt')->default('1')
                     ->read(fn ($user) => $user->email_verified_at !== null)
                     ->write(fn () => null),
@@ -152,13 +154,14 @@ class Players
             with: ['sender', 'recipient'],
             help: 'Eine Nachricht an alle Spieler schickst du unter „Werkzeuge“.',
             columns: [
-                'Von' => fn ($message) => $message->sender?->username,
+                'Von' => fn ($message) => $message->sender?->username ?? 'Missionszentrale',
                 'An' => fn ($message) => $message->recipient?->username,
                 'Nachricht' => fn ($message) => mb_strimwidth($message->message, 0, 60, '…'),
                 'Zeit' => 'created_at',
             ],
             fields: [
-                Field::relation('sender_id', 'Von', 'spieler')->default(User::ADMIN_ID),
+                Field::relation('sender_id', 'Von', 'spieler')->default(User::ADMIN_ID)->optional()
+                    ->help('Leer = Nachricht der Missionszentrale'),
                 Field::relation('recipient_id', 'An', 'spieler'),
                 Field::textarea('message', 'Nachricht'),
             ],

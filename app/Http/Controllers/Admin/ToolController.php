@@ -71,6 +71,7 @@ class ToolController extends Controller
         @set_time_limit(300);
 
         User::where('is_enabled', true)
+            ->where('is_bot', false)
             ->whereNotNull('started_at')
             ->whereKeyNot($request->user()->id)
             ->chunkById(200, function ($users) use ($request, $data, &$count) {
@@ -104,7 +105,7 @@ class ToolController extends Controller
 
         @set_time_limit(300);
 
-        User::whereNotNull('started_at')->select('id')->chunkById(200, function ($users) use ($data, &$count) {
+        User::whereNotNull('started_at')->where('is_bot', false)->select('id')->chunkById(200, function ($users) use ($data, &$count) {
             foreach ($users as $item) {
                 DB::transaction(function () use ($item, $data) {
                     $user = User::lockForUpdate()->find($item->id);

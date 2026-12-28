@@ -38,6 +38,7 @@
                                 <a href="#" @click.prevent="openUser(user.username)">
                                     @{{ user.username }}
                                 </a>
+                                <i v-if="user.is_bot" class="fas fa-robot" title="{{ __('messages.bot.singular') }}"></i>
                             </td>
                             <td class="text-center">
                                 @{{ user.experience | number }}

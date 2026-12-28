@@ -34,6 +34,7 @@
                 $links = [
                     ['admin', 'fa-tachometer-alt', 'Übersicht'],
                     ['admin_settings', 'fa-cog', 'Einstellungen'],
+                    ['admin_bots', 'fa-robot', 'Bots'],
                     ['admin_tools', 'fa-tools', 'Werkzeuge'],
                 ];
                 $current = isset($section) ? $section->key : null;

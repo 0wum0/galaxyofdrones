@@ -27,8 +27,9 @@ class DashboardController extends Controller
         $now = Carbon::now();
 
         $stats = [
-            ['Spieler', User::count(), 'fa-users', 'spieler', User::where('created_at', '>=', $now->copy()->subDays(7))->count().' neu in 7 Tagen'],
+            ['Spieler', User::where('is_bot', false)->count(), 'fa-users', 'spieler', User::where('is_bot', false)->where('created_at', '>=', $now->copy()->subDays(7))->count().' neu in 7 Tagen'],
             ['Heute aktiv', User::where('last_login', '>=', $now->copy()->subDay())->count(), 'fa-user-clock', 'spieler', 'Anmeldungen in 24 Stunden'],
+            ['Bots', User::where('is_bot', true)->count(), 'fa-robot', 'bots', User::where('is_bot', true)->where('is_enabled', true)->count().' spielen'],
             ['Besiedelte Planeten', Planet::whereNotNull('user_id')->count(), 'fa-globe-americas', 'planeten', 'von '.number_format(Planet::count(), 0, ',', '.')],
             ['Freie Startplaneten', Planet::starter()->count(), 'fa-seedling', 'planeten', 'für neue Spieler'],
             ['Flotten unterwegs', Movement::count(), 'fa-rocket', 'flotten', Movement::whereIn('type', [Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY])->count().' Angriffe'],
@@ -40,10 +41,10 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'stats' => $stats,
             'charts' => [
-                'Neue Spieler pro Tag' => $this->perDay(User::query()),
+                'Neue Spieler pro Tag' => $this->perDay(User::where('is_bot', false)),
                 'Kämpfe pro Tag' => $this->perDay(BattleLog::query()),
             ],
-            'newUsers' => User::latest('id')->limit(6)->get(),
+            'newUsers' => User::where('is_bot', false)->latest('id')->limit(6)->get(),
             'topUsers' => User::orderByDesc('experience')->limit(6)->withCount('planets')->get(),
             'status' => $this->status(),
         ]);

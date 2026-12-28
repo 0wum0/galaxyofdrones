@@ -36,6 +36,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $this->scheduleCommand($schedule, 'game:tick')->everyMinute();
+        $this->scheduleCommand($schedule, 'bot:run')->everyMinute();
         $this->scheduleCommand($schedule, 'expedition:generate')->cron('0 */6 * * *');
         $this->scheduleCommand($schedule, 'mission:generate')->cron('0 */6 * * *');
         $this->scheduleCommand($schedule, 'rank:update')->hourly();

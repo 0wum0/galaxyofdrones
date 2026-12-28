@@ -34,7 +34,7 @@ class MessageStoreRequest extends Request
                 'required',
                 $this->container->make(Recipient::class),
             ],
-            'message' => 'required',
+            'message' => 'required|string|max:5000',
         ];
     }
 

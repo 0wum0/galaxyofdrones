@@ -6,32 +6,34 @@ export default CompletionLog.extend({
 
     data() {
         return {
-            collapsed: []
+            type: ''
         };
     },
 
+    computed: {
+        dataUrl() {
+            return this.type
+                ? `${this.url}?type=${this.type}`
+                : this.url;
+        }
+    },
+
     methods: {
-        isCollapsed(message) {
-            return _.includes(
-                this.collapsed, message.id
-            );
-        },
-
-        collapse(message) {
-            const index = _.indexOf(
-                this.collapsed, message.id
-            );
-
-            if (index > -1) {
-                this.collapsed.splice(index, 1);
-            } else {
-                this.collapsed.push(message.id);
-            }
+        selectType(type) {
+            this.type = type;
+            this.page = 1;
+            this.fetchData();
         },
 
         openUser(username) {
             this.openAfterHidden(
                 () => EventBus.$emit('profile-click', username)
+            );
+        },
+
+        openMission() {
+            this.openAfterHidden(
+                () => EventBus.$emit('mothership-click', 'cargo')
             );
         },
 

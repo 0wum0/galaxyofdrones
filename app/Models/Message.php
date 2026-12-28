@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -9,8 +10,9 @@ use Illuminate\Database\Eloquent\Model;
  * Message.
  *
  * @property int                             $id
- * @property int                             $sender_id
+ * @property int|null                        $sender_id
  * @property int                             $recipient_id
+ * @property int|null                        $mission_id
  * @property string                          $message
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -47,6 +49,27 @@ class Message extends Model
     public function sender()
     {
         return $this->belongsTo(User::class, 'sender_id');
+    }
+
+    /**
+     * Get the mission.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function mission()
+    {
+        return $this->belongsTo(Mission::class);
+    }
+
+    /**
+     * Only the messages between the two players.
+     */
+    public function scopeBetween(Builder $query, User $first, User $second)
+    {
+        $query->where(function (Builder $query) use ($first, $second) {
+            $query->where(fn ($query) => $query->where('sender_id', $first->id)->where('recipient_id', $second->id))
+                ->orWhere(fn ($query) => $query->where('sender_id', $second->id)->where('recipient_id', $first->id));
+        });
     }
 
     /**

@@ -57,6 +57,18 @@ return [
         'unblock' => 'Freigeben',
     ],
 
+    'bot' => [
+        'singular' => 'Bot',
+        'description' => 'Dieser Spieler wird vom Computer gesteuert.',
+        'replies' => [
+            'Verstanden, Kommandant. Ich melde mich, wenn ich etwas brauche.',
+            'Danke für die Nachricht! Bei mir läuft gerade der Ausbau.',
+            'Interessant. Meine Drohnen und ich denken darüber nach.',
+            'Gute Reise durch die Galaxie!',
+            'Meine Sensoren haben deine Nachricht empfangen.',
+        ],
+    ],
+
     'building' => [
         'name_with_level' => ':name (Stufe :level)',
     ],
@@ -99,10 +111,25 @@ return [
         'reply' => 'Antworten',
         'send' => 'Nachricht senden',
         'singular' => 'Nachricht',
+        'all' => 'Alle',
+        'players' => 'Spieler',
+        'missions' => 'Missionen',
+        'to' => 'Name des Spielers',
+        'write' => 'Nachricht schreiben',
+        'no_player' => 'Kein Spieler gefunden.',
+        'older' => 'Ältere Nachrichten',
+        'start' => 'Schreib die erste Nachricht!',
+        'failed' => 'Die Nachricht wurde nicht gesendet. Versuche es gleich noch einmal.',
     ],
 
     'mission' => [
         'empty' => 'Keine Missionen.',
+        'center' => 'Missionszentrale',
+        'delivered' => 'geliefert',
+        'message' => "Wir brauchen Rohstoffe! Liefere an das Mutterschiff:\n:resources\n\nSo geht’s:\n1. Baue auf deinem Planeten das Gebäude „:trader“.\n2. Öffne es und schicke die Rohstoffe zum Mutterschiff. Von anderen Planeten brauchst du dafür Transporter.\n3. Öffne das Mutterschiff, wähle „Fracht“ und klicke bei der Mission auf „Abschließen“.",
+        'open' => 'Zur Mission',
+        'ready' => 'Alles da – jetzt abschließen!',
+        'new' => 'Neue Mission',
     ],
 
     'mission_log' => [

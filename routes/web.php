@@ -90,6 +90,11 @@ Route::group([
     Route::post('werkzeuge/geschenk', [Admin\ToolController::class, 'gift'])->name('admin_tools_gift');
     Route::post('werkzeuge/{tool}', [Admin\ToolController::class, 'run'])->name('admin_tools_run');
 
+    Route::get('bots', [Admin\BotController::class, 'index'])->name('admin_bots');
+    Route::post('bots', [Admin\BotController::class, 'store'])->name('admin_bots_store');
+    Route::post('bots/spielen', [Admin\BotController::class, 'run'])->name('admin_bots_run');
+    Route::post('bots/{action}', [Admin\BotController::class, 'update'])->name('admin_bots_update');
+
     Route::get('{section}/suche', [Admin\SectionController::class, 'search'])->name('admin_search');
     Route::get('{section}/neu', [Admin\SectionController::class, 'create'])->name('admin_create');
     Route::get('{section}/{id}', [Admin\SectionController::class, 'edit'])->name('admin_edit')->whereNumber('id');

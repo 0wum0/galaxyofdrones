@@ -14,8 +14,10 @@ if (toggle) {
 
 document.querySelectorAll('form').forEach(form => {
     form.addEventListener('submit', e => {
+        const text = (e.submitter && e.submitter.dataset.confirm) || form.dataset.confirm;
+
         // eslint-disable-next-line no-alert
-        if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+        if (text && !window.confirm(text)) {
             e.preventDefault();
             return;
         }
@@ -29,6 +31,12 @@ document.querySelectorAll('form').forEach(form => {
 
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('form button').forEach(button => { button.disabled = false; });
+});
+
+document.querySelectorAll('[data-check-all]').forEach(input => {
+    input.addEventListener('change', () => {
+        input.form.querySelectorAll('input[name="ids[]"]').forEach(item => { item.checked = input.checked; });
+    });
 });
 
 let isDirty = false;

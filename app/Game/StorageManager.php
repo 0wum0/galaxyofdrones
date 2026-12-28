@@ -26,6 +26,10 @@ class StorageManager
 
         $userResource = $planet->user->resources->firstWhere('id', $resource->id);
 
+        if (! $stock && ! $userResource) {
+            return false;
+        }
+
         if ($stock && ! $userResource) {
             return $stock && $stock->hasQuantity($quantity);
         }
@@ -101,6 +105,10 @@ class StorageManager
         }
 
         $userUnit = $planet->user->units->firstWhere('id', $unit->id);
+
+        if (! $population && ! $userUnit) {
+            return false;
+        }
 
         if ($population && ! $userUnit) {
             return $population && $population->hasQuantity($quantity);
