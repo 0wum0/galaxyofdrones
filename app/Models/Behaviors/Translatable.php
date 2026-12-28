@@ -30,10 +30,10 @@ trait Translatable
         }
 
         if ($fallbackToDefault) {
-            $locale = $this->fallbackLocale();
+            $default = $translations[$this->fallbackLocale()] ?? null;
 
-            if (! empty($translations[$locale])) {
-                return $translations[$locale];
+            if (! empty($default)) {
+                return $this->translateDefault($default, $locale);
             }
         }
     }
@@ -59,6 +59,26 @@ trait Translatable
         }
 
         return $this;
+    }
+
+    /**
+     * Translate the default text with the "resources/lang/{locale}.json" file.
+     *
+     * @param mixed  $text
+     * @param string $locale
+     *
+     * @return mixed
+     */
+    protected function translateDefault($text, $locale)
+    {
+        if (! is_string($text)) {
+            return $text;
+        }
+
+        $translated = app('translator')->get($text, [], $locale);
+
+        // A text like "messages" matches a whole language file.
+        return is_string($translated) ? $translated : $text;
     }
 
     /**

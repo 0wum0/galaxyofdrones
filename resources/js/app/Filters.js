@@ -1,12 +1,28 @@
 import Moment from 'moment';
 
+const isGerman = document.documentElement.lang === 'de';
+
+const units = isGerman
+    ? {
+        k: 'k', m: ' Mio.', b: ' Mrd.', t: ' Bio.'
+    }
+    : {
+        k: 'k', m: 'm', b: 'b', t: 't'
+    };
+
+function shorten(value, unit, decimals) {
+    const result = value.toFixed(decimals);
+
+    return `${isGerman ? result.replace('.', ',') : result}${units[unit]}`;
+}
+
 export default {
     bracket(value) {
         return `(${value})`;
     },
 
     fromNow(value) {
-        const datetime = Moment(value, 'YYYY-MM-DD HH:mm:ss');
+        const datetime = Moment.utc(value, 'YYYY-MM-DD HH:mm:ss');
 
         if (!datetime.isValid()) {
             return value;
@@ -25,19 +41,19 @@ export default {
         const abs = Math.abs(value);
 
         if (abs >= 10 ** 13) {
-            return `${(value / (10 ** 12)).toFixed(decimals)}t`;
+            return shorten(value / (10 ** 12), 't', decimals);
         }
 
         if (abs >= 10 ** 10) {
-            return `${(value / (10 ** 9)).toFixed(decimals)}b`;
+            return shorten(value / (10 ** 9), 'b', decimals);
         }
 
         if (abs >= 10 ** 7) {
-            return `${(value / (10 ** 6)).toFixed(decimals)}m`;
+            return shorten(value / (10 ** 6), 'm', decimals);
         }
 
         if (abs >= 10 ** 4) {
-            return `${(value / (10 ** 3)).toFixed(decimals)}k`;
+            return shorten(value / (10 ** 3), 'k', decimals);
         }
 
         return Math.round(value);

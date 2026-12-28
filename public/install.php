@@ -445,6 +445,7 @@ final class Installer
                 'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
                 'APP_DEBUG' => 'false',
                 'APP_URL' => $data['url'],
+                'APP_LOCALE' => 'de',
                 'APP_TIMEZONE' => 'UTC',
                 'APP_SPEED' => $data['speed'],
                 'APP_SYNC_INTERVAL' => '5',
