@@ -120,6 +120,14 @@ export default Form.extend({
             }
         },
 
+        report(item) {
+            const { recipient } = this.form;
+
+            this.openAfterHidden(
+                () => EventBus.$emit('report-click', 'message', item.id, recipient)
+            );
+        },
+
         handleSuccess() {
             this.isSubmitted = false;
             this.isFailed = false;

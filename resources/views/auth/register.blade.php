@@ -91,6 +91,14 @@
                             </span>
                         @endif
                     </div>
+                    @if (App\Http\Controllers\Web\LegalController::isComplete())
+                        <p class="mt-3 mb-0">
+                            <small>
+                                {{ __('messages.legal.register') }}
+                                <a href="{{ route('privacy') }}" target="_blank">{{ __('messages.legal.privacy') }}</a>
+                            </small>
+                        </p>
+                    @endif
                 </div>
                 <div class="card-footer">
                     <button class="btn btn-primary btn-lg btn-block" type="submit">
@@ -112,6 +120,7 @@
                 </div>
             </form>
         </div>
+        @include('partials.legal-links')
     </section>
 @endsection
 

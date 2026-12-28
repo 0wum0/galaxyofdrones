@@ -16,7 +16,7 @@ class SelectUniverse
     /**
      * These pages of the admin panel always belong to the main game.
      */
-    const MAIN_ADMIN = ['admin/einstellungen*', 'admin/saison*', 'admin/galaxie'];
+    const MAIN_ADMIN = ['admin/einstellungen*', 'admin/saison*', 'admin/meldungen*', 'admin/sicherung*', 'admin/galaxie'];
 
     /**
      * Handle an incoming request.

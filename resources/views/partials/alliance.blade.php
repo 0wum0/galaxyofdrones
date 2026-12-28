@@ -129,6 +129,9 @@
                                     <a v-if="!item.is_own && item.username" href="#" @click.prevent="openUser(item.username)">@{{ item.username }}</a>
                                     <div class="message-content">@{{ item.message }}</div>
                                     <small>@{{ item.created_at | fromNow }}</small>
+                                    <button v-if="!item.is_own && item.username" type="button" class="report-link" title="{{ __('messages.report.title') }}" @click="report(item)">
+                                        <i class="fas fa-flag"></i><span class="sr-only">{{ __('messages.report.title') }}</span>
+                                    </button>
                                 </div>
                             </template>
                         </div>

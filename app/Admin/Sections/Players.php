@@ -101,6 +101,10 @@ class Players
                     ->help('Mindestens 8 Zeichen. Leer = nicht ändern.'),
                 Field::bool('is_enabled', 'Aktiv')->default('1')
                     ->help('Gesperrte Spieler können sich nicht mehr anmelden.'),
+                Field::datetime('banned_until', 'Gesperrt bis')->optional()
+                    ->help('Nur bei gesperrten Spielern. Leer = bis du die Sperre selbst aufhebst.'),
+                Field::text('ban_reason', 'Grund der Sperre')->optional()
+                    ->help('Steht beim Anmelden.'),
                 Field::bool('is_bot', 'Bot')->readonly(),
                 Field::relation('alliance_id', 'Allianz', 'allianzen')->readonly(),
                 Field::bool('email_verified_at', 'E-Mail bestätigt')->default('1')
@@ -155,6 +159,10 @@ class Players
                 return $errors;
             },
             saved: function (User $user, array $changed, array $values) {
+                if ($user->is_enabled) {
+                    $user->update(['banned_until' => null, 'ban_reason' => null]);
+                }
+
                 // The game resets it if the address is changed.
                 if ((bool) $values['email_verified_at'] !== ($user->email_verified_at !== null)) {
                     $user->forceFill([

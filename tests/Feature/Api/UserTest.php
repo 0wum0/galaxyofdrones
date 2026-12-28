@@ -52,7 +52,7 @@ class UserTest extends TestCase
                 'level_experience',
                 'next_level_experience',
                 'notification_count',
-                'gravatar',
+                'avatar',
             ])->assertJson([
                 'id' => $user->id,
                 'username' => $user->username,
@@ -64,9 +64,7 @@ class UserTest extends TestCase
                 'level_experience' => $user->level_experience,
                 'next_level_experience' => $user->next_level_experience,
                 'notification_count' => $user->notifications()->count(),
-                'gravatar' => $user->gravatar([
-                    's' => 100,
-                ]),
+                'avatar' => $user->avatar(),
             ]);
     }
 

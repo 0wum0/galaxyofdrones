@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\Api\RankController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ResearchController;
 use App\Http\Controllers\Api\ScoutController;
 use App\Http\Controllers\Api\SeasonController;
@@ -91,6 +92,10 @@ Route::group([
     Route::put('{user}', [BlockController::class, 'update'])
         ->name('block_update');
 });
+
+Route::post('report', [ReportController::class, 'store'])
+    ->middleware('throttle:10,60,report')
+    ->name('report');
 
 Route::group([
     'prefix' => 'message',

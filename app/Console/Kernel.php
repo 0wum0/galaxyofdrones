@@ -37,6 +37,9 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         if (! Universe::isSeason()) {
+            // A restoration has to go on while the game is closed.
+            $this->scheduleCommand($schedule, 'backup:run')->everyMinute()->evenInMaintenanceMode();
+            $this->scheduleCommand($schedule, 'moderation:run')->everyMinute();
             $this->scheduleCommand($schedule, 'season:run')->everyMinute();
         }
 

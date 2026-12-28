@@ -22,6 +22,11 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Große Momente (`App\Game\CelebrationManager`, `Celebration.js`): Neues Level, neue Drohne und besiegter Boss bekommen eine Szene mit Licht, Ton und Stimme.
 - Startseite mit bewegtem Weltraum (`partials/start-scene.blade.php`, `StartScene.js`).
 - Schlachten zum Anschauen (`BattleView.js`, `BattleScene.js`): Knopf „Ansehen“ im Kampfbericht. Drohnen und Verluste kommen aus dem Bericht, nur die Flugbahnen der Schüsse sind ausgedacht.
+- Impressum und Datenschutz (`LegalController`, Texte in `resources/views/legal`): Die Angaben stehen im Admin-Panel. Ohne sie bleiben die Seiten verborgen. Kommt ein Dienst dazu, der Daten bekommt, muss er in beide Datenschutztexte.
+- Schriften und Symbole liegen auf dem eigenen Server (`resources/fonts`), Gravatar ist entfernt. Der Browser lädt nichts mehr von fremden Adressen.
+- Konto löschen (`App\Game\AccountManager`): löscht auch den Spieler der laufenden Saison und ersetzt den Namen in Texten der anderen.
+- Melden und Sperren (`App\Game\ModerationManager`): Meldungen liegen immer im Hauptspiel. Sperren auf Zeit beendet `moderation:run`.
+- Datensicherung (`App\Support\BackupManager`): täglich nach `storage/app/backups`, reines PHP. Wiederherstellen erledigt der Cronjob im Wartungsmodus und sichert vorher den alten Stand.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

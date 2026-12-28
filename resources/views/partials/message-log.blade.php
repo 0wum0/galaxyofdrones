@@ -40,6 +40,13 @@
                         <i class="fas fa-reply"></i>
                         {{ __('messages.message.reply') }}
                     </button>
+                    <button v-if="!message.sender.is_own"
+                            type="button"
+                            class="btn btn-sm btn-link"
+                            @click="report(message)">
+                        <i class="fas fa-flag"></i>
+                        {{ __('messages.report.title') }}
+                    </button>
                 </div>
                 <div v-else :key="message.id" class="modal-body separator">
                     <div class="message-head">

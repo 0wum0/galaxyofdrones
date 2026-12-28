@@ -3,16 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Web\LegalController;
 use App\Models\BattleLog;
 use App\Models\Construction;
 use App\Models\Message;
 use App\Models\Movement;
 use App\Models\Planet;
+use App\Models\Report;
 use App\Models\Research;
 use App\Models\Season;
 use App\Models\Training;
 use App\Models\Upgrade;
 use App\Models\User;
+use App\Support\BackupManager;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -120,12 +123,21 @@ class DashboardController extends Controller
         $mailers = SettingController::MAILERS;
         $mailer = config('mail.default');
 
+        $backup = app(BackupManager::class)->all()[0] ?? null;
+        $reports = Universe::inMain(fn () => Report::whereNull('closed_at')->count());
+        $isLegal = LegalController::isComplete();
+
         return [
             ['Cronjob', $isRunning, $cron
                 ? 'zuletzt '.Carbon::createFromTimestamp($cron)->locale('de')->diffForHumans()
                 : 'noch nie gelaufen'],
             ['Überfällige Vorgänge', $overdue === 0, $overdue === 0 ? 'keine' : "{$overdue} – Details im Fehlerprotokoll"],
             ['E-Mail-Versand', isset($mailers[$mailer]) && $mailer !== 'array', $mailers[$mailer] ?? $mailer],
+            ['Offene Meldungen', $reports === 0, $reports ?: 'keine'],
+            ['Letzte Sicherung', $backup && $backup['time']->gt(Carbon::now()->subHours(49)), $backup
+                ? $backup['time']->locale('de')->diffForHumans()
+                : 'noch keine'],
+            ['Impressum und Datenschutz', $isLegal, $isLegal ? 'ausgefüllt' : 'fehlt noch – unter „Einstellungen“ ausfüllen'],
             ['Geschwindigkeit', true, config('app.speed').'×'],
             ['PHP', true, PHP_VERSION],
             ['Laravel', true, app()->version()],

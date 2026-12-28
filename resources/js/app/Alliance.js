@@ -356,6 +356,12 @@ export default Modal.extend({
             }).catch(() => {});
         },
 
+        report(item) {
+            this.openAfterHidden(
+                () => EventBus.$emit('report-click', 'chat', item.id, item.username)
+            );
+        },
+
         openUser(username) {
             this.openAfterHidden(
                 () => EventBus.$emit('profile-click', username)

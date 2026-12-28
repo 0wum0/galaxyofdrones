@@ -8,8 +8,8 @@
 @import '~bootstrap/scss/utilities/screenreaders';
 @import '~bootstrap/scss/utilities/text';
 
-@import url('https://fonts.googleapis.com/css?family=Exo+2:400,500,700&subset=latin,latin-ext');
-@import url('https://use.fontawesome.com/releases/v5.6.3/css/all.css');
+@import 'fonts';
+@import 'fontawesome';
 
 $admin-panel: #111925;
 $admin-line: #243851;
@@ -639,4 +639,44 @@ summary {
     &-ready {
         color: $success;
     }
+}
+
+.intro {
+    align-items: flex-start;
+    display: flex;
+    gap: 1.25rem;
+
+    img {
+        border: 1px solid $admin-line;
+        flex-shrink: 0;
+        height: 112px;
+        width: 112px;
+    }
+    @media (max-width: 575px) {
+        flex-direction: column;
+    }
+}
+
+.report {
+    border-top: 1px solid $admin-line;
+    padding: .75rem 0;
+
+    small {
+        color: $admin-muted;
+        display: block;
+    }
+    blockquote {
+        border-left: 3px solid $red;
+        margin: .5rem 0;
+        overflow-wrap: anywhere;
+        padding: .25rem .75rem;
+    }
+}
+
+.admin-nav .count {
+    background: $red;
+    border-radius: 1rem;
+    color: #fff;
+    font-size: .75rem;
+    padding: .1rem .45rem;
 }

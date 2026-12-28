@@ -90,6 +90,7 @@
             </form>
         </div>
         @include('partials.news-public')
+        @include('partials.legal-links')
     </section>
 @endsection
 

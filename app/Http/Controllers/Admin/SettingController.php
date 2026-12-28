@@ -264,6 +264,27 @@ class SettingController extends Controller
     protected function groups()
     {
         return [
+            'rechtliches' => [
+                'title' => 'Impressum und Datenschutz',
+                'fields' => [
+                    Field::text('game.legal.name', 'Vor- und Nachname')->optional()->help('Der volle Name, kein Spielername.'),
+                    Field::text('game.legal.street', 'Straße und Hausnummer')->optional()->help('Ein Postfach reicht nicht.'),
+                    Field::text('game.legal.city', 'Postleitzahl und Ort')->optional(),
+                    Field::text('game.legal.country', 'Land')->optional(),
+                    Field::text('game.legal.email', 'E-Mail-Adresse')->rules('email')->optional(),
+                    Field::text('game.legal.phone', 'Telefon')->optional()->help('Empfohlen, damit man dich schnell erreicht.'),
+                    Field::textarea('game.legal.imprint_text', 'Zusatz im Impressum')->optional()->help('Zum Beispiel eine Umsatzsteuer-Nummer.'),
+                    Field::textarea('game.legal.privacy_text', 'Zusatz in der Datenschutzerklärung')->optional(),
+                ],
+            ],
+            'sicherung' => [
+                'title' => 'Datensicherung',
+                'fields' => [
+                    Field::bool('game.backup.is_enabled', 'Jeden Tag die Datenbank sichern'),
+                    Field::int('game.backup.hour', 'Uhrzeit (Stunde)', 0, 23),
+                    Field::int('game.backup.keep_days', 'Aufbewahrung in Tagen', 1, 60)->help('Steht auch in der Datenschutzerklärung.'),
+                ],
+            ],
             'server' => [
                 'title' => 'Spielbetrieb',
                 'fields' => [

@@ -29,6 +29,15 @@
             @if ($group['note'] ?? null)
                 <p class="muted"><i class="fas fa-exclamation-triangle"></i> Letzte Meldung: {{ $group['note'] }}</p>
             @endif
+            @if ($key === 'rechtliches')
+                <div class="intro">
+                    <img src="{{ App\Game\NewsManager::image('legal') }}" alt="">
+                    <div>
+                        <p>In Deutschland braucht eine öffentliche Website meist ein Impressum und eine Datenschutzerklärung. Trage hier deine Angaben ein, die Seiten schreiben sich daraus selbst. Name, Straße, Ort, Land und E-Mail sind nötig: Erst wenn alles da ist, sehen andere die Seiten und die Links dazu.</p>
+                        <p>Vorschau: <a href="{{ route('imprint') }}" target="_blank">Impressum</a>, <a href="{{ route('privacy') }}" target="_blank">Datenschutz</a>. <strong>Die Texte sind eine sorgfältige Vorlage, aber keine Rechtsberatung.</strong> Lass sie im Zweifel prüfen.</p>
+                    </div>
+                </div>
+            @endif
             @if ($key === 'schlachtberichte')
                 @include('admin.story-help')
             @endif

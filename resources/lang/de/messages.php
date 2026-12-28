@@ -1985,4 +1985,65 @@ return [
         'breaker' => 'Schildbrecher: schwächt Verteidigungsgebäude',
     ],
 
+    'legal' => [
+        'title' => 'Rechtliches',
+        'imprint' => 'Impressum',
+        'privacy' => 'Datenschutz',
+        'imprint_text' => 'Wer hinter diesem Spiel steht und wie du uns erreichst.',
+        'privacy_text' => 'Welche Daten das Spiel braucht, wofür und wie lange.',
+        'phone' => 'Telefon',
+        'back' => 'Zurück zum Spiel',
+        'register' => 'So gehen wir mit deinen Daten um:',
+        'incomplete' => 'Vorschau: Andere sehen diese Seite erst, wenn alle Angaben im Admin-Panel ausgefüllt sind.',
+    ],
+
+    'account' => [
+        'delete' => 'Konto löschen',
+        'description' => 'Dein Konto wird sofort und für immer gelöscht, mit deinen Planeten, Flotten und Nachrichten. Auch deinen Platz in der Saison verlierst du. Niemand kann das rückgängig machen.',
+        'password' => 'Dein Passwort',
+        'confirm' => 'Ja, ich möchte mein Konto für immer löschen.',
+        'not_confirmed' => 'Bitte bestätige, dass du dein Konto löschen möchtest.',
+        'keep' => 'Behalten',
+        'submit' => 'Für immer löschen',
+        'failed' => 'Das hat nicht geklappt. Bitte versuche es in einer Minute noch einmal.',
+        'deleted' => 'Dein Konto wurde gelöscht. Danke, dass du dabei warst!',
+        'deleted_player' => 'ein ehemaliger Spieler',
+    ],
+
+    'report' => [
+        'title' => 'Melden',
+        'description' => 'Etwas stimmt nicht? Wir sehen uns jede Meldung an. Der andere Spieler erfährt nicht, wer ihn gemeldet hat.',
+        'reason' => 'Was ist passiert?',
+        'choose' => 'Bitte wählen',
+        'text' => 'Möchtest du etwas dazu sagen?',
+        'submit' => 'Meldung senden',
+        'done' => 'Danke, deine Meldung ist angekommen. Wir melden uns mit einer Nachricht bei dir.',
+        'failed' => 'Das hat nicht geklappt. Vielleicht hast du gerade zu viele Meldungen geschickt. Bitte versuche es später noch einmal.',
+        'reasons' => [
+            'insult' => 'Beleidigung',
+            'hate' => 'Hass oder Hetze',
+            'threat' => 'Drohung',
+            'spam' => 'Werbung oder Spam',
+            'cheating' => 'Betrug im Spiel',
+            'name' => 'Unpassender Name',
+            'other' => 'Etwas anderes',
+        ],
+        'error' => [
+            'self' => 'Du kannst dich nicht selbst melden.',
+            'bot' => 'Diesen Spieler steuert der Computer. Er kann nicht gemeldet werden.',
+            'twice' => 'Das hast du schon gemeldet. Wir sehen es uns an.',
+        ],
+        'message' => [
+            'admin' => 'Neue Meldung über :name: :reason. Du findest sie im Admin-Panel unter „Meldungen“.',
+            'warning' => 'Verwarnung: Wir haben eine Meldung über dich geprüft. Grund: :reason. Bitte halte dich an einen fairen Umgang, sonst wird dein Konto gesperrt.',
+            'accepted' => 'Danke für deine Meldung über :name. Wir haben sie geprüft und etwas unternommen.',
+            'dismissed' => 'Danke für deine Meldung über :name. Wir haben sie geprüft und keinen Verstoß gefunden. Du kannst den Spieler in seinem Profil blockieren.',
+        ],
+    ],
+
+    'maintenance' => [
+        'title' => 'Kurze Wartung',
+        'text' => 'Unsere Techniker arbeiten an der Galaxie. Diese Seite lädt von selbst neu, sobald es weitergeht.',
+    ],
+
 ];

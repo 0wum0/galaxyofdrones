@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Events\UserUpdated;
-use App\Support\Util;
+use App\Game\NewsManager;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Notifications\Dispatcher as NotificationDispatcher;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -186,6 +186,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      */
     protected $casts = [
         'last_login' => 'datetime',
+        'banned_until' => 'datetime',
         'pirate_spawned_at' => 'datetime',
         'wreck_spawned_at' => 'datetime',
         'swept_at' => 'datetime',
@@ -354,13 +355,16 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     }
 
     /**
-     * Get the gravatar.
+     * Get the picture of the player. It is one of the game, so the address of
+     * the player does not go to another service.
      *
      * @return string
      */
-    public function gravatar(array $parameters = [])
+    public function avatar()
     {
-        return Util::gravatar($this->email, $parameters);
+        return $this->technology_path
+            ? NewsManager::image("path-{$this->technology_path}")
+            : asset('images/app-icon-apple.png');
     }
 
     /**

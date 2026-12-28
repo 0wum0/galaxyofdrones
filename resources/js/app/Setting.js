@@ -1,4 +1,5 @@
 import { EventBus } from '../event-bus';
+import AccountSetting from './AccountSetting';
 import DeveloperSetting from './DeveloperSetting';
 import DiscordSetting from './DiscordSetting';
 import EffectSetting from './EffectSetting';
@@ -9,6 +10,7 @@ import SoundSetting from './SoundSetting';
 
 export default Form.extend({
     components: {
+        AccountSetting,
         DeveloperSetting,
         DiscordSetting,
         EffectSetting,

@@ -42,16 +42,20 @@
                 $links = [
                     ['admin', 'fa-tachometer-alt', 'Übersicht'],
                     ['admin_settings', 'fa-cog', 'Einstellungen'],
+                    ['admin_reports', 'fa-flag', 'Meldungen', App\Support\Universe::inMain(fn () => App\Models\Report::whereNull('closed_at')->count())],
                     ['admin_bots', 'fa-robot', 'Bots'],
+                    ['admin_backups', 'fa-database', 'Datensicherung'],
                     ['admin_tools', 'fa-tools', 'Werkzeuge'],
                 ];
                 $current = isset($section) ? $section->key : null;
             @endphp
             <ul>
-                @foreach ($links as [$name, $icon, $title])
+                @foreach ($links as $link)
+                    @php [$name, $icon, $title] = $link; @endphp
                     <li>
                         <a href="{{ route($name) }}" @if (request()->routeIs($name)) class="active" aria-current="page" @endif>
                             <i class="fas {{ $icon }}"></i> {{ $title }}
+                            @if ($link[3] ?? 0) <span class="count">{{ $link[3] }}<span class="sr-only"> offen</span></span> @endif
                         </a>
                     </li>
                 @endforeach

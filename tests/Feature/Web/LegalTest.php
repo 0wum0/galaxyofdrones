@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature\Web;
+
+use App\Models\User;
+use Database\Seeders\SettingsTableSeeder;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Tests\TestCase;
+
+class LegalTest extends TestCase
+{
+    use DatabaseMigrations;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(SettingsTableSeeder::class);
+    }
+
+    public function testIsHiddenWithoutDetails()
+    {
+        foreach (['imprint', 'privacy'] as $name) {
+            $this->get(route($name))->assertNotFound();
+        }
+
+        $this->get(route('register'))->assertOk()->assertDontSee(route('imprint'));
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get(route('imprint'))->assertOk()->assertSee(trans('messages.legal.incomplete'));
+    }
+
+    public function testIsShown()
+    {
+        config(['game.legal' => [
+            'name' => 'Erika <b>Muster</b>', 'street' => 'Weg 1', 'city' => '12345 Ort', 'country' => 'Deutschland',
+            'email' => 'post@example.com', 'phone' => null, 'imprint_text' => "Zeile\nzwei", 'privacy_text' => null,
+        ], 'game.story.is_enabled' => true, 'game.story.groq_key' => 'geheim']);
+
+        foreach (['de', 'en'] as $locale) {
+            app()->setLocale($locale);
+
+            foreach (['imprint', 'privacy'] as $name) {
+                $this->get(route($name))->assertOk()
+                    ->assertSee('Erika <b>Muster</b>')
+                    ->assertSee('post@example.com')
+                    ->assertDontSee('geheim');
+            }
+
+            $this->get(route('privacy'))->assertSee('Groq')->assertDontSee('Cloudflare');
+        }
+
+        $this->get(route('register'))->assertSee(route('privacy'));
+    }
+
+    public function testNothingIsLoadedFromOthers()
+    {
+        foreach (['app', 'admin'] as $name) {
+            $this->assertDoesNotMatchRegularExpression('/(url\(|@import)\s*[\'"]?(https?:)?\/\//', file_get_contents(public_path("css/{$name}.css")));
+        }
+    }
+}

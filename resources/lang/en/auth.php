@@ -15,6 +15,9 @@ return [
 
     'failed' => 'These credentials do not match our records.',
     'password' => 'The provided password is incorrect.',
+    'banned' => 'This account is blocked.',
+    'banned_until' => 'This account is blocked until :time.',
+    'ban_reason' => 'Reason: :reason',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
 ];

@@ -31,9 +31,7 @@ class UserTransformer extends Transformer
             'alliance_notification_count' => app(AllianceManager::class)->notificationCount($item),
             'enemy_ids' => app(EnemyManager::class)->findByUser($item)->modelKeys(),
             'is_notification_enabled' => $item->is_notification_enabled,
-            'gravatar' => $item->gravatar([
-                's' => 100,
-            ]),
+            'avatar' => $item->avatar(),
         ];
     }
 }

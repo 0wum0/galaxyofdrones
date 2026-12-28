@@ -1985,4 +1985,65 @@ return [
         'breaker' => 'Shield breaker: weakens defensive buildings',
     ],
 
+    'legal' => [
+        'title' => 'Legal',
+        'imprint' => 'Legal notice',
+        'privacy' => 'Privacy policy',
+        'imprint_text' => 'Who is behind this game and how you can reach us.',
+        'privacy_text' => 'Which data the game needs, what for and how long.',
+        'phone' => 'Phone',
+        'back' => 'Back to the game',
+        'register' => 'This is how we handle your data:',
+        'incomplete' => 'Preview: Others can not see this page until all details are entered in the admin panel.',
+    ],
+
+    'account' => [
+        'delete' => 'Delete account',
+        'description' => 'Your account is deleted immediately and forever, with your planets, fleets and messages. You also lose your place in the season. Nobody can undo this.',
+        'password' => 'Your password',
+        'confirm' => 'Yes, I want to delete my account forever.',
+        'not_confirmed' => 'Please confirm that you want to delete your account.',
+        'keep' => 'Keep it',
+        'submit' => 'Delete forever',
+        'failed' => 'That did not work. Please try again in a minute.',
+        'deleted' => 'Your account has been deleted. Thank you for playing!',
+        'deleted_player' => 'a former player',
+    ],
+
+    'report' => [
+        'title' => 'Report',
+        'description' => 'Something is wrong? We look at every report. The other player does not learn who has sent it.',
+        'reason' => 'What happened?',
+        'choose' => 'Please choose',
+        'text' => 'Do you want to add something?',
+        'submit' => 'Send report',
+        'done' => 'Thank you, we have received your report. You will get a message from us.',
+        'failed' => 'That did not work. Maybe you have sent too many reports. Please try again later.',
+        'reasons' => [
+            'insult' => 'Insult',
+            'hate' => 'Hate',
+            'threat' => 'Threat',
+            'spam' => 'Advertising or spam',
+            'cheating' => 'Cheating',
+            'name' => 'Inappropriate name',
+            'other' => 'Something else',
+        ],
+        'error' => [
+            'self' => 'You can not report yourself.',
+            'bot' => 'This player is controlled by the computer and can not be reported.',
+            'twice' => 'You have already reported this. We will look at it.',
+        ],
+        'message' => [
+            'admin' => 'New report about :name: :reason. You can find it in the admin panel.',
+            'warning' => 'Warning: We have checked a report about you. Reason: :reason. Please be fair to others, or your account will be blocked.',
+            'accepted' => 'Thank you for your report about :name. We have checked it and taken action.',
+            'dismissed' => 'Thank you for your report about :name. We have checked it and found no violation. You can block the player in the profile.',
+        ],
+    ],
+
+    'maintenance' => [
+        'title' => 'Short maintenance',
+        'text' => 'Our engineers are working on the galaxy. This page reloads by itself as soon as it goes on.',
+    ],
+
 ];

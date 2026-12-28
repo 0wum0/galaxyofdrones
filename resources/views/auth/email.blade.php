@@ -63,6 +63,7 @@
                 </div>
             </form>
         </div>
+        @include('partials.legal-links')
     </section>
 @endsection
 

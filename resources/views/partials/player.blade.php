@@ -4,7 +4,7 @@
             <div class="player-top" v-cloak>
                 <a href="#" @click.prevent="openUser()">
                     <img class="player-avatar"
-                         :src="data.gravatar"
+                         :src="data.avatar"
                          :alt="data.username">
                 </a>
                 <div class="player-nav">

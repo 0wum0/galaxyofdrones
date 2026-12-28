@@ -109,6 +109,22 @@ return [
         'openrouter_model' => 'z-ai/glm-5.3:free',
         'openrouter_key' => null,
     ],
+    'legal' => [
+        'name' => '',
+        'street' => '',
+        'city' => '',
+        'country' => 'Deutschland',
+        'email' => '',
+        'phone' => '',
+        'imprint_text' => '',
+        'privacy_text' => '',
+    ],
+    'backup' => [
+        'is_enabled' => true,
+        'hour' => 4,
+        'keep_days' => 7,
+        'directory' => env('GAME_BACKUP_DIRECTORY', storage_path('app/backups')),
+    ],
     'push' => [
         'is_enabled' => true,
         'key_file' => env('GAME_PUSH_KEY_FILE', storage_path('app/push-keys.json')),

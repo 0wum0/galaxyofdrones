@@ -31,6 +31,12 @@ export default CompletionLog.extend({
             );
         },
 
+        report({ id, sender }) {
+            this.openAfterHidden(
+                () => EventBus.$emit('report-click', 'message', id, sender.username)
+            );
+        },
+
         openMission() {
             this.openAfterHidden(
                 () => EventBus.$emit('mothership-click', 'cargo')

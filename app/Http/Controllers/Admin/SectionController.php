@@ -7,6 +7,7 @@ use App\Admin\Section;
 use App\Admin\Sections;
 use App\Events\PlanetUpdated;
 use App\Events\UserUpdated;
+use App\Game\AccountManager;
 use App\Game\CompletionManager;
 use App\Http\Controllers\Controller;
 use App\Models\Planet;
@@ -157,7 +158,11 @@ class SectionController extends Controller
             $this->notifyPlayers($model);
 
             // The nested set is changed by the other buildings.
-            $model->refresh()->delete();
+            $model->refresh();
+
+            $model instanceof User && app(AccountManager::class)->canDelete($model)
+                ? app(AccountManager::class)->delete($model)
+                : $model->delete();
 
             return null;
         });

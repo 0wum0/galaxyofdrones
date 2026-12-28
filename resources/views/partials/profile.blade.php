@@ -145,6 +145,12 @@
                                         </button>
                                     </div>
                                 </div>
+                                <div v-if="!data.is_bot" class="col-12 text-center">
+                                    <button type="button" class="btn btn-sm btn-link" @click="report()">
+                                        <i class="fas fa-flag"></i>
+                                        {{ __('messages.report.title') }}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

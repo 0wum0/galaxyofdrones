@@ -69,6 +69,12 @@ export default Modal.extend({
             );
         },
 
+        report() {
+            this.openAfterHidden(
+                () => EventBus.$emit('report-click', 'profile', this.username, this.username)
+            );
+        },
+
         openAlliance() {
             this.openAfterHidden(
                 () => EventBus.$emit('alliance-click', this.data.alliance.tag)

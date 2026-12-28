@@ -50,6 +50,7 @@
         @include('partials.mothership')
         @include('partials.news')
         @include('partials.profile')
+        @include('partials.report')
         @include('partials.season')
         @include('partials.setting')
         @include('partials.task')

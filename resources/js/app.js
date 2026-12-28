@@ -27,6 +27,7 @@ import PlayerNotes from './app/PlayerNotes';
 import Popover from './app/Popover';
 import Profile from './app/Profile';
 import PushHint from './app/PushHint';
+import Report from './app/Report';
 import Routing from './app/Routing';
 import Season from './app/Season';
 import SeasonBar from './app/SeasonBar';
@@ -116,6 +117,7 @@ const app = new Vue({
         PlayerNotes,
         Profile,
         PushHint,
+        Report,
         Season,
         SeasonBar,
         Setting,

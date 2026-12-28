@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AppController;
 use App\Http\Controllers\Web\ForgotPasswordController;
 use App\Http\Controllers\Web\HomeController;
+use App\Http\Controllers\Web\LegalController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\RegisterController;
 use App\Http\Controllers\Web\ResetPasswordController;
@@ -75,6 +77,15 @@ Route::group([
 Route::get('logout', [LoginController::class, 'logout'])
     ->name('logout');
 
+Route::post('account/delete', [AccountController::class, 'destroy'])
+    ->name('account_delete');
+
+Route::get('impressum', [LegalController::class, 'imprint'])
+    ->name('imprint');
+
+Route::get('datenschutz', [LegalController::class, 'privacy'])
+    ->name('privacy');
+
 Route::group([
     'prefix' => 'admin',
     'middleware' => ['auth', 'admin'],
@@ -92,6 +103,16 @@ Route::group([
     Route::post('werkzeuge/nachricht', [Admin\ToolController::class, 'message'])->name('admin_tools_message');
     Route::post('werkzeuge/geschenk', [Admin\ToolController::class, 'gift'])->name('admin_tools_gift');
     Route::post('werkzeuge/{tool}', [Admin\ToolController::class, 'run'])->name('admin_tools_run');
+
+    Route::get('meldungen', [Admin\ReportController::class, 'index'])->name('admin_reports');
+    Route::post('meldungen/{user}', [Admin\ReportController::class, 'update'])->name('admin_reports_update');
+    Route::post('meldungen/{user}/entsperren', [Admin\ReportController::class, 'release'])->name('admin_reports_release');
+
+    Route::get('sicherung', [Admin\BackupController::class, 'index'])->name('admin_backups');
+    Route::post('sicherung', [Admin\BackupController::class, 'store'])->name('admin_backups_store');
+    Route::get('sicherung/{name}', [Admin\BackupController::class, 'show'])->name('admin_backups_show');
+    Route::post('sicherung/{name}', [Admin\BackupController::class, 'restore'])->name('admin_backups_restore');
+    Route::delete('sicherung/{name}', [Admin\BackupController::class, 'destroy'])->name('admin_backups_destroy');
 
     Route::get('bots', [Admin\BotController::class, 'index'])->name('admin_bots');
     Route::post('bots', [Admin\BotController::class, 'store'])->name('admin_bots_store');

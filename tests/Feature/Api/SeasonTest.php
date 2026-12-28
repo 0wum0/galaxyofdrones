@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Game\AccountManager;
 use App\Game\MovementManager;
 use App\Game\PushManager;
 use App\Game\SeasonManager;
@@ -421,5 +422,25 @@ class SeasonTest extends AdminTestCase
         $id = Season::running()->id;
         $this->submit('saisons', $id, ['ended_at' => Carbon::now()->subDays(30)->format('Y-m-d\TH:i')])->assertSessionHasErrors('ended_at');
         $this->assertSame(0, GalaxyEvent::count());
+    }
+
+    public function testDeletedAccountLeavesTheSeason()
+    {
+        config(['game.backup.directory' => $directory = sys_get_temp_dir().'/galaxy-season-'.getmypid()]);
+        File::ensureDirectoryExists($directory);
+
+        $season = $this->startSeason();
+        app(SeasonManager::class)->join($this->player);
+        $season->update(['holder_id' => $this->player->id, 'holder_name' => $this->player->username]);
+        $this->assertTrue($this->inSeason(fn () => User::whereKey($this->player->id)->exists()));
+
+        app(AccountManager::class)->delete($this->player->fresh());
+
+        $this->assertModelMissing($this->player);
+        $this->assertFalse($this->inSeason(fn () => User::whereKey($this->player->id)->exists()));
+        $this->assertSame(0, $this->inSeason(fn () => Planet::where('user_id', $this->player->id)->count()));
+        $this->assertNull($season->fresh()->holder_name);
+
+        File::deleteDirectory($directory);
     }
 }

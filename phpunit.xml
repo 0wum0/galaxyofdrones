@@ -25,6 +25,7 @@
         <server name="DB_CONNECTION" value="sqlite"/>
         <server name="DB_DATABASE" value=":memory:"/>
         <server name="GAME_CONFIG_FILE" value=""/>
+        <server name="GAME_BACKUP_DIRECTORY" value="/tmp/galaxy-backups"/>
         <server name="GAME_PUSH_KEY_FILE" value="/tmp/galaxy-push-keys.json"/>
         <server name="MAIL_MAILER" value="array"/>
         <server name="QUEUE_CONNECTION" value="sync"/>

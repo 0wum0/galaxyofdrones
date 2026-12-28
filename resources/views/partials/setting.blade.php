@@ -27,6 +27,9 @@
 
                 @unless (App\Support\Universe::isSeason())
                     @include('partials.setting-profile')
+                    @unless (auth()->user()->isAdmin())
+                        @include('partials.setting-account')
+                    @endunless
                     @include('partials.setting-discord')
                 @endunless
 
@@ -40,6 +43,8 @@
                 @can('viewDeveloperSetting')
                     @include('partials.setting-developer')
                 @endcan
+
+                @include('partials.legal-links')
             </div>
         </div>
     </div>
