@@ -111,6 +111,8 @@ class ExpeditionManager
 
         $this->createLog($expedition);
 
+        app(TaskManager::class)->track($expedition->user, TaskManager::EXPEDITION);
+
         $expedition->delete();
     }
 

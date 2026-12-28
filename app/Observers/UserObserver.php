@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Events\UserUpdated;
+use App\Game\AllianceManager;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -61,6 +62,11 @@ class UserObserver
     public function deleting(User $user)
     {
         if ($this->auth->guard()->id() != $user->getKey()) {
+            // Another member gets the lead.
+            if ($user->alliance_id) {
+                app(AllianceManager::class)->leave($user);
+            }
+
             $user->planets->each->update([
                 'user_id' => null,
             ]);

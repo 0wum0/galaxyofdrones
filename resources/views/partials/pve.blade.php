@@ -36,6 +36,7 @@
                             </td>
                             <td>
                                 <a href="#" @click.prevent="openUser(user.username)">
+                                    <template v-if="user.alliance">[@{{ user.alliance }}]</template>
                                     @{{ user.username }}
                                 </a>
                                 <i v-if="user.is_bot" class="fas fa-robot" title="{{ __('messages.bot.singular') }}"></i>

@@ -10,14 +10,17 @@
         @include('partials.sidebar')
         @include('partials.player')
         @include('partials.monitor')
+        @include('partials.tutorial')
 
         @yield('content')
 
+        @include('partials.alliance')
         @include('partials.mailbox')
         @include('partials.message')
         @include('partials.mothership')
         @include('partials.profile')
         @include('partials.setting')
+        @include('partials.task')
         @include('partials.trophy')
     </section>
 @endsection

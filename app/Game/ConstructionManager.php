@@ -69,6 +69,8 @@ class ConstructionManager
             $construction->building->construction_experience
         );
 
+        app(TaskManager::class)->track($construction->grid->planet->user, TaskManager::BUILD);
+
         $construction->delete();
     }
 

@@ -14,6 +14,7 @@ class RankTransformer extends Transformer
         return [
             'id' => $item->id,
             'username' => $item->username,
+            'alliance' => $item->alliance_tag,
             'is_bot' => $item->is_bot && config('game.bot.is_visible'),
             'experience' => $item->experience,
             'mission_count' => $item->mission_count,

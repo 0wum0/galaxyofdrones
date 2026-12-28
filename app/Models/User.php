@@ -157,6 +157,10 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'production_rate' => 0,
         'penalty_rate' => 0,
         'is_notification_enabled' => true,
+        'tutorial_step' => 0,
+        'login_streak' => 0,
+        'alliance_role' => 0,
+        'alliance_read_id' => 0,
     ];
 
     /**
@@ -191,6 +195,12 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'bot_next_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'is_notification_enabled' => 'bool',
+        'tutorial_step' => 'int',
+        'is_tutorial_hidden' => 'bool',
+        'login_streak' => 'int',
+        'alliance_role' => 'int',
+        'alliance_joined_at' => 'datetime',
+        'alliance_read_id' => 'int',
     ];
 
     /**
@@ -412,5 +422,28 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
                 new UserUpdated($this->id)
             );
         }
+    }
+
+    /**
+     * Get the alliance.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function alliance()
+    {
+        return $this->belongsTo(Alliance::class);
+    }
+
+    /**
+     * Is the other player in the same alliance?
+     *
+     * @return bool
+     */
+    public function isAlliedWith(?self $user)
+    {
+        return $user
+            && $this->alliance_id
+            && $this->id != $user->id
+            && $this->alliance_id == $user->alliance_id;
     }
 }

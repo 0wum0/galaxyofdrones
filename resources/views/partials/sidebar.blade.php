@@ -192,6 +192,24 @@
                         <i class="fas fa-trophy"></i>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.task.plural') }}"
+                       @click.prevent="openTask()">
+                        <i class="fas fa-tasks"></i>
+                        <span v-if="taskCount" class="notification" v-cloak>@{{ taskCount }}</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.alliance.singular') }}"
+                       @click.prevent="openAlliance()">
+                        <i class="fas fa-users"></i>
+                        <span v-if="allianceCount" class="notification" v-cloak>@{{ allianceCount }}</span>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>

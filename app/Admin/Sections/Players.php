@@ -5,6 +5,8 @@ namespace App\Admin\Sections;
 use App\Admin\Field;
 use App\Admin\Section;
 use App\Game\StateManager;
+use App\Models\Alliance;
+use App\Models\AllianceMessage;
 use App\Models\Block;
 use App\Models\Bookmark;
 use App\Models\Message;
@@ -17,6 +19,16 @@ class Players
 {
     const GROUP = 'Spieler';
 
+    const ALLIANCE_EVENTS = [
+        'founded' => '(hat die Allianz gegründet)',
+        'joined' => '(ist beigetreten)',
+        'left' => '(ist ausgetreten)',
+        'kicked' => '(wurde entfernt)',
+        'member' => '(ist jetzt Mitglied)',
+        'officer' => '(ist jetzt Offizier)',
+        'leader' => '(ist jetzt Anführer)',
+    ];
+
     /**
      * Get the sections.
      *
@@ -27,6 +39,8 @@ class Players
         return [
             static::users(),
             static::messages(),
+            static::alliances(),
+            static::allianceMessages(),
             static::blocks(),
             static::bookmarks(),
         ];
@@ -43,11 +57,13 @@ class Players
             model: User::class,
             label: fn ($user) => $user->username,
             search: ['username', 'email'],
-            filters: ['is_enabled', 'is_bot'],
+            filters: ['is_enabled', 'is_bot', 'alliance_id'],
+            with: ['alliance'],
             help: 'Einen Planeten bekommt ein neuer Spieler, sobald er sich anmeldet und das Spiel startet.',
             columns: [
                 'Benutzername' => 'username',
                 'E-Mail' => 'email',
+                'Allianz' => fn ($user) => $user->alliance?->tag,
                 'Stufe' => fn ($user) => $user->level,
                 'Planeten' => fn ($user) => $user->planets()->count(),
                 'Zuletzt da' => 'last_login',
@@ -62,6 +78,7 @@ class Players
                 Field::bool('is_enabled', 'Aktiv')->default('1')
                     ->help('Gesperrte Spieler können sich nicht mehr anmelden.'),
                 Field::bool('is_bot', 'Bot')->readonly(),
+                Field::relation('alliance_id', 'Allianz', 'allianzen')->readonly(),
                 Field::bool('email_verified_at', 'E-Mail bestätigt')->default('1')
                     ->read(fn ($user) => $user->email_verified_at !== null)
                     ->write(fn () => null),
@@ -168,6 +185,81 @@ class Players
             create: function (Message $message) {
                 $message->recipient->notify(new MessageSended($message->id));
             },
+        );
+    }
+
+    protected static function alliances()
+    {
+        return new Section(
+            key: 'allianzen',
+            group: static::GROUP,
+            title: 'Allianzen',
+            singular: 'Allianz',
+            icon: 'fa-users',
+            model: Alliance::class,
+            label: fn ($alliance) => "[{$alliance->tag}] {$alliance->name}",
+            search: ['name', 'tag'],
+            canCreate: false,
+            help: 'Allianzen gründen die Spieler selbst. Beim Löschen verlieren alle Mitglieder ihre Allianz.',
+            columns: [
+                'Kürzel' => 'tag',
+                'Name' => 'name',
+                'Mitglieder' => fn ($alliance) => $alliance->members()->count(),
+                'Anführer' => fn ($alliance) => $alliance->members()->where('alliance_role', Alliance::ROLE_LEADER)->value('username'),
+                'Offen' => 'is_open',
+                'Gegründet' => 'created_at',
+            ],
+            fields: [
+                Field::text('name', 'Name', 30)->rules('min:3'),
+                Field::text('tag', 'Kürzel', 5)->rules('min:2', 'regex:/^[A-Z0-9]+$/')->help('2 bis 5 Großbuchstaben oder Ziffern'),
+                Field::textarea('description', 'Beschreibung')->optional(),
+                Field::bool('is_open', 'Jeder kann sofort beitreten'),
+            ],
+            check: function (Alliance $alliance, array $values) {
+                $errors = [];
+
+                foreach (['name' => 'Diesen Namen', 'tag' => 'Dieses Kürzel'] as $name => $label) {
+                    if (Alliance::where($name, $values[$name])->whereKeyNot($alliance->id)->exists()) {
+                        $errors[$name] = "{$label} gibt es schon.";
+                    }
+                }
+
+                return $errors;
+            },
+            related: [
+                'Mitglieder' => ['spieler', 'alliance_id'],
+                'Allianz-Chat' => ['allianz-chat', 'alliance_id'],
+            ],
+        );
+    }
+
+    protected static function allianceMessages()
+    {
+        return new Section(
+            key: 'allianz-chat',
+            group: static::GROUP,
+            title: 'Allianz-Chat',
+            singular: 'Chat-Nachricht',
+            icon: 'fa-comments',
+            model: AllianceMessage::class,
+            search: ['message', 'user.username', 'alliance.name'],
+            filters: ['alliance_id', 'user_id'],
+            with: ['alliance', 'user'],
+            canCreate: false,
+            canEdit: false,
+            columns: [
+                'Allianz' => fn ($message) => $message->alliance?->tag,
+                'Spieler' => fn ($message) => $message->user?->username,
+                'Nachricht' => fn ($message) => $message->event
+                    ? static::ALLIANCE_EVENTS[$message->event] ?? $message->event
+                    : mb_strimwidth($message->message, 0, 60, '…'),
+                'Zeit' => 'created_at',
+            ],
+            fields: [
+                Field::relation('alliance_id', 'Allianz', 'allianzen'),
+                Field::relation('user_id', 'Spieler', 'spieler')->optional(),
+                Field::textarea('message', 'Nachricht'),
+            ],
         );
     }
 

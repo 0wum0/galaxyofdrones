@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AllianceController;
 use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Api\StarController;
 use App\Http\Controllers\Api\StarmapController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\SyncController;
+use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
 use App\Http\Controllers\Api\UserController;
@@ -339,3 +341,81 @@ Route::get('status', [StatusController::class, 'index'])
 
 Route::get('sync', [SyncController::class, 'index'])
     ->name('sync');
+
+Route::group([
+    'prefix' => 'task',
+], function () {
+    Route::get('/', [TaskController::class, 'index'])
+        ->name('task');
+
+    Route::post('tutorial', [TaskController::class, 'claimTutorial'])
+        ->name('task_tutorial');
+
+    Route::put('tutorial', [TaskController::class, 'hideTutorial'])
+        ->name('task_tutorial_hide');
+
+    Route::post('login', [TaskController::class, 'claimLogin'])
+        ->name('task_login');
+
+    Route::post('daily/{id}', [TaskController::class, 'claimDaily'])
+        ->name('task_daily')
+        ->where('id', '\d+');
+});
+
+Route::group([
+    'prefix' => 'alliance',
+], function () {
+    Route::get('/', [AllianceController::class, 'index'])
+        ->name('alliance');
+
+    Route::get('own', [AllianceController::class, 'own'])
+        ->name('alliance_own');
+
+    Route::get('message', [AllianceController::class, 'messages'])
+        ->name('alliance_message');
+
+    Route::post('message', [AllianceController::class, 'write'])
+        ->name('alliance_message_store')
+        ->middleware('throttle:20,1,alliance-message');
+
+    Route::group([
+        'middleware' => 'throttle:60,1,alliance',
+    ], function () {
+        Route::post('/', [AllianceController::class, 'store'])
+            ->name('alliance_store');
+
+        Route::put('/', [AllianceController::class, 'update'])
+            ->name('alliance_update');
+
+        Route::delete('/', [AllianceController::class, 'destroy'])
+            ->name('alliance_destroy');
+
+        Route::post('leave', [AllianceController::class, 'leave'])
+            ->name('alliance_leave');
+
+        Route::post('invite', [AllianceController::class, 'invite'])
+            ->name('alliance_invite');
+
+        Route::post('request/{id}', [AllianceController::class, 'accept'])
+            ->name('alliance_request_accept')
+            ->where('id', '\d+');
+
+        Route::delete('request/{id}', [AllianceController::class, 'reject'])
+            ->name('alliance_request_reject')
+            ->where('id', '\d+');
+
+        Route::put('member/{username}', [AllianceController::class, 'changeRole'])
+            ->name('alliance_member_update');
+
+        Route::delete('member/{username}', [AllianceController::class, 'kick'])
+            ->name('alliance_member_destroy');
+
+        Route::post('{alliance}/join', [AllianceController::class, 'join'])
+            ->name('alliance_join')
+            ->where('alliance', '\d+');
+
+        Route::delete('{alliance}/join', [AllianceController::class, 'decline'])
+            ->name('alliance_decline')
+            ->where('alliance', '\d+');
+    });
+});

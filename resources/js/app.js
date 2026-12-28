@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
+import Alliance from './app/Alliance';
 import Bookmark from './app/Bookmark';
 import Construction from './app/Construction';
 import Demolish from './app/Demolish';
@@ -20,7 +21,9 @@ import Sidebar from './app/Sidebar';
 import Star from './app/Star';
 import Starmap from './app/Starmap.vue';
 import Surface from './app/Surface.vue';
+import Task from './app/Task';
 import Trophy from './app/Trophy';
+import Tutorial from './app/Tutorial';
 import Upgrade from './app/Upgrade';
 import UpgradeAll from './app/UpgradeAll';
 
@@ -73,6 +76,7 @@ const app = new Vue({
     router,
 
     components: {
+        Alliance,
         Bookmark,
         Construction,
         Demolish,
@@ -88,7 +92,9 @@ const app = new Vue({
         Setting,
         Sidebar,
         Star,
+        Task,
         Trophy,
+        Tutorial,
         Upgrade,
         UpgradeAll
     },

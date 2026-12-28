@@ -8,6 +8,10 @@
         </button>
     </div>
 
+    <div v-if="selected.is_ally" class="modal-body">
+        <p class="highlight-warning mb-0">{{ __('messages.alliance.support_hint') }}</p>
+    </div>
+
     @include('partials.time')
     @include('partials.support')
 </div>

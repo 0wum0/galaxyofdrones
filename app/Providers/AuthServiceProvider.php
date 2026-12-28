@@ -46,7 +46,12 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         Gate::define('hostile', function (User $user, Planet $planet) {
-            return $user->id != $planet->user_id;
+            return $user->id != $planet->user_id && ! $user->isAlliedWith($planet->user);
+        });
+
+        Gate::define('support', function (User $user, Planet $planet) {
+            return $user->id == $planet->user_id
+                || (config('game.alliance.can_help') && $user->isAlliedWith($planet->user));
         });
 
         Gate::define('building', function (User $user, $building, $type) {

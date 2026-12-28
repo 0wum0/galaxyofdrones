@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Models\Alliance;
 use App\Models\Planet;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -50,6 +51,10 @@ class UserShowTransformer extends Transformer
                 'level' => $item->level,
             ]),
             'is_bot' => $item->isVisibleBot(),
+            'alliance' => $item->alliance?->only(['id', 'name', 'tag']),
+            'can_invite' => $user->alliance_id
+                && $user->alliance_role >= Alliance::ROLE_OFFICER
+                && ! $item->alliance_id,
             'experience' => $item->experience,
             'mission_count' => $item->missionLogs()->count(),
             'expedition_count' => $item->expeditionLogs()->count(),

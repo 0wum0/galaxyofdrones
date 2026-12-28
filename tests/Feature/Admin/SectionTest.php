@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Admin\Sections;
+use App\Game\AllianceManager;
 use App\Models\BattleLog;
 use App\Models\Block;
 use App\Models\Building;
@@ -62,6 +63,9 @@ class SectionTest extends AdminTestCase
         Mission::create($user + ['energy' => 1, 'experience' => 2, 'ended_at' => $time])->resources()->attach(1, ['quantity' => 5]);
         Expedition::create($user + ['star_id' => $star->id, 'solarion' => 1, 'experience' => 2, 'ended_at' => $time])->units()->attach(1, ['quantity' => 5]);
         Movement::create($user + ['start_id' => $this->player->capital_id, 'end_id' => $other->capital_id, 'type' => 0, 'ended_at' => $time])->units()->attach(1, ['quantity' => 5]);
+
+        $this->player->update(['energy' => 9000]);
+        app(AllianceManager::class)->create($this->player, ['name' => 'Sternenbund', 'tag' => 'STB', 'is_open' => true]);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

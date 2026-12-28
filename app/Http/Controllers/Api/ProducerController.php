@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\StorageManager;
+use App\Game\TaskManager;
 use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Grid;
@@ -71,6 +72,8 @@ class ProducerController extends Controller
             $manager->decrementStock(
                 auth()->user()->current, $resource, $quantity
             );
+
+            app(TaskManager::class)->track($user, TaskManager::TRANSMUTE, $quantity);
         });
     }
 }

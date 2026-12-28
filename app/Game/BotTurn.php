@@ -2,6 +2,7 @@
 
 namespace App\Game;
 
+use App\Models\AllianceRequest;
 use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\Grid;
@@ -15,6 +16,7 @@ use App\Notifications\MessageSended;
 use App\Support\Bounds;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * One turn of a bot. The managers check nothing, so everything what the
@@ -72,6 +74,7 @@ class BotTurn
     {
         $this->bot = $bot;
 
+        $this->joinAlliance();
         $this->reply();
         $this->complete();
 
@@ -121,6 +124,34 @@ class BotTurn
         if ($planet->id == $this->bot->capital_id) {
             $this->bot->setRelation('capital', $planet);
         }
+    }
+
+    /**
+     * Accept the first invitation of an alliance.
+     */
+    protected function joinAlliance()
+    {
+        if ($this->bot->alliance_id || ! config('game.bot.can_join_alliance')) {
+            return;
+        }
+
+        $request = AllianceRequest::where('user_id', $this->bot->id)
+            ->where('is_invitation', true)
+            ->orderBy('id')
+            ->first();
+
+        if (! $request) {
+            return;
+        }
+
+        try {
+            app(AllianceManager::class)->join($this->bot, $request->alliance);
+        } catch (ValidationException $e) {
+            // The alliance is full.
+            app(AllianceManager::class)->reject($request);
+        }
+
+        $this->bot->refresh();
     }
 
     /**
@@ -552,6 +583,10 @@ class BotTurn
      */
     protected function isAllowedTarget(User $user)
     {
+        if ($this->bot->isAlliedWith($user)) {
+            return false;
+        }
+
         if ($user->is_bot) {
             return true;
         }

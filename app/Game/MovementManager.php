@@ -11,6 +11,7 @@ use App\Models\Building;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Population;
+use App\Models\Resource;
 use App\Models\Unit;
 use App\Notifications\UnderAttack;
 use Carbon\Carbon;
@@ -58,15 +59,23 @@ class MovementManager
     protected $storageManager;
 
     /**
+     * The task manager instance.
+     *
+     * @var TaskManager
+     */
+    protected $taskManager;
+
+    /**
      * Constructor.
      */
-    public function __construct(Auth $auth, Bus $bus, Event $event, SimulatorContract $simulator, StorageManager $storageManager)
+    public function __construct(Auth $auth, Bus $bus, Event $event, SimulatorContract $simulator, StorageManager $storageManager, TaskManager $taskManager)
     {
         $this->auth = $auth;
         $this->bus = $bus;
         $this->event = $event;
         $this->simulator = $simulator;
         $this->storageManager = $storageManager;
+        $this->taskManager = $taskManager;
     }
 
     /**
@@ -304,6 +313,10 @@ class MovementManager
             }
         }
 
+        $this->taskManager->track($user, TaskManager::TRADE, $resources->sum(
+            fn (Resource $resource) => $quantities->get($resource->id)
+        ));
+
         $this->event->dispatch(
             new PlanetUpdated($user->capital_id)
         );
@@ -413,11 +426,13 @@ class MovementManager
      */
     protected function finishScout(Movement $movement)
     {
-        if ($movement->end->hasShield() || $movement->user_id == $movement->end->user_id) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement)) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
             $battleLog = $this->simulator->scout($movement);
+
+            $this->taskManager->track($movement->user, TaskManager::SCOUT);
 
             $this->returnMovement(
                 $movement, $battleLog->attackerUnits
@@ -430,11 +445,13 @@ class MovementManager
      */
     protected function finishAttack(Movement $movement)
     {
-        if ($movement->end->hasShield() || $movement->user_id == $movement->end->user_id) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement)) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
             $battleLog = $this->simulator->attack($movement);
+
+            $this->taskManager->track($movement->user, TaskManager::ATTACK);
 
             $this->returnMovement(
                 $movement, $battleLog->attackerUnits, $battleLog->resources
@@ -447,7 +464,7 @@ class MovementManager
      */
     protected function finishOccupy(Movement $movement)
     {
-        if ($movement->end->hasShield() || $movement->user_id == $movement->end->user_id) {
+        if ($movement->end->hasShield() || $this->isFriendly($movement)) {
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
@@ -492,6 +509,7 @@ class MovementManager
     protected function finishTrade(Movement $movement)
     {
         $this->transferTradeResources($movement);
+        $this->taskManager->track($movement->user, TaskManager::TRADE, $movement->resources->sum('pivot.quantity'));
         $this->returnMovement($movement);
 
         $this->event->dispatch(
@@ -596,11 +614,14 @@ class MovementManager
      */
     protected function transferPatrolUnits(Movement $movement)
     {
+        // The planet can belong to another member of the alliance.
+        $user = $movement->end->user ?: $movement->user;
+
         foreach ($movement->units as $unit) {
-            $userUnit = $movement->user->units->firstWhere('id', $unit->id);
+            $userUnit = $user->units->firstWhere('id', $unit->id);
 
             if (! $userUnit) {
-                $movement->user->units()->attach($unit->id, [
+                $user->units()->attach($unit->id, [
                     'is_researched' => false,
                     'quantity' => $unit->pivot->quantity,
                 ]);
@@ -633,11 +654,13 @@ class MovementManager
      */
     protected function transferTradeResources(Movement $movement)
     {
+        $user = $movement->end->user ?: $movement->user;
+
         foreach ($movement->resources as $resource) {
-            $userResource = $movement->user->resources->firstWhere('id', $resource->id);
+            $userResource = $user->resources->firstWhere('id', $resource->id);
 
             if (! $userResource) {
-                $movement->user->resources()->attach($resource->id, [
+                $user->resources()->attach($resource->id, [
                     'is_researched' => false,
                     'quantity' => $resource->pivot->quantity,
                 ]);
@@ -733,5 +756,16 @@ class MovementManager
                 new UserUpdated($movement->end->user_id)
             );
         }
+    }
+
+    /**
+     * Is the target the own planet or the planet of an ally?
+     *
+     * @return bool
+     */
+    protected function isFriendly(Movement $movement)
+    {
+        return $movement->user_id == $movement->end->user_id
+            || $movement->user->isAlliedWith($movement->end->user);
     }
 }

@@ -6,6 +6,7 @@
     ];
 @endphp
 <profile url="{{ route('api_user_show', '__user__') }}"
+         invite-url="{{ route('api_alliance_invite') }}"
          block-url="{{ route('api_block_update', '__user__') }}"
          :translations='@json($translations)' inline-template>
     <div class="profile modal fade" tabindex="-1">
@@ -28,6 +29,17 @@
                             <h5>
                                 @{{ data.username_with_level }}
                             </h5>
+                            <p v-if="data.alliance">
+                                <i class="fas fa-users"></i>
+                                <a href="#" @click.prevent="openAlliance()">[@{{ data.alliance.tag }}] @{{ data.alliance.name }}</a>
+                            </p>
+                            <p v-if="data.can_invite">
+                                <button type="button" class="btn btn-sm btn-success" :disabled="isInvited" @click="invite()">
+                                    <i class="fas fa-users"></i>
+                                    <template v-if="isInvited">{{ __('messages.alliance.invite_sent') }}</template>
+                                    <template v-else>{{ __('messages.alliance.invite') }}</template>
+                                </button>
+                            </p>
                             <p v-if="data.is_bot">
                                 <i class="fas fa-robot"></i>
                                 {{ __('messages.bot.description') }}

@@ -66,6 +66,8 @@ class PlanetFeatureTransformer extends Transformer
                 return 'current';
             } elseif ($planet->user_id == $user->id) {
                 return 'friendly';
+            } elseif ($user->isAlliedWith($planet->user)) {
+                return 'ally';
             }
         }
 

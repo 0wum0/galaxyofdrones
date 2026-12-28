@@ -84,6 +84,19 @@ return [
         'can_reply' => true,
         'interval' => 900,
         'attack_cooldown' => 86400,
+        'can_join_alliance' => true,
+    ],
+
+    'task' => [
+        'is_tutorial_enabled' => true,
+        'is_enabled' => true,
+        'reward_factor' => 1.0,
+    ],
+
+    'alliance' => [
+        'cost' => 2500,
+        'member_limit' => 30,
+        'can_help' => true,
     ],
 
 ];

@@ -150,6 +150,8 @@ class MissionManager
 
         $this->createLog($mission);
 
+        app(TaskManager::class)->track($mission->user, TaskManager::MISSION);
+
         $mission->delete();
     }
 

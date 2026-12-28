@@ -120,7 +120,7 @@ class MovementController extends Controller
      */
     public function storeSupport(Planet $planet, MovementManager $movementManager, StorageManager $storageManager)
     {
-        $this->authorize('friendly', $planet);
+        $this->authorize('support', $planet);
 
         $quantities = $this->quantities();
         $units = Unit::findAllByIds($quantities->keys());
@@ -147,7 +147,7 @@ class MovementController extends Controller
      */
     public function storeTransport(Planet $planet, MovementManager $movementManager, StorageManager $storageManager)
     {
-        $this->authorize('friendly', $planet);
+        $this->authorize('support', $planet);
 
         $quantities = $this->quantities();
         $unit = Unit::findByType(Unit::TYPE_TRANSPORTER);

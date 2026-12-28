@@ -15,7 +15,7 @@ trait CanOccupy
      */
     public function canOccupy(Planet $planet)
     {
-        if ($this->id == $planet->user_id) {
+        if ($this->id == $planet->user_id || $this->isAlliedWith($planet->user)) {
             return false;
         }
 

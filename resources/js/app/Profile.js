@@ -8,6 +8,7 @@ export default Modal.extend({
     props: [
         'url',
         'blockUrl',
+        'inviteUrl',
         'canMove',
         'translations'
     ],
@@ -23,6 +24,7 @@ export default Modal.extend({
     data() {
         return {
             isBlocked: false,
+            isInvited: false,
             username: '',
             data: {
                 is_blocked: false,
@@ -53,6 +55,7 @@ export default Modal.extend({
             ).then(response => {
                 this.data = response.data;
                 this.isBlocked = this.data.is_blocked;
+                this.isInvited = false;
 
                 this.$nextTick(
                     () => this.$modal.modal()
@@ -64,6 +67,20 @@ export default Modal.extend({
             this.openAfterHidden(
                 () => EventBus.$emit('message-click', this.username)
             );
+        },
+
+        openAlliance() {
+            this.openAfterHidden(
+                () => EventBus.$emit('alliance-click', this.data.alliance.tag)
+            );
+        },
+
+        invite() {
+            this.isInvited = true;
+
+            axios.post(this.inviteUrl, {
+                username: this.username
+            }).catch(() => { this.isInvited = false; });
         },
 
         toggleBlock() {

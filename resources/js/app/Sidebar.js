@@ -19,6 +19,8 @@ export default {
             isActive: false,
             isEditActive: false,
             isSubscribed: false,
+            allianceCount: 0,
+            taskCount: 0,
             selected: undefined,
             name: '',
             usedCapacity: 0,
@@ -50,6 +52,9 @@ export default {
         EventBus.$on('sync', this.sync);
         EventBus.$on('prev-planet', this.prevPlanet);
         EventBus.$on('next-planet', this.nextPlanet);
+        EventBus.$on('user-updated', user => { this.allianceCount = user.alliance_notification_count; });
+        EventBus.$on('alliance-read', count => { this.allianceCount = count; });
+        EventBus.$on('task-updated', data => { this.taskCount = data.claimable_count; });
         EventBus.$on('change-planet', planet => { this.selected = planet; });
     },
 
@@ -287,6 +292,14 @@ export default {
 
         openTrophy() {
             EventBus.$emit('trophy-click');
+        },
+
+        openTask() {
+            EventBus.$emit('task-click');
+        },
+
+        openAlliance() {
+            EventBus.$emit('alliance-click');
         }
     }
 };

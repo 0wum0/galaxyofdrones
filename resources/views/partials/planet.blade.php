@@ -54,6 +54,7 @@
                                         </h6>
                                         <h5 v-if="data.user_id">
                                             <a href="#" @click.prevent="openUser()">
+                                                <template v-if="data.alliance">[@{{ data.alliance }}]</template>
                                                 @{{ data.username }}
                                             </a>
                                         </h5>
@@ -100,6 +101,28 @@
                                         </button>
                                     </div>
                                 </div>
+                            </div>
+                            <div v-else-if="data.is_ally" class="attribute-row">
+                                <template v-if="data.can_help">
+                                    <div class="col-lg-6">
+                                        <div class="form-group">
+                                            <button class="btn btn-success btn-block"
+                                                    type="button"
+                                                    @click="openMove({{ App\Models\Movement::TYPE_SUPPORT }})">
+                                                {{ __('messages.movement.support') }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="form-group">
+                                            <button class="btn btn-success btn-block"
+                                                    type="button"
+                                                    @click="openMove({{ App\Models\Movement::TYPE_TRANSPORT }})">
+                                                {{ __('messages.movement.transport') }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                             <div v-else class="attribute-row">
                                 <div class="col-lg-4">

@@ -46,6 +46,9 @@ class PlanetShowTransformer extends Transformer
             'username' => $item->user_id
                 ? $item->user->username
                 : $this->translator->get('messages.free'),
+            'alliance' => $item->user?->alliance?->tag,
+            'is_ally' => (bool) $this->user()?->isAlliedWith($item->user),
+            'can_help' => (bool) $this->user()?->can('support', $item),
             'can_occupy' => $this->canOccupy($item),
             'has_shield' => $item->hasShield(),
             'travel_time' => $this->travelTime($item),

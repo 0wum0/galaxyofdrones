@@ -78,6 +78,8 @@ class TrainingManager
             'unit' => $training->unit,
         ])->incrementQuantity($training->quantity);
 
+        app(TaskManager::class)->track($training->grid->planet->user, TaskManager::TRAIN, $training->quantity);
+
         $training->delete();
 
         $this->event->dispatch(

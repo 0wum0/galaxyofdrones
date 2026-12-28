@@ -1,0 +1,294 @@
+import { EventBus } from '../event-bus';
+import Modal from './Modal';
+import HasTab from './HasTab';
+
+export default Modal.extend({
+    props: [
+        'urls',
+        'translations'
+    ],
+
+    mixins: [
+        HasTab
+    ],
+
+    data() {
+        return {
+            selectedTab: 'chat',
+            isLoaded: false,
+            isSubmitted: false,
+            isFounding: false,
+            errors: {},
+            failure: '',
+            success: '',
+            form: this.values(),
+            invited: '',
+            message: '',
+            search: '',
+            page: 1,
+            list: { data: [], last_page: 1, total: 0 },
+            messages: [],
+            messagePage: 1,
+            lastMessagePage: 1,
+            data: {
+                alliance: null,
+                invitations: [],
+                role: 0
+            }
+        };
+    },
+
+    created() {
+        EventBus.$on('alliance-click', this.open);
+        EventBus.$on('user-updated', this.refresh);
+
+        this.searchLater = _.debounce(() => this.fetchList(1), 250);
+    },
+
+    computed: {
+        alliance() {
+            return this.data.alliance;
+        },
+
+        isOfficer() {
+            return this.data.role > 0;
+        },
+
+        isLeader() {
+            return this.data.role > 1;
+        }
+    },
+
+    methods: {
+        open(search) {
+            this.reset();
+            this.isLoaded = false;
+            this.isFounding = false;
+            this.messages = [];
+            this.search = search || '';
+            this.selectedTab = search ? 'list' : 'chat';
+            this.fetchData();
+            this.fetchList(1);
+
+            this.$nextTick(() => this.$modal.modal());
+        },
+
+        values() {
+            return {
+                name: '',
+                tag: '',
+                description: '',
+                is_open: true
+            };
+        },
+
+        reset() {
+            this.errors = {};
+            this.failure = '';
+            this.success = '';
+        },
+
+        refresh() {
+            if (this.isEnabled) {
+                this.fetchData();
+            }
+        },
+
+        select(tab) {
+            this.reset();
+            this.selectTab(tab);
+
+            if (tab === 'chat') {
+                this.fetchMessages(1);
+            } else if (tab === 'list') {
+                this.fetchList(1);
+            } else if (tab === 'edit') {
+                this.form = _.pick(this.alliance, _.keys(this.values()));
+            }
+        },
+
+        fetchData() {
+            return axios.get(this.urls.own).then(response => {
+                const id = _.get(this.alliance, 'id');
+
+                this.data = response.data;
+                this.isLoaded = true;
+
+                if (id !== _.get(this.alliance, 'id')) {
+                    this.messages = [];
+                    this.messagePage = 1;
+                }
+
+                if (this.alliance && this.isSelectedTab('chat')) {
+                    this.fetchMessages(1);
+                }
+            });
+        },
+
+        fetchList(page) {
+            const { search } = this;
+
+            axios.get(this.urls.list, { params: { page, q: search } }).then(response => {
+                if (search === this.search) {
+                    this.page = page;
+                    this.list = response.data;
+                }
+            });
+        },
+
+        fetchMessages(page) {
+            axios.get(this.urls.message, { params: { page } }).then(response => {
+                const lastId = _.get(_.last(this.messages), 'id');
+
+                this.messages = _.sortBy(
+                    _.unionBy(response.data.data, this.messages, 'id'), 'id'
+                );
+                this.messagePage = Math.max(this.messagePage, page);
+                this.lastMessagePage = response.data.last_page;
+
+                EventBus.$emit('alliance-read', this.isOfficer
+                    ? _.reject(this.alliance.requests, 'is_invitation').length
+                    : 0);
+
+                // Do not disturb the reading of the older messages.
+                if (_.get(_.last(this.messages), 'id') !== lastId) {
+                    this.$nextTick(this.scrollDown);
+                }
+            });
+        },
+
+        scrollDown() {
+            const { conversation } = this.$refs;
+
+            if (conversation) {
+                conversation.scrollTop = conversation.scrollHeight;
+            }
+        },
+
+        send(method, url, parameters) {
+            if (this.isSubmitted) {
+                return Promise.reject();
+            }
+
+            this.reset();
+            this.isSubmitted = true;
+
+            return axios[method](url, parameters)
+                .catch(error => {
+                    this.errors = _.get(error, 'response.data.errors', {});
+                    this.failure = _.first(this.errors.alliance)
+                        || (_.isEmpty(this.errors) ? this.translations.failed : '');
+
+                    throw error;
+                })
+                .finally(() => { this.isSubmitted = false; });
+        },
+
+        run(method, url, parameters) {
+            return this.send(method, url, parameters)
+                .then(() => Promise.all([this.fetchData(), this.fetchList(this.page)]))
+                .catch(() => {});
+        },
+
+        confirm(text, callback) {
+            Swal.fire({
+                icon: 'warning',
+                text,
+                showCancelButton: true,
+                confirmButtonText: this.translations.yes,
+                cancelButtonText: this.translations.cancel
+            }).then(result => {
+                if (result.value) {
+                    callback();
+                }
+            });
+        },
+
+        error(name) {
+            return _.first(this.errors[name]);
+        },
+
+        found() {
+            this.send('post', this.urls.store, this.form).then(() => {
+                this.isFounding = false;
+                this.form = this.values();
+                this.selectTab('members');
+                this.fetchData();
+            }).catch(() => {});
+        },
+
+        edit() {
+            this.send('put', this.urls.store, this.form).then(() => {
+                this.selectTab('members');
+                this.fetchData();
+            }).catch(() => {});
+        },
+
+        dissolve() {
+            this.confirm(this.translations.dissolve, () => this.run('delete', this.urls.store));
+        },
+
+        leave() {
+            this.confirm(this.translations.leave, () => this.run('post', this.urls.leave));
+        },
+
+        join(alliance) {
+            this.selectTab(alliance.is_open || alliance.is_invited ? 'chat' : 'list');
+            this.run('post', this.urls.join.replace('__id__', alliance.id));
+        },
+
+        decline(alliance) {
+            this.run('delete', this.urls.join.replace('__id__', alliance.id));
+        },
+
+        invite() {
+            this.send('post', this.urls.invite, { username: this.invited.trim() }).then(() => {
+                this.invited = '';
+                this.success = this.translations.invited;
+                this.fetchData();
+            }).catch(() => {});
+        },
+
+        accept(request) {
+            this.run('post', this.urls.request.replace('__id__', request.id));
+        },
+
+        reject(request) {
+            this.run('delete', this.urls.request.replace('__id__', request.id));
+        },
+
+        changeRole(member, role) {
+            const url = this.urls.member.replace('__id__', encodeURIComponent(member.username));
+            const callback = () => this.run('put', url, { role });
+
+            if (role > 1) {
+                this.confirm(this.translations.leader, callback);
+            } else {
+                callback();
+            }
+        },
+
+        kick(member) {
+            this.confirm(this.translations.kick, () => this.run(
+                'delete', this.urls.member.replace('__id__', encodeURIComponent(member.username))
+            ));
+        },
+
+        write() {
+            if (!this.message.trim()) {
+                return;
+            }
+
+            this.send('post', this.urls.message, { message: this.message }).then(() => {
+                this.message = '';
+                this.fetchMessages(1);
+            }).catch(() => {});
+        },
+
+        openUser(username) {
+            this.openAfterHidden(
+                () => EventBus.$emit('profile-click', username)
+            );
+        }
+    }
+});

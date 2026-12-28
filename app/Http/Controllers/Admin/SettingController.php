@@ -239,6 +239,25 @@ class SettingController extends Controller
                         ->help('Anfänger brauchen doppelt so lange, Profis halb so lange.'),
                 ],
             ],
+            'aufgaben' => [
+                'title' => 'Aufgaben und Einführung',
+                'fields' => [
+                    Field::bool('game.task.is_tutorial_enabled', 'Einführung für neue Spieler')
+                        ->help('Zwölf Schritte vom ersten Gebäude bis zur Allianz, jeder mit Belohnung.'),
+                    Field::bool('game.task.is_enabled', 'Tägliche Aufgaben und Login-Bonus'),
+                    Field::decimal('game.task.reward_factor', 'Belohnungs-Faktor', 0, 1000)
+                        ->help('Gilt für Energie und Erfahrung. 2 = doppelte Belohnung'),
+                ],
+            ],
+            'allianzen' => [
+                'title' => 'Allianzen',
+                'fields' => [
+                    Field::int('game.alliance.cost', 'Energie für die Gründung', 0, 4000000000),
+                    Field::int('game.alliance.member_limit', 'Höchstzahl der Mitglieder', 1, 1000),
+                    Field::bool('game.alliance.can_help', 'Mitglieder dürfen sich Einheiten und Rohstoffe schicken'),
+                    Field::bool('game.bot.can_join_alliance', 'Bots nehmen Einladungen an'),
+                ],
+            ],
             'regeln' => [
                 'title' => 'Spielregeln',
                 'fields' => [

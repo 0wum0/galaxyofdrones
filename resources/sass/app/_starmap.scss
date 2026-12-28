@@ -35,6 +35,9 @@
         &.friendly {
             border: 2px dotted rgba($success, 0.7);
         }
+        &.ally {
+            border: 2px dotted rgba($primary, 0.9);
+        }
         &.capital {
             border: 2px dotted rgba($warning, 0.7);
         }

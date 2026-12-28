@@ -105,6 +105,8 @@ class UpgradeManager
             $building->construction_experience
         );
 
+        app(TaskManager::class)->track($upgrade->grid->planet->user, TaskManager::BUILD);
+
         $upgrade->delete();
     }
 
