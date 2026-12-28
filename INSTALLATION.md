@@ -54,6 +54,7 @@ In hPanel unter **Erweitert → Cronjobs → Benutzerdefiniert** eintragen, Zeit
 - **Nichts wird fertig, wenn niemand online ist:** Der Cronjob läuft nicht. Prüfe Befehl und Zeitplan.
 - **Neu installieren:** `.env`, `storage/app/installer.json` und `storage/app/installed.json` löschen und eine leere
   Datenbank verwenden. **Dabei gehen alle Spielstände verloren.**
+- **Sprache:** Das Spiel ist auf Deutsch. Für Englisch in der `.env` die Zeile `APP_LOCALE=en` eintragen.
 - **Von der ersten Version (Laravel 8) aktualisieren:** wie unten beschrieben, dabei PHP auf 8.4 umstellen und im
   Cronjob-Befehl `php81` durch `php84` ersetzen. Die Datenbank ändert sich dabei nicht.
 - **Aktualisieren:** vorher Datenbank und Dateien sichern, dann die Ordner `app`, `config` und `vendor` löschen

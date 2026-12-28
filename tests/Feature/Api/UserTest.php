@@ -127,6 +127,9 @@ class UserTest extends TestCase
             'y' => 2,
         ]);
 
+        $this->getJson("/api/user/{$user->username}")->assertStatus(200)
+            ->assertJsonPath('username', $user->username);
+
         $this->getJson("/api/user/{$user->id}")->assertStatus(200)
             ->assertJsonStructure([
                 'id',

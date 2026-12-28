@@ -45,7 +45,7 @@ class BlockTest extends TestCase
             'user_id' => $current->id,
         ]);
 
-        $this->put("/api/block/{$user->id}")
+        $this->put("/api/block/{$user->username}")
             ->assertStatus(200);
 
         $this->assertDatabaseMissing('blocks', [

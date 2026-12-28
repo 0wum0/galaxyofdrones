@@ -281,6 +281,20 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     }
 
     /**
+     * {@inheritdoc}
+     *
+     * The interface uses the username in the urls.
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field === null && $user = static::where('username', $value)->first()) {
+            return $user;
+        }
+
+        return parent::resolveRouteBinding($value, $field);
+    }
+
+    /**
      * Is started?
      *
      * @return bool
