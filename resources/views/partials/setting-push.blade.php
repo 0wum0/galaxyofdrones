@@ -21,6 +21,7 @@
             <h6>{{ __('messages.push.plural') }}</h6>
             <p v-if="needsApp" class="mb-0">{{ __('messages.push.needs_app') }}</p>
             <p v-else-if="!isSupported" class="highlight-danger mb-0">{{ __('messages.push.unsupported') }}</p>
+            <p v-else-if="permission === 'denied' && isApp" class="highlight-danger mb-0">{{ __('messages.push.denied_app') }}</p>
             <p v-else-if="permission === 'denied'" class="highlight-danger mb-0">{{ __('messages.push.denied') }}</p>
             <template v-else>
                 <p v-if="isActive" class="highlight-success">
@@ -39,11 +40,12 @@
             </template>
         </div>
         <div v-if="message" class="modal-body separator">
-            @foreach (['saved', 'tested', 'disabled', 'failed'] as $message)
-                <p v-if="message === '{{ $message }}'" class="{{ $message === 'failed' ? 'highlight-danger' : 'highlight-success' }} mb-0" role="status">
+            @foreach (['saved', 'tested', 'disabled', 'dismissed', 'service', 'failed'] as $message)
+                <p v-if="message === '{{ $message }}'" class="{{ in_array($message, ['dismissed', 'service', 'failed']) ? 'highlight-danger' : 'highlight-success' }} mb-0" role="status">
                     {{ __("messages.push.{$message}") }}
                 </p>
             @endforeach
+            <small v-if="code" class="text-muted">{{ __('messages.push.code') }} @{{ code }}</small>
         </div>
         <div v-if="!needsApp && isSupported && permission !== 'denied'" class="modal-footer">
             <button v-if="isActive" class="btn btn-danger btn-lg" type="button" :disabled="isSubmitted" @click="disable()">

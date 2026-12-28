@@ -139,7 +139,7 @@ class PushManager
     /**
      * Send a message to one device immediately.
      *
-     * @return bool
+     * @return int the status of the push service
      */
     public function test(PushSubscription $subscription)
     {
@@ -151,7 +151,7 @@ class PushManager
             $subscription->delete();
         }
 
-        return $status >= 200 && $status < 300;
+        return $status;
     }
 
     /**

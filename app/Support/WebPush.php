@@ -17,7 +17,7 @@ class WebPush
      * The address comes from the browser of the player, so only the known push
      * services are called and never a server of the own network.
      */
-    const PATTERN = '#^https://(?:fcm\.googleapis\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)+notify\.windows\.com|(?:[a-z0-9-]+\.)*push\.apple\.com)/[\x21-\x7E]+$#D';
+    const PATTERN = '#^https://(?:fcm\.googleapis\.com|jmt17\.google\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)+notify\.windows\.com|(?:[a-z0-9-]+\.)*push\.apple\.com)/[\x21-\x7E]+$#D';
 
     /**
      * The start of a public key of the curve P-256 in the format DER.

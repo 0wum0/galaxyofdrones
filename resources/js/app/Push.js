@@ -8,6 +8,13 @@ const STORAGE_KEY = 'push';
 // The devices belong to the main game, even if the page shows the season.
 const OPTIONS = { isSilent: true, headers: { 'X-Universe': 'main' } };
 
+// Some browsers never answer if they do not reach their push service.
+const SUBSCRIBE_TIMEOUT = 20000;
+
+const withTimeout = promise => Promise.race([promise, new Promise((resolve, reject) => {
+    setTimeout(() => reject(new DOMException('Timeout', 'TimeoutError')), SUBSCRIBE_TIMEOUT);
+})]);
+
 const toBytes = value => {
     const text = window.atob(value.replace(/-/g, '+').replace(/_/g, '/'));
 
@@ -126,10 +133,10 @@ export default {
             subscription = undefined;
         }
 
-        subscription = subscription || await registration.pushManager.subscribe({
+        subscription = subscription || await withTimeout(registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: toBytes(window.PUSH.key)
-        });
+        }));
 
         await axios.put(window.PUSH.url, {
             endpoint: subscription.endpoint,
@@ -147,7 +154,20 @@ export default {
         const { endpoint } = await this.subscription();
         const { data } = await axios.post(window.PUSH.testUrl, { endpoint }, OPTIONS);
 
-        return data.is_sent;
+        return data;
+    },
+
+    /**
+     * The browser keeps an expired address, so it has to get a new one.
+     */
+    async renew(types) {
+        const subscription = await this.subscription();
+
+        if (subscription) {
+            await subscription.unsubscribe();
+        }
+
+        return this.enable(types);
     },
 
     async disable() {

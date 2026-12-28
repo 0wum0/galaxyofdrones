@@ -13,6 +13,7 @@ export default {
             isSupported: Push.isSupported(),
             permission: Push.permission(),
             message: '',
+            code: '',
             types: []
         };
     },
@@ -47,11 +48,13 @@ export default {
 
             this.isSubmitted = true;
             this.message = '';
+            this.code = '';
 
             try {
                 this.message = await callback();
             } catch (e) {
-                this.message = 'failed';
+                this.code = e.response ? `HTTP ${e.response.status}` : e.name;
+                this.message = ['AbortError', 'TimeoutError'].includes(e.name) ? 'service' : 'failed';
             }
 
             this.permission = Push.permission();
@@ -64,7 +67,7 @@ export default {
 
                 // Safari only asks directly after the click.
                 if (isNew && await Notification.requestPermission() !== 'granted') {
-                    return '';
+                    return Push.permission() === 'denied' ? '' : 'dismissed';
                 }
 
                 await Push.enable(this.types);
@@ -79,7 +82,20 @@ export default {
         },
 
         async sendTest() {
-            return await Push.test() ? 'tested' : 'failed';
+            let result = await Push.test();
+
+            if ([404, 410].includes(result.status)) {
+                await Push.renew(this.types);
+                result = await Push.test();
+            }
+
+            if (result.is_sent) {
+                return 'tested';
+            }
+
+            this.code = `Push ${result.status}`;
+
+            return 'failed';
         },
 
         disable() {

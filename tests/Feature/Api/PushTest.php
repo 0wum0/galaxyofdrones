@@ -121,6 +121,10 @@ class PushTest extends AdminTestCase
             $this->putJson('/api/push', $this->device(1, ['attack'], $values))->assertStatus(422);
         }
 
+        // Some versions of Chrome have this address.
+        $this->putJson('/api/push', $this->device(1, ['attack'], ['endpoint' => 'https://jmt17.google.com/fcm/send/x']))->assertNoContent();
+        PushSubscription::query()->delete();
+
         $this->putJson('/api/push', $this->device())->assertNoContent();
         $this->putJson('/api/push', $this->device(1, ['battle']))->assertNoContent();
         $this->assertSame(['battle'], PushSubscription::sole()->types);
@@ -135,10 +139,10 @@ class PushTest extends AdminTestCase
         $this->assertSame($other->id, PushSubscription::sole()->user_id);
 
         Http::fake(['*' => Http::sequence()->push('', 201)->push('', 500)->push('', 410)]);
-        $this->postJson('/api/push/test', ['endpoint' => static::ENDPOINT.'1'])->assertOk()->assertExactJson(['is_sent' => true]);
-        $this->postJson('/api/push/test', ['endpoint' => static::ENDPOINT.'1'])->assertExactJson(['is_sent' => false]);
+        $this->postJson('/api/push/test', ['endpoint' => static::ENDPOINT.'1'])->assertOk()->assertExactJson(['is_sent' => true, 'status' => 201]);
+        $this->postJson('/api/push/test', ['endpoint' => static::ENDPOINT.'1'])->assertExactJson(['is_sent' => false, 'status' => 500]);
         $this->assertSame(1, PushSubscription::count());
-        $this->postJson('/api/push/test', ['endpoint' => static::ENDPOINT.'1'])->assertExactJson(['is_sent' => false]);
+        $this->postJson('/api/push/test', ['endpoint' => static::ENDPOINT.'1'])->assertExactJson(['is_sent' => false, 'status' => 410]);
         $this->assertSame(0, PushSubscription::count());
 
         foreach (range(1, 12) as $id) {

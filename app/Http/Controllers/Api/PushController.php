@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PushSubscription;
 use App\Support\WebPush;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class PushController extends Controller
@@ -28,6 +29,13 @@ class PushController extends Controller
     public function update(Request $request)
     {
         abort_unless(config('game.push.is_enabled'), 404);
+
+        $endpoint = $request->input('endpoint');
+
+        // The rest of the address is a secret, but an unknown service has to be noticed.
+        if (is_string($endpoint) && ! preg_match(WebPush::PATTERN, $endpoint)) {
+            Log::error('Unknown push service', ['host' => mb_substr((string) parse_url($endpoint, PHP_URL_HOST), 0, 100)]);
+        }
 
         $data = $request->validate([
             'endpoint' => ['required', 'string', 'max:2000', 'regex:'.WebPush::PATTERN],
@@ -54,7 +62,14 @@ class PushController extends Controller
             ->where('hash', hash('sha256', $data['endpoint']))
             ->firstOrFail();
 
-        return ['is_sent' => $this->manager->test($subscription)];
+        $status = $this->manager->test($subscription);
+        $isSent = $status >= 200 && $status < 300;
+
+        if (! $isSent) {
+            Log::error('Push test failed', ['host' => parse_url($subscription->endpoint, PHP_URL_HOST), 'status' => $status]);
+        }
+
+        return ['is_sent' => $isSent, 'status' => $status];
     }
 
     /**
