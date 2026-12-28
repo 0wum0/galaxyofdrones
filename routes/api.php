@@ -359,6 +359,13 @@ Route::group([
     Route::post('login', [TaskController::class, 'claimLogin'])
         ->name('task_login');
 
+    Route::post('achievement/{type}', [TaskController::class, 'claimAchievement'])
+        ->name('task_achievement')
+        ->where('type', '[a-z]+');
+
+    Route::put('title', [TaskController::class, 'updateTitle'])
+        ->name('task_title');
+
     Route::post('daily/{id}', [TaskController::class, 'claimDaily'])
         ->name('task_daily')
         ->where('id', '\d+');

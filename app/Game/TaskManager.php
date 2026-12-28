@@ -33,6 +33,14 @@ class TaskManager
 
     const EXPEDITION = 'expedition';
 
+    const PIRATE = 'pirate';
+
+    const BOSS = 'boss';
+
+    const MARKET = 'market';
+
+    const LOGIN = 'login';
+
     /**
      * The number of the daily tasks.
      */
@@ -276,6 +284,8 @@ class TaskManager
                 'reward' => $day['reward'],
             ];
         });
+
+        $this->track($user, static::LOGIN);
     }
 
     /**
@@ -303,7 +313,7 @@ class TaskManager
     /**
      * Give the reward to the player.
      */
-    protected function claim(User $user, $setting, callable $callback)
+    public function claim(User $user, $setting, callable $callback)
     {
         if (! config("game.task.{$setting}")) {
             throw new BadRequestHttpException();
@@ -330,7 +340,7 @@ class TaskManager
      *
      * @return array
      */
-    protected function reward($energy, $experience, $solarion = 0)
+    public function reward($energy, $experience, $solarion = 0)
     {
         $factor = config('game.task.reward_factor');
 

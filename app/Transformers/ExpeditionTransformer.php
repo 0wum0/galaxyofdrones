@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\EventManager;
 use App\Models\Expedition;
 use App\Models\Unit;
 
@@ -18,7 +19,7 @@ class ExpeditionTransformer extends Transformer
             'id' => $item->id,
             'star' => $item->star->name,
             'solarion' => $item->solarion,
-            'experience' => $item->experience,
+            'experience' => (int) round($item->experience * app(EventManager::class)->factor(EventManager::MISSION)),
             'remaining' => $item->remaining,
             'units' => $this->units($item),
         ];

@@ -305,6 +305,7 @@ class EnemyManager
     {
         $damages = $enemy->damages()->with('user')->orderByDesc('damage')->orderBy('id')->get();
         $planet = $enemy->planet;
+        $factor = app(EventManager::class)->factor(EventManager::HUNT);
 
         return [
             'id' => $enemy->id,
@@ -316,7 +317,11 @@ class EnemyManager
             'alliance' => $enemy->alliance?->tag,
             'expires_at' => $enemy->expires_at->toDateTimeString(),
             'can_attack' => $enemy->isAttackableBy($user),
-            'reward' => $enemy->only(['energy', 'experience', 'solarion']),
+            'reward' => [
+                'energy' => (int) round($enemy->energy * $factor),
+                'experience' => (int) round($enemy->experience * $factor),
+                'solarion' => $enemy->solarion,
+            ],
             'fleet_count' => Movement::where('enemy_id', $enemy->id)->count(),
             'damages' => $damages->map(fn (EnemyDamage $damage) => [
                 'username' => $damage->user->username,
@@ -341,6 +346,7 @@ class EnemyManager
     {
         $damages = $enemy->damages()->orderByDesc('damage')->orderBy('id')->get();
         $total = max(1, $damages->sum('damage'));
+        $factor = app(EventManager::class)->factor(EventManager::HUNT);
 
         // Always the same order, otherwise two battles could block each other.
         foreach ($damages->sortBy('user_id') as $damage) {
@@ -348,8 +354,8 @@ class EnemyManager
             $hasSolarion = $enemy->isBoss() ? $share >= static::SOLARION_SHARE : $damage->is($damages->first());
 
             $reward = [
-                'energy' => (int) round($enemy->energy * $share),
-                'experience' => (int) round($enemy->experience * $share),
+                'energy' => (int) round($enemy->energy * $share * $factor),
+                'experience' => (int) round($enemy->experience * $share * $factor),
                 'solarion' => $hasSolarion ? $enemy->solarion : 0,
             ];
 
@@ -363,6 +369,8 @@ class EnemyManager
             ]);
 
             $this->notify($enemy, $user, $reward, $share);
+
+            app(TaskManager::class)->track($user, $enemy->isBoss() ? TaskManager::BOSS : TaskManager::PIRATE);
 
             event(new UserUpdated($user->id));
         }

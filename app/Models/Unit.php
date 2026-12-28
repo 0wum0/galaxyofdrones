@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\Models\Behaviors\Researchable as ResearchableContract;
 use App\Contracts\Models\Behaviors\Translatable as TranslatableContract;
+use App\Game\EventManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -141,7 +142,7 @@ class Unit extends Model implements ResearchableContract, TranslatableContract
     public function getSpeedAttribute()
     {
         return round(
-            $this->attributes['speed'] * config('app.speed')
+            $this->attributes['speed'] * config('app.speed') * app(EventManager::class)->factor(EventManager::FLEET)
         );
     }
 
@@ -175,7 +176,7 @@ class Unit extends Model implements ResearchableContract, TranslatableContract
         }
 
         return round(
-            $trainTime / config('app.speed')
+            $trainTime / config('app.speed') / app(EventManager::class)->factor(EventManager::BUILD)
         );
     }
 

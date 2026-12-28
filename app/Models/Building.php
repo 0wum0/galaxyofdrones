@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\Models\Behaviors\Translatable as TranslatableContract;
+use App\Game\EventManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Kalnoy\Nestedset\NestedSet;
@@ -218,7 +219,7 @@ class Building extends Model implements TranslatableContract
         }
 
         return round(
-            $constructionTime / config('app.speed')
+            $constructionTime / config('app.speed') / app(EventManager::class)->factor(EventManager::BUILD)
         );
     }
 

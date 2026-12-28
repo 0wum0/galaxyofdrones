@@ -7,7 +7,9 @@ export default Modal.extend({
         'url',
         'tutorialUrl',
         'loginUrl',
-        'dailyUrl'
+        'dailyUrl',
+        'achievementUrl',
+        'titleUrl'
     ],
 
     mixins: [
@@ -24,6 +26,9 @@ export default Modal.extend({
                 is_tutorial_hidden: false,
                 login: undefined,
                 daily: [],
+                achievements: [],
+                events: [],
+                title: undefined,
                 daily_bonus: {},
                 claimable_count: 0
             }
@@ -90,6 +95,16 @@ export default Modal.extend({
 
         claimDaily(task) {
             this.submit('post', this.dailyUrl.replace('__task__', task.id));
+        },
+
+        claimAchievement(item) {
+            this.submit('post', this.achievementUrl.replace('__type__', item.type));
+        },
+
+        chooseTitle(title) {
+            this.submit('put', this.titleUrl, {
+                title: this.data.title === title.key ? null : title.key
+            });
         },
 
         toggleTutorial() {

@@ -4,6 +4,7 @@ namespace App\Admin\Sections;
 
 use App\Admin\Field;
 use App\Admin\Section;
+use App\Game\AchievementManager;
 use App\Game\StateManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
@@ -14,6 +15,7 @@ use App\Models\MarketOffer;
 use App\Models\Message;
 use App\Models\Planet;
 use App\Models\User;
+use App\Models\UserAchievement;
 use App\Notifications\MessageSended;
 use Carbon\Carbon;
 
@@ -48,6 +50,7 @@ class Players
             static::allianceMessages(),
             static::enemies(),
             static::marketOffers(),
+            static::achievements(),
             static::blocks(),
             static::bookmarks(),
         ];
@@ -95,6 +98,7 @@ class Players
                     ->write(fn ($user, $value) => $user->fill(['energy' => $value, 'last_energy_changed' => Carbon::now()])),
                 Field::int('solarion', 'Solarion', 0, 9000000000000000)->default(fn () => config('game.user.start_solarion')),
                 Field::int('experience', 'Erfahrung', 0, 9000000000000000),
+                Field::select('title', 'Titel', fn () => AchievementManager::titles())->optional(),
                 Field::relation('capital_id', 'Hauptplanet', 'planeten')->optional()
                     ->help('Muss dem Spieler gehören.'),
                 Field::relation('current_id', 'Gerade gewählter Planet', 'planeten')->optional(),
@@ -345,6 +349,40 @@ class Players
                 Field::relation('user_id', 'Spieler', 'spieler')->optional(),
                 Field::textarea('message', 'Nachricht'),
             ],
+        );
+    }
+
+    protected static function achievements()
+    {
+        $names = fn () => array_map(
+            fn ($type) => trans("messages.achievement.types.{$type}.name"),
+            array_combine($types = array_keys(AchievementManager::ACHIEVEMENTS), $types)
+        );
+
+        return new Section(
+            key: 'erfolge',
+            group: static::GROUP,
+            title: 'Erfolge',
+            singular: 'Erfolg',
+            icon: 'fa-medal',
+            model: UserAchievement::class,
+            search: ['user.username'],
+            filters: ['user_id', 'type'],
+            with: ['user'],
+            help: 'Hier stehen die Stufen, deren Belohnung schon abgeholt wurde. Wer eine Stufe von Hand bekommt, erhält den Titel, aber keine Belohnung.',
+            columns: [
+                'Spieler' => fn ($achievement) => $achievement->user?->username,
+                'Erfolg' => fn ($achievement) => $names()[$achievement->type] ?? $achievement->type,
+                'Stufe' => 'tier',
+                'Titel' => fn ($achievement) => AchievementManager::title("{$achievement->type}-{$achievement->tier}"),
+                'Zuletzt' => 'updated_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Spieler', 'spieler')->readonlyOnEdit(),
+                Field::select('type', 'Erfolg', $names)->readonlyOnEdit(),
+                Field::int('tier', 'Stufe', 1, count(AchievementManager::REWARDS)),
+            ],
+            check: fn (UserAchievement $achievement, array $values) => Galaxy::checkPair(UserAchievement::class, $achievement, $values, 'user_id', 'type'),
         );
     }
 

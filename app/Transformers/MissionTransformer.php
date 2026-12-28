@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\EventManager;
 use App\Models\Mission;
 use App\Models\Resource;
 
@@ -14,10 +15,12 @@ class MissionTransformer extends Transformer
      */
     public function transform($item)
     {
+        $factor = app(EventManager::class)->factor(EventManager::MISSION);
+
         return [
             'id' => $item->id,
-            'energy' => $item->energy,
-            'experience' => $item->experience,
+            'energy' => (int) round($item->energy * $factor),
+            'experience' => (int) round($item->experience * $factor),
             'remaining' => $item->remaining,
             'resources' => $this->resources($item),
         ];

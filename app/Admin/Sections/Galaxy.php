@@ -6,8 +6,10 @@ use App\Admin\Field;
 use App\Admin\Section;
 use App\Contracts\Starmap\NameGenerator;
 use App\Contracts\Starmap\Renderer;
+use App\Game\EventManager;
 use App\Game\StateManager;
 use App\Models\Building;
+use App\Models\GalaxyEvent;
 use App\Models\Grid;
 use App\Models\Planet;
 use App\Models\Population;
@@ -42,6 +44,7 @@ class Galaxy
     public static function sections()
     {
         return [
+            static::events(),
             static::planets(),
             static::grids(),
             static::stocks(),
@@ -49,6 +52,67 @@ class Galaxy
             static::shields(),
             static::stars(),
         ];
+    }
+
+    protected static function events()
+    {
+        $names = fn () => array_map(
+            fn ($type) => trans("messages.event.types.{$type}.name"),
+            array_combine($types = array_keys(EventManager::TYPES), $types)
+        );
+
+        $local = fn ($value) => Carbon::parse($value, config('game.admin_timezone'));
+
+        return new Section(
+            key: 'ereignisse',
+            group: static::GROUP,
+            title: 'Ereignisse',
+            singular: 'Ereignis',
+            icon: 'fa-calendar-alt',
+            model: GalaxyEvent::class,
+            label: fn ($event) => $event->name,
+            filters: ['type'],
+            sort: ['id', 'desc'],
+            help: 'Ein Ereignis gibt allen Spielern einen Bonus. Zum Beginn bekommt jeder aktive Spieler eine Nachricht. Willst du ein laufendes Ereignis beenden, stelle „Ende“ auf jetzt.',
+            columns: [
+                'Ereignis' => fn ($event) => $event->name,
+                'Bonus' => fn ($event) => "+{$event->bonus} %",
+                'Beginn' => 'starts_at',
+                'Ende' => 'ended_at',
+                'Zustand' => fn ($event) => $event->isRunning() ? 'läuft' : ($event->ended_at > Carbon::now() ? 'geplant' : 'beendet'),
+            ],
+            fields: [
+                Field::select('type', 'Ereignis', $names)->readonlyOnEdit(),
+                Field::int('bonus', 'Bonus in Prozent', 1, 900)->default('50')->readonlyOnEdit()
+                    ->help('50 = anderthalbmal so viel, 100 = doppelt so viel'),
+                Field::datetime('starts_at', 'Beginn')->readonlyOnEdit()
+                    ->default(fn () => Carbon::now(config('game.admin_timezone'))->format('Y-m-d\TH:i:s'))
+                    ->write(fn ($event, $value) => $event->starts_at = $value->max(Carbon::now())),
+                Field::datetime('ended_at', 'Ende')
+                    ->default(fn () => Carbon::now(config('game.admin_timezone'))->addDay()->format('Y-m-d\TH:i:s'))
+                    ->write(fn ($event, $value) => $event->ended_at = $value->max(Carbon::now())),
+            ],
+            check: function (GalaxyEvent $event, array $values) use ($local) {
+                $end = $local($values['ended_at']);
+
+                // The bonus is already in the storages, so the past can not be changed.
+                if ($event->exists && $event->ended_at <= Carbon::now()) {
+                    return $end->equalTo($event->ended_at) ? [] : ['ended_at' => 'Dieses Ereignis ist schon vorbei.'];
+                }
+
+                if ($event->exists && $event->isRunning()) {
+                    return [];
+                }
+
+                return $end->lessThanOrEqualTo($local($values['starts_at'])->max(Carbon::now()))
+                    ? ['ended_at' => 'Das Ende muss nach dem Beginn und in der Zukunft liegen.']
+                    : [];
+            },
+            saved: fn () => app(EventManager::class)->run(),
+            blocker: fn (GalaxyEvent $event) => $event->starts_at <= Carbon::now()
+                ? 'Dieses Ereignis hat schon begonnen, der Bonus steckt in den Lagern der Spieler. Du kannst es beenden: Stelle „Ende“ auf jetzt.'
+                : null,
+        );
     }
 
     protected static function planets()

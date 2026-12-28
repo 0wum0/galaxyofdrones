@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Game\EventManager;
 use Carbon\Carbon;
 
 trait HasEnergy
@@ -20,7 +21,7 @@ trait HasEnergy
         }
 
         $produced = round(
-            $this->production_rate / 3600 * (int) Carbon::now()->diffInSeconds($this->last_energy_changed, true)
+            $this->production_rate / 3600 * app(EventManager::class)->seconds(EventManager::ENERGY, $this->last_energy_changed)
         );
 
         return $energy + $produced;

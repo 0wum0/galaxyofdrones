@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\AchievementManager;
+use App\Game\EventManager;
 use App\Game\TaskManager;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -11,8 +13,11 @@ class TaskController extends Controller
     /**
      * Constructor.
      */
-    public function __construct(protected TaskManager $manager)
-    {
+    public function __construct(
+        protected TaskManager $manager,
+        protected AchievementManager $achievementManager,
+        protected EventManager $eventManager,
+    ) {
         $this->middleware('auth:api');
         $this->middleware('verified');
         $this->middleware('player');
@@ -25,7 +30,17 @@ class TaskController extends Controller
      */
     public function index()
     {
-        return $this->manager->state(auth()->user()->fresh());
+        $user = auth()->user()->fresh();
+        $state = $this->manager->state($user);
+        $achievements = $this->achievementManager->state($user);
+
+        $state['claimable_count'] += count(array_filter(array_column($achievements, 'is_claimable')));
+
+        return $state + [
+            'achievements' => $achievements,
+            'title' => $user->title,
+            'events' => $this->eventManager->state(),
+        ];
     }
 
     /**
@@ -50,6 +65,32 @@ class TaskController extends Controller
         auth()->user()->update([
             'is_tutorial_hidden' => $request->boolean('is_hidden'),
         ]);
+
+        return $this->index();
+    }
+
+    /**
+     * Claim the reward of an achievement.
+     *
+     * @return array
+     */
+    public function claimAchievement($type)
+    {
+        $this->achievementManager->claim(auth()->user(), $type);
+
+        return $this->index();
+    }
+
+    /**
+     * Choose the title.
+     *
+     * @return array
+     */
+    public function updateTitle(Request $request)
+    {
+        $data = $request->validate(['title' => 'nullable|string|max:30']);
+
+        $this->achievementManager->choose(auth()->user(), $data['title'] ?? null);
 
         return $this->index();
     }

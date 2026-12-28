@@ -10,7 +10,10 @@
         @include('partials.sidebar')
         @include('partials.player')
         @include('partials.monitor')
-        @include('partials.tutorial')
+        <div class="player-notes">
+            @include('partials.galaxy-event')
+            @include('partials.tutorial')
+        </div>
 
         @yield('content')
 

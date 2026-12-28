@@ -1,7 +1,9 @@
 <task url="{{ route('api_task') }}"
       tutorial-url="{{ route('api_task_tutorial') }}"
       login-url="{{ route('api_task_login') }}"
-      daily-url="{{ str_replace('/0', '/__task__', route('api_task_daily', 0)) }}" inline-template>
+      daily-url="{{ str_replace('/0', '/__task__', route('api_task_daily', 0)) }}"
+      achievement-url="{{ str_replace('/x', '/__type__', route('api_task_achievement', 'x')) }}"
+      title-url="{{ route('api_task_title') }}" inline-template>
     <div class="task modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -15,13 +17,13 @@
                 </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
-                        @foreach (['daily' => 'daily_title', 'login' => 'login', 'tutorial' => 'introduction'] as $tab => $title)
+                        @foreach (['daily' => 'task.daily_title', 'achievement' => 'achievement.plural', 'login' => 'task.login', 'event' => 'event.plural', 'tutorial' => 'task.introduction'] as $tab => $title)
                             <li class="nav-item">
                                 <a class="nav-link"
                                    :class="{active: isSelectedTab('{{ $tab }}')}"
                                    href="#"
                                    @click.prevent="selectTab('{{ $tab }}')">
-                                    {{ __("messages.task.{$title}") }}
+                                    {{ __("messages.{$title}") }}
                                 </a>
                             </li>
                         @endforeach
@@ -55,6 +57,62 @@
                             @include('partials.reward', ['reward' => 'data.daily_bonus'])
                         </p>
                         <small>{{ __('messages.task.reset') }}: @{{ data.reset_at | fromNow }}</small>
+                    </div>
+                </template>
+
+                <template v-if="isSelectedTab('achievement')">
+                    <div class="modal-body separator">
+                        <p v-if="!data.achievements.length" class="text-center mb-0">{{ __('messages.achievement.disabled') }}</p>
+                        <p v-else class="mb-0">{{ __('messages.achievement.description') }}</p>
+                    </div>
+                    <div v-for="item in data.achievements" :key="item.type" class="modal-body separator task-item">
+                        <i class="fas fa-fw achievement-icon" :class="[item.icon, {'highlight-warning': item.tier}]"></i>
+                        <div class="task-text">
+                            <strong>@{{ item.name }}</strong>
+                            <span class="achievement-tier">
+                                <i v-for="tier in item.tier_count" :key="tier" class="fa-star" :class="tier > item.tier ? 'far' : 'fas highlight-warning'"></i>
+                            </span>
+                            <div class="progress">
+                                <div class="progress-bar" :class="{'bg-success': item.is_done || item.is_claimable}" :style="{width: progress(item)}"></div>
+                            </div>
+                            <template v-if="!item.is_done">
+                                <small>@{{ item.count | number }} / @{{ item.target | number }}</small>
+                                @include('partials.reward', ['reward' => 'item.reward'])
+                                <p><small>{{ __('messages.achievement.next_title') }}: „@{{ item.next_title }}“</small></p>
+                            </template>
+                            <div v-if="item.titles.length" class="achievement-titles">
+                                <button v-for="title in item.titles"
+                                        :key="title.key"
+                                        type="button"
+                                        class="btn btn-sm"
+                                        :class="data.title === title.key ? 'btn-warning' : 'btn-primary'"
+                                        :aria-pressed="data.title === title.key ? 'true' : 'false'"
+                                        :disabled="isSubmitted"
+                                        @click="chooseTitle(title)">
+                                    <i v-if="data.title === title.key" class="fas fa-check"></i>
+                                    @{{ title.name }}
+                                </button>
+                            </div>
+                        </div>
+                        <span v-if="item.is_done" class="highlight-success"><i class="fas fa-check"></i></span>
+                        <button v-else type="button" class="btn btn-sm btn-success" :disabled="!item.is_claimable || isSubmitted" @click="claimAchievement(item)">
+                            {{ __('messages.task.claim') }}
+                        </button>
+                    </div>
+                </template>
+
+                <template v-if="isSelectedTab('event')">
+                    <div v-if="!data.events.length" class="modal-body separator">
+                        <p class="text-center mb-0">{{ __('messages.event.empty') }}</p>
+                    </div>
+                    <div v-for="event in data.events" :key="event.id" class="modal-body separator task-item">
+                        <i class="fas fa-fw achievement-icon" :class="[event.icon, {'highlight-warning': event.is_running}]"></i>
+                        <div class="task-text">
+                            <strong>@{{ event.name }}</strong>
+                            <p>@{{ event.description }}</p>
+                            <small v-if="event.is_running" class="highlight-success">{{ __('messages.event.ends') }} @{{ event.ended_at | fromNow }}</small>
+                            <small v-else>{{ __('messages.event.starts') }} @{{ event.starts_at | fromNow }}</small>
+                        </div>
                     </div>
                 </template>
 

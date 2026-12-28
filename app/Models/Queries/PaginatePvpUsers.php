@@ -15,7 +15,7 @@ trait PaginatePvpUsers
     {
         return static::join('users', 'ranks.user_id', '=', 'users.id')
             ->leftJoin('alliances', 'alliances.id', '=', 'users.alliance_id')
-            ->select(['ranks.*', 'users.username', 'users.is_bot', 'users.experience', 'alliances.tag as alliance_tag'])
+            ->select(['ranks.*', 'users.username', 'users.is_bot', 'users.title', 'users.experience', 'alliances.tag as alliance_tag'])
             ->orderBy('ranks.winning_battle_count', 'desc')
             ->paginate($perPage);
     }

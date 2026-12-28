@@ -2,6 +2,8 @@
 
 namespace App\Transformers;
 
+use App\Game\AchievementManager;
+
 class RankTransformer extends Transformer
 {
     /**
@@ -15,6 +17,7 @@ class RankTransformer extends Transformer
             'id' => $item->id,
             'username' => $item->username,
             'alliance' => $item->alliance_tag,
+            'title' => AchievementManager::title($item->title),
             'is_bot' => $item->is_bot && config('game.bot.is_visible'),
             'experience' => $item->experience,
             'mission_count' => $item->mission_count,

@@ -245,8 +245,19 @@ class SettingController extends Controller
                     Field::bool('game.task.is_tutorial_enabled', 'Einführung für neue Spieler')
                         ->help('Zwölf Schritte vom ersten Gebäude bis zur Allianz, jeder mit Belohnung.'),
                     Field::bool('game.task.is_enabled', 'Tägliche Aufgaben und Login-Bonus'),
+                    Field::bool('game.task.is_achievement_enabled', 'Erfolge und Titel'),
                     Field::decimal('game.task.reward_factor', 'Belohnungs-Faktor', 0, 1000)
                         ->help('Gilt für Energie und Erfahrung. 2 = doppelte Belohnung'),
+                ],
+            ],
+            'ereignisse' => [
+                'title' => 'Galaxie-Ereignisse',
+                'fields' => [
+                    Field::bool('game.event.is_enabled', 'Ereignisse starten von selbst')
+                        ->help('Eigene Ereignisse legst du links unter „Ereignisse“ an. Das geht auch, wenn dieser Schalter aus ist.'),
+                    Field::int('game.event.interval', 'Pause zwischen zwei Ereignissen (Sekunden)', 0, 31536000)->help('172800 = zwei Tage'),
+                    Field::int('game.event.duration', 'Dauer (Sekunden)', 600, 2592000)->help('86400 = ein Tag'),
+                    Field::int('game.event.bonus', 'Bonus in Prozent', 1, 900)->help('50 = anderthalbmal so viel, 100 = doppelt so viel'),
                 ],
             ],
             'allianzen' => [

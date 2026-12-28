@@ -109,6 +109,10 @@ class ExpeditionManager
      */
     public function finish(Expedition $expedition)
     {
+        $expedition->experience = (int) round(
+            $expedition->experience * app(EventManager::class)->factor(EventManager::MISSION)
+        );
+
         $expedition->user->incrementSolarionAndExperience(
             $expedition->solarion, $expedition->experience
         );

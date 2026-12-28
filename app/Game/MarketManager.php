@@ -139,6 +139,11 @@ class MarketManager
             $offer->delete();
 
             $this->updated($buyer);
+
+            foreach ([$buyer, $seller] as $user) {
+                app(TaskManager::class)->track($user, TaskManager::MARKET);
+            }
+
             $this->message($seller, 'sold', $offer, [
                 'buyer' => $buyer->username,
                 'price' => $this->number($offer->price),

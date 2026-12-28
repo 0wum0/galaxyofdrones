@@ -23,6 +23,7 @@ import Sidebar from './app/Sidebar';
 import Star from './app/Star';
 import Starmap from './app/Starmap.vue';
 import Surface from './app/Surface.vue';
+import GalaxyEvent from './app/GalaxyEvent';
 import Task from './app/Task';
 import Trophy from './app/Trophy';
 import Tutorial from './app/Tutorial';
@@ -96,6 +97,7 @@ const app = new Vue({
         Setting,
         Sidebar,
         Star,
+        GalaxyEvent,
         Task,
         Trophy,
         Tutorial,

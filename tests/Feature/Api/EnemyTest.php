@@ -9,12 +9,14 @@ use App\Game\MovementManager;
 use App\Models\Alliance;
 use App\Models\BattleLog;
 use App\Models\Enemy;
+use App\Models\GalaxyEvent;
 use App\Models\Message;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\UserActivity;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 use Tests\Feature\Admin\AdminTestCase;
@@ -136,6 +138,7 @@ class EnemyTest extends AdminTestCase
         $this->assertSame($this->player->solarion + 1, $player->solarion);
         $this->assertSame($this->other->solarion, $this->other->fresh()->solarion);
         $this->assertStringContainsString('3,000', Message::where('recipient_id', $player->id)->first()->message);
+        $this->assertSame([1, 1], UserActivity::where('type', 'pirate')->orderBy('user_id')->pluck('count')->all());
 
         Planet::whereKey($enemy->planet_id)->update(['user_id' => $this->admin->id]);
         $logs = BattleLog::count();
@@ -145,6 +148,21 @@ class EnemyTest extends AdminTestCase
 
         $this->assertSame(0, $player->winningBattleLogCount() + $player->losingBattleLogCount());
         $this->by($player)->getJson('/api/battle-log')->assertOk()->assertJsonPath('data.0.enemy.health', 0)->assertJsonPath('data.0.enemy.damage', 725);
+    }
+
+    public function testBountyEvent()
+    {
+        $enemy = $this->manager->spawnPirate($this->player);
+        $enemy->update(['health' => 1000, 'max_health' => 1000, 'energy' => 4000, 'experience' => 100, 'solarion' => 1]);
+        GalaxyEvent::create(['type' => 'hunt', 'bonus' => 50, 'starts_at' => now(), 'ended_at' => now()->addDay()]);
+
+        $this->by($this->player)->getJson('/api/enemy')->assertJsonPath('pirates.0.reward', ['energy' => 6000, 'experience' => 150, 'solarion' => 1]);
+
+        $before = $this->player->fresh();
+        $this->finish($this->attack($this->player, $enemy, 100));
+        $player = $this->player->fresh();
+        $this->assertEqualsWithDelta(6000, $player->energy - $before->energy, 10);
+        $this->assertSame([150, 1], [$player->experience - $before->experience, $player->solarion - $before->solarion]);
     }
 
     public function testBoss()

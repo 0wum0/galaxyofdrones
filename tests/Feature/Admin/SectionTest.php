@@ -11,6 +11,7 @@ use App\Models\Building;
 use App\Models\Construction;
 use App\Models\Expedition;
 use App\Models\ExpeditionLog;
+use App\Models\GalaxyEvent;
 use App\Models\Grid;
 use App\Models\MarketOffer;
 use App\Models\Message;
@@ -26,6 +27,7 @@ use App\Models\Stock;
 use App\Models\Unit;
 use App\Models\Upgrade;
 use App\Models\User;
+use App\Models\UserAchievement;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 
@@ -71,6 +73,8 @@ class SectionTest extends AdminTestCase
         $this->planet(4000);
         app(EnemyManager::class)->summonBoss($this->player->fresh(), 1);
         MarketOffer::create($user + ['resource_id' => 1, 'quantity' => 5, 'price' => 10, 'expires_at' => $time]);
+        GalaxyEvent::create(['type' => 'mining', 'bonus' => 50, 'starts_at' => $time, 'ended_at' => $time->copy()->addHour()]);
+        UserAchievement::create($user + ['type' => 'planet', 'tier' => 2]);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

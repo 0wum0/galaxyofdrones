@@ -29,6 +29,10 @@
                             <h5>
                                 @{{ data.username_with_level }}
                             </h5>
+                            <p v-if="data.title" class="highlight-warning">
+                                <i class="fas fa-medal"></i>
+                                @{{ data.title }}
+                            </p>
                             <p v-if="data.alliance">
                                 <i class="fas fa-users"></i>
                                 <a href="#" @click.prevent="openAlliance()">[@{{ data.alliance.tag }}] @{{ data.alliance.name }}</a>

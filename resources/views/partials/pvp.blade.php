@@ -40,6 +40,7 @@
                                     @{{ user.username }}
                                 </a>
                                 <i v-if="user.is_bot" class="fas fa-robot" title="{{ __('messages.bot.singular') }}"></i>
+                                <small v-if="user.title" class="d-block highlight-warning">@{{ user.title }}</small>
                             </td>
                             <td class="text-center">
                                 @{{ user.planet_count | number }}

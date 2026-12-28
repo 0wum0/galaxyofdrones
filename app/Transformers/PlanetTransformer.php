@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\EventManager;
 use App\Models\Grid;
 use App\Models\Planet;
 use App\Models\Resource;
@@ -29,8 +30,8 @@ class PlanetTransformer extends Transformer
             'capacity' => $item->capacity,
             'supply' => $item->supply,
             'solarion' => $item->user->solarion,
-            'mining_rate' => (int) $item->mining_rate,
-            'production_rate' => (int) $item->production_rate,
+            'mining_rate' => (int) round($item->mining_rate * app(EventManager::class)->factor(EventManager::MINING)),
+            'production_rate' => (int) round($item->production_rate * app(EventManager::class)->factor(EventManager::ENERGY)),
             'incoming_movement' => $item->incomingMovementCount(),
             'incoming_attack_movement' => $item->incomingAttackMovementCount(),
             'outgoing_movement' => $item->outgoingMovementCount(),

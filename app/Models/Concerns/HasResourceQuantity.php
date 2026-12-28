@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Game\EventManager;
 use Carbon\Carbon;
 
 trait HasResourceQuantity
@@ -38,7 +39,7 @@ trait HasResourceQuantity
         );
 
         $mined = round(
-            $this->planet->mining_rate / 3600 * (int) Carbon::now()->diffInSeconds($this->last_quantity_changed, true)
+            $this->planet->mining_rate / 3600 * app(EventManager::class)->seconds(EventManager::MINING, $this->last_quantity_changed)
         );
 
         return $quantity + min($free, $mined);

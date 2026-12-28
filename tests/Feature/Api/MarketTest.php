@@ -10,6 +10,7 @@ use App\Models\Resource;
 use App\Models\Stock;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\UserActivity;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 use Tests\Feature\Admin\AdminTestCase;
@@ -78,6 +79,7 @@ class MarketTest extends AdminTestCase
         $this->assertSame(400, $this->onMothership($this->buyer));
         $this->assertSame(4000, (int) $this->buyer->fresh()->energy);
         $this->assertSame(5950, (int) $this->player->fresh()->energy);
+        $this->assertSame([1, 1], UserActivity::where('type', 'market')->pluck('count')->all());
         $this->assertStringContainsString('950', Message::where('recipient_id', $this->player->id)->sole()->message);
         $this->assertSame(0, MarketOffer::count());
     }

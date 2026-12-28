@@ -477,4 +477,103 @@ return [
         ],
     ],
 
+    'achievement' => [
+        'plural' => 'Achievements',
+        'disabled' => 'There are no achievements at the moment.',
+        'description' => 'Every achievement has three tiers. Tap one of your titles and everybody sees it in your profile and in the leaderboard.',
+        'next_title' => 'Next title',
+        'types' => [
+            'level' => [
+                'name' => 'Rise',
+                'titles' => [1 => 'Recruit', 'Commander', 'Legend'],
+            ],
+            'planet' => [
+                'name' => 'Own planets',
+                'titles' => [1 => 'Settler', 'Governor', 'Emperor'],
+            ],
+            'build' => [
+                'name' => 'Built and upgraded',
+                'titles' => [1 => 'Builder', 'Architect', 'World Builder'],
+            ],
+            'train' => [
+                'name' => 'Produced units',
+                'titles' => [1 => 'Trainer', 'Fleet Chief', 'Warlord'],
+            ],
+            'transmute' => [
+                'name' => 'Transmuted resources',
+                'titles' => [1 => 'Sparkmaker', 'Energy Baron', 'Sunmaker'],
+            ],
+            'trade' => [
+                'name' => 'Goods for the mothership',
+                'titles' => [1 => 'Pack Mule', 'Cargo Master', 'Logistics Genius'],
+            ],
+            'scout' => [
+                'name' => 'Scouting flights',
+                'titles' => [1 => 'Scout', 'Spy', 'Eye of the Galaxy'],
+            ],
+            'battle' => [
+                'name' => 'Won battles',
+                'titles' => [1 => 'Battle-tested', 'Conqueror', 'Invincible'],
+            ],
+            'mission' => [
+                'name' => 'Missions',
+                'titles' => [1 => 'Helping Hand', 'Problem Solver', 'Mission Legend'],
+            ],
+            'expedition' => [
+                'name' => 'Expeditions',
+                'titles' => [1 => 'Wanderer', 'Explorer', 'Star Pioneer'],
+            ],
+            'pirate' => [
+                'name' => 'Defeated pirates',
+                'titles' => [1 => 'Pirate Scare', 'Pirate Hunter', 'Pirate Nightmare'],
+            ],
+            'boss' => [
+                'name' => 'Defeated bosses',
+                'titles' => [1 => 'Boss Hunter', 'Titan Slayer', 'Savior of the Galaxy'],
+            ],
+            'market' => [
+                'name' => 'Market deals',
+                'titles' => [1 => 'Peddler', 'Merchant', 'Market Mogul'],
+            ],
+            'login' => [
+                'name' => 'Claimed login bonuses',
+                'titles' => [1 => 'Regular', 'Loyal Soul', 'Veteran'],
+            ],
+        ],
+    ],
+
+    'event' => [
+        'plural' => 'Events',
+        'empty' => 'The galaxy is quiet right now. The next event will come.',
+        'ends' => 'Ends',
+        'starts' => 'Starts',
+        'message' => "Event: :name\n\n:description\n\nIt runs until :time.",
+        'types' => [
+            'mining' => [
+                'name' => 'Resource Rush',
+                'description' => 'All planets mine :bonus% more resources.',
+            ],
+            'energy' => [
+                'name' => 'Solar Storm',
+                'description' => 'Your buildings produce :bonus% more energy.',
+            ],
+            'build' => [
+                'name' => 'Building Boom',
+                'description' => 'Construction, upgrades and training are :bonus% faster.',
+            ],
+            'fleet' => [
+                'name' => 'Tailwind',
+                'description' => 'Newly started fleets fly :bonus% faster.',
+            ],
+            'hunt' => [
+                'name' => 'Bounty Hunt',
+                'description' => 'Pirates and bosses give :bonus% more energy and experience.',
+            ],
+            'mission' => [
+                'name' => 'Fame and Glory',
+                'description' => 'Missions give :bonus% more energy and experience, expeditions :bonus% more experience.',
+            ],
+        ],
+    ],
+
 ];

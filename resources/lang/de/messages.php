@@ -477,4 +477,103 @@ return [
         ],
     ],
 
+    'achievement' => [
+        'plural' => 'Erfolge',
+        'disabled' => 'Zurzeit gibt es keine Erfolge.',
+        'description' => 'Jeder Erfolg hat drei Stufen. Tippe auf einen deiner Titel, und alle sehen ihn in deinem Profil und in der Rangliste.',
+        'next_title' => 'Nächster Titel',
+        'types' => [
+            'level' => [
+                'name' => 'Aufstieg',
+                'titles' => [1 => 'Rekrut', 'Kommandant', 'Legende'],
+            ],
+            'planet' => [
+                'name' => 'Eigene Planeten',
+                'titles' => [1 => 'Siedler', 'Statthalter', 'Imperator'],
+            ],
+            'build' => [
+                'name' => 'Gebaut und ausgebaut',
+                'titles' => [1 => 'Baumeister', 'Architekt', 'Weltenbauer'],
+            ],
+            'train' => [
+                'name' => 'Produzierte Einheiten',
+                'titles' => [1 => 'Ausbilder', 'Flottenchef', 'Kriegsherr'],
+            ],
+            'transmute' => [
+                'name' => 'Umgewandelte Rohstoffe',
+                'titles' => [1 => 'Funkenschläger', 'Energiebaron', 'Sonnenmacher'],
+            ],
+            'trade' => [
+                'name' => 'Ware für das Mutterschiff',
+                'titles' => [1 => 'Packesel', 'Frachtmeister', 'Logistikgenie'],
+            ],
+            'scout' => [
+                'name' => 'Spähflüge',
+                'titles' => [1 => 'Späher', 'Spion', 'Auge der Galaxie'],
+            ],
+            'battle' => [
+                'name' => 'Gewonnene Kämpfe',
+                'titles' => [1 => 'Kampferprobt', 'Eroberer', 'Unbesiegbar'],
+            ],
+            'mission' => [
+                'name' => 'Missionen',
+                'titles' => [1 => 'Helfende Hand', 'Problemlöser', 'Missionslegende'],
+            ],
+            'expedition' => [
+                'name' => 'Expeditionen',
+                'titles' => [1 => 'Wandervogel', 'Entdecker', 'Sternenpionier'],
+            ],
+            'pirate' => [
+                'name' => 'Besiegte Piraten',
+                'titles' => [1 => 'Piratenschreck', 'Piratenjäger', 'Albtraum der Piraten'],
+            ],
+            'boss' => [
+                'name' => 'Besiegte Bosse',
+                'titles' => [1 => 'Bossjäger', 'Titanenbezwinger', 'Retter der Galaxie'],
+            ],
+            'market' => [
+                'name' => 'Handel am Marktplatz',
+                'titles' => [1 => 'Krämer', 'Händler', 'Marktmogul'],
+            ],
+            'login' => [
+                'name' => 'Login-Bonus abgeholt',
+                'titles' => [1 => 'Stammgast', 'Treue Seele', 'Urgestein'],
+            ],
+        ],
+    ],
+
+    'event' => [
+        'plural' => 'Ereignisse',
+        'empty' => 'Gerade ist es ruhig in der Galaxie. Das nächste Ereignis kommt bestimmt.',
+        'ends' => 'Endet',
+        'starts' => 'Beginnt',
+        'message' => "Ereignis: :name\n\n:description\n\nEs läuft bis :time Uhr.",
+        'types' => [
+            'mining' => [
+                'name' => 'Rohstoffrausch',
+                'description' => 'Alle Planeten bauen :bonus % mehr Rohstoffe ab.',
+            ],
+            'energy' => [
+                'name' => 'Sonnensturm',
+                'description' => 'Deine Gebäude erzeugen :bonus % mehr Energie.',
+            ],
+            'build' => [
+                'name' => 'Bauboom',
+                'description' => 'Bau, Ausbau und Produktion laufen :bonus % schneller.',
+            ],
+            'fleet' => [
+                'name' => 'Rückenwind',
+                'description' => 'Neu gestartete Flotten fliegen :bonus % schneller.',
+            ],
+            'hunt' => [
+                'name' => 'Kopfgeldjagd',
+                'description' => 'Piraten und Bosse bringen :bonus % mehr Energie und Erfahrung.',
+            ],
+            'mission' => [
+                'name' => 'Ruhm und Ehre',
+                'description' => 'Missionen bringen :bonus % mehr Energie und Erfahrung, Expeditionen :bonus % mehr Erfahrung.',
+            ],
+        ],
+    ],
+
 ];

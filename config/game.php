@@ -92,7 +92,15 @@ return [
     'task' => [
         'is_tutorial_enabled' => true,
         'is_enabled' => true,
+        'is_achievement_enabled' => true,
         'reward_factor' => 1.0,
+    ],
+
+    'event' => [
+        'is_enabled' => true,
+        'interval' => 172800,
+        'duration' => 86400,
+        'bonus' => 50,
     ],
 
     'alliance' => [

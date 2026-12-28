@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\AchievementManager;
 use App\Models\Alliance;
 use App\Models\Planet;
 use App\Models\User;
@@ -50,6 +51,7 @@ class UserShowTransformer extends Transformer
                 'username' => $item->username,
                 'level' => $item->level,
             ]),
+            'title' => AchievementManager::title($item->title),
             'is_bot' => $item->isVisibleBot(),
             'alliance' => $item->alliance?->only(['id', 'name', 'tag']),
             'can_invite' => $user->alliance_id

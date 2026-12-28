@@ -4,6 +4,7 @@ namespace App\Transformers;
 
 use App\Game\AllianceManager;
 use App\Game\EnemyManager;
+use App\Game\EventManager;
 
 class UserTransformer extends Transformer
 {
@@ -20,7 +21,7 @@ class UserTransformer extends Transformer
             'username' => $item->username,
             'email' => $item->email,
             'energy' => $item->energy,
-            'production_rate' => $item->production_rate,
+            'production_rate' => (int) round($item->production_rate * app(EventManager::class)->factor(EventManager::ENERGY)),
             'level' => $item->level,
             'experience' => $item->experience,
             'level_experience' => $item->level_experience,
