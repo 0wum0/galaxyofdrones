@@ -44,6 +44,273 @@ return [
     'battle_log' => [
         'empty' => 'No battle logs.',
         'plural' => 'Battle Logs',
+        'open' => 'Read the log',
+        'entry' => 'Log book, entry',
+        'units' => '{0} no unit|{1} one unit|[2,*] :count units',
+        'phases' => [
+            'start' => 'Approach',
+            'contact' => 'Battle',
+            'losses' => 'Losses',
+            'buildings' => 'Damage',
+            'loot' => 'Loot',
+            'result' => 'Result',
+            'comment' => 'Ship computer',
+        ],
+        'title' => [
+            'attack_won' => [
+                'Victory at :end',
+                'Attack on :end succeeded',
+            ],
+            'attack_lost' => [
+                'Defeat at :end',
+                'Attack on :end failed',
+            ],
+            'occupy_won' => [
+                'Landing on :end',
+                'The way to :end is clear',
+            ],
+            'defense_won' => [
+                ':end has held',
+                'Attack on :end repelled',
+            ],
+            'defense_lost' => [
+                ':end was overrun',
+                'The defense of :end has fallen',
+            ],
+            'scout_won' => [
+                'Everything seen on :end',
+                'Scouting of :end succeeded',
+            ],
+            'scout_lost' => [
+                'Scouts lost at :end',
+                'Spotted at :end',
+            ],
+            'scout_caught' => [
+                'Scouts caught at :end',
+                'Uninvited guests at :end',
+            ],
+            'space_won' => [
+                'Intercepted: :end',
+                'Space battle won',
+            ],
+            'space_lost' => [
+                'Interception failed',
+                'Space battle lost',
+            ],
+            'convoy_won' => [
+                'Raid repelled',
+                'Our fleet has prevailed',
+            ],
+            'convoy_lost' => [
+                'Our fleet was raided',
+                'Losses on the open route',
+            ],
+            'enemy_won' => [
+                ':defender defeated',
+                'End of a threat',
+            ],
+            'enemy_lost' => [
+                ':defender still stands',
+                'Hits on :defender',
+            ],
+        ],
+        'start' => [
+            'scout_attack' => [
+                'Scouts launched from :start: :own. Target: :end. Lights off, radio silence.',
+                'Silent approach to :end with :own. Nobody has noticed us yet.',
+            ],
+            'scout_defense' => [
+                'Unusual signals above :end. The trail leads to :attacker.',
+                'Something small is flying up there, far too quiet for a coincidence. Sender: :attacker.',
+            ],
+            'attack_attack' => [
+                'Departure from :start with :own. Course set for :end, property of :defender.',
+                ':end is coming into range. From :start, :own in formation, weapons charged.',
+                'The formation from :start has reached :end. Ready to attack: :own.',
+            ],
+            'attack_defense' => [
+                'Alarm on :end! A fleet of :attacker is coming from :start.',
+                'The sensors of :end are triggered: hostile formation, signature :attacker.',
+                'A fleet emerges from the dark behind :start. :attacker attacks :end.',
+            ],
+            'occupy_attack' => [
+                'Settlers on board, course set for :end. In formation: :own.',
+                'On the way from :start to take over :end: :own.',
+            ],
+            'occupy_defense' => [
+                ':attacker sends settlers to :end. This is not a courtesy call.',
+                'Landing ships of :attacker approaching :end.',
+            ],
+            'space_attack' => [
+                'Interception course calculated. Target: :end. In action: :own.',
+                'Contact on the open route: :end. Our formation (:own) is turning in.',
+            ],
+            'space_defense' => [
+                'Caught on the way by :attacker. On our side: :own.',
+                'Foreign signatures appear in mid-flight. It is :attacker.',
+            ],
+            'enemy_attack' => [
+                'Target acquired: :defender at :end. In action from :start: :own.',
+                ':defender has settled in at :end. Our formation (:own) attacks.',
+            ],
+        ],
+        'contact' => [
+            'scouted' => [
+                'Stayed unnoticed. Counted: :foes and :stock resources in the storage.',
+                'Scan complete. On site: :foes. In the storage: :stock resources.',
+            ],
+            'enemy' => [
+                'Full broadside: :damage damage dealt.',
+                'The weapons have spoken. Damage to the enemy: :damage.',
+            ],
+            'guns' => [
+                'Not a single unit of ours on site, but the guns did a thorough job. Shot down: :destroyed.',
+                'The defense systems handled it alone. Destroyed: :destroyed.',
+            ],
+            'undefended' => [
+                'There was nobody who could have protected :end.',
+                'The hangars were empty. The attacker had a clear run.',
+            ],
+            'foreign_guns' => [
+                'No ships in the sky, but defensive fire from the ground.',
+                'Nobody stood in the way, only the guns on the ground opened fire.',
+            ],
+            'none' => [
+                'No resistance. It was almost eerily quiet.',
+                'Nobody home. Not a single shot came back.',
+            ],
+            'easy' => [
+                'Facing us: :foes. The fight was over before it really began.',
+                'Clear superiority on our side. Destroyed: :destroyed.',
+                'We faced :foes. It was not a fair fight, luckily for us.',
+            ],
+            'hard' => [
+                'A tough fight. Facing us: :foes. In the end we had more stamina.',
+                'Heavy fire on both sides. We destroyed :destroyed, but it was no gift.',
+            ],
+            'crushed' => [
+                'Facing us: :foes. Nothing could be done against such superiority.',
+                'The enemy was far too strong. We only left a few scratches. Destroyed: :destroyed.',
+            ],
+            'close' => [
+                'It was close. Facing us: :foes, destroyed: :destroyed. In the end it was not enough.',
+                'A hard fight between equals, decided by the enemy. We destroyed :destroyed.',
+            ],
+        ],
+        'losses' => [
+            'some' => [
+                'Hit hardest: :worst. In total we lost :losses.',
+                'List of losses: :losses. Largest item: :worst.',
+            ],
+            'none' => [
+                'No losses. All units report back.',
+                'All units are still here. Not even the paint is scratched.',
+            ],
+        ],
+        'buildings' => [
+            'attack' => [
+                'Heavy hits on the ground. Most damaged: :building.',
+                'Our shells also hit the facilities, above all: :building.',
+            ],
+            'defense' => [
+                'Impacts on the surface. Most damaged: :building.',
+                'The facilities were hit too, above all: :building. Repair recommended.',
+            ],
+        ],
+        'loot' => [
+            'attack' => [
+                'Cargo holds filled: :loot resources captured.',
+                'Loot secured: :loot resources are ours now.',
+            ],
+            'defense' => [
+                'The attacker took :loot resources.',
+                'Missing from the storage: :loot resources are gone.',
+            ],
+        ],
+        'result' => [
+            'attack_won' => [
+                'Mission accomplished. :end has nothing left to oppose us.',
+                'The victory is ours.',
+            ],
+            'attack_lost' => [
+                'Attack failed. Radio contact with the formation is lost.',
+                ':end remains in foreign hands.',
+            ],
+            'occupy_won' => [
+                'The defense of :end is eliminated. The settlers begin their landing.',
+                'The airspace above :end is ours. Clear way for the settlers.',
+            ],
+            'defense_won' => [
+                ':end is safe. :attacker will have to try again. Or better not.',
+                'Attack repelled. The defense of :end stands.',
+            ],
+            'defense_lost' => [
+                'The defense of :end has collapsed.',
+                ':attacker has won this fight.',
+            ],
+            'scout_won' => [
+                'The data is transmitted, the scouts are on their way home.',
+                'Mission accomplished without leaving a trace.',
+            ],
+            'scout_lost' => [
+                'The scouts were spotted and shot down.',
+                'The cover is blown. There is no more signal from the scouts.',
+            ],
+            'scout_caught' => [
+                'The scouting attempt of :attacker has failed.',
+                'The scouts of :attacker will not report anything anymore.',
+            ],
+            'space_won' => [
+                'Target caught and defeated.',
+                'The route is clear again. Our formation has won.',
+            ],
+            'space_lost' => [
+                'The target has escaped and flies on.',
+                'Our formation could not stop the target.',
+            ],
+            'convoy_won' => [
+                'The attacker is defeated, the flight continues.',
+                'Back on course. :attacker got nothing.',
+            ],
+            'convoy_lost' => [
+                'Our fleet has lost the fight.',
+                ':attacker was stronger on this route.',
+            ],
+            'enemy_won' => [
+                ':defender is destroyed. The area is safe again.',
+                'The threat at :end is removed.',
+            ],
+            'enemy_lost' => [
+                ':defender is still alive. Remaining hull: :health.',
+                'Not defeated yet, but damaged. Remaining hull: :health. Another attack is worth it, the damage stays.',
+            ],
+        ],
+        'comment' => [
+            'good' => [
+                'I had calculated the victory before we took off. I just did not say anything.',
+                'Recommendation: celebrate. Then please sweep the deck.',
+                'Morale on board: excellent. Coffee supply: critical.',
+                'Entry saved under “Went better than expected”.',
+                'Statistically that was not luck. At least not only.',
+            ],
+            'bad' => [
+                'I had concerns. They are in the appendix.',
+                'Recommendation: rebuild the fleet and bring more next time.',
+                'Entry saved under “We do not talk about this”.',
+                'The good news: the log book is undamaged.',
+                'Troubleshooting in progress. Suspicion: not enough ships.',
+            ],
+            'scout' => [
+                'We saw everything. Nobody saw us.',
+                'Recommendation: use the numbers soon, they get old.',
+                'Entry saved under “Just happened to pass by”.',
+            ],
+            'enemy' => [
+                'The target still growls. Recommendation: go again.',
+                'The alliance could help. Just asking.',
+                'Entry saved under “To be continued”.',
+            ],
+        ],
     ],
 
     'bookmark' => [

@@ -5,6 +5,9 @@ const bind = (el, binding) => {
 
     if (binding.value) {
         options = _.extend({}, options, binding.value);
+
+        // Not every item has a description.
+        options.content = _.isNil(options.content) ? '' : options.content;
     }
 
     $(el).popover(options);
@@ -20,7 +23,9 @@ const update = (el, binding) => {
     }
 
     if (binding.value.content !== binding.oldValue.content) {
-        $(el).data('bs.popover').config.content = binding.value.content;
+        $(el).data('bs.popover').config.content = _.isNil(binding.value.content)
+            ? ''
+            : binding.value.content;
     }
 };
 

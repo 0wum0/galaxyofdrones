@@ -44,6 +44,273 @@ return [
     'battle_log' => [
         'empty' => 'Keine Kampfberichte.',
         'plural' => 'Kampfberichte',
+        'open' => 'Logbuch lesen',
+        'entry' => 'Logbuch, Eintrag',
+        'units' => '{0} keine Einheit|{1} eine Einheit|[2,*] :count Einheiten',
+        'phases' => [
+            'start' => 'Anflug',
+            'contact' => 'Kampf',
+            'losses' => 'Verluste',
+            'buildings' => 'Schäden',
+            'loot' => 'Beute',
+            'result' => 'Ergebnis',
+            'comment' => 'Bordcomputer',
+        ],
+        'title' => [
+            'attack_won' => [
+                'Sieg bei :end',
+                'Angriff auf :end geglückt',
+            ],
+            'attack_lost' => [
+                'Niederlage bei :end',
+                'Angriff auf :end gescheitert',
+            ],
+            'occupy_won' => [
+                'Landung auf :end',
+                'Der Weg nach :end ist frei',
+            ],
+            'defense_won' => [
+                ':end hat gehalten',
+                'Angriff auf :end abgewehrt',
+            ],
+            'defense_lost' => [
+                ':end wurde überrannt',
+                'Die Abwehr von :end ist gefallen',
+            ],
+            'scout_won' => [
+                'Alles gesehen auf :end',
+                'Spähflug nach :end geglückt',
+            ],
+            'scout_lost' => [
+                'Späher bei :end verloren',
+                'Entdeckt bei :end',
+            ],
+            'scout_caught' => [
+                'Späher bei :end erwischt',
+                'Ungebetene Gäste bei :end',
+            ],
+            'space_won' => [
+                'Abgefangen: :end',
+                'Raumschlacht gewonnen',
+            ],
+            'space_lost' => [
+                'Abfangen misslungen',
+                'Raumschlacht verloren',
+            ],
+            'convoy_won' => [
+                'Überfall abgewehrt',
+                'Unsere Flotte hat sich durchgesetzt',
+            ],
+            'convoy_lost' => [
+                'Unsere Flotte wurde überfallen',
+                'Verluste auf freier Strecke',
+            ],
+            'enemy_won' => [
+                ':defender besiegt',
+                'Ende einer Bedrohung',
+            ],
+            'enemy_lost' => [
+                ':defender hält noch stand',
+                'Treffer bei :defender',
+            ],
+        ],
+        'start' => [
+            'scout_attack' => [
+                'Späher von :start aus gestartet: :own. Ziel: :end. Alle Lichter aus, Funkstille.',
+                'Stiller Anflug auf :end mit :own. Noch hat uns niemand bemerkt.',
+            ],
+            'scout_defense' => [
+                'Ungewöhnliche Signale über :end. Die Spur führt zu :attacker.',
+                'Etwas Kleines fliegt da oben, viel zu leise für einen Zufall. Absender: :attacker.',
+            ],
+            'attack_attack' => [
+                'Aufbruch von :start mit :own. Kurs auf :end, Besitz von :defender.',
+                ':end kommt in Reichweite. Von :start aus sind :own im Verband, Waffen geladen.',
+                'Der Verband aus :start hat :end erreicht. Bereit zum Angriff: :own.',
+            ],
+            'attack_defense' => [
+                'Alarm auf :end! Eine Flotte von :attacker kommt aus Richtung :start.',
+                'Die Sensoren von :end schlagen an: feindlicher Verband, Kennung :attacker.',
+                'Aus dem Dunkel hinter :start löst sich eine Flotte. :attacker greift :end an.',
+            ],
+            'occupy_attack' => [
+                'Siedler an Bord, Kurs auf :end. Im Verband: :own.',
+                'Von :start aus sind :own unterwegs, um :end zu übernehmen.',
+            ],
+            'occupy_defense' => [
+                ':attacker schickt Siedler nach :end. Das ist kein Freundschaftsbesuch.',
+                'Landungsschiffe von :attacker im Anflug auf :end.',
+            ],
+            'space_attack' => [
+                'Abfangkurs berechnet. Ziel: :end. Zum Einsatz kommen :own.',
+                'Kontakt auf freier Strecke: :end. Unser Verband (:own) dreht bei.',
+            ],
+            'space_defense' => [
+                'Unterwegs von :attacker gestellt. An unserer Seite: :own.',
+                'Mitten im Flug tauchen fremde Signaturen auf. Es ist :attacker.',
+            ],
+            'enemy_attack' => [
+                'Ziel erfasst: :defender bei :end. Von :start aus im Einsatz: :own.',
+                ':defender hat sich bei :end eingenistet. Unser Verband (:own) greift an.',
+            ],
+        ],
+        'contact' => [
+            'scouted' => [
+                'Unbemerkt geblieben. Gezählt: :foes und :stock Rohstoffe im Lager.',
+                'Scan abgeschlossen. Vor Ort: :foes. Im Lager: :stock Rohstoffe.',
+            ],
+            'enemy' => [
+                'Volle Breitseite: :damage Schaden angerichtet.',
+                'Die Waffen haben gesprochen. Schaden am Gegner: :damage.',
+            ],
+            'guns' => [
+                'Keine einzige eigene Einheit vor Ort, aber die Geschütze haben ganze Arbeit geleistet. Abgeschossen: :destroyed.',
+                'Die Verteidigungsanlagen haben das allein geregelt. Zerstört: :destroyed.',
+            ],
+            'undefended' => [
+                'Es war niemand da, der :end hätte schützen können.',
+                'Die Hangars waren leer. Der Angreifer hatte freie Bahn.',
+            ],
+            'foreign_guns' => [
+                'Keine Schiffe am Himmel, dafür Abwehrfeuer vom Boden.',
+                'Niemand stellte sich in den Weg, nur die Geschütze am Boden feuerten.',
+            ],
+            'none' => [
+                'Kein Widerstand. Es war fast unheimlich still.',
+                'Niemand zu Hause. Kein einziger Schuss kam zurück.',
+            ],
+            'easy' => [
+                'Uns gegenüber: :foes. Das Gefecht war vorbei, bevor es richtig begann.',
+                'Klare Überlegenheit auf unserer Seite. Zerstört: :destroyed.',
+                'Uns standen :foes gegenüber. Es war kein fairer Kampf, zum Glück für uns.',
+            ],
+            'hard' => [
+                'Ein zähes Gefecht. Uns gegenüber: :foes. Am Ende hatten wir den längeren Atem.',
+                'Schweres Feuer auf beiden Seiten. Zerstört haben wir :destroyed, aber geschenkt war das nicht.',
+            ],
+            'crushed' => [
+                'Uns gegenüber: :foes. Gegen diese Übermacht war nichts auszurichten.',
+                'Der Gegner war viel zu stark. Mehr als ein paar Kratzer waren nicht drin. Zerstört: :destroyed.',
+            ],
+            'close' => [
+                'Es war knapp. Uns gegenüber: :foes, zerstört: :destroyed. Am Ende hat es nicht gereicht.',
+                'Ein harter Kampf auf Augenhöhe, den der Gegner für sich entschied. Zerstört haben wir :destroyed.',
+            ],
+        ],
+        'losses' => [
+            'some' => [
+                'Am schwersten traf es: :worst. Verloren haben wir insgesamt :losses.',
+                'Verlustliste: :losses. Größter Posten: :worst.',
+            ],
+            'none' => [
+                'Keine Verluste. Alle Einheiten melden sich zurück.',
+                'Alle Einheiten sind noch da. Nicht einmal der Lack ist ab.',
+            ],
+        ],
+        'buildings' => [
+            'attack' => [
+                'Schwere Treffer am Boden. Am stärksten beschädigt: :building.',
+                'Unsere Geschosse haben auch die Anlagen erwischt, vor allem: :building.',
+            ],
+            'defense' => [
+                'Einschläge auf der Oberfläche. Am stärksten beschädigt: :building.',
+                'Auch die Anlagen wurden getroffen, vor allem: :building. Reparatur empfohlen.',
+            ],
+        ],
+        'loot' => [
+            'attack' => [
+                'Frachträume gefüllt: :loot Rohstoffe erbeutet.',
+                'Beute gesichert: :loot Rohstoffe sind jetzt unsere.',
+            ],
+            'defense' => [
+                'Der Angreifer hat :loot Rohstoffe mitgenommen.',
+                'Fehlbestand im Lager: :loot Rohstoffe sind weg.',
+            ],
+        ],
+        'result' => [
+            'attack_won' => [
+                'Auftrag erfüllt. :end hat uns nichts mehr entgegenzusetzen.',
+                'Der Sieg gehört uns.',
+            ],
+            'attack_lost' => [
+                'Angriff gescheitert. Der Funkkontakt zum Verband ist abgerissen.',
+                ':end bleibt in fremder Hand.',
+            ],
+            'occupy_won' => [
+                'Die Verteidigung von :end ist ausgeschaltet. Die Siedler setzen zur Landung an.',
+                'Der Luftraum über :end gehört uns. Freie Bahn für die Siedler.',
+            ],
+            'defense_won' => [
+                ':end ist sicher. :attacker muss es noch einmal versuchen. Oder besser nicht.',
+                'Angriff abgewehrt. Die Abwehr von :end steht.',
+            ],
+            'defense_lost' => [
+                'Die Abwehr von :end ist zusammengebrochen.',
+                ':attacker hat dieses Gefecht gewonnen.',
+            ],
+            'scout_won' => [
+                'Die Daten sind übertragen, die Späher auf dem Heimweg.',
+                'Auftrag erfüllt, ohne eine Spur zu hinterlassen.',
+            ],
+            'scout_lost' => [
+                'Die Späher wurden entdeckt und abgeschossen.',
+                'Die Tarnung ist aufgeflogen. Von den Spähern kommt kein Signal mehr.',
+            ],
+            'scout_caught' => [
+                'Der Spähversuch von :attacker ist gescheitert.',
+                'Die Späher von :attacker werden nichts mehr melden.',
+            ],
+            'space_won' => [
+                'Ziel gestellt und besiegt.',
+                'Die Strecke ist wieder frei. Unser Verband hat gewonnen.',
+            ],
+            'space_lost' => [
+                'Das Ziel ist entkommen und fliegt weiter.',
+                'Unser Verband konnte das Ziel nicht aufhalten.',
+            ],
+            'convoy_won' => [
+                'Der Angreifer ist besiegt, der Flug geht weiter.',
+                'Kurs wieder aufgenommen. :attacker ging leer aus.',
+            ],
+            'convoy_lost' => [
+                'Unsere Flotte hat das Gefecht verloren.',
+                ':attacker war auf dieser Strecke stärker.',
+            ],
+            'enemy_won' => [
+                ':defender ist vernichtet. Die Umgebung ist wieder sicher.',
+                'Die Bedrohung bei :end ist beseitigt.',
+            ],
+            'enemy_lost' => [
+                ':defender lebt noch. Verbleibende Hülle: :health.',
+                'Noch nicht besiegt, aber angeschlagen. Verbleibende Hülle: :health. Ein weiterer Angriff lohnt sich, der Schaden bleibt.',
+            ],
+        ],
+        'comment' => [
+            'good' => [
+                'Ich habe den Sieg schon berechnet, bevor wir gestartet sind. Gesagt habe ich nur nichts.',
+                'Empfehlung: feiern. Danach bitte das Deck fegen.',
+                'Moral an Bord: hervorragend. Kaffeevorrat: kritisch.',
+                'Eintrag gespeichert unter „Lief besser als gedacht“.',
+                'Statistisch gesehen war das kein Glück. Zumindest nicht nur.',
+            ],
+            'bad' => [
+                'Ich hatte Bedenken. Sie stehen im Anhang.',
+                'Empfehlung: Flotte wieder aufbauen und beim nächsten Mal mehr mitnehmen.',
+                'Eintrag gespeichert unter „Darüber reden wir nicht“.',
+                'Die gute Nachricht: Das Logbuch ist unbeschädigt.',
+                'Fehlersuche läuft. Verdacht: zu wenig Schiffe.',
+            ],
+            'scout' => [
+                'Gesehen haben wir alles. Gesehen hat uns keiner.',
+                'Empfehlung: Zahlen schnell nutzen, sie veralten.',
+                'Eintrag gespeichert unter „Rein zufällig vorbeigekommen“.',
+            ],
+            'enemy' => [
+                'Ziel knurrt noch. Empfehlung: nachlegen.',
+                'Die Allianz könnte helfen. Ich frage nur.',
+                'Eintrag gespeichert unter „Fortsetzung folgt“.',
+            ],
+        ],
     ],
 
     'bookmark' => [

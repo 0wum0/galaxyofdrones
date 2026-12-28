@@ -23,8 +23,11 @@
                                     <i class="fas fa-arrow-right"></i>
                                 </h5>
                                 <h5>
-                                    @{{ battle_log.created_at | fromNow }}
+                                    @{{ battle_log.report.title }}
                                 </h5>
+                                <small>
+                                    @{{ battle_log.created_at | fromNow }}
+                                </small>
                             </div>
                             <div class="col-lg-2 text-center">
                                 <span class="item item-sm"
@@ -58,8 +61,11 @@
                                     <i class="fas fa-arrow-left"></i>
                                 </h5>
                                 <h5>
-                                    @{{ battle_log.created_at | fromNow }}
+                                    @{{ battle_log.report.title }}
                                 </h5>
+                                <small>
+                                    @{{ battle_log.created_at | fromNow }}
+                                </small>
                             </div>
                             <div class="col-lg-2 text-center">
                                 <span class="item item-sm"
@@ -81,13 +87,29 @@
                         <div class="col-lg-2 pt-lg-3">
                             <button class="btn btn-primary btn-block"
                                     type="button"
+                                    title="{{ __('messages.battle_log.open') }}"
+                                    :aria-expanded="isCollapsed(battle_log) ? 'true' : 'false'"
                                     @click.prevent="collapse(battle_log)">
-                                <i class="fas fa-ellipsis-h"></i>
+                                <i class="fas fa-book-open"></i>
+                                <span class="sr-only">{{ __('messages.battle_log.open') }}</span>
                             </button>
                         </div>
                     </div>
                 </div>
                 <div class="modal-body separator collapse" :class="{show: isCollapsed(battle_log)}">
+                    <div class="logbook" :class="`is-${battle_log.report.mood}`">
+                        <img class="art" :src="battle_log.report.image" alt="">
+                        <div>
+                            <small>{{ __('messages.battle_log.entry') }} @{{ battle_log.id }}</small>
+                            <h5>@{{ battle_log.report.title }}</h5>
+                            <dl>
+                                <template v-for="entry in battle_log.report.entries">
+                                    <dt><i class="fas fa-fw" :class="entry.icon"></i> @{{ entry.title }}</dt>
+                                    <dd :class="{'logbook-comment': entry.phase === 'comment'}">@{{ entry.text }}</dd>
+                                </template>
+                            </dl>
+                        </div>
+                    </div>
                     <p v-if="battle_log.enemy" class="text-center">
                         {{ __('messages.enemy.damage') }}: <strong class="highlight-success">@{{ battle_log.enemy.damage | number }}</strong>
                         · {{ __('messages.enemy.remaining') }}: <strong>@{{ battle_log.enemy.health | number }}</strong>
@@ -98,7 +120,7 @@
                                 {{ __('validation.attributes.attacker_units') }}
                             </h5>
                             <div class="attribute-row">
-                                <div v-for="unit in battle_log.attacker_units" class="col-lg-3">
+                                <div v-for="unit in battle_log.attacker_units" class="col-3">
                                     <div class="attribute">
                                         <h6>
                                             <span class="item item-sm"
@@ -119,7 +141,7 @@
                                 {{ __('validation.attributes.defender_resources') }}
                             </h5>
                             <div v-if="battle_log.resources.length" class="attribute-row">
-                                <div v-for="resource in battle_log.resources" class="col-lg-3">
+                                <div v-for="resource in battle_log.resources" class="col-3">
                                     <div class="attribute">
                                         <h6>
                                             <span class="item item-sm"
@@ -142,7 +164,7 @@
                                 {{ __('validation.attributes.defender_units') }}
                             </h5>
                             <div v-if="battle_log.defender_units.length" class="attribute-row">
-                                <div v-for="unit in battle_log.defender_units" class="col-lg-3">
+                                <div v-for="unit in battle_log.defender_units" class="col-3">
                                     <div class="attribute">
                                         <h6>
                                             <span class="item item-sm"
@@ -163,7 +185,7 @@
                                 {{ __('validation.attributes.defender_buildings') }}
                             </h5>
                             <div v-if="battle_log.buildings.length" class="attribute-row">
-                                <div v-for="building in battle_log.buildings" class="col-lg-3">
+                                <div v-for="building in battle_log.buildings" class="col-3">
                                     <div class="attribute">
                                         <h6>
                                             <span class="item item-sm"

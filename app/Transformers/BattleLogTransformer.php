@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\BattleReporter;
 use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\Enemy;
@@ -29,7 +30,7 @@ class BattleLogTransformer extends Transformer
     /**
      * Constructor.
      */
-    public function __construct(Auth $auth, Translator $translator)
+    public function __construct(Auth $auth, Translator $translator, protected BattleReporter $reporter)
     {
         $this->auth = $auth;
         $this->translator = $translator;
@@ -45,8 +46,13 @@ class BattleLogTransformer extends Transformer
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
 
+        // The lists below replace the models of the units.
+        $defender = $this->defenderName($item);
+        $report = $this->reporter->report($item, $user, $defender);
+
         return [
             'id' => $item->id,
+            'report' => $report,
             'type' => $item->type,
             'winner' => $item->winner,
             'created_at' => $item->created_at->toDateTimeString(),
@@ -68,7 +74,7 @@ class BattleLogTransformer extends Transformer
             ],
             'defender' => [
                 'id' => $item->defender_id,
-                'username' => $this->defenderName($item),
+                'username' => $defender,
             ],
             'enemy' => $item->enemy_type === null ? null : [
                 'damage' => (int) $item->enemy_damage,
