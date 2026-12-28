@@ -25,19 +25,25 @@
                                     {{ __('messages.enemy.boss') }}
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" :class="{active: isSelectedTab('swarm')}" href="#" @click.prevent="selectTab('swarm')">
+                                    {{ __('messages.invasion.short') }}
+                                </a>
+                            </li>
                         </ul>
                     </div>
-                    <div class="modal-body separator">
+                    @include('partials.enemy-invasion')
+                    <div v-if="!isSelectedTab('swarm')" class="modal-body separator">
                         <p v-if="isSelectedTab('pirates')" class="mb-0">{{ __('messages.enemy.pirate_help') }}</p>
                         <p v-else class="mb-0">{{ __('messages.enemy.boss_help') }}</p>
                     </div>
 
                     <div v-for="item in enemies" :key="item.id" class="modal-body separator">
                         <div class="task-item">
-                            <img class="art" :src="item.is_boss ? '{{ App\Game\NewsManager::image('achievement-boss') }}' : '{{ App\Game\NewsManager::image('achievement-pirate') }}'" alt="">
+                            <img class="art" :src="item.is_swarm ? '{{ App\Game\NewsManager::image('swarm-nest') }}' : item.is_boss ? '{{ App\Game\NewsManager::image('achievement-boss') }}' : '{{ App\Game\NewsManager::image('achievement-pirate') }}'" alt="">
                             <div class="task-text">
                                 <strong>
-                                    <i class="fas" :class="item.is_boss ? 'fa-dragon' : 'fa-skull-crossbones'"></i>
+                                    <i class="fas" :class="item.is_swarm ? 'fa-bug' : (item.is_boss ? 'fa-dragon' : 'fa-skull-crossbones')"></i>
                                     @{{ item.name }}
                                 </strong>
                                 <small>{{ __('validation.attributes.level') }} @{{ item.level }}</small>

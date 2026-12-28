@@ -161,6 +161,24 @@ return [
         'loot_share' => 50,
     ],
 
+    'megastructure' => [
+        'is_enabled' => true,
+        'cost_factor' => 1.0,
+    ],
+    'invasion' => [
+        'is_enabled' => true,
+        'interval' => 345600,
+        'duration' => 172800,
+        'nest_count' => 2,
+        'mining_penalty' => 15,
+        'reward_factor' => 1.0,
+    ],
+    'council' => [
+        'is_enabled' => true,
+        'min_members' => 2,
+        'voting_time' => 172800,
+        'law_time' => 432000,
+    ],
     'discovery' => [
         'is_enabled' => true,
         'world_bonus' => 10,

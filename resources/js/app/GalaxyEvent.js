@@ -18,8 +18,12 @@ export default {
     },
 
     methods: {
-        open() {
-            EventBus.$emit('task-click', 'event');
+        open(event) {
+            if (_.startsWith(event.id, 'invasion-')) {
+                EventBus.$emit('enemy-click', 'swarm');
+            } else {
+                EventBus.$emit('task-click', 'event');
+            }
         }
     }
 };

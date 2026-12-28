@@ -8,6 +8,7 @@ use App\Models\Alliance;
 use App\Models\BattleLog;
 use App\Models\Enemy;
 use App\Models\EnemyDamage;
+use App\Models\Invasion;
 use App\Models\Message;
 use App\Models\Movement;
 use App\Models\Planet;
@@ -56,6 +57,7 @@ class EnemyManager
     const LOSS_RATE = [
         Enemy::TYPE_PIRATE => 0.4,
         Enemy::TYPE_BOSS => 0.25,
+        Enemy::TYPE_SWARM => 0.3,
     ];
 
     public function __construct(protected BattleManager $battleManager)
@@ -79,7 +81,7 @@ class EnemyManager
             return 0;
         }
 
-        return $this->pirateUsers()
+        return $this->activeUsers()
             ->where(fn ($query) => $query->whereNull('pirate_spawned_at')->orWhere(
                 'pirate_spawned_at', '<=', Carbon::now()->subSeconds(config('game.enemy.pirate_interval'))
             ))
@@ -99,7 +101,7 @@ class EnemyManager
     {
         $count = 0;
 
-        $this->pirateUsers()->chunkById(200, function ($users) use (&$count) {
+        $this->activeUsers()->chunkById(200, function ($users) use (&$count) {
             foreach ($users as $user) {
                 $count += $this->spawnPirate($user) ? 1 : 0;
             }
@@ -121,7 +123,7 @@ class EnemyManager
             $user->timestamps = false;
             $user->update(['pirate_spawned_at' => Carbon::now()]);
 
-            $count = Enemy::where('user_id', $user->id)->count();
+            $count = Enemy::where('user_id', $user->id)->where('type', Enemy::TYPE_PIRATE)->count();
 
             if ($count >= config('game.enemy.pirate_limit') || ! $user->capital) {
                 return null;
@@ -147,6 +149,36 @@ class EnemyManager
 
             return $enemy;
         });
+    }
+
+    /**
+     * Create a nest of the swarm near the capital of the player.
+     *
+     * @return Enemy|null
+     */
+    public function spawnNest(Invasion $invasion, User $user)
+    {
+        // Pirates are close, the swarm is behind them.
+        $planets = $this->findPlanets($user->capital->x, $user->capital->y, 16);
+        $planet = $planets->slice(4)->shuffle()->first() ?: $planets->last();
+
+        if (! $planet) {
+            return null;
+        }
+
+        $level = max(1, $user->level + mt_rand(0, 2));
+
+        $enemy = $this->create($planet, [
+            'type' => Enemy::TYPE_SWARM,
+            'level' => $level,
+            'user_id' => $user->id,
+            'invasion_id' => $invasion->id,
+            'expires_at' => $invasion->ended_at,
+        ], $this->round(300 * $level ** 1.5), 150 * $level, 1);
+
+        $this->refresh($enemy);
+
+        return $enemy;
     }
 
     /**
@@ -257,6 +289,10 @@ class EnemyManager
             $record->damage = (int) $record->damage + $damage;
             $record->save();
 
+            if ($enemy->isSwarm()) {
+                app(InvasionManager::class)->score($enemy, $movement->user, $damage);
+            }
+
             if ($isDefeated) {
                 $this->defeat($enemy);
             }
@@ -305,11 +341,13 @@ class EnemyManager
     {
         $damages = $enemy->damages()->with('user')->orderByDesc('damage')->orderBy('id')->get();
         $planet = $enemy->planet;
-        $factor = app(EventManager::class)->factor(EventManager::HUNT) * app(TechnologyManager::class)->factor($user, TechnologyManager::HUNT);
+        $factor = app(EventManager::class)->factor(EventManager::HUNT) * (1 + app(CouncilManager::class)->bonus(CouncilManager::HUNT))
+            * app(TechnologyManager::class)->factor($user, TechnologyManager::HUNT);
 
         return [
             'id' => $enemy->id,
             'is_boss' => $enemy->isBoss(),
+            'is_swarm' => $enemy->isSwarm(),
             'name' => $enemy->name,
             'level' => $enemy->level,
             'health' => $enemy->health,
@@ -346,7 +384,7 @@ class EnemyManager
     {
         $damages = $enemy->damages()->orderByDesc('damage')->orderBy('id')->get();
         $total = max(1, $damages->sum('damage'));
-        $factor = app(EventManager::class)->factor(EventManager::HUNT);
+        $factor = app(EventManager::class)->factor(EventManager::HUNT) * (1 + app(CouncilManager::class)->bonus(CouncilManager::HUNT));
 
         // Always the same order, otherwise two battles could block each other.
         foreach ($damages->sortBy('user_id') as $damage) {
@@ -387,6 +425,10 @@ class EnemyManager
             app(NewsManager::class)->boss($enemy, $alliance, $damages->count());
         }
 
+        if ($enemy->isSwarm()) {
+            Invasion::whereKey($enemy->invasion_id)->increment('defeated_count');
+        }
+
         $enemy->delete();
     }
 
@@ -422,6 +464,11 @@ class EnemyManager
                 $this->log($enemy, null, 'boss_fled');
             }
 
+            // The planet has got an owner, so nobody can defeat this nest.
+            if ($enemy->isSwarm() && $enemy->expires_at->isFuture()) {
+                Invasion::whereKey($enemy->invasion_id)->decrement('nest_count');
+            }
+
             $enemy->delete();
             $this->refresh($enemy);
         });
@@ -442,7 +489,12 @@ class EnemyManager
         ]);
     }
 
-    protected function pirateUsers()
+    /**
+     * Get the players the enemies are interested in.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function activeUsers()
     {
         return User::where('is_bot', false)
             ->where('is_enabled', true)

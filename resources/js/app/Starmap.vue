@@ -305,7 +305,9 @@ export default {
             if (geoJsonPoint.properties.status === 'enemy') {
                 const icon = geoJsonPoint.properties.is_boss ? 'dragon' : 'skull-crossbones';
 
-                options.html = `<i class="fas fa-${icon}"></i>`;
+                options.html = geoJsonPoint.properties.is_swarm
+                    ? `<img src="${this.imagePath}/swarm-nest.webp" alt="">`
+                    : `<i class="fas fa-${icon}"></i>`;
             }
 
             if (this.map.getZoom() >= 8) {

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\AllianceManager;
+use App\Game\CouncilManager;
+use App\Game\MegastructureManager;
 use App\Http\Controllers\Controller;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
 use App\Models\AllianceRequest;
+use App\Models\Resource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -279,6 +282,68 @@ class AllianceController extends Controller
         $data = $request->validate(['message' => 'required|string|max:2000']);
 
         $this->manager->write(auth()->user(), $data['message']);
+    }
+
+    /**
+     * Show the megastructures.
+     *
+     * @return array
+     */
+    public function works(MegastructureManager $manager)
+    {
+        $this->alliance();
+
+        return $manager->state(auth()->user()->fresh());
+    }
+
+    /**
+     * Give something for a megastructure.
+     *
+     * @return array
+     */
+    public function donate(Request $request, MegastructureManager $manager)
+    {
+        $this->alliance();
+
+        $data = $request->validate([
+            'type' => ['required', Rule::in(array_keys(MegastructureManager::TYPES))],
+            'energy' => 'nullable|integer|min:0|max:4000000000',
+            'resource_id' => 'nullable|integer|exists:resources,id',
+            'quantity' => 'nullable|integer|min:0|max:4000000000',
+        ]);
+
+        $manager->donate(
+            auth()->user(), $data['type'], (int) ($data['energy'] ?? 0),
+            empty($data['resource_id']) ? null : Resource::find($data['resource_id']), (int) ($data['quantity'] ?? 0)
+        );
+
+        return $this->works($manager);
+    }
+
+    /**
+     * Show the galactic council.
+     *
+     * @return array
+     */
+    public function council(CouncilManager $manager)
+    {
+        return $manager->state(auth()->user()->fresh());
+    }
+
+    /**
+     * Vote for a law.
+     *
+     * @return array
+     */
+    public function vote(Request $request, CouncilManager $manager)
+    {
+        $this->alliance(Alliance::ROLE_OFFICER);
+
+        $data = $request->validate(['law' => ['required', Rule::in(array_keys(CouncilManager::LAWS))]]);
+
+        $manager->vote(auth()->user(), $data['law']);
+
+        return $this->council($manager);
     }
 
     /**

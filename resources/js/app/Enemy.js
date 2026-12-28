@@ -23,6 +23,7 @@ export default Modal.extend({
             data: {
                 pirates: [],
                 boss: null,
+                invasion: null,
                 alliance: null
             }
         };
@@ -36,6 +37,10 @@ export default Modal.extend({
 
     computed: {
         enemies() {
+            if (this.isSelectedTab('swarm')) {
+                return _.get(this.data.invasion, 'nests', []);
+            }
+
             if (this.isSelectedTab('pirates')) {
                 return this.data.pirates;
             }

@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Models\Building;
+use App\Models\Megastructure;
 use App\Models\Planet;
 use App\Models\User;
 use Carbon\Carbon;
@@ -37,8 +38,15 @@ class StateManager
             });
         });
 
+        $attributes = $this->applyTechnologies($planet, $attributes->toArray());
+        $dyson = app(MegastructureManager::class)->bonus($planet->user, Megastructure::DYSON);
+
+        if (! empty($attributes['production_rate']) && $dyson) {
+            $attributes['production_rate'] = (int) round($attributes['production_rate'] * (1 + $dyson));
+        }
+
         $planet->update(
-            app(DiscoveryManager::class)->apply($planet, $this->applyTechnologies($planet, $attributes->toArray()))
+            app(InvasionManager::class)->apply($planet, app(DiscoveryManager::class)->apply($planet, $attributes))
         );
     }
 

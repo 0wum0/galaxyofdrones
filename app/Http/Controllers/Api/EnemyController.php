@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\EnemyManager;
+use App\Game\InvasionManager;
 use App\Http\Controllers\Controller;
 use App\Models\Alliance;
 use App\Models\Enemy;
@@ -31,8 +32,9 @@ class EnemyController extends Controller
         return [
             'is_pirate_enabled' => (bool) config('game.enemy.is_pirate_enabled'),
             'is_boss_enabled' => (bool) config('game.enemy.is_boss_enabled'),
-            'pirates' => $enemies->reject(fn (Enemy $enemy) => $enemy->isBoss())->map($transform)->values(),
+            'pirates' => $enemies->reject(fn (Enemy $enemy) => $enemy->isBoss() || $enemy->isSwarm())->map($transform)->values(),
             'boss' => $boss ? $transform($boss) : null,
+            'invasion' => app(InvasionManager::class)->state($user),
             'alliance' => $alliance ? [
                 'can_summon' => $user->alliance_role >= Alliance::ROLE_OFFICER,
                 'defeated_level' => $alliance->boss_level,

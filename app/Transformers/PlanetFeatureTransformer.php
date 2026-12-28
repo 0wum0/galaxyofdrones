@@ -38,6 +38,7 @@ class PlanetFeatureTransformer extends Transformer
                 'size' => 32 + ($item->size * 16),
                 'status' => $this->status($item),
                 'is_boss' => ! $item->user_id && $item->enemy?->isBoss(),
+                'is_swarm' => ! $item->user_id && $item->enemy?->isSwarm(),
             ],
             'geometry' => [
                 'type' => 'Point',

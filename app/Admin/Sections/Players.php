@@ -7,6 +7,7 @@ use App\Admin\Section;
 use App\Game\AchievementManager;
 use App\Game\ContractManager;
 use App\Game\StateManager;
+use App\Game\MegastructureManager;
 use App\Game\TechnologyManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
@@ -15,6 +16,7 @@ use App\Models\Bookmark;
 use App\Models\Contract;
 use App\Models\Enemy;
 use App\Models\MarketOffer;
+use App\Models\Megastructure;
 use App\Models\Message;
 use App\Models\Planet;
 use App\Models\User;
@@ -52,6 +54,7 @@ class Players
             static::messages(),
             static::alliances(),
             static::allianceMessages(),
+            static::megastructures(),
             static::enemies(),
             static::marketOffers(),
             static::contracts(),
@@ -253,7 +256,46 @@ class Players
                 'Mitglieder' => ['spieler', 'alliance_id'],
                 'Allianz-Chat' => ['allianz-chat', 'alliance_id'],
                 'Bosse' => ['gegner', 'alliance_id'],
+                'Großbauten' => ['grossbauten', 'alliance_id'],
             ],
+        );
+    }
+
+    protected static function megastructures()
+    {
+        $names = fn () => array_map(
+            fn ($type) => trans("messages.megastructure.types.{$type}.name"),
+            array_combine($types = array_keys(MegastructureManager::TYPES), $types)
+        );
+
+        return new Section(
+            key: 'grossbauten',
+            group: static::GROUP,
+            title: 'Großbauten',
+            singular: 'Großbau',
+            icon: 'fa-dungeon',
+            model: Megastructure::class,
+            label: fn ($structure) => "{$structure->name} von {$structure->alliance?->name}",
+            search: ['alliance.name', 'alliance.tag'],
+            filters: ['alliance_id', 'type'],
+            with: ['alliance'],
+            help: 'Großbauten wirken für alle Mitglieder der Allianz. Die Mitglieder spenden Energie und Rohstoffe für die nächste Stufe.',
+            columns: [
+                'Allianz' => fn ($structure) => $structure->alliance?->name,
+                'Großbau' => fn ($structure) => $structure->name,
+                'Stufe' => 'level',
+                'Energie' => 'energy',
+                'Material' => 'material',
+            ],
+            fields: [
+                Field::relation('alliance_id', 'Allianz', 'allianzen')->readonlyOnEdit(),
+                Field::select('type', 'Großbau', $names)->readonlyOnEdit(),
+                Field::int('level', 'Stufe', 0, MegastructureManager::MAX_LEVEL),
+                Field::int('energy', 'Gespendete Energie für die nächste Stufe'),
+                Field::int('material', 'Gespendetes Material für die nächste Stufe'),
+            ],
+            check: fn (Megastructure $structure, array $values) => Galaxy::checkPair(Megastructure::class, $structure, $values, 'alliance_id', 'type'),
+            saved: fn (Megastructure $structure) => app(MegastructureManager::class)->syncAlliance($structure->alliance),
         );
     }
 
@@ -262,7 +304,7 @@ class Players
         return new Section(
             key: 'gegner',
             group: static::GROUP,
-            title: 'Piraten und Bosse',
+            title: 'Piraten, Bosse und Nester',
             singular: 'Gegner',
             icon: 'fa-skull-crossbones',
             model: Enemy::class,
@@ -271,7 +313,7 @@ class Players
             filters: ['type', 'user_id', 'alliance_id'],
             with: ['user', 'alliance', 'planet'],
             canCreate: false,
-            help: 'Piraten erscheinen von selbst, neue auch unter „Werkzeuge“. Bosse rufen die Allianzen.',
+            help: 'Piraten und Schwarmnester erscheinen von selbst, neue auch unter „Werkzeuge“. Bosse rufen die Allianzen.',
             columns: [
                 'Name' => fn ($enemy) => $enemy->name,
                 'Stufe' => 'level',
@@ -281,7 +323,7 @@ class Players
                 'Bis' => 'expires_at',
             ],
             fields: [
-                Field::select('type', 'Art', [Enemy::TYPE_PIRATE => 'Piraten', Enemy::TYPE_BOSS => 'Boss'])->readonly(),
+                Field::select('type', 'Art', [Enemy::TYPE_PIRATE => 'Piraten', Enemy::TYPE_BOSS => 'Boss', Enemy::TYPE_SWARM => 'Schwarmnest'])->readonly(),
                 Field::relation('planet_id', 'Planet', 'planeten')->readonly(),
                 Field::relation('user_id', 'Spieler', 'spieler')->readonly(),
                 Field::relation('alliance_id', 'Allianz', 'allianzen')->readonly(),

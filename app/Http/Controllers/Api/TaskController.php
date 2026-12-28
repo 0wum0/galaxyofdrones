@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\AchievementManager;
+use App\Game\CouncilManager;
 use App\Game\EventManager;
+use App\Game\InvasionManager;
 use App\Game\TaskManager;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -39,7 +41,11 @@ class TaskController extends Controller
         return $state + [
             'achievements' => $achievements,
             'title' => $user->title,
-            'events' => $this->eventManager->state(),
+            'events' => array_values(array_filter([
+                app(InvasionManager::class)->event(),
+                app(CouncilManager::class)->event(),
+                ...$this->eventManager->state(),
+            ])),
         ];
     }
 

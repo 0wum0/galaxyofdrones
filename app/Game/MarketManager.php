@@ -188,7 +188,7 @@ class MarketManager
     {
         $discount = app(TechnologyManager::class)->values($user)[TechnologyManager::CONTRACT];
 
-        return round(config('game.market.fee') * max(0, 1 - $discount / 100), 4);
+        return round(config('game.market.fee') * max(0, 1 - $discount / 100) * (1 - app(CouncilManager::class)->bonus(CouncilManager::TRADE)), 4);
     }
 
     /**

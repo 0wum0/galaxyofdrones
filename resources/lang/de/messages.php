@@ -359,6 +359,12 @@ return [
             'boss_summoned' => ':username ist aufgetaucht. Alle in die Schiffe!',
             'boss_defeated' => ':username ist besiegt!',
             'boss_fled' => ':username ist entkommen.',
+            'megastructure' => 'Fertiggestellt: :username!',
+            'council_opened' => 'Der Galaktische Rat tagt. Zur Wahl stehen: :username.',
+            'council_voted' => 'Unsere Stimme im Rat geht an „:username“.',
+            'council_decided' => 'Der Rat hat entschieden: „:username“ ist jetzt Gesetz.',
+            'invasion_won' => 'Der Schwarm ist besiegt! Wir sind auf Platz :username.',
+            'invasion_lost' => 'Der Schwarm hat überlebt. Wir waren auf Platz :username.',
         ],
         'error' => [
             'energy' => 'Du brauchst :cost Energie für die Gründung.',
@@ -398,6 +404,7 @@ return [
         'name' => [
             '0' => ['Schmugglerbande', 'Rostige Klinge', 'Schwarze Kometen', 'Nebelräuber', 'Blutige Korsaren', 'Armada der Verdammten'],
             '1' => ['Sternenkrake', 'Eisenleviathan', 'Plasmadrache', 'Leerenschlinger', 'Titan der Asche', 'Weltenfresser'],
+            '2' => ['Brutknoten', 'Schwarmnest', 'Chitinfestung', 'Brutmutter', 'Larvenschlund', 'Herz des Schwarms'],
         ],
     ],
 
@@ -752,6 +759,98 @@ return [
         'message_escort' => 'Der Konvoi von :user wurde überfallen. Dein Begleitschutz hat :losses von :total Schiffen verloren.',
     ],
 
+    'megastructure' => [
+        'plural' => 'Großbauten',
+        'title' => ':name (Stufe :level)',
+        'banner' => 'Zu groß für einen allein: Baut zusammen!',
+        'help' => 'Alle Mitglieder spenden Energie und Rohstoffe. Sind beide Balken voll, ist die nächste Stufe sofort fertig und wirkt für die ganze Allianz.',
+        'next' => 'Nächste Stufe',
+        'material' => 'Material',
+        'resource' => 'Rohstoff',
+        'quantity' => 'Menge',
+        'max' => 'Max',
+        'donate' => 'Spenden',
+        'donate_now' => 'Jetzt spenden',
+        'donors' => 'Größte Spenden',
+        'types' => [
+            'gate' => [
+                'name' => 'Sprungtor',
+                'description' => 'Verbindet die Planeten aller Mitglieder.',
+                'effect' => 'Flüge zwischen euren Planeten sind :value % kürzer.',
+            ],
+            'shipyard' => [
+                'name' => 'Tiefraum-Werft',
+                'description' => 'Baut Schiffe für alle Mitglieder mit.',
+                'effect' => 'Einheiten sind :value % schneller fertig.',
+            ],
+            'dyson' => [
+                'name' => 'Dyson-Schwarm',
+                'description' => 'Tausende Spiegel fangen das Licht eines Sterns ein.',
+                'effect' => 'Alle Planeten erzeugen :value % mehr Energie.',
+            ],
+        ],
+        'error' => [
+            'disabled' => 'Zurzeit ausgeschaltet.',
+            'done' => 'Höchste Stufe erreicht!',
+            'energy' => 'So viel Energie hast du nicht.',
+            'resource' => 'So viele Rohstoffe hast du nicht auf dem Mutterschiff und dem Hauptplaneten.',
+            'nothing' => 'Davon wird gerade nichts mehr gebraucht.',
+        ],
+    ],
+
+    'council' => [
+        'title' => 'Galaktischer Rat',
+        'banner' => 'Eure Stimme entscheidet über die ganze Galaxie.',
+        'help' => 'Der Rat wählt eines von drei Gesetzen. Es gilt danach für alle Spieler. Die stärkste Allianz hat drei Stimmen, die zweite zwei, alle anderen eine.',
+        'weight' => 'Stimmen deiner Allianz',
+        'no_seat' => 'Eine Allianz braucht mindestens :count Mitglieder für einen Sitz im Rat.',
+        'no_officer' => 'Für eure Allianz stimmen der Anführer und die Offiziere ab.',
+        'voting' => 'Die Abstimmung läuft',
+        'decided' => 'Der Rat hat entschieden',
+        'empty' => 'Gerade tagt der Rat nicht. Die nächste Sitzung beginnt von selbst.',
+        'votes' => 'Stimmen',
+        'vote' => 'Dafür stimmen',
+        'own' => 'Eure Wahl',
+        'active' => 'In Kraft',
+        'closed' => 'Diese Abstimmung ist nicht möglich.',
+        'disabled' => 'Zurzeit ausgeschaltet.',
+        'laws' => [
+            'trade' => ['name' => 'Freihandel', 'description' => 'Marktplatz und Söldner-Börse nehmen keine Gebühr.'],
+            'flight' => ['name' => 'Offene Sprungrouten', 'description' => 'Alle Einheiten fliegen :value % schneller.'],
+            'build' => ['name' => 'Bauoffensive', 'description' => 'Gebäude sind :value % schneller fertig.'],
+            'training' => ['name' => 'Mobilmachung', 'description' => 'Einheiten sind :value % schneller fertig.'],
+            'defense' => ['name' => 'Schutzpakt', 'description' => 'Alle Planeten verteidigen sich mit :value % mehr Stärke.'],
+            'salvage' => ['name' => 'Bergungsrecht', 'description' => 'Schlachten hinterlassen :value % mehr Rohstoffe in Trümmerfeldern.'],
+            'hunt' => ['name' => 'Kopfgeldjagd', 'description' => 'Piraten, Bosse und Schwarmnester bringen :value % mehr Energie und Erfahrung.'],
+        ],
+    ],
+
+    'invasion' => [
+        'title' => 'Schwarm-Invasion',
+        'short' => 'Schwarm',
+        'description' => 'Schwarmnester bedrohen die Galaxie. Zerstört sie alle, bevor die Zeit abläuft!',
+        'banner' => 'Allein ein Festmahl, gemeinsam eine Armee.',
+        'help' => 'Jeder kann jedes Nest angreifen, der Schaden bleibt. Sind alle Nester rechtzeitig zerstört, bekommt jeder Helfer eine Belohnung. Bis dahin arbeiten Minen in der Nähe eines Nests langsamer.',
+        'hint' => 'Der Schaden bleibt. Je überlegener deine Flotte ist, desto weniger Einheiten verlierst du.',
+        'penalty' => 'Rohstoffabbau',
+        'calm' => 'Der Schwarm hat sich zurückgezogen. Nutzt die Zeit und rüstet auf!',
+        'next' => 'Nächste Invasion',
+        'last' => 'Letzte Invasion',
+        'won' => 'gewonnen',
+        'lost' => 'verloren',
+        'defeated' => 'Zerstörte Nester',
+        'own_damage' => 'Dein Schaden',
+        'ranking' => 'Rangliste der Allianzen',
+        'prizes' => 'Nach einem Sieg bekommt jeder Helfer der ersten drei Allianzen 3, 2 oder 1 Solarion.',
+        'infested' => 'Ein Schwarmnest ist in der Nähe. Minen bauen hier :value % weniger ab, bis es zerstört ist.',
+        'message_start' => "Der Schwarm greift an!\nIn der Galaxie sind :count Schwarmnester aufgetaucht. Zerstört sie alle bis :time Uhr. Du findest sie unter „Feinde“.",
+        'message_won' => 'Der Schwarm ist besiegt! Danke für deine Hilfe.',
+        'message_lost' => 'Der Schwarm war diesmal stärker. Einige Nester haben überlebt.',
+        'message_damage' => 'Dein Schaden: :damage',
+        'message_place' => 'Deine Allianz „:alliance“ ist auf Platz :place.',
+        'message_reward' => 'Deine Belohnung: :energy Energie und :solarion Solarion',
+    ],
+
     'discovery' => [
         'title' => 'Entdeckungen',
         'banner' => 'Da draußen wartet mehr als nur leerer Raum.',
@@ -1002,6 +1101,54 @@ return [
                 ],
                 'body' => [
                     ':user geht ab heute den Pfad „:path“. Die Konkurrenz schaut genau hin.',
+                ],
+            ],
+            'megastructure' => [
+                'title' => [
+                    '„:alliance“ baut: :structure',
+                ],
+                'body' => [
+                    'Die Allianz „:alliance“ hat den Großbau „:structure“ auf Stufe :level fertiggestellt.',
+                ],
+            ],
+            'invasion' => [
+                'title' => [
+                    'Der Schwarm greift an!',
+                ],
+                'body' => [
+                    'In der Galaxie sind :count Schwarmnester aufgetaucht. Den Allianzen bleiben etwa :hours Stunden, um sie zu zerstören.',
+                ],
+            ],
+            'invasion_won' => [
+                'title' => [
+                    'Der Schwarm ist besiegt!',
+                ],
+                'body' => [
+                    'Alle :count Nester sind zerstört. Den größten Anteil daran hatte die Allianz „:alliance“.',
+                ],
+            ],
+            'invasion_over' => [
+                'title' => [
+                    'Der Schwarm ist besiegt!',
+                ],
+                'body' => [
+                    'Alle :count Nester sind zerstört. Die Galaxie atmet auf.',
+                ],
+            ],
+            'invasion_lost' => [
+                'title' => [
+                    'Der Schwarm hat überlebt',
+                ],
+                'body' => [
+                    'Nur :defeated von :count Nestern wurden zerstört. Der Schwarm kommt wieder.',
+                ],
+            ],
+            'law' => [
+                'title' => [
+                    'Neues Gesetz: :law',
+                ],
+                'body' => [
+                    'Der Galaktische Rat hat entschieden: „:law“ gilt jetzt :days Tage lang für alle.',
                 ],
             ],
             'wormhole' => [

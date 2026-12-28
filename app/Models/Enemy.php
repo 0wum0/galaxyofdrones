@@ -24,6 +24,7 @@ class Enemy extends Model
      * @var int
      */
     const TYPE_BOSS = 1;
+    const TYPE_SWARM = 2;
 
     /**
      * The number of the translated names.
@@ -81,6 +82,16 @@ class Enemy extends Model
     public function isBoss()
     {
         return $this->type === static::TYPE_BOSS;
+    }
+
+    /**
+     * Is it a nest of the swarm?
+     *
+     * @return bool
+     */
+    public function isSwarm()
+    {
+        return $this->type === static::TYPE_SWARM;
     }
 
     /**

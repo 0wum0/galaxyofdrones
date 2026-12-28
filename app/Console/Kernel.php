@@ -38,7 +38,9 @@ class Kernel extends ConsoleKernel
         $this->scheduleCommand($schedule, 'game:tick')->everyMinute();
         $this->scheduleCommand($schedule, 'bot:run')->everyMinute();
         $this->scheduleCommand($schedule, 'enemy:run')->everyMinute();
+        $this->scheduleCommand($schedule, 'invasion:run')->everyMinute();
         $this->scheduleCommand($schedule, 'galaxy:run')->everyMinute();
+        $this->scheduleCommand($schedule, 'council:run')->everyMinute();
         $this->scheduleCommand($schedule, 'market:run')->everyMinute();
         $this->scheduleCommand($schedule, 'contract:run')->everyMinute();
         $this->scheduleCommand($schedule, 'discovery:run')->everyMinute();

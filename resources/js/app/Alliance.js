@@ -26,6 +26,9 @@ export default Modal.extend({
             message: '',
             search: '',
             page: 1,
+            works: null,
+            council: null,
+            donation: {},
             list: { data: [], last_page: 1, total: 0 },
             messages: [],
             messagePage: 1,
@@ -48,6 +51,12 @@ export default Modal.extend({
     computed: {
         alliance() {
             return this.data.alliance;
+        },
+
+        donationResource() {
+            const { resource_id: id } = this.donation;
+
+            return _.find(this.works.resources, { id }) || { quantity: 0, value: 1 };
         },
 
         isOfficer() {
@@ -100,6 +109,10 @@ export default Modal.extend({
 
             if (tab === 'chat') {
                 this.fetchMessages(1);
+            } else if (tab === 'works') {
+                this.fetchWorks();
+            } else if (tab === 'council') {
+                this.fetchCouncil();
             } else if (tab === 'list') {
                 this.fetchList(1);
             } else if (tab === 'edit') {
@@ -121,8 +134,59 @@ export default Modal.extend({
 
                 if (this.alliance && this.isSelectedTab('chat')) {
                     this.fetchMessages(1);
+                } else if (this.alliance && this.isSelectedTab('works')) {
+                    this.fetchWorks();
+                } else if (this.alliance && this.isSelectedTab('council')) {
+                    this.fetchCouncil();
                 }
             });
+        },
+
+        fetchWorks() {
+            axios.get(this.urls.works).then(response => { this.works = response.data; });
+        },
+
+        fetchCouncil() {
+            axios.get(this.urls.council).then(response => { this.council = response.data; });
+        },
+
+        startDonation(item) {
+            this.reset();
+            this.donation = this.donation.type === item.type ? {} : {
+                type: item.type,
+                energy: '',
+                resource_id: _.get(_.first(this.works.resources), 'id'),
+                quantity: ''
+            };
+        },
+
+        maxEnergy(item) {
+            return Math.max(0, Math.min(this.works.energy, item.cost.energy - item.energy));
+        },
+
+        maxQuantity(item) {
+            const { quantity, value } = this.donationResource;
+
+            return Math.min(quantity, Math.ceil((item.cost.material - item.material) / value));
+        },
+
+        donate() {
+            const values = _.pickBy(this.donation);
+
+            if (!values.quantity) {
+                delete values.resource_id;
+            }
+
+            this.send('post', this.urls.works, values).then(response => {
+                this.works = response.data;
+                this.donation = {};
+            }).catch(() => {});
+        },
+
+        vote(law) {
+            this.send('post', this.urls.council, { law: law.key }).then(response => {
+                this.council = response.data;
+            }).catch(() => {});
         },
 
         fetchList(page) {

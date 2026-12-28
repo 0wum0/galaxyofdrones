@@ -156,7 +156,7 @@ class DiscoveryManager
      */
     public function defenseBonus(Planet $planet)
     {
-        $bonus = (float) $planet->defense_bonus;
+        $bonus = (1 + (float) $planet->defense_bonus) * (1 + app(CouncilManager::class)->bonus(CouncilManager::DEFENSE)) - 1;
 
         return $this->sectorAt($planet->x, $planet->y)?->type === Sector::NEBULA
             ? (1 + $bonus) * (1 - config('game.discovery.nebula_penalty') / 100) - 1
@@ -520,7 +520,7 @@ class DiscoveryManager
         return $this->createWreck(
             $x + mt_rand(-60, 60),
             $y + 110 + mt_rand(0, 40),
-            $value * config('game.discovery.wreck_share') / 100,
+            $value * config('game.discovery.wreck_share') / 100 * (1 + app(CouncilManager::class)->bonus(CouncilManager::SALVAGE)),
             $value >= 4 * $min || mt_rand(1, 4) === 1
         );
     }

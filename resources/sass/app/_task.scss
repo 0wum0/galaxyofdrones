@@ -189,6 +189,12 @@
     }
 }
 
+.works-form {
+    border-left: 2px solid $success;
+    margin-top: 15px;
+    padding-left: 15px;
+}
+
 .market {
     &-offer {
         align-items: center;

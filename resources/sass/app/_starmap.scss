@@ -44,6 +44,15 @@
         &.enemy {
             border: 2px dashed $danger;
 
+            img {
+                height: 60%;
+                position: absolute;
+                right: -10%;
+                top: -10%;
+                width: 60%;
+                z-index: 1;
+            }
+
             i {
                 color: $danger;
                 font-size: 1.1rem;

@@ -359,6 +359,12 @@ return [
             'boss_summoned' => ':username has appeared. All hands to the ships!',
             'boss_defeated' => ':username is defeated!',
             'boss_fled' => ':username has escaped.',
+            'megastructure' => 'Finished: :username!',
+            'council_opened' => 'The galactic council is in session. The options are: :username.',
+            'council_voted' => 'Our vote in the council goes to ":username".',
+            'council_decided' => 'The council has decided: ":username" is now a law.',
+            'invasion_won' => 'The swarm is defeated! We are in place :username.',
+            'invasion_lost' => 'The swarm has survived. We were in place :username.',
         ],
         'error' => [
             'energy' => 'You need :cost energy to found an alliance.',
@@ -398,6 +404,7 @@ return [
         'name' => [
             '0' => ['Smuggler Gang', 'Rusty Blade', 'Black Comets', 'Nebula Raiders', 'Bloody Corsairs', 'Armada of the Damned'],
             '1' => ['Star Kraken', 'Iron Leviathan', 'Plasma Dragon', 'Void Devourer', 'Titan of Ashes', 'World Eater'],
+            '2' => ['Brood node', 'Swarm nest', 'Chitin fortress', 'Brood mother', 'Larva maw', 'Heart of the swarm'],
         ],
     ],
 
@@ -752,6 +759,98 @@ return [
         'message_escort' => 'The convoy of :user was raided. Your escort has lost :losses of :total ships.',
     ],
 
+    'megastructure' => [
+        'plural' => 'Megastructures',
+        'title' => ':name (level :level)',
+        'banner' => 'Too big for one alone: build together!',
+        'help' => 'All members donate energy and resources. Once both bars are full, the next level is finished at once and works for the whole alliance.',
+        'next' => 'Next level',
+        'material' => 'Material',
+        'resource' => 'Resource',
+        'quantity' => 'Quantity',
+        'max' => 'Max',
+        'donate' => 'Donate',
+        'donate_now' => 'Donate now',
+        'donors' => 'Biggest donations',
+        'types' => [
+            'gate' => [
+                'name' => 'Jump gate',
+                'description' => 'Connects the planets of all members.',
+                'effect' => 'Flights between your planets are :value % shorter.',
+            ],
+            'shipyard' => [
+                'name' => 'Deep space shipyard',
+                'description' => 'Helps all members to build ships.',
+                'effect' => 'Units are finished :value % faster.',
+            ],
+            'dyson' => [
+                'name' => 'Dyson swarm',
+                'description' => 'Thousands of mirrors catch the light of a star.',
+                'effect' => 'All planets produce :value % more energy.',
+            ],
+        ],
+        'error' => [
+            'disabled' => 'Currently disabled.',
+            'done' => 'Highest level reached!',
+            'energy' => 'You do not have that much energy.',
+            'resource' => 'You do not have that many resources on the mothership and the capital.',
+            'nothing' => 'Nothing more of this is needed right now.',
+        ],
+    ],
+
+    'council' => [
+        'title' => 'Galactic council',
+        'banner' => 'Your vote decides about the whole galaxy.',
+        'help' => 'The council chooses one of three laws. Afterwards it works for all players. The strongest alliance has three votes, the second two, all others one.',
+        'weight' => 'Votes of your alliance',
+        'no_seat' => 'An alliance needs at least :count members for a seat in the council.',
+        'no_officer' => 'The leader and the officers vote for your alliance.',
+        'voting' => 'The vote is running',
+        'decided' => 'The council has decided',
+        'empty' => 'The council is not in session. The next session starts on its own.',
+        'votes' => 'Votes',
+        'vote' => 'Vote for it',
+        'own' => 'Your choice',
+        'active' => 'In force',
+        'closed' => 'This vote is not possible.',
+        'disabled' => 'Currently disabled.',
+        'laws' => [
+            'trade' => ['name' => 'Free trade', 'description' => 'The market and the mercenary exchange take no fee.'],
+            'flight' => ['name' => 'Open jump routes', 'description' => 'All units fly :value % faster.'],
+            'build' => ['name' => 'Building offensive', 'description' => 'Buildings are finished :value % faster.'],
+            'training' => ['name' => 'Mobilization', 'description' => 'Units are finished :value % faster.'],
+            'defense' => ['name' => 'Protection pact', 'description' => 'All planets defend themselves with :value % more strength.'],
+            'salvage' => ['name' => 'Salvage rights', 'description' => 'Battles leave :value % more resources in debris fields.'],
+            'hunt' => ['name' => 'Bounty hunt', 'description' => 'Pirates, bosses and nests of the swarm give :value % more energy and experience.'],
+        ],
+    ],
+
+    'invasion' => [
+        'title' => 'Swarm invasion',
+        'short' => 'Swarm',
+        'description' => 'Nests of the swarm threaten the galaxy. Destroy them all before the time is up!',
+        'banner' => 'A feast alone, an army together.',
+        'help' => 'Everybody can attack every nest, the damage stays. If all nests are destroyed in time, every helper gets a reward. Until then, mines near a nest work slower.',
+        'hint' => 'The damage stays. The more superior your fleet is, the fewer units you lose.',
+        'penalty' => 'Mining',
+        'calm' => 'The swarm has retreated. Use the time to prepare!',
+        'next' => 'Next invasion',
+        'last' => 'Last invasion',
+        'won' => 'won',
+        'lost' => 'lost',
+        'defeated' => 'Destroyed nests',
+        'own_damage' => 'Your damage',
+        'ranking' => 'Ranking of the alliances',
+        'prizes' => 'After a victory every helper of the first three alliances gets 3, 2 or 1 solarion.',
+        'infested' => 'There is a nest of the swarm nearby. Mines work :value % slower here until it is destroyed.',
+        'message_start' => "The swarm attacks!\n:count nests of the swarm have appeared in the galaxy. Destroy them all until :time. You find them under \"Enemies\".",
+        'message_won' => 'The swarm is defeated! Thank you for your help.',
+        'message_lost' => 'The swarm was stronger this time. Some nests have survived.',
+        'message_damage' => 'Your damage: :damage',
+        'message_place' => 'Your alliance ":alliance" is in place :place.',
+        'message_reward' => 'Your reward: :energy energy and :solarion solarion',
+    ],
+
     'discovery' => [
         'title' => 'Discoveries',
         'banner' => 'There is more out there than empty space.',
@@ -1002,6 +1101,54 @@ return [
                 ],
                 'body' => [
                     ':user follows the path “:path” from today. The competitors are watching closely.',
+                ],
+            ],
+            'megastructure' => [
+                'title' => [
+                    '":alliance" builds: :structure',
+                ],
+                'body' => [
+                    'The alliance ":alliance" has finished level :level of the megastructure ":structure".',
+                ],
+            ],
+            'invasion' => [
+                'title' => [
+                    'The swarm attacks!',
+                ],
+                'body' => [
+                    ':count nests of the swarm have appeared in the galaxy. The alliances have about :hours hours to destroy them.',
+                ],
+            ],
+            'invasion_won' => [
+                'title' => [
+                    'The swarm is defeated!',
+                ],
+                'body' => [
+                    'All :count nests are destroyed. The alliance ":alliance" had the biggest part in it.',
+                ],
+            ],
+            'invasion_over' => [
+                'title' => [
+                    'The swarm is defeated!',
+                ],
+                'body' => [
+                    'All :count nests are destroyed. The galaxy breathes a sigh of relief.',
+                ],
+            ],
+            'invasion_lost' => [
+                'title' => [
+                    'The swarm has survived',
+                ],
+                'body' => [
+                    'Only :defeated of :count nests were destroyed. The swarm will be back.',
+                ],
+            ],
+            'law' => [
+                'title' => [
+                    'New law: :law',
+                ],
+                'body' => [
+                    'The galactic council has decided: ":law" now applies to everybody for :days days.',
                 ],
             ],
             'wormhole' => [

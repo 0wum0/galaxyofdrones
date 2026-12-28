@@ -4,6 +4,7 @@ namespace App\Game;
 
 use App\Events\PlanetUpdated;
 use App\Events\UserUpdated;
+use App\Models\Megastructure;
 use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\User;
@@ -187,6 +188,7 @@ class TechnologyManager
     public function tune(?User $user, $units)
     {
         $values = $this->values($user);
+        $shipyard = app(MegastructureManager::class)->bonus($user, Megastructure::SHIPYARD);
 
         foreach ($units instanceof Unit ? [$units] : $units as $unit) {
             $isFighter = in_array($unit->type, [Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER]);
@@ -199,7 +201,7 @@ class TechnologyManager
                 'detection_factor' => 1 + $values[static::SENSOR] / 100,
                 'capacity_factor' => 1 + ($isFighter ? $values[static::PLUNDER] : 0) / 100
                     + ($unit->type == Unit::TYPE_TRANSPORTER ? $values[static::CARGO] : 0) / 100,
-                'time_factor' => 1 - ($values[static::TRAINING] + ($isFighter ? $values[static::DOCKYARD] : 0)) / 100,
+                'time_factor' => (1 - ($values[static::TRAINING] + ($isFighter ? $values[static::DOCKYARD] : 0)) / 100) * (1 - $shipyard),
             ]);
         }
 

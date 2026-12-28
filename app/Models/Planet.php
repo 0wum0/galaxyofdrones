@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Game\DiscoveryManager;
+use App\Game\MegastructureManager;
 use App\Contracts\Models\Behaviors\Positionable as PositionableContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -251,6 +252,7 @@ class Planet extends Model implements PositionableContract
 
         return round(
             $distance / static::AU_PER_PIXEL * config('game.movement.time_offset')
+                * ($other instanceof self ? app(MegastructureManager::class)->flightFactor($this, $other) : 1)
         );
     }
 }

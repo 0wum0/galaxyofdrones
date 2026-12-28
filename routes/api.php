@@ -405,9 +405,21 @@ Route::group([
         ->name('alliance_message_store')
         ->middleware('throttle:20,1,alliance-message');
 
+    Route::get('works', [AllianceController::class, 'works'])
+        ->name('alliance_works');
+
+    Route::get('council', [AllianceController::class, 'council'])
+        ->name('alliance_council');
+
     Route::group([
         'middleware' => 'throttle:60,1,alliance',
     ], function () {
+        Route::post('works', [AllianceController::class, 'donate'])
+            ->name('alliance_donate');
+
+        Route::post('council', [AllianceController::class, 'vote'])
+            ->name('alliance_vote');
+
         Route::post('/', [AllianceController::class, 'store'])
             ->name('alliance_store');
 

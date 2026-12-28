@@ -7,6 +7,8 @@
         'message' => route('api_alliance_message'),
         'leave' => route('api_alliance_leave'),
         'invite' => route('api_alliance_invite'),
+        'works' => route('api_alliance_works'),
+        'council' => route('api_alliance_council'),
         'join' => $id('api_alliance_join'),
         'request' => $id('api_alliance_request_accept'),
         'member' => $id('api_alliance_member_update'),
@@ -37,7 +39,7 @@
                 </div>
 
                 <template v-if="isLoaded">
-                    <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-alliance') }}')">
+                    <div v-if="!isSelectedTab('works') && !isSelectedTab('council')" class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-alliance') }}')">
                         <p>{{ __('messages.alliance.banner') }}</p>
                     </div>
                     <div v-if="alliance" class="modal-body">
@@ -51,6 +53,16 @@
                             <li class="nav-item">
                                 <a class="nav-link" :class="{active: isSelectedTab('members')}" href="#" @click.prevent="select('members')">
                                     {{ __('messages.alliance.members') }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" :class="{active: isSelectedTab('works')}" href="#" @click.prevent="select('works')">
+                                    {{ __('messages.megastructure.plural') }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" :class="{active: isSelectedTab('council')}" href="#" @click.prevent="select('council')">
+                                    {{ __('messages.council.title') }}
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -135,6 +147,9 @@
                             </div>
                         </form>
                     </div>
+
+                    @include('partials.alliance-works')
+                    @include('partials.alliance-council')
 
                     <template v-if="alliance && isSelectedTab('members')">
                         <div v-if="isOfficer" class="modal-body separator">

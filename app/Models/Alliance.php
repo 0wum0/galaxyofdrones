@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\MegastructureManager;
 use Illuminate\Database\Eloquent\Model;
 
 class Alliance extends Model
@@ -55,6 +56,8 @@ class Alliance extends Model
                     'alliance_role' => static::ROLE_MEMBER,
                     'alliance_joined_at' => null,
                 ]);
+
+                app(MegastructureManager::class)->syncMember($member, $alliance->id);
             }
         });
     }

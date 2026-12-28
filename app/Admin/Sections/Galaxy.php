@@ -6,12 +6,15 @@ use App\Admin\Field;
 use App\Admin\Section;
 use App\Contracts\Starmap\NameGenerator;
 use App\Contracts\Starmap\Renderer;
+use App\Game\CouncilManager;
 use App\Game\DiscoveryManager;
 use App\Game\EventManager;
 use App\Game\StateManager;
 use App\Models\Building;
+use App\Models\CouncilSession;
 use App\Models\GalaxyEvent;
 use App\Models\Grid;
+use App\Models\Invasion;
 use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
@@ -51,6 +54,8 @@ class Galaxy
         return [
             static::events(),
             static::news(),
+            static::invasions(),
+            static::council(),
             static::sectors(),
             static::wormholes(),
             static::wrecks(),
@@ -142,6 +147,79 @@ class Galaxy
             blocker: fn (GalaxyEvent $event) => $event->starts_at <= Carbon::now()
                 ? 'Dieses Ereignis hat schon begonnen, der Bonus steckt in den Lagern der Spieler. Du kannst es beenden: Stelle „Ende“ auf jetzt.'
                 : null,
+        );
+    }
+
+    protected static function invasions()
+    {
+        $states = [
+            Invasion::STATE_RUNNING => 'läuft',
+            Invasion::STATE_WON => 'gewonnen',
+            Invasion::STATE_LOST => 'verloren',
+        ];
+
+        return new Section(
+            key: 'invasionen',
+            group: static::GROUP,
+            title: 'Schwarm-Invasionen',
+            singular: 'Invasion',
+            icon: 'fa-bug',
+            model: Invasion::class,
+            label: fn ($invasion) => "Invasion vom {$invasion->created_at->copy()->setTimezone(config('game.admin_timezone'))->format('d.m.Y')}",
+            canCreate: false,
+            help: 'Invasionen beginnen von selbst, sofort geht es unter „Werkzeuge“. Die Nester stehen unter „Piraten, Bosse und Nester“.',
+            columns: [
+                'Beginn' => 'created_at',
+                'Ende' => 'ended_at',
+                'Zustand' => fn ($invasion) => $states[$invasion->state],
+                'Zerstörte Nester' => fn ($invasion) => "{$invasion->defeated_count} / {$invasion->nest_count}",
+                'Helfer' => fn ($invasion) => $invasion->scores()->count(),
+            ],
+            fields: [
+                Field::select('state', 'Zustand', $states)->readonly(),
+                Field::int('nest_count', 'Nester')->readonly(),
+                Field::int('defeated_count', 'Zerstörte Nester')->readonly(),
+                Field::datetime('ended_at', 'Ende')->help('Stelle „jetzt“ ein, um die Invasion zu beenden. Überlebende Nester bedeuten eine Niederlage.'),
+            ],
+            check: fn (Invasion $invasion, array $values) => $invasion->state !== Invasion::STATE_RUNNING
+                && ! Carbon::parse($values['ended_at'], config('game.admin_timezone'))->equalTo($invasion->ended_at)
+                    ? ['ended_at' => 'Diese Invasion ist schon vorbei.']
+                    : [],
+            saved: fn (Invasion $invasion) => $invasion->nests()->update(['expires_at' => $invasion->ended_at]),
+            blocker: fn (Invasion $invasion) => $invasion->state === Invasion::STATE_RUNNING
+                ? 'Diese Invasion läuft noch. Beende sie zuerst.'
+                : null,
+        );
+    }
+
+    protected static function council()
+    {
+        $laws = fn () => array_map(
+            fn ($law) => trans("messages.council.laws.{$law}.name"),
+            array_combine($types = array_keys(CouncilManager::LAWS), $types)
+        );
+
+        return new Section(
+            key: 'rat',
+            group: static::GROUP,
+            title: 'Galaktischer Rat',
+            singular: 'Sitzung',
+            icon: 'fa-gavel',
+            model: CouncilSession::class,
+            label: fn ($session) => "Sitzung {$session->id}",
+            canCreate: false,
+            help: 'Die Allianzen stimmen über drei Gesetze ab. Neue Sitzungen beginnen von selbst.',
+            columns: [
+                'Zur Wahl' => fn ($session) => implode(', ', array_map(fn ($law) => $laws()[$law] ?? $law, $session->laws)),
+                'Gesetz' => fn ($session) => $session->law ? $laws()[$session->law] : null,
+                'Abstimmung bis' => 'voting_ended_at',
+                'Gilt bis' => 'ended_at',
+            ],
+            fields: [
+                Field::select('law', 'Gesetz', $laws)->optional()->help('Wirkt erst nach der Auszählung.'),
+                Field::datetime('voting_ended_at', 'Abstimmung bis'),
+                Field::datetime('ended_at', 'Gesetz gilt bis'),
+            ],
         );
     }
 

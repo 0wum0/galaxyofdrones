@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Contracts\Starmap\Renderer;
 use App\Game\EnemyManager;
+use App\Game\InvasionManager;
 use App\Game\StateManager;
 use App\Http\Controllers\Controller;
 use App\Models\Message;
@@ -21,6 +22,7 @@ class ToolController extends Controller
         'missionen' => ['Neue Missionen', 'Erzeugt für jeden Spieler eine neue Mission.', 'fa-tasks'],
         'expeditionen' => ['Neue Expeditionen', 'Erzeugt für jeden Spieler eine neue Expedition.', 'fa-compass'],
         'piraten' => ['Neue Piraten', 'Lässt bei jedem aktiven Spieler ein Piratennest auftauchen, wenn er noch Platz dafür hat.', 'fa-skull-crossbones'],
+        'schwarm' => ['Schwarm-Invasion starten', 'Lässt sofort Schwarmnester bei allen aktiven Spielern auftauchen, wenn gerade keine Invasion läuft.', 'fa-bug'],
         'rangliste' => ['Rangliste aktualisieren', 'Berechnet die Rangliste neu.', 'fa-trophy'],
         'neuberechnen' => ['Planeten neu berechnen', 'Berechnet Lager, Abbau und Energie aller Spieler aus ihren Gebäuden.', 'fa-calculator'],
         'karte' => ['Sternenkarte neu zeichnen', 'Löscht die gespeicherten Kartenbilder. Sie entstehen beim Ansehen neu.', 'fa-map'],
@@ -56,6 +58,7 @@ class ToolController extends Controller
             'missionen' => Artisan::call('mission:generate'),
             'expeditionen' => Artisan::call('expedition:generate'),
             'piraten' => app(EnemyManager::class)->spawnAll(),
+            'schwarm' => app(InvasionManager::class)->start(),
             'rangliste' => Artisan::call('rank:update'),
             'neuberechnen' => $stateManager->syncAll(),
             'karte' => $renderer->clear(),

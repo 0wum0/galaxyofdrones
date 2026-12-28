@@ -144,6 +144,8 @@ class AllianceManager
                 'alliance_joined_at' => null,
             ]);
 
+            app(MegastructureManager::class)->syncMember($user, $alliance->id);
+
             $members = $alliance->members()
                 ->orderBy('is_bot')
                 ->orderByDesc('alliance_role')
@@ -260,6 +262,8 @@ class AllianceManager
             'alliance_joined_at' => Carbon::now(),
             'alliance_read_id' => (int) $alliance->messages()->max('id'),
         ]);
+
+        app(MegastructureManager::class)->syncMember($user, $alliance->id);
 
         $this->log($alliance, $user, $event);
         $this->refresh($alliance->members()->pluck('id'));

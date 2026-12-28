@@ -4,9 +4,12 @@ namespace App\Game;
 
 use App\Models\Alliance;
 use App\Models\BattleLog;
+use App\Models\CouncilSession;
 use App\Models\Enemy;
 use App\Models\GalaxyEvent;
+use App\Models\Invasion;
 use App\Models\MarketSale;
+use App\Models\Megastructure;
 use App\Models\News;
 use App\Models\Resource;
 use App\Models\Unit;
@@ -152,6 +155,54 @@ class NewsManager
             'end_x' => (string) $wormhole->end_x,
             'end_y' => (string) $wormhole->end_y,
             'hours' => (int) round($wormhole->created_at->diffInHours($wormhole->ended_at, true)),
+        ]);
+    }
+
+    /**
+     * An alliance has finished a level of a megastructure.
+     */
+    public function megastructure(Alliance $alliance, Megastructure $structure)
+    {
+        $this->write('megastructure', "megastructure-{$structure->type}", [
+            'alliance' => $alliance->name,
+            'structure' => ["messages.megastructure.types.{$structure->type}.name"],
+            'level' => (int) $structure->level,
+        ]);
+    }
+
+    /**
+     * The swarm is coming.
+     */
+    public function invasion(Invasion $invasion)
+    {
+        $this->write('invasion', 'swarm-nest', [
+            'count' => (int) $invasion->nest_count,
+            'hours' => (int) round($invasion->created_at->diffInHours($invasion->ended_at, true)),
+        ]);
+    }
+
+    /**
+     * The swarm is defeated or has won.
+     */
+    public function invasionEnd(Invasion $invasion, $isWon, ?Alliance $alliance)
+    {
+        $type = $isWon ? ($alliance ? 'invasion_won' : 'invasion_over') : 'invasion_lost';
+
+        $this->write($type, $isWon ? 'news-conquest' : 'swarm-nest', [
+            'alliance' => (string) $alliance?->name,
+            'count' => (int) $invasion->nest_count,
+            'defeated' => (int) $invasion->defeated_count,
+        ]);
+    }
+
+    /**
+     * The council has decided.
+     */
+    public function law(CouncilSession $session)
+    {
+        $this->write('law', "law-{$session->law}", [
+            'law' => ["messages.council.laws.{$session->law}.name"],
+            'days' => (int) max(1, round(Carbon::now()->diffInDays($session->ended_at, true))),
         ]);
     }
 

@@ -14,6 +14,7 @@
         / {{ __('messages.enemy.strength') }}: <strong>@{{ selected.enemy.health | number }}</strong>
         <br>
         <small v-if="selected.enemy.is_boss">{{ __('messages.enemy.boss_hint') }}</small>
+        <small v-else-if="selected.enemy.is_swarm">{{ __('messages.invasion.hint') }}</small>
         <small v-else>{{ __('messages.enemy.pirate_hint') }}</small>
     </div>
     <div class="modal-body separator">

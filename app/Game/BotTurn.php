@@ -87,6 +87,7 @@ class BotTurn
 
         app(MarketManager::class)->playBot($bot->fresh());
         app(ContractManager::class)->playBot($bot->fresh());
+        app(MegastructureManager::class)->donateAsBot($bot->fresh());
 
         $bot->refresh();
 
@@ -627,7 +628,7 @@ class BotTurn
     }
 
     /**
-     * Find the boss of the alliance. One fleet at the same time is enough.
+     * Find the boss of the alliance or a nest of the swarm near a member. One fleet at the same time is enough.
      *
      * @return Enemy|null
      */
@@ -637,8 +638,13 @@ class BotTurn
             return null;
         }
 
-        return Enemy::where('alliance_id', $this->bot->alliance_id)
+        return Enemy::where(fn ($query) => $query
+            ->where('alliance_id', $this->bot->alliance_id)
+            ->orWhereIn('user_id', User::where('alliance_id', $this->bot->alliance_id)->select('id')))
+            ->where('type', '!=', Enemy::TYPE_PIRATE)
             ->where('expires_at', '>', Carbon::now())
+            ->orderBy('type')
+            ->orderBy('id')
             ->get()
             ->first(fn (Enemy $enemy) => ! Movement::where('enemy_id', $enemy->id)->where('user_id', $this->bot->id)->exists());
     }

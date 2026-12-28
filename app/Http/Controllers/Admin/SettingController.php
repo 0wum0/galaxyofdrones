@@ -377,6 +377,26 @@ class SettingController extends Controller
                         ->help('Der Rest entkommt mit den übrigen Transportern.'),
                 ],
             ],
+            'grossprojekte' => [
+                'title' => 'Großbauten, Schwarm und Rat',
+                'fields' => [
+                    Field::bool('game.megastructure.is_enabled', 'Allianzen können Großbauten errichten')
+                        ->help('Ausgeschaltet wirken auch die fertigen Stufen nicht. Danach unter „Werkzeuge“ alles neu berechnen.'),
+                    Field::decimal('game.megastructure.cost_factor', 'Kosten der Großbauten', 0.01, 1000)
+                        ->help('1 = normal, 2 = doppelt so teuer'),
+                    Field::bool('game.invasion.is_enabled', 'Der Schwarm greift an'),
+                    Field::int('game.invasion.interval', 'Pause zwischen zwei Invasionen (Sekunden)', 60, 31536000),
+                    Field::int('game.invasion.duration', 'Dauer einer Invasion (Sekunden)', 600, 31536000),
+                    Field::int('game.invasion.nest_count', 'Nester je aktivem Spieler', 1, 10)
+                        ->help('Insgesamt höchstens 40.'),
+                    Field::int('game.invasion.mining_penalty', 'Weniger Rohstoffabbau in der Nähe eines Nests in Prozent', 0, 100),
+                    Field::decimal('game.invasion.reward_factor', 'Energie je Schadenspunkt nach einem Sieg', 0, 1000),
+                    Field::bool('game.council.is_enabled', 'Der Galaktische Rat stimmt über Gesetze ab'),
+                    Field::int('game.council.min_members', 'Mitglieder, ab denen eine Allianz im Rat sitzt', 1, 100),
+                    Field::int('game.council.voting_time', 'Dauer der Abstimmung (Sekunden)', 60, 31536000),
+                    Field::int('game.council.law_time', 'So lange gilt ein Gesetz (Sekunden)', 60, 31536000),
+                ],
+            ],
             'entdecken' => [
                 'title' => 'Entdecken',
                 'fields' => [

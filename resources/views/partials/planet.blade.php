@@ -64,6 +64,10 @@
                                     </div>
                                 </div>
                             </div>
+                            <div v-if="data.is_infested" class="fairness-notice">
+                                <img class="art" src="{{ App\Game\NewsManager::image('swarm-nest') }}" alt="">
+                                <p class="highlight-warning">{{ __('messages.invasion.infested', ['value' => config('game.invasion.mining_penalty')]) }}</p>
+                            </div>
                             <div v-if="data.has_world" class="planet-traits">
                                 @foreach (App\Game\DiscoveryManager::WORLDS as $id => $effects)
                                     <p v-if="data.resource_id === {{ $id }}">

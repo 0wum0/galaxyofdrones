@@ -4,6 +4,7 @@ namespace App\Transformers;
 
 use App\Game\DiscoveryManager;
 use App\Game\EnemyManager;
+use App\Game\InvasionManager;
 use App\Game\FairnessManager;
 use App\Models\Planet;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -64,6 +65,7 @@ class PlanetShowTransformer extends Transformer
             'bounty' => (int) $item->user?->bounty,
             'travel_time' => $this->travelTime($item),
             'has_passage' => $this->hasPassage($item),
+            'is_infested' => app(InvasionManager::class)->isInfested($item->x, $item->y),
             'has_world' => app(DiscoveryManager::class)->isEnabled(),
             'sector' => app(DiscoveryManager::class)->sectorAt($item->x, $item->y)?->type,
         ];
