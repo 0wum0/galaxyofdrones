@@ -24,8 +24,10 @@ class StartTest extends DuskTestCase
                 ->type('password', 'havefun')
                 ->uncheck('remember')
                 ->press('Login')
+                ->waitForLocation('/start')
                 ->assertPathIs('/start')
                 ->clickLink('Get my first planet', 'button')
+                ->waitForLocation('/')
                 ->assertPathIs('/');
         });
     }
@@ -37,6 +39,7 @@ class StartTest extends DuskTestCase
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/')
+                ->waitFor('.fa-bars')
                 ->click('.fa-bars')
                 ->waitForText('Mining rate')
                 ->assertVisible('.sidebar-content')
