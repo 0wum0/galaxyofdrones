@@ -1,3 +1,4 @@
+import InstallApp from './app/InstallApp';
 import Push from './app/Push';
 import Sync from './app/Sync';
 
@@ -101,6 +102,8 @@ window.axios.interceptors.response.use(response => {
 if (window.SERVICE_WORKER_URL) {
     Push.start(window.SERVICE_WORKER_URL);
 }
+
+InstallApp.start();
 
 /**
  * We will start the background updates of the game page.

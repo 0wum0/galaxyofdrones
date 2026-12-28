@@ -1803,6 +1803,8 @@ return [
         'app' => 'Spiel als App',
         'install' => 'App installieren',
         'is_app' => 'Du spielst gerade in der App.',
+        'install_title' => 'Spiel als App',
+        'install_text' => 'Schneller Start vom Startbildschirm und Warnung bei Angriffen.',
         'install_menu' => 'Öffne das Menü deines Browsers und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
         'install_apple' => 'Tippe im Browser auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Öffne das Spiel danach über das neue Symbol und melde dich dort einmal an.',
         'needs_app' => 'Auf iPhone und iPad gibt es Push-Nachrichten nur in der App auf dem Home-Bildschirm. Schalte sie dort an dieser Stelle ein.',

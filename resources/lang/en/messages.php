@@ -1803,6 +1803,8 @@ return [
         'app' => 'Game as an app',
         'install' => 'Install the app',
         'is_app' => 'You are playing in the app.',
+        'install_title' => 'Game as an app',
+        'install_text' => 'Start from the home screen and get warnings about attacks.',
         'install_menu' => 'Open the menu of your browser and choose "Install app" or "Add to home screen".',
         'install_apple' => 'Tap "Share" in the browser and then "Add to Home Screen". Open the game with the new icon and log in there once.',
         'needs_app' => 'iPhone and iPad only have push messages in the app on the home screen. Enable them there at this place.',

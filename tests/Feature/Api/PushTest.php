@@ -283,6 +283,7 @@ class PushTest extends AdminTestCase
         app()->forgetInstance(WebPush::class);
         $this->get('/')->assertOk()->assertDontSee('window.PUSH', false)->assertDontSee('push-setting');
         auth('web')->logout();
+        $this->get('/login')->assertOk()->assertSee('id="install-app"', false);
         $this->get('/offline')->assertOk()->assertSee('Keine Verbindung');
     }
 }

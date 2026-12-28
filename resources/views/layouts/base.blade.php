@@ -13,6 +13,7 @@
     </head>
     <body>
         @yield('body')
+        @stack('dialogs')
         @stack('javascripts')
     </body>
 </html>

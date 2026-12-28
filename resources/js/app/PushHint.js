@@ -1,7 +1,8 @@
 import { EventBus } from '../event-bus';
 import Push from './Push';
 
-const STORAGE_KEY = 'push-hint';
+// The app asks once more, because it shares the storage with the browser.
+const STORAGE_KEY = Push.isApp() ? 'push-hint-app' : 'push-hint';
 
 /**
  * Tells the player once about the push messages. Beginners have enough to read.
@@ -19,7 +20,7 @@ export default {
 
     methods: {
         update({ level }) {
-            this.isVisible = level >= 2 && !this.isHidden()
+            this.isVisible = (level >= 2 || Push.isApp()) && !this.isHidden()
                 && (Push.needsApp() || Push.permission() === 'default');
         },
 

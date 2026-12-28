@@ -34,13 +34,17 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ $title }}">
-    <link rel="manifest" href="{{ route('app_manifest') }}">
+    <link rel="manifest" crossorigin="use-credentials" href="{{ route('app_manifest') }}">
     <link rel="apple-touch-icon" href="{{ mix('images/app-icon-apple.png') }}">
 @endsection
 
 @prepend('stylesheets')
     <link href="{{ mix('css/app.css') }}" rel="stylesheet">
 @endprepend
+
+@push('dialogs')
+    @include('partials.install-app')
+@endpush
 
 @prepend('javascripts')
     <script>
