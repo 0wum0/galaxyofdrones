@@ -22,6 +22,7 @@ $admin-nav-width: 250px;
 
 :root {
     color-scheme: dark;
+    scroll-padding-top: 72px;
 }
 
 :focus-visible {
@@ -57,7 +58,9 @@ h2 {
 
 .admin {
     display: grid;
-    grid-template: 'header header' 56px 'nav main' 1fr / $admin-nav-width minmax(0, 1fr);
+    grid-template-areas: 'header header' 'nav main';
+    grid-template-columns: $admin-nav-width minmax(0, 1fr);
+    grid-template-rows: 56px 1fr;
     min-height: 100vh;
 
     &-header {
@@ -545,7 +548,8 @@ summary {
 
 @media (max-width: 991px) {
     .admin {
-        grid-template: 'header' 56px 'main' 1fr / minmax(0, 1fr);
+        grid-template-areas: 'header' 'main';
+        grid-template-columns: minmax(0, 1fr);
 
         &-toggle {
             display: block;

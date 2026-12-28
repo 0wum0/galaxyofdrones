@@ -32,7 +32,7 @@ class DashboardController extends Controller
             ['Besiedelte Planeten', Planet::whereNotNull('user_id')->count(), 'fa-globe-americas', 'planeten', 'von '.number_format(Planet::count(), 0, ',', '.')],
             ['Freie Startplaneten', Planet::starter()->count(), 'fa-seedling', 'planeten', 'für neue Spieler'],
             ['Flotten unterwegs', Movement::count(), 'fa-rocket', 'flotten', Movement::whereIn('type', [Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY])->count().' Angriffe'],
-            ['Bauten', Construction::count() + Upgrade::count(), 'fa-hard-hat', 'bauten', Training::count().' Produktionen, '.Research::count().' Forschungen'],
+            ['Bauten', Construction::count() + Upgrade::count(), 'fa-wrench', 'bauten', Training::count().' Produktionen, '.Research::count().' Forschungen'],
             ['Kämpfe', BattleLog::where('created_at', '>=', $now->copy()->subDay())->count(), 'fa-crosshairs', 'kampfberichte', 'in 24 Stunden'],
             ['Nachrichten', Message::where('created_at', '>=', $now->copy()->subDay())->count(), 'fa-envelope', 'nachrichten', 'in 24 Stunden'],
         ];

@@ -116,7 +116,7 @@ class Activity
             group: static::GROUP,
             title: 'Bauten',
             singular: 'Bau',
-            icon: 'fa-hard-hat',
+            icon: 'fa-wrench',
             model: Construction::class,
             filters: ['building_id'],
             with: ['building', 'grid.planet.user'],
