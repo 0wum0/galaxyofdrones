@@ -277,6 +277,20 @@ class SettingController extends Controller
                     Field::bool('game.bot.can_fight_boss', 'Bots kämpfen gegen den Boss ihrer Allianz mit'),
                 ],
             ],
+            'markt' => [
+                'title' => 'Marktplatz',
+                'fields' => [
+                    Field::bool('game.market.is_enabled', 'Marktplatz ist geöffnet')
+                        ->help('Geschlossen kann niemand kaufen oder verkaufen. Eigene Angebote lassen sich weiter zurückziehen'),
+                    Field::decimal('game.market.fee', 'Gebühr für den Verkäufer', 0, 1)->help('0,05 = 5 % des Preises'),
+                    Field::decimal('game.market.min_factor', 'Kleinster Preis', 0, 1000)
+                        ->help('Faktor auf den Wert der Ware (Umwandeln oder Produktion). Ein Mindestpreis verhindert, dass sich Spieler mit Zweitkonten beschenken'),
+                    Field::decimal('game.market.max_factor', 'Größter Preis', 0, 100000)->help('Faktor auf den Wert der Ware'),
+                    Field::int('game.market.offer_limit', 'Angebote je Spieler', 1, 1000),
+                    Field::int('game.market.lifetime', 'Angebote laufen ab nach (Sekunden)', 600, 31536000)->help('259200 = drei Tage'),
+                    Field::bool('game.bot.can_trade', 'Bots kaufen und verkaufen'),
+                ],
+            ],
             'regeln' => [
                 'title' => 'Spielregeln',
                 'fields' => [

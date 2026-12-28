@@ -152,7 +152,7 @@ class MissionManager
             $mission->energy, $mission->experience
         );
 
-        $this->storageManager->takeResources($mission->user, $mission->resources);
+        $this->storageManager->takeAll($mission->user, $mission->resources);
 
         $this->createLog($mission);
 

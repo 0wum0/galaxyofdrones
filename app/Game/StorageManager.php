@@ -222,54 +222,90 @@ class StorageManager
     }
 
     /**
-     * Take the resources with a pivot quantity, first from the mothership and then from the capital.
-     */
-    public function takeResources(User $user, Collection $resources)
-    {
-        $capital = $user->capital()->first();
-        $storage = $user->resources()->get()->keyBy('id');
-
-        foreach ($resources as $resource) {
-            $rest = $this->takeStorage($storage->get($resource->id), $resource->pivot->quantity);
-
-            if ($rest > 0) {
-                $capital->findStockByResource($resource)->decrementQuantity($rest);
-            }
-        }
-    }
-
-    /**
-     * Take the units with a pivot quantity, first from the mothership and then from the capital.
-     */
-    public function takeUnits(User $user, Collection $units)
-    {
-        $capital = $user->capital()->first();
-        $storage = $user->units()->get()->keyBy('id');
-
-        foreach ($units as $unit) {
-            $rest = $this->takeStorage($storage->get($unit->id), $unit->pivot->quantity);
-
-            if ($rest > 0) {
-                $capital->findPopulationByUnit($unit)->decrementQuantity($rest);
-            }
-        }
-    }
-
-    /**
-     * Take the quantity from the mothership and get the missing rest.
+     * Get the quantity on the mothership and the capital.
+     *
+     * @param \App\Models\Resource|Unit $item
      *
      * @return int
      */
-    protected function takeStorage($item, $quantity)
+    public function available(User $user, $item)
     {
-        $taken = $item ? min($item->pivot->quantity, $quantity) : 0;
+        $quantities = $item instanceof Unit
+            ? $this->unitQuantities($user)
+            : $this->resourceQuantities($user);
+
+        return (int) ($quantities['storage']->get($item->id, 0) + $quantities['planet']->get($item->id, 0));
+    }
+
+    /**
+     * Take the items with a pivot quantity.
+     */
+    public function takeAll(User $user, Collection $items)
+    {
+        foreach ($items as $item) {
+            $this->take($user, $item, $item->pivot->quantity);
+        }
+    }
+
+    /**
+     * Take the quantity, first from the mothership and then from the capital.
+     *
+     * @param \App\Models\Resource|Unit $item
+     */
+    public function take(User $user, $item, $quantity)
+    {
+        $stored = $this->stored($user, $item);
+        $taken = $stored ? min($stored->pivot->quantity, $quantity) : 0;
 
         if ($taken > 0) {
-            $item->pivot->update([
-                'quantity' => $item->pivot->quantity - $taken,
+            $stored->pivot->update([
+                'quantity' => $stored->pivot->quantity - $taken,
             ]);
         }
 
-        return $quantity - $taken;
+        if ($quantity > $taken) {
+            $capital = $user->capital()->first();
+
+            $item = $item instanceof Unit
+                ? $capital->findPopulationByUnit($item)
+                : $capital->findStockByResource($item);
+
+            $item->decrementQuantity($quantity - $taken);
+        }
+    }
+
+    /**
+     * Put the quantity on the mothership.
+     *
+     * @param \App\Models\Resource|Unit $item
+     */
+    public function give(User $user, $item, $quantity)
+    {
+        $stored = $this->stored($user, $item);
+
+        if ($stored) {
+            $stored->pivot->update([
+                'quantity' => $stored->pivot->quantity + $quantity,
+            ]);
+
+            return;
+        }
+
+        $relation = $item instanceof Unit ? $user->units() : $user->resources();
+
+        $relation->attach($item->id, [
+            'is_researched' => false,
+            'quantity' => $quantity,
+        ]);
+    }
+
+    /**
+     * Get the item with the pivot of the mothership.
+     */
+    protected function stored(User $user, $item)
+    {
+        return $item instanceof Unit
+            ? $user->units()->where('unit_id', $item->id)->first()
+            : $user->resources()->where('resource_id', $item->id)->first();
     }
 }

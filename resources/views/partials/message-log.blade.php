@@ -45,7 +45,8 @@
                     <div class="message-head">
                         <strong>
                             <i class="fas fa-satellite-dish"></i>
-                            {{ __('messages.mission.center') }}
+                            <template v-if="message.mission">{{ __('messages.mission.center') }}</template>
+                            <template v-else>{{ __('messages.message.system') }}</template>
                         </strong>
                         <small>@{{ message.created_at | fromNow }}</small>
                     </div>

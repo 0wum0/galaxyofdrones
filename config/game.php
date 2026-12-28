@@ -86,6 +86,7 @@ return [
         'attack_cooldown' => 86400,
         'can_join_alliance' => true,
         'can_fight_boss' => true,
+        'can_trade' => true,
     ],
 
     'task' => [
@@ -110,6 +111,15 @@ return [
         'boss_lifetime' => 172800,
         'strength_factor' => 1.0,
         'reward_factor' => 1.0,
+    ],
+
+    'market' => [
+        'is_enabled' => true,
+        'fee' => 0.05,
+        'min_factor' => 0.5,
+        'max_factor' => 5.0,
+        'offer_limit' => 10,
+        'lifetime' => 259200,
     ],
 
 ];

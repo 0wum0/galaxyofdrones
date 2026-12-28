@@ -79,6 +79,8 @@ class BotTurn
         $this->reply();
         $this->complete();
 
+        app(MarketManager::class)->playBot($bot->fresh());
+
         $bot->refresh();
 
         $isSaving = $this->research() || $this->isSavingForSettlers();

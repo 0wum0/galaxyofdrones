@@ -12,6 +12,7 @@ use App\Models\Construction;
 use App\Models\Expedition;
 use App\Models\ExpeditionLog;
 use App\Models\Grid;
+use App\Models\MarketOffer;
 use App\Models\Message;
 use App\Models\Mission;
 use App\Models\MissionLog;
@@ -69,6 +70,7 @@ class SectionTest extends AdminTestCase
         app(AllianceManager::class)->create($this->player, ['name' => 'Sternenbund', 'tag' => 'STB', 'is_open' => true]);
         $this->planet(4000);
         app(EnemyManager::class)->summonBoss($this->player->fresh(), 1);
+        MarketOffer::create($user + ['resource_id' => 1, 'quantity' => 5, 'price' => 10, 'expires_at' => $time]);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

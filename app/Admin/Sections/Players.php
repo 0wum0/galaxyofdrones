@@ -10,6 +10,7 @@ use App\Models\AllianceMessage;
 use App\Models\Block;
 use App\Models\Bookmark;
 use App\Models\Enemy;
+use App\Models\MarketOffer;
 use App\Models\Message;
 use App\Models\Planet;
 use App\Models\User;
@@ -46,6 +47,7 @@ class Players
             static::alliances(),
             static::allianceMessages(),
             static::enemies(),
+            static::marketOffers(),
             static::blocks(),
             static::bookmarks(),
         ];
@@ -280,6 +282,39 @@ class Players
             check: fn (Enemy $enemy, array $values) => $values['health'] > $values['max_health']
                 ? ['health' => 'Höchstens so viel wie die volle Stärke.']
                 : [],
+        );
+    }
+
+    protected static function marketOffers()
+    {
+        return new Section(
+            key: 'marktplatz',
+            group: static::GROUP,
+            title: 'Marktplatz',
+            singular: 'Angebot',
+            icon: 'fa-store',
+            model: MarketOffer::class,
+            label: fn ($offer) => number_format($offer->quantity, 0, ',', '.').' '.$offer->item?->translation('name'),
+            search: ['user.username'],
+            filters: ['user_id', 'resource_id', 'unit_id'],
+            with: ['user', 'resource', 'unit'],
+            canCreate: false,
+            help: 'Beim Löschen verfällt die Ware. Soll der Verkäufer sie zurückbekommen, stelle „Läuft ab am“ auf einen vergangenen Zeitpunkt.',
+            columns: [
+                'Ware' => fn ($offer) => $offer->item?->translation('name'),
+                'Menge' => 'quantity',
+                'Preis' => fn ($offer) => number_format($offer->price, 0, ',', '.').' Energie',
+                'Verkäufer' => fn ($offer) => $offer->user?->username,
+                'Bis' => 'expires_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Verkäufer', 'spieler')->readonly(),
+                Field::relation('resource_id', 'Rohstoff', 'rohstoffe')->readonly(),
+                Field::relation('unit_id', 'Einheit', 'einheiten')->readonly(),
+                Field::int('quantity', 'Menge', 1, 4000000000),
+                Field::int('price', 'Preis in Energie', 1, 9000000000000000),
+                Field::datetime('expires_at', 'Läuft ab am'),
+            ],
         );
     }
 

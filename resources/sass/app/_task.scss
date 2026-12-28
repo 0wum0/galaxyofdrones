@@ -152,3 +152,18 @@
         padding-left: 25px;
     }
 }
+
+.market {
+    &-offer {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+
+        .item {
+            flex-shrink: 0;
+        }
+        .btn {
+            flex-shrink: 0;
+        }
+    }
+}

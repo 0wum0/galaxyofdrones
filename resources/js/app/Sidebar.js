@@ -327,6 +327,10 @@ export default {
             }
         },
 
+        openMarket() {
+            EventBus.$emit('market-click');
+        },
+
         openEnemy() {
             EventBus.$emit('enemy-click');
         },

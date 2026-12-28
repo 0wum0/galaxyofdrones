@@ -113,7 +113,7 @@ class ExpeditionManager
             $expedition->solarion, $expedition->experience
         );
 
-        $this->storageManager->takeUnits($expedition->user, $expedition->units);
+        $this->storageManager->takeAll($expedition->user, $expedition->units);
 
         $this->createLog($expedition);
 

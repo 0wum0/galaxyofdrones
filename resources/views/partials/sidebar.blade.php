@@ -219,6 +219,14 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
+                       title="{{ __('messages.market.singular') }}"
+                       @click.prevent="openMarket()">
+                        <i class="fas fa-store"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
                        title="{{ __('messages.enemy.plural') }}"
                        @click.prevent="openEnemy()">
                         <i class="fas fa-skull-crossbones"></i>

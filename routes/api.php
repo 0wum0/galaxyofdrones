@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\EnemyController;
 use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
+use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\MissionLogController;
@@ -429,5 +430,27 @@ Route::group([
         Route::delete('{alliance}/join', [AllianceController::class, 'decline'])
             ->name('alliance_decline')
             ->where('alliance', '\d+');
+    });
+});
+
+Route::group([
+    'prefix' => 'market',
+], function () {
+    Route::get('/', [MarketController::class, 'index'])
+        ->name('market');
+
+    Route::group([
+        'middleware' => 'throttle:30,1,market',
+    ], function () {
+        Route::post('/', [MarketController::class, 'store'])
+            ->name('market_store');
+
+        Route::post('{offer}/buy', [MarketController::class, 'buy'])
+            ->name('market_buy')
+            ->where('offer', '\d+');
+
+        Route::delete('{offer}', [MarketController::class, 'destroy'])
+            ->name('market_destroy')
+            ->where('offer', '\d+');
     });
 });
