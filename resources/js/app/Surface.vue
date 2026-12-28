@@ -7,9 +7,11 @@ import {
 } from 'pixi.js';
 
 import { EventBus } from '../event-bus';
+import Effects from './Effects';
 import Filters from './Filters';
 import image from './Image';
 import Sprites from './Sprites';
+import SurfaceLife from './SurfaceLife';
 
 export default {
     props: {
@@ -29,6 +31,11 @@ export default {
         },
 
         gridTextureAtlas: {
+            type: String,
+            required: true
+        },
+
+        imagePath: {
             type: String,
             required: true
         }
@@ -88,10 +95,12 @@ export default {
         this.$viewport = $(this.$el).parent();
 
         EventBus.$on('planet-updated', this.planetUpdated);
+        EventBus.$on('effects-changed', this.effectsChanged);
     },
 
     beforeDestroy() {
         EventBus.$off('planet-updated', this.planetUpdated);
+        EventBus.$off('effects-changed', this.effectsChanged);
 
         this.destoryPixi();
     },
@@ -131,6 +140,11 @@ export default {
             this.container.on('touchendoutside', this.mouseUp);
             this.stage.addChild(this.container);
 
+            // These objects are not observed by Vue, they change with every picture.
+            this.life = new SurfaceLife(this.width, this.height, this.imagePath);
+            this.labels = new Container();
+            this.labels.interactiveChildren = false;
+
             this.renderer = autoDetectRenderer({
                 height: this.rendererHeight(),
                 transparent: true,
@@ -163,6 +177,9 @@ export default {
 
             window.removeEventListener('resize', this.resize);
 
+            this.life.destroy();
+            this.life = undefined;
+
             this.renderer.destroy();
             this.renderer = undefined;
 
@@ -185,11 +202,35 @@ export default {
             this.normalizeTexture('grid', Sprites.width);
 
             this.container.removeChildren();
+            this.labels.removeChildren().forEach(label => label.destroy());
             this.container.addChild(this.backgroundSprite());
 
             _.forEach(
                 this.planet.grids, grid => this.container.addChild(this.gridSprite(grid))
             );
+
+            this.container.addChild(...this.life.layers, this.labels);
+            this.effectsChanged();
+        },
+
+        effectsChanged() {
+            if (this.life) {
+                this.life.update(this.planet.grids.map(this.site), this.planet.id || 0);
+            }
+        },
+
+        /**
+         * What the effects have to know about the grid.
+         */
+        site(grid) {
+            return {
+                x: this.gridX(grid),
+                y: this.gridY(grid),
+                image: grid.construction || !grid.building_id
+                    ? undefined
+                    : image('building', grid.building_id),
+                isSite: !!(grid.construction || grid.upgrade)
+            };
         },
 
         clearIntervals() {
@@ -211,8 +252,16 @@ export default {
             this.container.position.y = this.centerY();
         },
 
-        animate() {
+        animate(time = 0) {
             this.animationFrame = requestAnimationFrame(this.animate);
+
+            // Without the effects half of the pictures are enough.
+            if (!Effects.isHigh() && !this.isDragging && time - this.lastTime < 30) {
+                return;
+            }
+
+            this.life.animate((time - (this.lastTime || time)) / 1000);
+            this.lastTime = time;
 
             const x = this.containerX();
             const y = this.containerY();
@@ -302,11 +351,11 @@ export default {
         },
 
         containerX() {
-            return this.renderer.width - this.container.width;
+            return this.renderer.width - this.width * this.container.scale.x;
         },
 
         containerY() {
-            return this.renderer.height - this.container.height;
+            return this.renderer.height - this.height * this.container.scale.y;
         },
 
         containerScale() {
@@ -408,10 +457,10 @@ export default {
 
             const text = new Text(grid.level, this.textStyle);
 
-            text.position.x = (sprite.width - text.width) / 2;
-            text.position.y = sprite.height - 50;
+            text.position.x = sprite.x + (sprite.width - text.width) / 2;
+            text.position.y = sprite.y + sprite.height - 50;
 
-            sprite.addChild(text);
+            this.labels.addChild(text);
         },
 
         gridRemaining(grid, sprite) {
@@ -437,10 +486,10 @@ export default {
 
             const text = new Text(Filters.timer(remaining), textStyle);
 
-            text.position.x = (sprite.width - text.width) / 2;
-            text.position.y = (sprite.height - text.height) / 2;
+            text.position.x = sprite.x + (sprite.width - text.width) / 2;
+            text.position.y = sprite.y + (sprite.height - text.height) / 2;
 
-            sprite.addChild(text);
+            this.labels.addChild(text);
 
             const interval = setInterval(() => {
                 remaining -= 1;
