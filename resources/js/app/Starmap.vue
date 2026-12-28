@@ -14,8 +14,8 @@ const SMALL_PADDING = 0.25;
 const MIN_PADDING = 0.4;
 const MAX_WIDE_AREA = 600000;
 const MOVE_INTERVAL = 500;
-const FLEET_SIZE = 64;
-const MIN_FLEET_SIZE = 28;
+const FLEET_SIZE = 72;
+const MIN_FLEET_SIZE = 32;
 const DISCOVERY_SIZES = { wormhole: 150, wreck: 72, works: 130 };
 const MIN_DISCOVERY_SIZE = 32;
 const SECTOR_ICON_SIZE = 32;
@@ -307,6 +307,10 @@ export default {
                         return this.fleetMarker(latLng, coordsToLatLng, geoJsonPoint);
                     }
 
+                    if (geoJsonPoint.properties.type === 'sensor') {
+                        return this.sensorArea(latLng, coordsToLatLng, geoJsonPoint);
+                    }
+
                     if (geoJsonPoint.properties.type === 'discovery') {
                         return this.discoveryMarker(latLng, coordsToLatLng, geoJsonPoint);
                     }
@@ -578,15 +582,25 @@ export default {
             return L.featureGroup([area, marker]);
         },
 
-        // The ships of the images fly to the bottom left.
+        /**
+         * Show how far the sensors of an own planet can see.
+         */
+        sensorArea(latLng, coordsToLatLng, { geometry, properties }) {
+            const [x, y] = geometry.coordinates;
+
+            return L.circle(latLng, {
+                className: 'leaflet-sensor',
+                radius: coordsToLatLng([x + properties.radius, y]).lng - latLng.lng,
+                interactive: false
+            });
+        },
+
+        // The ships are seen from above, their nose is at the top of the image.
         fleetTransform({ start, end }) {
             const x = end[0] - start[0];
             const y = end[1] - start[1];
-            const isFlipped = x > 0;
-            const base = isFlipped ? 37 : 143;
-            const angle = Math.round((Math.atan2(y, x) * 180) / Math.PI) - base;
 
-            return `rotate(${angle}deg)${isFlipped ? ' scaleX(-1)' : ''}`;
+            return `rotate(${Math.round((Math.atan2(y, x) * 180) / Math.PI) + 90}deg)`;
         }
     }
 };

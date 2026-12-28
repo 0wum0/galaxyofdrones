@@ -176,6 +176,8 @@ class MovementManager
                 new UnderAttack()
             );
 
+            app(VoiceManager::class)->say($planet->user, VoiceManager::ATTACK, 'attack', ['planet' => $planet->display_name]);
+
             app(DiscordManager::class)->notify($planet->user, 'attack', trans('messages.discord.attack', [
                 'planet' => $planet->display_name,
             ]), trans('messages.discord.attack_text', [

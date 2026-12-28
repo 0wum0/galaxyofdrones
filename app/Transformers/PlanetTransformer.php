@@ -120,6 +120,7 @@ class PlanetTransformer extends Transformer
                     'attack' => $unit->attack,
                     'description' => $unit->translation('description'),
                     'capacity' => $unit->capacity,
+                    'detection' => $unit->detection,
                     'quantity' => $populations->has($unit->id)
                         ? $populations->get($unit->id)->quantity
                         : 0,

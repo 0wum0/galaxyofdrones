@@ -284,6 +284,7 @@ class SiegeManager
         foreach ($structure->alliance->members as $member) {
             $this->tell($member, trans('messages.siege.message_warning', $values));
 
+            app(VoiceManager::class)->say($member, VoiceManager::ATTACK, 'siege');
             app(DiscordManager::class)->notify(
                 $member, 'attack', trans('messages.siege.warning_title', $values), trans('messages.siege.message_warning', $values)
             );

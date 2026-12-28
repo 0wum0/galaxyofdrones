@@ -38,6 +38,8 @@ class Content
         Unit::TYPE_FIGHTER => 'Jäger',
         Unit::TYPE_HEAVY_FIGHTER => 'Schwerer Jäger',
         Unit::TYPE_SETTLER => 'Siedler',
+        Unit::TYPE_MINER => 'Bergbaudrohne',
+        Unit::TYPE_SENTRY => 'Wächter (bleibt auf dem Planeten)',
     ];
 
     /**
@@ -202,6 +204,13 @@ class Content
                 Field::int('supply', 'Platzbedarf', 1, 1000000),
                 Field::int('capacity', 'Ladung', 0)->optional(),
                 Field::int('detection', 'Aufklärung', 0)->optional(),
+                Field::select('ability', 'Besondere Fähigkeit', [
+                    Unit::ABILITY_MINING => 'Bergbau: baut Asteroiden ab',
+                    Unit::ABILITY_SENSOR => 'Sensor: der Planet sieht Flotten weiter entfernt',
+                    Unit::ABILITY_STEALTH => 'Tarnung: für Fremde unsichtbar',
+                    Unit::ABILITY_REPAIR => 'Reparatur: rettet Drohnen nach einem Sieg',
+                    Unit::ABILITY_BREAKER => 'Schildbrecher: schwächt Verteidigungsgebäude',
+                ])->optional(),
                 Field::int('train_cost', 'Kosten (Energie)')->default(100),
                 Field::int('train_time', 'Produktionszeit (Sekunden)')->default(1000),
                 Field::int('research_cost', 'Forschungskosten')->optional(),
@@ -306,8 +315,9 @@ class Content
         $model = ['building' => Building::class, 'unit' => Unit::class, 'resource' => Resource::class][$name];
 
         return Field::select('sprite_id', 'Aussehen', function () use ($name, $model) {
-            $names = $model::whereKey(range(1, Appearance::COUNTS[$name]))->get()
-                ->mapWithKeys(fn ($item) => [$item->id => $item->translation('name')]);
+            $names = $model::all()
+                ->reverse()
+                ->mapWithKeys(fn ($item) => [Appearance::image($name, $item) => $item->translation('name')]);
 
             $options = [];
 

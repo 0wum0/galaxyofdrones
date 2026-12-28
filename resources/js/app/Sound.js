@@ -5,7 +5,16 @@ const KEY = 'sound';
 const PING_INTERVAL = 30000;
 
 export default {
-    settings: { ping: true, ambient: false, volume: 40 },
+    settings: {
+        ping: true,
+        ambient: false,
+        volume: 40,
+        voice: true,
+        voice_building: true,
+        voice_drones: true,
+        voice_attack: true,
+        voice_message: true
+    },
     context: undefined,
     ambient: undefined,
     interval: undefined,

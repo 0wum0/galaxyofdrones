@@ -268,6 +268,9 @@ class BotTurn
 
         if ($this->bot->bot_behavior === BotManager::BEHAVIOR_PEACEFUL) {
             $units = $units->where('type', Unit::TYPE_SETTLER);
+        } else {
+            // The bots do not know how to use the other special drones.
+            $units = $units->whereIn('type', [Unit::TYPE_SETTLER, Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER]);
         }
 
         $resource = $this->bot->findAvailableResource();

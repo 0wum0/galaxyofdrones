@@ -9,6 +9,35 @@
                 </label>
             </div>
         @endforeach
+        <div class="fairness-notice">
+            <img class="art" src="{{ App\Game\NewsManager::image('push-message') }}" alt="">
+            <div>
+                <h5>{{ __('messages.voice.title') }}</h5>
+                <p v-if="!hasVoice" class="highlight-warning">{{ __('messages.voice.unsupported') }}</p>
+                <template v-else>
+                    <div class="form-check mb-2">
+                        <label class="form-check-label">
+                            <input class="form-check-input" type="checkbox" v-model="form.voice">
+                            {{ __('messages.voice.enable') }}
+                        </label>
+                    </div>
+                    <div v-if="form.voice" class="ml-4">
+                        @foreach (App\Game\VoiceManager::TYPES as $type)
+                            <div class="form-check mb-2">
+                                <label class="form-check-label">
+                                    <input class="form-check-input" type="checkbox" v-model="form.voice_{{ $type }}">
+                                    {{ __("messages.voice.types.{$type}") }}
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                    <button type="button" class="btn btn-primary" @click="testVoice({{ Illuminate\Support\Js::from(__('messages.voice.test_text')) }})">
+                        <i class="fas fa-bullhorn"></i>
+                        {{ __('messages.voice.test') }}
+                    </button>
+                </template>
+            </div>
+        </div>
         <div class="form-group">
             <label for="sound-volume">{{ __('messages.sound.volume') }}: @{{ form.volume }} %</label>
             <input id="sound-volume" class="custom-range" type="range" min="0" max="100" step="5" v-model.number="form.volume">

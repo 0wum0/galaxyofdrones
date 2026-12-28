@@ -465,6 +465,18 @@ class SettingController extends Controller
                         ->help('Der Rest entkommt mit den übrigen Transportern.'),
                 ],
             ],
+            'sensoren' => [
+                'title' => 'Sensoren',
+                'fields' => [
+                    Field::bool('game.sensor.is_enabled', 'Fremde Flotten sind nur in Reichweite der Sensoren sichtbar')
+                        ->help('Ausgeschaltet sieht jeder alle Flotten der Galaxie. Vor Angriffen wird immer gewarnt.'),
+                    Field::int('game.sensor.base_range', 'Reichweite ohne Sensorturm', 0, 200000)
+                        ->help('In Punkten der Sternenkarte. Benachbarte Planeten sind etwa 1000 bis 2000 voneinander entfernt.'),
+                    Field::int('game.sensor.level_range', 'Zusätzliche Reichweite je Stufe des Sensorturms', 0, 200000),
+                    Field::int('game.sensor.drone_range', 'Zusätzliche Reichweite je Wächterdrohne', 0, 200000),
+                    Field::int('game.sensor.max_drones', 'So viele Wächterdrohnen zählen je Planet', 0, 1000),
+                ],
+            ],
             'spionage' => [
                 'title' => 'Drohnenwerkstatt und Horchposten',
                 'fields' => [

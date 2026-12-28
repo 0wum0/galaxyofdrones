@@ -79,6 +79,11 @@
     &.unit-8:before {
         background-position: -960px -480px;
     }
+    @for $i from 9 through 19 {
+        &.unit-#{$i}:before {
+            background: url('../images/unit-#{$i}.webp?v=#{$cache-buster}') center / contain no-repeat;
+        }
+    }
     &.building-1:before {
         background-position: 0 -720px;
     }
@@ -194,6 +199,11 @@
         }
         &.unit-8:before {
             background-position: -192px -96px;
+        }
+        @for $i from 9 through 19 {
+            &.unit-#{$i}:before {
+                background: url('../images/unit-#{$i}-sm.webp?v=#{$cache-buster}') center / contain no-repeat;
+            }
         }
         &.building-1:before {
             background-position: 0 -144px;

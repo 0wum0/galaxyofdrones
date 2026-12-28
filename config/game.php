@@ -182,6 +182,14 @@ return [
         'loot_share' => 50,
     ],
 
+    'sensor' => [
+        'is_enabled' => true,
+        'base_range' => 1000,
+        'level_range' => 500,
+        'drone_range' => 100,
+        'max_drones' => 20,
+    ],
+
     'megastructure' => [
         'is_enabled' => true,
         'cost_factor' => 1.0,

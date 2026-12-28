@@ -204,7 +204,7 @@ class TechnologyManager
                 'defense_factor' => 1 + $values[static::ARMOR] / 100,
                 'detection_factor' => 1 + $values[static::SENSOR] / 100,
                 'capacity_factor' => 1 + ($isFighter ? $values[static::PLUNDER] : 0) / 100
-                    + ($unit->type == Unit::TYPE_TRANSPORTER ? $values[static::CARGO] : 0) / 100,
+                    + (in_array($unit->type, [Unit::TYPE_TRANSPORTER, Unit::TYPE_MINER]) ? $values[static::CARGO] : 0) / 100,
                 'time_factor' => (1 - ($values[static::TRAINING] + ($isFighter ? $values[static::DOCKYARD] : 0)) / 100) * (1 - $shipyard),
             ];
 

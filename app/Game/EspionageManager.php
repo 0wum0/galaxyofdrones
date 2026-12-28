@@ -408,6 +408,7 @@ class EspionageManager
     {
         return app(StorageManager::class)->hangar($planet, $planet->user, [
             Unit::TYPE_TRANSPORTER, Unit::TYPE_SCOUT, Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER, Unit::TYPE_SETTLER,
+            Unit::TYPE_MINER, Unit::TYPE_SENTRY,
         ]);
     }
 

@@ -21,6 +21,7 @@ export default Modal.extend({
             isMove: true,
             type: undefined,
             mined: 0,
+            scoutId: undefined,
             hasPost: false,
             error: '',
             selected: {
@@ -90,10 +91,14 @@ export default Modal.extend({
             return hasFighterUnits;
         },
 
-        scoutUnit() {
-            return _.find(
+        scoutUnits() {
+            return _.filter(
                 this.planet.units, unit => unit.type === this.unitTypes.scout
             );
+        },
+
+        scoutUnit() {
+            return this.chosenUnit(this.scoutUnits, this.scoutId);
         },
 
         settlerUnit() {
@@ -162,6 +167,7 @@ export default Modal.extend({
         scout() {
             axios.post(this.urls.scout.replace('__planet__', this.selected.id), {
                 quantity: this.quantity[this.scoutUnit.id],
+                unit_id: this.scoutUnit.id,
                 has_post: this.hasPost ? 1 : 0
             }).then(this.close).catch(error => {
                 this.error = _.get(error.response, 'data.errors.espionage.0', '');
@@ -189,6 +195,7 @@ export default Modal.extend({
         transport() {
             axios.post(this.urls.transport.replace('__planet__', this.selected.id), {
                 quantity: this.quantity,
+                unit_id: this.transporterUnit.id,
                 escort: _.pickBy(this.escort)
             }).then(this.close);
         }

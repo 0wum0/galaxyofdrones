@@ -22,6 +22,7 @@ class UnitTransformer extends Transformer
             'train_cost' => $item->train_cost,
             'train_time' => $item->train_time,
             'description' => $item->translation('description'),
+            'ability' => $item->ability ? trans("messages.abilities.{$item->ability}") : null,
             'detection' => $item->detection,
             'capacity' => $item->capacity,
             'research_experience' => $item->research_experience,

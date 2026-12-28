@@ -20,6 +20,18 @@
                 <p>
                     @{{ scoutUnit.description }}
                 </p>
+                <div v-if="choices(scoutUnits, scoutUnit).length" class="unit-choice">
+                    <button v-for="unit in choices(scoutUnits, scoutUnit)"
+                            :key="unit.id"
+                            type="button"
+                            class="nav-link"
+                            :class="{active: unit === scoutUnit}"
+                            :aria-pressed="unit === scoutUnit ? 'true' : 'false'"
+                            @click="scoutId = unit.id">
+                        <span class="item item-sm" :class="unit | item('unit')">@{{ unit.name }}</span>
+                        <small>@{{ unitQuantity(unit) | number }}</small>
+                    </button>
+                </div>
                 <div v-if="selected.post" class="fairness-notice">
                     <img class="art" src="{{ App\Game\NewsManager::image('spy-post') }}" alt="">
                     <div>

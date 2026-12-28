@@ -63,7 +63,7 @@ class DiscoveryManager
     /**
      * The ships which can salvage a wreck.
      */
-    const SALVAGE_TYPES = [Unit::TYPE_TRANSPORTER, Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER];
+    const SALVAGE_TYPES = [Unit::TYPE_MINER, Unit::TYPE_TRANSPORTER, Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER];
 
     /**
      * The contents of a blackbox with their chances.

@@ -5,7 +5,7 @@ namespace App\Models\Queries;
 trait FindByType
 {
     /**
-     * Find by type.
+     * Find the first one of the type.
      *
      * @param int   $type
      * @param array $columns
@@ -14,6 +14,6 @@ trait FindByType
      */
     public static function findByType($type, $columns = ['*'])
     {
-        return static::where('type', $type)->first($columns);
+        return static::where('type', $type)->orderBy('id')->first($columns);
     }
 }

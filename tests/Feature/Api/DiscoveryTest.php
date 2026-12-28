@@ -309,6 +309,7 @@ class DiscoveryTest extends AdminTestCase
 
     public function testStealthFleets()
     {
+        config(['game.sensor.is_enabled' => false]);
         $enemy = $this->start(User::factory()->create(), 2000);
         $third = $this->start(User::factory()->create(), 3000);
         $this->by($this->player)->postJson("/api/movement/attack/{$enemy->capital_id}", ['quantity' => [$this->fighter->id => 10]])->assertOk();

@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int                                                               $research_cost
  * @property int                                                               $research_time
  * @property int                                                               $sort_order
+ * @property string|null                                                       $ability
  * @property \Illuminate\Support\Carbon|null                                   $created_at
  * @property \Illuminate\Support\Carbon|null                                   $updated_at
  * @property \Illuminate\Database\Eloquent\Collection|\App\Models\Population[] $populations
@@ -109,6 +110,37 @@ class Unit extends Model implements ResearchableContract, TranslatableContract
      * @var int
      */
     const TYPE_SETTLER = 4;
+
+    /**
+     * The miner type.
+     *
+     * @var int
+     */
+    const TYPE_MINER = 5;
+
+    /**
+     * The sentry type.
+     *
+     * @var int
+     */
+    const TYPE_SENTRY = 6;
+
+    const ABILITY_MINING = 'mining';
+    const ABILITY_SENSOR = 'sensor';
+    const ABILITY_STEALTH = 'stealth';
+    const ABILITY_REPAIR = 'repair';
+    const ABILITY_BREAKER = 'breaker';
+
+    /**
+     * The abilities with the special values which can also come from a module.
+     */
+    const ABILITIES = [
+        self::ABILITY_MINING => ['drill' => 25],
+        self::ABILITY_SENSOR => [],
+        self::ABILITY_STEALTH => ['stealth' => 40],
+        self::ABILITY_REPAIR => [],
+        self::ABILITY_BREAKER => ['breaker' => 30],
+    ];
 
     /**
      * {@inheritdoc}

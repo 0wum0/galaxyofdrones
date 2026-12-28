@@ -13,6 +13,9 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Schlachtberichte: Auf Wunsch schreibt eine Sprach-KI im Hintergrund einen eigenen Text (`App\Game\StoryManager`). Dafür braucht es im Admin-Panel mindestens einen API-Schlüssel. Groq, Cloudflare und OpenRouter sind kostenlos und springen füreinander ein, Anthropic kostet Geld und kommt zuletzt (`App\Support\LanguageModel`). Ohne Schlüssel gelten die Textbausteine.
 
 - App (PWA) mit Push-Nachrichten: Das Spiel lässt sich auf dem Startbildschirm installieren und warnt auch geschlossen vor Angriffen.
+- Elf weitere Drohnen (`App\Support\Drones`), darunter die Bergbaudrohne Vulcan und Drohnen mit angeborenen Fähigkeiten (Tarnung, Schildbrecher, Reparatur, Sensor). Auf der Karte fliegen alle in Draufsicht (`drone-<Nr>.webp`, Nase nach oben).
+- Sensoren (`App\Game\SensorManager`): Fremde Flotten erscheinen nur in Reichweite der Sensortürme. Vor Angriffen wird immer gewarnt.
+- Sprachausgabe (`App\Game\VoiceManager`, `Voice.js`): Der Browser spricht Fertigmeldungen, Angriffe und neue Nachrichten.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

@@ -68,11 +68,19 @@ class DesignManager
     protected $designs = [];
 
     /**
+     * The abilities by unit.
+     *
+     * @var array|null
+     */
+    protected $abilities;
+
+    /**
      * Load the designs again.
      */
     public function forget()
     {
         $this->designs = [];
+        $this->abilities = null;
     }
 
     /**
@@ -111,7 +119,7 @@ class DesignManager
 
         return array_values(array_filter(array_keys(static::MODULES), fn ($type) => match ($type) {
             static::LASER, static::ARMOR, static::BREAKER, static::CLAW, static::SHELL => $isFighter,
-            static::DRILL => $unit->type == Unit::TYPE_TRANSPORTER,
+            static::DRILL => in_array($unit->type, [Unit::TYPE_TRANSPORTER, Unit::TYPE_MINER]),
             static::CARGO => $unit->capacity > 0,
             static::SENSOR => $unit->detection > 0,
             default => true,
@@ -157,15 +165,29 @@ class DesignManager
      */
     public function special(?User $user, $unitId, $name)
     {
+        $innate = $this->innate($unitId, $name);
+
         if (! $user || ! $this->isEnabled()) {
-            return 0;
+            return $innate;
         }
 
         $designs = $this->designs[$user->id] ??= UnitDesign::where('user_id', $user->id)->get()
             ->mapWithKeys(fn (UnitDesign $design) => [$design->unit_id => array_filter(array_slice($design->modules(), 0, $this->slots($user)))])
             ->all();
 
-        return array_sum(array_map(fn ($module) => static::MODULES[$module][1][$name] ?? 0, $designs[$unitId] ?? []));
+        return $innate + array_sum(array_map(fn ($module) => static::MODULES[$module][1][$name] ?? 0, $designs[$unitId] ?? []));
+    }
+
+    /**
+     * Get the special value which the drone has without a module.
+     *
+     * @return int
+     */
+    protected function innate($unitId, $name)
+    {
+        $this->abilities ??= Unit::whereNotNull('ability')->pluck('ability', 'id')->all();
+
+        return Unit::ABILITIES[$this->abilities[$unitId] ?? null][$name] ?? 0;
     }
 
     /**

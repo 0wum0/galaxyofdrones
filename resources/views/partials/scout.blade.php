@@ -3,6 +3,21 @@
           :grid="grid"
           url="{{ route('api_scout', '__grid__') }}" inline-template>
     <div v-if="isEnabled" class="scout">
+        <div v-if="data.sensor" class="modal-body separator">
+            <h5><i class="fas fa-satellite-dish"></i> {{ __('messages.sensor.title') }}</h5>
+            <p>{{ __('messages.sensor.help') }}</p>
+            <p>
+                {{ __('messages.sensor.range') }}:
+                <strong class="highlight-success">@{{ data.sensor.range | number }}</strong>
+            </p>
+            <div class="sensor-levels">
+                <span v-for="item in data.sensor.levels" :key="item.level" :class="{active: item.level === grid.level}">
+                    <small>{{ __('messages.sensor.level') }} @{{ item.level }}</small>
+                    <strong>@{{ item.range | number }}</strong>
+                </span>
+            </div>
+            <small>{{ __('messages.sensor.hint') }}</small>
+        </div>
         <div v-if="isEmpty" class="modal-body separator">
             <p class="text-center">
                 {{ __('messages.movement.empty') }}

@@ -1,5 +1,6 @@
 import { EventBus } from '../event-bus';
 import Sound from './Sound';
+import Voice from './Voice';
 
 export default {
     props: ['url'],
@@ -14,6 +15,12 @@ export default {
 
     created() {
         Sound.start();
+
+        ['pointerup', 'keydown'].forEach(
+            type => document.addEventListener(type, () => Voice.unlock(), { once: true })
+        );
+
+        EventBus.$on('sync', ({ voice }) => Voice.sync(voice));
 
         EventBus.$on('user-updated', () => this.fetchData());
     },

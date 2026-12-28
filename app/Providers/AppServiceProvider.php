@@ -23,6 +23,7 @@ use App\Game\MissionManager;
 use App\Game\MovementManager;
 use App\Game\ResearchManager;
 use App\Game\SeasonManager;
+use App\Game\SensorManager;
 use App\Game\ShieldManager;
 use App\Game\SiegeManager;
 use App\Game\StateManager;
@@ -105,6 +106,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MovementManager::class);
         $this->app->singleton(ResearchManager::class);
         $this->app->singleton(SeasonManager::class);
+        $this->app->singleton(SensorManager::class);
         $this->app->singleton(SettingManager::class);
         $this->app->singleton(ShieldManager::class);
         $this->app->singleton(SiegeManager::class);

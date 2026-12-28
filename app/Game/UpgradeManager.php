@@ -107,6 +107,12 @@ class UpgradeManager
 
         app(TaskManager::class)->track($upgrade->grid->planet->user, TaskManager::BUILD);
 
+        app(VoiceManager::class)->say($upgrade->grid->planet->user, VoiceManager::BUILDING, 'building', [
+            'name' => $building->translation('name'),
+            'level' => $building->level,
+            'planet' => $upgrade->grid->planet->display_name,
+        ]);
+
         app(PushManager::class)->notify($upgrade->grid->planet->user, 'build', trans('messages.push.build', [
             'name' => $building->translation('name'),
             'level' => $building->level,

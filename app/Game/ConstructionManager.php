@@ -71,6 +71,12 @@ class ConstructionManager
 
         app(TaskManager::class)->track($construction->grid->planet->user, TaskManager::BUILD);
 
+        app(VoiceManager::class)->say($construction->grid->planet->user, VoiceManager::BUILDING, 'building', [
+            'name' => $construction->building->translation('name'),
+            'level' => $construction->level,
+            'planet' => $construction->grid->planet->display_name,
+        ]);
+
         app(PushManager::class)->notify($construction->grid->planet->user, 'build', trans('messages.push.build', [
             'name' => $construction->building->translation('name'),
             'level' => $construction->level,

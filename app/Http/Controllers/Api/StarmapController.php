@@ -75,9 +75,13 @@ class StarmapController extends Controller
                 app(DiscoveryManager::class)->features($user, $bounds)
             );
 
+            $fleetManager = app(FleetManager::class);
+
+            $features = $features->merge($fleetManager->sensors($user, $bounds));
+
             $features = $features->merge(
                 app(FleetFeatureTransformer::class)->transformCollection(
-                    app(FleetManager::class)->inBounds($user, $bounds)
+                    $fleetManager->inBounds($user, $bounds)
                 )
             );
 

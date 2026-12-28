@@ -1,37 +1,14 @@
-// The ship in the color of its owner: the image below and the color on top.
+// The ship from above, its glow has the color of the owner.
 .fleet-ship {
+    background: center / contain no-repeat;
     display: block;
+    filter: brightness(1.35) drop-shadow(0 0 1px currentColor) drop-shadow(0 0 3px currentColor);
     height: 100%;
-    opacity: .85;
-    position: relative;
     width: 100%;
 
-    &:before,
-    &:after {
-        bottom: 0;
-        content: '';
-        left: 0;
-        position: absolute;
-        right: 0;
-        top: 0;
-    }
-    &:before {
-        background: center / contain no-repeat;
-        filter: grayscale(1) brightness(1.7);
-    }
-    &:after {
-        background: currentColor;
-        mask: center / contain no-repeat;
-        opacity: .5;
-        -webkit-mask: center / contain no-repeat;
-    }
-    @for $i from 1 through 8 {
-        &.unit-#{$i}:before {
-            background-image: url('../images/fleet-#{$i}.png?v=#{$cache-buster}');
-        }
-        &.unit-#{$i}:after {
-            mask-image: url('../images/fleet-#{$i}.png?v=#{$cache-buster}');
-            -webkit-mask-image: url('../images/fleet-#{$i}.png?v=#{$cache-buster}');
+    @for $i from 1 through 19 {
+        &.unit-#{$i} {
+            background-image: url('../images/drone-#{$i}.webp?v=#{$cache-buster}');
         }
     }
 }
@@ -149,5 +126,51 @@
         .input-group {
             flex: 0 1 190px;
         }
+    }
+}
+
+// The choice between several drones for the same job.
+.unit-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+
+    .nav-link {
+        background: none;
+        border: 1px solid $blue-dark;
+        color: inherit;
+        padding: 6px 10px;
+        text-align: center;
+
+        &.active,
+        &:hover,
+        &:focus {
+            border-color: $primary;
+        }
+        small {
+            display: block;
+        }
+    }
+}
+
+.sensor-levels {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    margin-bottom: 10px;
+
+    span {
+        border: 1px solid $blue-dark;
+        padding: 4px;
+        text-align: center;
+    }
+    .active {
+        border-color: $primary;
+        color: $primary;
+    }
+    small,
+    strong {
+        display: block;
     }
 }

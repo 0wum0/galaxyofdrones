@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\CompletionManager;
+use App\Game\VoiceManager;
 use App\Http\Controllers\Controller;
 use App\Models\News;
 
@@ -23,7 +24,7 @@ class SyncController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function index(CompletionManager $manager)
+    public function index(CompletionManager $manager, VoiceManager $voiceManager)
     {
         $manager->finishExpired(25);
 
@@ -39,6 +40,7 @@ class SyncController extends Controller
                 'version' => (int) $user->current->sync_version,
             ],
             'news' => (int) News::max('id'),
+            'voice' => $voiceManager->get($user),
             'next' => $manager->secondsUntilNext(),
         ];
     }

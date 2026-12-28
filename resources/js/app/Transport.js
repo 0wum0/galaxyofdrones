@@ -3,7 +3,8 @@ export default {
         return {
             isMove: false,
             quantity: {},
-            escort: {}
+            escort: {},
+            transporterId: undefined
         };
     },
 
@@ -51,10 +52,14 @@ export default {
             return _.min(_.map([this.transporterUnit, ...this.selectedEscort], 'speed'));
         },
 
-        transporterUnit() {
-            return _.find(
+        transporterUnits() {
+            return _.filter(
                 this.planet.units, unit => unit.type === this.unitTypes.transporter
             );
+        },
+
+        transporterUnit() {
+            return this.chosenUnit(this.transporterUnits, this.transporterId);
         },
 
         transporterQuantity() {
@@ -73,6 +78,26 @@ export default {
     },
 
     methods: {
+        /**
+         * The drone which the player has chosen or the first one which is there.
+         */
+        chosenUnit(units, id) {
+            return _.find(units, { id })
+                || _.find(units, unit => this.unitQuantity(unit) > 0)
+                || _.first(units);
+        },
+
+        /**
+         * There is only a choice between the drones which are there.
+         */
+        choices(units, current) {
+            const choices = _.filter(
+                units, unit => unit === current || this.unitQuantity(unit) > 0
+            );
+
+            return choices.length > 1 ? choices : [];
+        },
+
         setTotalEscort(unit) {
             this.$set(this.escort, unit.id, this.unitQuantity(unit));
         },

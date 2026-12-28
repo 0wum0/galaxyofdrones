@@ -2,6 +2,8 @@
 
 namespace App\Transformers;
 
+use App\Game\SensorManager;
+
 class ScoutTransformer extends Transformer
 {
     /**
@@ -26,7 +28,18 @@ class ScoutTransformer extends Transformer
      */
     public function transform($item)
     {
+        $sensorManager = app(SensorManager::class);
+        $range = $sensorManager->rangeOf($item->planet);
+        $user = $item->planet->user;
+
         return [
+            'sensor' => $sensorManager->isEnabled() ? [
+                'range' => $range,
+                'levels' => array_map(fn ($level) => [
+                    'level' => $level,
+                    'range' => $sensorManager->range($user, $level),
+                ], range(0, max($item->level, $item->building->end_level))),
+            ] : null,
             'incoming_movements' => $this->movementTransformer->transformCollection(
                 $item->planet->findIncomingMovements()
             ),

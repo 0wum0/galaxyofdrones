@@ -80,6 +80,12 @@ class TrainingManager
 
         app(TaskManager::class)->track($training->grid->planet->user, TaskManager::TRAIN, $training->quantity);
 
+        app(VoiceManager::class)->say($training->grid->planet->user, VoiceManager::DRONES, $training->quantity == 1 ? 'drone' : 'drones', [
+            'name' => $training->unit->translation('name'),
+            'quantity' => $training->quantity,
+            'planet' => $training->grid->planet->display_name,
+        ]);
+
         app(PushManager::class)->notify($training->grid->planet->user, 'build', trans('messages.push.training', [
             'name' => $training->unit->translation('name'),
             'quantity' => $training->quantity,

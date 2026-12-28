@@ -269,6 +269,10 @@ class EnemyManager
             $lossRate = static::LOSS_RATE[$enemy->type]
                 * min(1, ($enemy->health / max(1, $attack)) ** 1.5);
 
+            $lossRate = $isDefeated ? app(RepairManager::class)->rate(
+                $lossRate, $movement->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
+            ) : $lossRate;
+
             $enemy->update(['health' => $enemy->health - $damage]);
 
             $battleLog = $this->battleManager->createLog(

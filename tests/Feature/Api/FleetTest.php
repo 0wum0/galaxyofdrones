@@ -32,6 +32,7 @@ class FleetTest extends AdminTestCase
 
         Queue::fake();
         $this->freezeSecond();
+        config(['game.sensor.is_enabled' => false]);
 
         $this->ally = $this->start(User::factory()->create(['username' => 'anna']), 1100);
         $this->enemy = $this->start(User::factory()->create(['username' => 'boese']), 3000);

@@ -44,6 +44,7 @@ class ExpeditionManager
         $scoutUnit = $user->units()
             ->where('is_researched', true)
             ->where('type', Unit::TYPE_SCOUT)
+            ->orderBy('units.id')
             ->first();
 
         if (! $scoutUnit) {

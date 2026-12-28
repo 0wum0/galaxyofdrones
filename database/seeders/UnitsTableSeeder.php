@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Unit;
+use App\Support\Drones;
 use Illuminate\Database\Seeder;
 
 class UnitsTableSeeder extends Seeder
@@ -163,5 +164,9 @@ class UnitsTableSeeder extends Seeder
             'research_cost' => 20563,
             'research_time' => 41126,
         ]);
+
+        foreach (Drones::rows() as $row) {
+            Unit::create($row);
+        }
     }
 }

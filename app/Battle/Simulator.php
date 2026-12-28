@@ -6,6 +6,7 @@ use App\Contracts\Battle\Simulator as SimulatorContract;
 use App\Game\BattleManager;
 use App\Game\DesignManager;
 use App\Game\DiscoveryManager;
+use App\Game\RepairManager;
 use App\Game\StorageManager;
 use App\Game\TechnologyManager;
 use App\Models\BattleLog;
@@ -331,8 +332,12 @@ class Simulator implements SimulatorContract
      */
     protected function calculateAttackerUnits()
     {
+        $lossRate = app(RepairManager::class)->rate(
+            $this->attackerLossRate, $this->movement->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
+        );
+
         foreach ($this->movement->units as $unit) {
-            $losses = round($unit->pivot->quantity * $this->attackerLossRate);
+            $losses = round($unit->pivot->quantity * $lossRate);
 
             $this->battleLog->attackerUnits()->attach($unit->id, [
                 'owner' => BattleLog::OWNER_ATTACKER,
@@ -354,19 +359,15 @@ class Simulator implements SimulatorContract
      */
     protected function calculateDefenderUnits()
     {
+        $lossRate = app(RepairManager::class)->rate(
+            $this->defenderLossRate, $this->populations->map(fn (Population $population) => [$population->unit, $this->quantity($population)])
+        );
+
         foreach ($this->populations as $population) {
-            $quantity = $population->quantity;
-
-            if ($population->planet->isCapital()) {
-                $userUnit = $population->planet->user->units->firstWhere('id', $population->unit_id);
-
-                if ($userUnit) {
-                    $quantity += $userUnit->pivot->quantity;
-                }
-            }
+            $quantity = $this->quantity($population);
 
             if ($quantity) {
-                $losses = round($quantity * $this->defenderLossRate);
+                $losses = round($quantity * $lossRate);
 
                 $this->battleLog->defenderUnits()->attach($population->unit_id, [
                     'owner' => BattleLog::OWNER_DEFENDER,
@@ -381,6 +382,18 @@ class Simulator implements SimulatorContract
                 }
             }
         }
+    }
+
+    /**
+     * Get the quantity with the units of the mothership.
+     *
+     * @return int
+     */
+    protected function quantity(Population $population)
+    {
+        return $population->quantity + ($population->planet->isCapital()
+            ? (int) $population->planet->user->units->firstWhere('id', $population->unit_id)?->pivot->quantity
+            : 0);
     }
 
     /**

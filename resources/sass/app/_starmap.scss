@@ -96,10 +96,6 @@
 
         &:hover {
             z-index: 100000 !important;
-
-            .fleet-ship {
-                opacity: 1;
-            }
         }
         span {
             bottom: 0;
@@ -179,5 +175,19 @@
                 stroke-opacity: .6;
             }
         }
+        // The ways of the strangers stay in the background.
+        &.hostile,
+        &.neutral {
+            stroke-opacity: .25;
+        }
+    }
+    .leaflet-sensor {
+        fill: #7fd4ff;
+        fill-opacity: .05;
+        pointer-events: none;
+        stroke: #7fd4ff;
+        stroke-dasharray: 8, 8;
+        stroke-opacity: .7;
+        stroke-width: 2;
     }
 }

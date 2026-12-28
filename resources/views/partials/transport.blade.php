@@ -10,6 +10,18 @@
             <p>
                 @{{ transporterUnit.description }}
             </p>
+            <div v-if="choices(transporterUnits, transporterUnit).length" class="unit-choice">
+                <button v-for="unit in choices(transporterUnits, transporterUnit)"
+                        :key="unit.id"
+                        type="button"
+                        class="nav-link"
+                        :class="{active: unit === transporterUnit}"
+                        :aria-pressed="unit === transporterUnit ? 'true' : 'false'"
+                        @click="transporterId = unit.id">
+                    <span class="item item-sm" :class="unit | item('unit')">@{{ unit.name }}</span>
+                    <small>@{{ unitQuantity(unit) | number }}</small>
+                </button>
+            </div>
             <div class="attribute-row">
                 <div class="col-lg-6">
                     <div class="attribute">

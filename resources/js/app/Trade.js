@@ -35,6 +35,7 @@ export default {
         transport() {
             axios.post(this.storeUrl.replace('__grid__', this.grid.id), {
                 quantity: this.quantity,
+                unit_id: this.transporterUnit.id,
                 escort: _.pickBy(this.escort)
             }).then(this.close);
         },

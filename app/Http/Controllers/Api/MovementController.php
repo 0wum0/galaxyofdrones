@@ -39,7 +39,7 @@ class MovementController extends Controller
         $this->authorize('hostile', $planet);
 
         $quantity = $this->quantity();
-        $unit = Unit::findByType(Unit::TYPE_SCOUT);
+        $unit = $this->unit(Unit::TYPE_SCOUT);
 
         if (! $storageManager->hasPopulation(auth()->user()->current, $unit, $quantity)) {
             throw new BadRequestHttpException();
@@ -154,7 +154,7 @@ class MovementController extends Controller
         $this->authorize('support', $planet);
 
         $quantities = $this->quantities();
-        $unit = app(TechnologyManager::class)->tune(auth()->user(), Unit::findByType(Unit::TYPE_TRANSPORTER));
+        $unit = app(TechnologyManager::class)->tune(auth()->user(), $this->unit(Unit::TYPE_TRANSPORTER));
 
         $quantity = ceil(
             $quantities->sum() / $unit->capacity
@@ -193,7 +193,7 @@ class MovementController extends Controller
         $this->authorize('building', [$grid->building, Building::TYPE_TRADER]);
 
         $quantities = $this->quantities();
-        $unit = app(TechnologyManager::class)->tune(auth()->user(), Unit::findByType(Unit::TYPE_TRANSPORTER));
+        $unit = app(TechnologyManager::class)->tune(auth()->user(), $this->unit(Unit::TYPE_TRANSPORTER));
 
         $quantity = ceil(
             $quantities->sum() / $unit->capacity
@@ -265,6 +265,20 @@ class MovementController extends Controller
                 );
             }
         });
+    }
+
+    /**
+     * Get the chosen unit of the type, the first one is the default.
+     *
+     * @return Unit
+     */
+    protected function unit($type)
+    {
+        $id = (int) request('unit_id');
+
+        return $id
+            ? Unit::where('type', $type)->findOrFail($id)
+            : Unit::findByType($type);
     }
 
     /**

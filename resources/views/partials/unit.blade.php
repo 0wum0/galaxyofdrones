@@ -12,6 +12,10 @@
         <p>
             @{{ unit.description }}
         </p>
+        <p v-if="unit.ability" class="highlight-success">
+            <i class="fas fa-star"></i>
+            @{{ unit.ability }}
+        </p>
         <div class="attribute-row">
             <div class="col-lg-6">
                 <div class="attribute">

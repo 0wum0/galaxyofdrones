@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\VoiceManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +41,20 @@ class Message extends Model
     protected $guarded = [
         'id', 'created_at', 'updated_at',
     ];
+
+    /**
+     * {@inheritdoc}
+     */
+    protected static function booted()
+    {
+        static::created(function (self $message) {
+            if ($message->sender_id != $message->recipient_id) {
+                app(VoiceManager::class)->say(
+                    $message->recipient, VoiceManager::MESSAGE, $message->sender ? 'message_from' : 'message', ['name' => $message->sender?->username]
+                );
+            }
+        });
+    }
 
     /**
      * Get the sender.

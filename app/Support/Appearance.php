@@ -20,6 +20,17 @@ class Appearance
     const COUNTS = [
         'building' => 10,
         'resource' => 7,
+        'unit' => 19,
+    ];
+
+    /**
+     * The originals use the image with their id, the later ones know their image.
+     *
+     * @var array
+     */
+    const ORIGINALS = [
+        'building' => 10,
+        'resource' => 7,
         'unit' => 8,
     ];
 
@@ -30,7 +41,7 @@ class Appearance
      */
     const DEFAULTS = [
         'building' => [1, 2, 3, 5, 7, 8, 6, 9],
-        'unit' => [1, 2, 3, 7, 8],
+        'unit' => [1, 2, 3, 7, 8, 9, 13],
         'resource' => [],
     ];
 
@@ -71,7 +82,7 @@ class Appearance
             return (int) $item->sprite_id;
         }
 
-        if ($item->id <= $count) {
+        if ($item->id <= static::ORIGINALS[$name]) {
             return (int) $item->id;
         }
 

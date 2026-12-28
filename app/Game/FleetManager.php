@@ -36,6 +36,11 @@ class FleetManager
     const MAP_LIMIT = 250;
 
     /**
+     * Not all of them are in the range of the sensors.
+     */
+    const SEARCH_LIMIT = 1000;
+
+    /**
      * An escort goes home on its own if its convoy did not take care of it.
      */
     const RELEASE_AFTER = 120;
@@ -49,10 +54,18 @@ class FleetManager
      */
     protected $enemies = [];
 
+    /**
+     * The targets of the users who already asked for them.
+     *
+     * @var array
+     */
+    protected $targets = [];
+
     public function __construct(
         protected StorageManager $storageManager,
         protected TechnologyManager $technologyManager,
-        protected FairnessManager $fairnessManager
+        protected FairnessManager $fairnessManager,
+        protected SensorManager $sensorManager
     ) {
     }
 
@@ -86,10 +99,21 @@ class FleetManager
             // The own fleets are never cut off.
             ->orderByRaw(Universe::sql('case when movements.user_id = ? then 0 else 1 end'), [$user->id])
             ->orderBy('movements.ended_at')
-            ->limit(static::MAP_LIMIT)
+            ->limit(static::SEARCH_LIMIT)
             ->get()
-            ->reject(fn (Movement $movement) => $this->isHidden($user, $movement))
+            ->filter(fn (Movement $movement) => $this->isInRange($user, $movement) && ! $this->isHidden($user, $movement))
+            ->take(static::MAP_LIMIT)
             ->values();
+    }
+
+    /**
+     * Get the ranges of the sensors on this part of the starmap.
+     *
+     * @return array
+     */
+    public function sensors(User $user, Bounds $bounds)
+    {
+        return $this->sensorManager->features($user, $bounds);
     }
 
     /**
@@ -102,7 +126,37 @@ class FleetManager
             ->whereKey($id)
             ->first();
 
-        return $movement && $this->isHidden($user, $movement) ? null : $movement;
+        if (! $movement || $this->isHidden($user, $movement)) {
+            return null;
+        }
+
+        // The radar reports the attacks and the contracts show the convoys everywhere.
+        return $this->isInRange($user, $movement) || $this->isThreat($user, $movement) || $this->canEscort($user, $movement)
+            ? $movement
+            : null;
+    }
+
+    /**
+     * Do the sensors reach the fleet? The own fleets and their targets always report their position.
+     *
+     * @return bool
+     */
+    protected function isInRange(User $user, Movement $movement)
+    {
+        return $movement->user_id == $user->id
+            || $this->sensorManager->canSee($user, ...$movement->position())
+            || ($movement->type == Movement::TYPE_SIEGE && $this->isThreat($user, $movement))
+            || in_array($movement->id, $this->targets($user));
+    }
+
+    /**
+     * Get the fleets which the own fleets follow.
+     *
+     * @return array
+     */
+    protected function targets(User $user)
+    {
+        return $this->targets[$user->id] ??= Movement::where('user_id', $user->id)->whereNotNull('target_id')->pluck('target_id')->all();
     }
 
     /**
@@ -431,6 +485,7 @@ class FleetManager
             if ($action === 'raid') {
                 $this->fairnessManager->attack($user, $target->user);
 
+                app(VoiceManager::class)->say($target->user, VoiceManager::ATTACK, 'raid');
                 app(DiscordManager::class)->notify($target->user, 'attack', trans('messages.fleet.raid_title'), trans('messages.fleet.raid_text', [
                     'time' => $meetAt->copy()->setTimezone(config('game.admin_timezone'))->format('d.m.Y H:i'),
                 ]));
@@ -612,6 +667,8 @@ class FleetManager
      */
     public function losses(Movement $fleet, $rate, $transporterRate = null)
     {
+        $rate = app(RepairManager::class)->rate($rate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity]));
+
         return $fleet->units->mapWithKeys(fn (Unit $unit) => [
             $unit->id => (int) ($transporterRate !== null && $unit->type == Unit::TYPE_TRANSPORTER
                 ? floor($unit->pivot->quantity * $transporterRate)

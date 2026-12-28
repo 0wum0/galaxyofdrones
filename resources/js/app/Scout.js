@@ -15,6 +15,7 @@ export default Building.extend({
     data() {
         return {
             data: {
+                sensor: null,
                 incoming_movements: [],
                 outgoing_movements: []
             }
