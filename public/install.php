@@ -221,6 +221,11 @@ final class Installer
 
         @set_time_limit(300);
 
+        require_once "{$this->base}/vendor/autoload.php";
+
+        // Sonst fehlen die Befehle und Tabellen der eingebundenen Pakete.
+        $_ENV['APP_RUNNING_IN_CONSOLE'] = $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'true';
+
         $app = require "{$this->base}/bootstrap/app.php";
         $kernel = $app->make(Kernel::class);
         $kernel->bootstrap();
@@ -239,6 +244,7 @@ final class Installer
             case 'keys':
                 if (! is_file("{$this->base}/storage/oauth-private.key")) {
                     $this->artisan($kernel, 'passport:keys');
+                    @chmod("{$this->base}/storage/oauth-private.key", 0600);
                 }
                 break;
             case 'starmap':

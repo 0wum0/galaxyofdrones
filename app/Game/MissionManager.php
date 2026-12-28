@@ -22,6 +22,7 @@ class MissionManager
             'user_id' => $user->id,
             'energy' => 0,
             'experience' => 0,
+            'ended_at' => Carbon::now()->addSeconds(Mission::EXPIRATION_TIME),
         ]);
 
         $resources = $user->findMissionResources();
@@ -55,9 +56,7 @@ class MissionManager
             ]);
         }
 
-        $mission->fill([
-            'ended_at' => Carbon::now()->addSeconds(Mission::EXPIRATION_TIME),
-        ])->save();
+        $mission->save();
 
         return $mission;
     }

@@ -1,13 +1,10 @@
 @extends('layouts.main')
 
-@prepend('javascripts')
+@section('body')
     <script>
         window.SYNC_URL = '{{ route('api_sync') }}';
-        window.SYNC_INTERVAL = {{ (int) config('app.sync_interval') * 1000 }};
+        window.SYNC_INTERVAL = {{ config('app.sync_interval') * 1000 }};
     </script>
-@endprepend
-
-@section('body')
     <section id="app" class="container-app">
         @include('partials.sidebar')
         @include('partials.player')

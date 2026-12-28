@@ -39,6 +39,7 @@ class ExpeditionManager
             'user_id' => $user->id,
             'solarion' => Expedition::SOLARION_COUNT,
             'experience' => 0,
+            'ended_at' => Carbon::now()->addSeconds(Expedition::EXPIRATION_TIME),
         ]);
 
         $totalSupply = $user->planets->sum('supply') * $this->randSupplyMultiplier();
@@ -53,7 +54,6 @@ class ExpeditionManager
 
         $expedition->fill([
             'experience' => round($quantity * $scoutUnit->train_cost * Expedition::EXPERIENCE_BONUS),
-            'ended_at' => Carbon::now()->addSeconds(Expedition::EXPIRATION_TIME),
         ])->save();
 
         return $expedition;
