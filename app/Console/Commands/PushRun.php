@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Console\Behaviors\PrependTimestamp;
 use App\Game\PushManager;
+use App\Support\WebPush;
 use Illuminate\Console\Command;
 
 class PushRun extends Command
@@ -23,8 +24,11 @@ class PushRun extends Command
     /**
      * Execute the console command.
      */
-    public function handle(PushManager $manager)
+    public function handle(PushManager $manager, WebPush $webPush)
     {
+        // The players should not have to wait for the key.
+        rescue(fn () => $webPush->publicKey());
+
         $manager->run();
 
         $this->info(

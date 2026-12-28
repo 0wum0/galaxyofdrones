@@ -161,7 +161,7 @@ class PushTest extends AdminTestCase
     {
         $payloads = [];
         $status = 201;
-        $this->mock(WebPush::class)->shouldReceive('send')->andReturnUsing(function ($endpoint, $key, $auth, $payload, $isUrgent) use (&$payloads, &$status) {
+        $this->mock(WebPush::class)->shouldReceive('publicKey')->andReturn('x')->getMock()->shouldReceive('send')->andReturnUsing(function ($endpoint, $key, $auth, $payload, $isUrgent) use (&$payloads, &$status) {
             $payloads[] = json_decode($payload, true) + ['endpoint' => $endpoint, 'urgent' => $isUrgent];
 
             return is_array($status) ? $status[$endpoint] : $status;
@@ -277,6 +277,11 @@ class PushTest extends AdminTestCase
 
         $this->assertFileEquals(resource_path('js/sw.js'), public_path('sw.js'));
         $this->get('/')->assertOk()->assertSee('window.PUSH', false)->assertSee('manifest.webmanifest');
+
+        // The game also works without a key.
+        config(['game.push.key_file' => '/missing/push-keys.json']);
+        app()->forgetInstance(WebPush::class);
+        $this->get('/')->assertOk()->assertDontSee('window.PUSH', false)->assertDontSee('push-setting');
         auth('web')->logout();
         $this->get('/offline')->assertOk()->assertSee('Keine Verbindung');
     }

@@ -1,14 +1,21 @@
 @extends('layouts.main')
 
+@php
+    // The game has to work even if the server can not create the key.
+    $pushKey = config('game.push.is_enabled') && ! App\Support\Universe::isSeason()
+        ? rescue(fn () => app(App\Support\WebPush::class)->publicKey())
+        : null;
+@endphp
+
 @section('body')
     <script>
         window.IMAGES = @json(App\Support\Appearance::map());
         window.SYNC_URL = '{{ route('api_sync') }}';
         window.SYNC_INTERVAL = {{ config('app.sync_interval') * 1000 }};
-        @if (config('game.push.is_enabled') && ! App\Support\Universe::isSeason())
+        @if ($pushKey)
             window.PUSH = {{ Illuminate\Support\Js::from([
                 'user' => auth()->id(),
-                'key' => app(App\Support\WebPush::class)->publicKey(),
+                'key' => $pushKey,
                 'url' => route('api_push'),
                 'testUrl' => route('api_push_test'),
             ]) }};
@@ -22,7 +29,7 @@
             @include('partials.season-bar')
             @include('partials.galaxy-event')
             @include('partials.news-ticker')
-            @if (config('game.push.is_enabled') && ! App\Support\Universe::isSeason())
+            @if ($pushKey)
                 @include('partials.push-hint')
             @endif
             @include('partials.tutorial')
