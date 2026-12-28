@@ -37,6 +37,7 @@
 
         @yield('content')
 
+        @include('partials.battle-view')
         @include('partials.celebration')
         @include('partials.alliance')
         @include('partials.contract')

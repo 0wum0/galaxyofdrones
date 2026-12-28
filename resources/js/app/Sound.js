@@ -8,6 +8,7 @@ export default {
     settings: {
         ping: true,
         ambient: false,
+        battle: true,
         volume: 40,
         voice: true,
         voice_building: true,
@@ -16,6 +17,7 @@ export default {
         voice_message: true,
         voice_moment: true
     },
+    nextBattle: {},
     context: undefined,
     ambient: undefined,
     interval: undefined,
@@ -140,6 +142,77 @@ export default {
             oscillator.start(start);
             oscillator.stop(start + length + 0.05);
         });
+    },
+
+    /**
+     * The sounds of a battle, many shots at once are only heard once.
+     */
+    laser(side) {
+        const now = this.battleTime('laser', 0.09);
+
+        if (!now) {
+            return;
+        }
+
+        const oscillator = this.context.createOscillator();
+        const gain = this.context.createGain();
+        const pitch = (side ? 620 : 900) * (0.9 + Math.random() * 0.25);
+
+        oscillator.type = 'sawtooth';
+        oscillator.frequency.setValueAtTime(pitch, now);
+        oscillator.frequency.exponentialRampToValueAtTime(pitch / 5, now + 0.16);
+        gain.gain.setValueAtTime(Math.max(0.0002, this.volume(0.07)), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+        oscillator.connect(gain).connect(this.context.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.18);
+    },
+
+    boom(size) {
+        const now = this.battleTime('boom', 0.12);
+
+        if (!now) {
+            return;
+        }
+
+        const length = 0.5 + size * 0.35;
+        const buffer = this.context.createBuffer(
+            1, this.context.sampleRate * length, this.context.sampleRate
+        );
+        const source = this.context.createBufferSource();
+        const filter = this.context.createBiquadFilter();
+        const gain = this.context.createGain();
+
+        buffer.getChannelData(0).forEach((value, index, data) => {
+            data[index] = (Math.random() * 2 - 1) * (1 - index / data.length) ** 2;
+        });
+
+        source.buffer = buffer;
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(70, now + length);
+        gain.gain.value = this.volume(Math.min(1, 0.45 + size * 0.2));
+        source.connect(filter).connect(gain).connect(this.context.destination);
+        source.start(now);
+    },
+
+    /**
+     * Get the time for the next sound of a battle if one is allowed now.
+     */
+    battleTime(name, pause) {
+        if (!this.settings.battle || !this.context || this.context.state !== 'running') {
+            return undefined;
+        }
+
+        const now = this.context.currentTime;
+
+        if (now < (this.nextBattle[name] || 0)) {
+            return undefined;
+        }
+
+        this.nextBattle[name] = now + pause;
+
+        return now;
     },
 
     updateAmbient() {

@@ -43,6 +43,19 @@ return [
         'tagline_text' => 'Baue deine Kolonie, erforsche Drohnen und führe deine Flotte zum Sieg.',
     ],
 
+    'battle_view' => [
+        'title' => 'Schlacht ansehen',
+        'watch' => 'Ansehen',
+        'drones' => 'Drohnen',
+        'health' => 'Zustand',
+        'won' => 'Sieg!',
+        'lost' => 'Niederlage',
+        'losses' => 'Drohnen verloren',
+        'replay' => 'Noch einmal',
+        'speed' => 'Geschwindigkeit',
+        'close' => 'Schließen',
+    ],
+
     'battle_log' => [
         'empty' => 'Keine Kampfberichte.',
         'plural' => 'Kampfberichte',
@@ -1897,6 +1910,7 @@ return [
         'plural' => 'Töne',
         'ping' => 'Radar-Ping, wenn eine feindliche Flotte anfliegt',
         'ambient' => 'Weltraum-Klang im Hintergrund',
+        'battle' => 'Geräusche beim Ansehen von Schlachten',
         'volume' => 'Lautstärke',
         'test' => 'Radar-Ping anhören',
         'description' => 'Diese Einstellungen gelten nur für dieses Gerät.',

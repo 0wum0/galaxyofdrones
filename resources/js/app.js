@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import Alliance from './app/Alliance';
+import BattleView from './app/BattleView';
 import Bookmark from './app/Bookmark';
 import Celebration from './app/Celebration';
 import Construction from './app/Construction';
@@ -91,6 +92,7 @@ const app = new Vue({
 
     components: {
         Alliance,
+        BattleView,
         Bookmark,
         Celebration,
         Construction,

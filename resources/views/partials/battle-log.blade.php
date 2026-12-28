@@ -85,6 +85,13 @@
                             </div>
                         </template>
                         <div class="col-lg-2 pt-lg-3">
+                            <button v-if="canView(battle_log)"
+                                    class="btn btn-success btn-block"
+                                    type="button"
+                                    @click.prevent="view(battle_log)">
+                                <i class="fas fa-play"></i>
+                                {{ __('messages.battle_view.watch') }}
+                            </button>
                             <button class="btn btn-primary btn-block"
                                     type="button"
                                     title="{{ __('messages.battle_log.open') }}"

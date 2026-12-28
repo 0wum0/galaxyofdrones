@@ -21,6 +21,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Gebäude bekommen ab Stufe 4 und 8 ein größeres Aussehen (`building-level.webp`, Aufteilung in `Sprites.js`).
 - Große Momente (`App\Game\CelebrationManager`, `Celebration.js`): Neues Level, neue Drohne und besiegter Boss bekommen eine Szene mit Licht, Ton und Stimme.
 - Startseite mit bewegtem Weltraum (`partials/start-scene.blade.php`, `StartScene.js`).
+- Schlachten zum Anschauen (`BattleView.js`, `BattleScene.js`): Knopf „Ansehen“ im Kampfbericht. Drohnen und Verluste kommen aus dem Bericht, nur die Flugbahnen der Schüsse sind ausgedacht.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

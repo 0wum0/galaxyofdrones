@@ -43,6 +43,19 @@ return [
         'tagline_text' => 'Build your colony, research drones and lead your fleet to victory.',
     ],
 
+    'battle_view' => [
+        'title' => 'Watch the battle',
+        'watch' => 'Watch',
+        'drones' => 'Drones',
+        'health' => 'Condition',
+        'won' => 'Victory!',
+        'lost' => 'Defeat',
+        'losses' => 'drones lost',
+        'replay' => 'Once more',
+        'speed' => 'Speed',
+        'close' => 'Close',
+    ],
+
     'battle_log' => [
         'empty' => 'No battle logs.',
         'plural' => 'Battle Logs',
@@ -1897,6 +1910,7 @@ return [
         'plural' => 'Sounds',
         'ping' => 'Radar ping if a hostile fleet is approaching',
         'ambient' => 'Space sound in the background',
+        'battle' => 'Sounds while watching battles',
         'volume' => 'Volume',
         'test' => 'Listen to the radar ping',
         'description' => 'These settings are only for this device.',

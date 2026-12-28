@@ -29,6 +29,14 @@ export default CompletionLog.extend({
             }
         },
 
+        canView(battleLog) {
+            return battleLog.attacker_units.length > 0;
+        },
+
+        view(battleLog) {
+            EventBus.$emit('battle-view', battleLog);
+        },
+
         openUser(username) {
             this.openAfterHidden(
                 () => EventBus.$emit('profile-click', username)

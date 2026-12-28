@@ -1,7 +1,7 @@
 <sound-setting v-if="isSelectedTab('sound')" inline-template>
     <div class="modal-body separator">
         <p>{{ __('messages.sound.description') }}</p>
-        @foreach (['ping', 'ambient'] as $name)
+        @foreach (['ping', 'ambient', 'battle'] as $name)
             <div class="form-check mb-3">
                 <label class="form-check-label">
                     <input class="form-check-input" type="checkbox" v-model="form.{{ $name }}">

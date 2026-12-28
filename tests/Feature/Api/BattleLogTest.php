@@ -115,6 +115,7 @@ class BattleLogTest extends TestCase
                                 'description',
                                 'quantity',
                                 'losses',
+                                'supply',
                             ],
                         ],
                         'defender_units' => [
@@ -124,6 +125,7 @@ class BattleLogTest extends TestCase
                                 'description',
                                 'quantity',
                                 'losses',
+                                'supply',
                             ],
                         ],
                     ],
@@ -180,6 +182,7 @@ class BattleLogTest extends TestCase
                                 'description' => $attackerUnit->translation('description'),
                                 'quantity' => 10,
                                 'losses' => 5,
+                                'supply' => $attackerUnit->supply,
                             ],
                         ],
                         'defender_units' => [
@@ -189,6 +192,7 @@ class BattleLogTest extends TestCase
                                 'description' => $defenderUnit->translation('description'),
                                 'quantity' => 10,
                                 'losses' => 5,
+                                'supply' => $defenderUnit->supply,
                             ],
                         ],
                     ],

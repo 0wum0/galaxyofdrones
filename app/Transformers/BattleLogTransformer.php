@@ -67,6 +67,7 @@ class BattleLogTransformer extends Transformer
                 'username' => $defender,
             ],
             'enemy' => $item->enemy_type === null ? null : [
+                'type' => (int) $item->enemy_type,
                 'damage' => (int) $item->enemy_damage,
                 'health' => (int) $item->enemy_health,
             ],
@@ -127,6 +128,7 @@ class BattleLogTransformer extends Transformer
                 'description' => $unit->translation('description'),
                 'quantity' => $unit->pivot->quantity,
                 'losses' => $unit->pivot->losses,
+                'supply' => $unit->supply,
             ];
         });
     }
@@ -145,6 +147,7 @@ class BattleLogTransformer extends Transformer
                 'description' => $unit->translation('description'),
                 'quantity' => $unit->pivot->quantity,
                 'losses' => $unit->pivot->losses,
+                'supply' => $unit->supply,
             ];
         });
     }
