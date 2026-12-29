@@ -718,6 +718,11 @@ return [
             'council_decided' => 'The council has decided: ":username" is now a law.',
             'invasion_won' => 'The swarm is defeated! We are in place :username.',
             'invasion_lost' => 'The swarm has survived. We were in place :username.',
+            'war_declared' => 'War with :username! Both sides prepare.',
+            'war_started' => 'The war against :username has started!',
+            'war_won' => 'We have won the war against :username!',
+            'war_lost' => 'The war against :username is lost.',
+            'war_draw' => 'The war against :username ends in a draw.',
         ],
         'error' => [
             'energy' => 'You need :cost energy to found an alliance.',
@@ -1652,6 +1657,30 @@ return [
                     'The galaxy has never seen this before: :losses destroyed units in the fight between :attacker and :defender. :winner enters the hall of fame as the winner.',
                 ],
             ],
+            'war' => [
+                'title' => [
+                    'Declaration of war: :attacker against :defender',
+                ],
+                'body' => [
+                    ':attacker has declared war on :defender. Both sides prepare their fleets.',
+                ],
+            ],
+            'war_end' => [
+                'title' => [
+                    ':winner wins the war',
+                ],
+                'body' => [
+                    'The war between :winner and :loser is over. The loot goes to :winner.',
+                ],
+            ],
+            'war_draw' => [
+                'title' => [
+                    'War without a winner',
+                ],
+                'body' => [
+                    ':winner and :loser fought until the last minute. The war ends in a draw.',
+                ],
+            ],
             'conquest' => [
                 'title' => [
                     ':planet has fallen',
@@ -2116,6 +2145,52 @@ return [
         ],
     ],
 
+    'war' => [
+        'title' => 'War',
+        'banner' => 'Two alliances, one winner.',
+        'disabled' => 'Alliance wars are turned off at the moment.',
+        'help' => 'Officers and leaders can declare war on another alliance. After :hours hours of preparation, all battles for planets between the two alliances count for :days days.',
+        'rule_points' => 'Destroyed drones bring as many points as they need supply. A won attack brings :win extra points (once a day for each planet), a conquered planet :occupy.',
+        'rule_loot' => 'The losers pay :rate % of their energy. The winners share it by points and also get energy, experience and solarion.',
+        'rule_members' => 'Only those who were in the alliance before the declaration count. Newcomers and players on vacation stay protected.',
+        'against' => 'against',
+        'starts' => 'The battles count',
+        'ends' => 'The war ends',
+        'too_late' => 'You joined after the declaration of war. Your battles do not count in this war.',
+        'surrender' => 'Surrender',
+        'surrender_confirm' => 'Do you really want to surrender? The other alliance wins at once and gets the loot if the battles have already started.',
+        'fighters' => 'The best fighters',
+        'points' => 'points',
+        'pause' => 'Your alliance is still recovering from the last war. The next one is possible',
+        'targets' => 'Choose an enemy',
+        'no_officer' => 'Only officers and leaders can declare war.',
+        'search' => 'Search alliance',
+        'no_targets' => 'No other alliance found.',
+        'declare' => 'Declare war',
+        'declare_confirm' => 'Do you want to declare war on :name? This cannot be undone.',
+        'history' => 'Past wars',
+        'won' => 'Won',
+        'lost' => 'Lost',
+        'draw' => 'Draw',
+        'planet' => 'Enemy at war! Battles for this planet bring points for your alliance.',
+        'obstacle' => [
+            'own' => 'This is your own alliance.',
+            'busy' => 'Your alliance is already at war.',
+            'target_busy' => 'This alliance is already at war.',
+            'pause' => 'Your alliance is still recovering from the last war.',
+            'target_pause' => 'This alliance is still recovering from the last war.',
+            'weaker' => 'This alliance is much weaker than yours.',
+        ],
+        'message' => [
+            'declared_attacker' => 'We have declared war on :alliance! From :datetime all battles for planets count. You can see the score in your alliance under "War".',
+            'declared_defender' => ':alliance has declared war on us! From :datetime all battles for planets count. Strengthen your planets and talk to your alliance.',
+            'started' => 'The war against :alliance has started! Until :datetime every battle for their planets brings points.',
+            'won' => 'Victory! We have won the war against :alliance. Score: :own to :enemy.',
+            'lost' => 'The war against :alliance is lost. Score: :own to :enemy.',
+            'draw' => 'The war against :alliance ends in a draw. Score: :own to :enemy. There is no loot.',
+            'reward' => 'Your share: :energy energy, :experience experience and :solarion solarion.',
+        ],
+    ],
     'celebration' => [
         'continue' => 'Continue',
         'level' => [
@@ -2127,6 +2202,11 @@ return [
             'title' => 'New drone: :name',
             'text' => 'The research is complete. From now on you can build it in your drone factory.',
             'voice' => 'Research complete. The new drone :name is ready.',
+        ],
+        'war' => [
+            'title' => 'The war is won!',
+            'text' => 'Your alliance has defeated :name. The loot is yours.',
+            'voice' => 'Victory! Your alliance has won the war.',
         ],
         'chapter' => [
             'title' => 'Chapter :number complete!',

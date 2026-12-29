@@ -17,6 +17,7 @@ class CelebrationManager
     const DRONE = 'drone';
     const BOSS = 'boss';
     const CHAPTER = 'chapter';
+    const WAR = 'war';
 
     /**
      * Who was away sees it on the next visit.
@@ -49,6 +50,14 @@ class CelebrationManager
     public function boss(User $user, $name)
     {
         $this->celebrate($user, static::BOSS, ['name' => $name]);
+    }
+
+    /**
+     * The alliance has won a war.
+     */
+    public function war(User $user, $name)
+    {
+        $this->celebrate($user, static::WAR, ['name' => $name], ['image' => NewsManager::image('news-war-won')]);
     }
 
     /**

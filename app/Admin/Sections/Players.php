@@ -12,6 +12,7 @@ use App\Game\StateManager;
 use App\Game\TechnologyManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
+use App\Models\AllianceWar;
 use App\Models\Block;
 use App\Models\Bookmark;
 use App\Models\Contract;
@@ -43,6 +44,11 @@ class Players
         'boss_summoned' => '(Boss gerufen)',
         'boss_defeated' => '(Boss besiegt)',
         'boss_fled' => '(Boss entkommen)',
+        'war_declared' => '(Krieg erklärt)',
+        'war_started' => '(Krieg hat begonnen)',
+        'war_won' => '(Krieg gewonnen)',
+        'war_lost' => '(Krieg verloren)',
+        'war_draw' => '(Krieg unentschieden)',
     ];
 
     /**
@@ -57,6 +63,7 @@ class Players
             static::messages(),
             static::alliances(),
             static::allianceMessages(),
+            static::wars(),
             static::megastructures(),
             static::enemies(),
             static::marketOffers(),
@@ -454,6 +461,40 @@ class Players
                 Field::relation('user_id', 'Spieler', 'spieler')->optional(),
                 Field::textarea('message', 'Nachricht'),
             ],
+        );
+    }
+
+    protected static function wars()
+    {
+        $winner = fn (AllianceWar $war) => match (true) {
+            $war->winner === AllianceWar::DRAW => 'Unentschieden',
+            (bool) $war->winner => $war->{"{$war->winner}_name"},
+            default => $war->isRunning() ? '(läuft)' : '(angekündigt)',
+        };
+
+        return new Section(
+            key: 'allianzkriege',
+            group: static::GROUP,
+            title: 'Allianzkriege',
+            singular: 'Krieg',
+            icon: 'fa-fire',
+            model: AllianceWar::class,
+            label: fn ($war) => "{$war->attacker_name} gegen {$war->defender_name}",
+            search: ['attacker_name', 'defender_name'],
+            canCreate: false,
+            columns: [
+                'Angreifer' => 'attacker_name',
+                'Verteidiger' => 'defender_name',
+                'Punkte' => fn ($war) => "{$war->attacker_points} : {$war->defender_points}",
+                'Sieger' => $winner,
+                'Ende' => 'ended_at',
+            ],
+            fields: [
+                Field::int('attacker_points', 'Punkte der Angreifer', 0, 1000000000),
+                Field::int('defender_points', 'Punkte der Verteidiger', 0, 1000000000),
+                Field::datetime('ended_at', 'Ende'),
+            ],
+            help: 'Der Krieg endet von selbst. Wer hier einen laufenden Krieg löscht, bricht ihn ohne Sieger und ohne Beute ab.',
         );
     }
 

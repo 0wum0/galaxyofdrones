@@ -178,6 +178,12 @@
                                 </p>
                             </div>
                             <div v-else class="attribute-row">
+                                <div v-if="data.is_war" class="col-lg-12">
+                                    <div class="fairness-notice">
+                                        <img class="art" src="{{ App\Game\NewsManager::image('news-war') }}" alt="">
+                                        <p>{{ __('messages.war.planet') }}</p>
+                                    </div>
+                                </div>
                                 <div v-if="data.block_reason || data.ends_protection || data.bounty" class="col-lg-12">
                                     <div v-if="data.block_reason" class="fairness-notice">
                                         <template v-if="data.block_reason === 'truce'">

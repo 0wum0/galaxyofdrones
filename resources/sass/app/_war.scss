@@ -1,0 +1,49 @@
+.war-rules {
+    padding-left: 1.25rem;
+}
+
+.war-sides {
+    align-items: center;
+    display: flex;
+    margin-bottom: 1rem;
+
+    .art {
+        flex: none;
+        height: 88px;
+        margin: 0 1rem;
+        width: 88px;
+    }
+}
+
+.war-side {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+
+    strong {
+        display: block;
+        font-size: 1.75rem;
+        line-height: 1.2;
+    }
+}
+
+.war-own strong {
+    color: #5ab4ff;
+}
+
+.war-enemy strong {
+    color: #ff6b5e;
+}
+
+.war-bar {
+    background: #ff6b5e;
+    height: 8px;
+    margin-bottom: 1rem;
+
+    div {
+        background: #5ab4ff;
+        height: 100%;
+        transition: width .4s;
+    }
+}

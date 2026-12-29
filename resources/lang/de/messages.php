@@ -718,6 +718,11 @@ return [
             'council_decided' => 'Der Rat hat entschieden: „:username“ ist jetzt Gesetz.',
             'invasion_won' => 'Der Schwarm ist besiegt! Wir sind auf Platz :username.',
             'invasion_lost' => 'Der Schwarm hat überlebt. Wir waren auf Platz :username.',
+            'war_declared' => 'Krieg mit :username! Beide Seiten bereiten sich vor.',
+            'war_started' => 'Der Krieg gegen :username hat begonnen!',
+            'war_won' => 'Wir haben den Krieg gegen :username gewonnen!',
+            'war_lost' => 'Der Krieg gegen :username ist verloren.',
+            'war_draw' => 'Der Krieg gegen :username endet unentschieden.',
         ],
         'error' => [
             'energy' => 'Du brauchst :cost Energie für die Gründung.',
@@ -1652,6 +1657,30 @@ return [
                     'So etwas hat die Galaxie noch nicht gesehen: :losses zerstörte Einheiten beim Kampf zwischen :attacker und :defender. :winner geht als Sieger in die Ruhmeshalle ein.',
                 ],
             ],
+            'war' => [
+                'title' => [
+                    'Kriegserklärung: :attacker gegen :defender',
+                ],
+                'body' => [
+                    ':attacker hat :defender den Krieg erklärt. Beide Seiten machen ihre Flotten bereit.',
+                ],
+            ],
+            'war_end' => [
+                'title' => [
+                    ':winner gewinnt den Krieg',
+                ],
+                'body' => [
+                    'Der Krieg zwischen :winner und :loser ist vorbei. Die Beute geht an :winner.',
+                ],
+            ],
+            'war_draw' => [
+                'title' => [
+                    'Krieg ohne Sieger',
+                ],
+                'body' => [
+                    ':winner und :loser haben sich bis zuletzt nichts geschenkt. Der Krieg endet unentschieden.',
+                ],
+            ],
             'conquest' => [
                 'title' => [
                     ':planet ist gefallen',
@@ -2116,6 +2145,52 @@ return [
         ],
     ],
 
+    'war' => [
+        'title' => 'Krieg',
+        'banner' => 'Zwei Allianzen, ein Sieger.',
+        'disabled' => 'Allianzkriege sind gerade ausgeschaltet.',
+        'help' => 'Offiziere und Anführer können einer anderen Allianz den Krieg erklären. Nach :hours Stunden Vorbereitung zählen :days Tage lang alle Kämpfe um Planeten zwischen den beiden Allianzen.',
+        'rule_points' => 'Zerstörte Drohnen bringen so viele Punkte, wie sie Versorgung brauchen. Ein gewonnener Angriff bringt :win Punkte extra (je Planet einmal am Tag), ein eroberter Planet :occupy.',
+        'rule_loot' => 'Die Verlierer zahlen :rate % ihrer Energie. Die Sieger teilen sie nach Punkten auf und bekommen dazu Energie, Erfahrung und Solarion.',
+        'rule_members' => 'Es zählt nur, wer schon vor der Kriegserklärung in der Allianz war. Neulinge und Urlauber bleiben geschützt.',
+        'against' => 'gegen',
+        'starts' => 'Die Kämpfe zählen',
+        'ends' => 'Der Krieg endet',
+        'too_late' => 'Du bist erst nach der Kriegserklärung beigetreten. Deine Kämpfe zählen in diesem Krieg nicht.',
+        'surrender' => 'Aufgeben',
+        'surrender_confirm' => 'Willst du wirklich aufgeben? Die andere Allianz gewinnt sofort und bekommt die Beute, falls die Kämpfe schon begonnen haben.',
+        'fighters' => 'Die besten Kämpfer',
+        'points' => 'Punkte',
+        'pause' => 'Eure Allianz erholt sich noch vom letzten Krieg. Der nächste ist möglich',
+        'targets' => 'Gegner auswählen',
+        'no_officer' => 'Nur Offiziere und Anführer können den Krieg erklären.',
+        'search' => 'Allianz suchen',
+        'no_targets' => 'Keine andere Allianz gefunden.',
+        'declare' => 'Krieg erklären',
+        'declare_confirm' => 'Willst du der Allianz :name den Krieg erklären? Das lässt sich nicht zurücknehmen.',
+        'history' => 'Vergangene Kriege',
+        'won' => 'Gewonnen',
+        'lost' => 'Verloren',
+        'draw' => 'Unentschieden',
+        'planet' => 'Kriegsgegner! Kämpfe um diesen Planeten bringen deiner Allianz Punkte.',
+        'obstacle' => [
+            'own' => 'Das ist eure eigene Allianz.',
+            'busy' => 'Eure Allianz führt schon einen Krieg.',
+            'target_busy' => 'Diese Allianz führt schon einen Krieg.',
+            'pause' => 'Eure Allianz erholt sich noch vom letzten Krieg.',
+            'target_pause' => 'Diese Allianz erholt sich noch vom letzten Krieg.',
+            'weaker' => 'Diese Allianz ist viel schwächer als eure.',
+        ],
+        'message' => [
+            'declared_attacker' => 'Wir haben :alliance den Krieg erklärt! Ab :datetime zählen alle Kämpfe um Planeten. Den Punktestand siehst du bei deiner Allianz unter „Krieg“.',
+            'declared_defender' => ':alliance hat uns den Krieg erklärt! Ab :datetime zählen alle Kämpfe um Planeten. Verstärke deine Planeten und sprich dich mit deiner Allianz ab.',
+            'started' => 'Der Krieg gegen :alliance hat begonnen! Bis :datetime bringt jeder Kampf um ihre Planeten Punkte.',
+            'won' => 'Sieg! Wir haben den Krieg gegen :alliance gewonnen. Punktestand: :own zu :enemy.',
+            'lost' => 'Der Krieg gegen :alliance ist verloren. Punktestand: :own zu :enemy.',
+            'draw' => 'Der Krieg gegen :alliance endet unentschieden. Punktestand: :own zu :enemy. Es gibt keine Beute.',
+            'reward' => 'Dein Anteil: :energy Energie, :experience Erfahrung und :solarion Solarion.',
+        ],
+    ],
     'celebration' => [
         'continue' => 'Weiter',
         'level' => [
@@ -2127,6 +2202,11 @@ return [
             'title' => 'Neue Drohne: :name',
             'text' => 'Die Forschung ist abgeschlossen. Ab sofort kannst du sie in deiner Drohnenfabrik bauen.',
             'voice' => 'Forschung abgeschlossen. Die neue Drohne :name ist bereit.',
+        ],
+        'war' => [
+            'title' => 'Der Krieg ist gewonnen!',
+            'text' => 'Deine Allianz hat :name besiegt. Die Beute gehört euch.',
+            'voice' => 'Sieg! Deine Allianz hat den Krieg gewonnen.',
         ],
         'chapter' => [
             'title' => 'Kapitel :number geschafft!',

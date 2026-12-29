@@ -378,6 +378,24 @@ class SettingController extends Controller
                         ->help('Eine Pause verhindert, dass sich jemand immer nur versteckt.'),
                 ],
             ],
+            'kriege' => [
+                'title' => 'Allianzkriege',
+                'fields' => [
+                    Field::bool('game.war.is_enabled', 'Allianzen können sich den Krieg erklären')
+                        ->help('Nach dem Ausschalten zählen keine Punkte mehr. Laufende Kriege enden zur geplanten Zeit.'),
+                    Field::int('game.war.warning_hours', 'Vorwarnzeit in Stunden', 0, 168)
+                        ->help('So lange können sich beide Seiten vorbereiten, bevor Punkte zählen.'),
+                    Field::int('game.war.days', 'Dauer eines Krieges in Tagen', 1, 30),
+                    Field::int('game.war.pause_days', 'Frieden nach einem Krieg in Tagen', 0, 365),
+                    Field::decimal('game.war.max_factor', 'So viel stärker darf der Angreifer höchstens sein', 1, 1000)
+                        ->help('Verglichen werden die Stufen aller Mitglieder ohne Bots. 3 = höchstens dreimal so stark'),
+                    Field::int('game.war.loot_rate', 'Beute in Prozent der Energie jedes Verlierers', 0, 50)
+                        ->help('Neulinge, Urlauber und lange Abwesende verlieren nichts.'),
+                    Field::int('game.war.loot_max', 'Höchste Beute je Stufe des Verlierers (Energie)', 0, 1000000),
+                    Field::decimal('game.war.reward_factor', 'Belohnungs-Faktor', 0, 1000)
+                        ->help('Die Belohnung bekommt jeder Kämpfer der Sieger zusätzlich zur Beute. 2 = doppelte Energie und Erfahrung'),
+                ],
+            ],
             'einladungen' => [
                 'title' => 'Freunde einladen',
                 'fields' => [

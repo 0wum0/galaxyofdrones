@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Game\AllianceManager;
 use App\Game\CouncilManager;
 use App\Game\MegastructureManager;
+use App\Game\WarManager;
 use App\Http\Controllers\Controller;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
@@ -328,6 +329,44 @@ class AllianceController extends Controller
     public function council(CouncilManager $manager)
     {
         return $manager->state(auth()->user()->fresh());
+    }
+
+    /**
+     * Show the war of the own alliance in json format.
+     *
+     * @return array
+     */
+    public function war(Request $request, WarManager $manager)
+    {
+        $this->alliance();
+
+        return $manager->state(auth()->user()->fresh(), $request->query('q'));
+    }
+
+    /**
+     * Declare war on another alliance.
+     *
+     * @return array
+     */
+    public function declareWar(Request $request, WarManager $manager, Alliance $alliance)
+    {
+        $this->alliance(Alliance::ROLE_OFFICER);
+        $manager->declare(auth()->user(), $alliance);
+
+        return $this->war($request, $manager);
+    }
+
+    /**
+     * Give up the war.
+     *
+     * @return array
+     */
+    public function surrender(Request $request, WarManager $manager)
+    {
+        $this->alliance(Alliance::ROLE_LEADER);
+        $manager->surrender(auth()->user());
+
+        return $this->war($request, $manager);
     }
 
     /**

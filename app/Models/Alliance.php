@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Game\MegastructureManager;
+use App\Game\WarManager;
 use Illuminate\Database\Eloquent\Model;
 
 class Alliance extends Model
@@ -50,6 +51,8 @@ class Alliance extends Model
     protected static function booted()
     {
         static::deleting(function (Alliance $alliance) {
+            app(WarManager::class)->dissolve($alliance);
+
             foreach ($alliance->members as $member) {
                 $member->update([
                     'alliance_id' => null,

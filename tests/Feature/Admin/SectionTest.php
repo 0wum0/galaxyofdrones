@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Admin\Sections;
 use App\Game\AllianceManager;
 use App\Game\EnemyManager;
+use App\Models\AllianceWar;
 use App\Models\BattleLog;
 use App\Models\BattleShare;
 use App\Models\Block;
@@ -108,6 +109,10 @@ class SectionTest extends AdminTestCase
         UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
         Referral::create($user + ['friend_id' => $other->id]);
         BattleShare::create(['battle_log_id' => BattleLog::first()->id, 'user_id' => $this->player->id, 'token' => 'abc']);
+
+        AllianceWar::create([
+            'attacker_id' => 1, 'attacker_name' => '[STB] Sternenbund', 'defender_name' => '[ABC] Gegner', 'started_at' => $time, 'ended_at' => $time->copy()->addDay(),
+        ]);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

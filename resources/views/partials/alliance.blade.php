@@ -9,6 +9,8 @@
         'invite' => route('api_alliance_invite'),
         'works' => route('api_alliance_works'),
         'council' => route('api_alliance_council'),
+        'war' => route('api_alliance_war'),
+        'declare' => $id('api_alliance_war_store'),
         'join' => $id('api_alliance_join'),
         'request' => $id('api_alliance_request_accept'),
         'member' => $id('api_alliance_member_update'),
@@ -20,6 +22,8 @@
         'dissolve' => __('messages.alliance.dissolve_confirm'),
         'kick' => __('messages.alliance.kick_confirm'),
         'leader' => __('messages.alliance.leader_confirm'),
+        'declare' => __('messages.war.declare_confirm', ['name' => '__name__']),
+        'surrender' => __('messages.war.surrender_confirm'),
         'yes' => __('messages.alliance.yes'),
         'cancel' => __('messages.cancel'),
     ];
@@ -39,7 +43,7 @@
                 </div>
 
                 <template v-if="isLoaded">
-                    <div v-if="!isSelectedTab('works') && !isSelectedTab('council')" class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-alliance') }}')">
+                    <div v-if="!isSelectedTab('works') && !isSelectedTab('council') && !isSelectedTab('war')" class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-alliance') }}')">
                         <p>{{ __('messages.alliance.banner') }}</p>
                     </div>
                     <div v-if="alliance" class="modal-body">
@@ -63,6 +67,11 @@
                             <li class="nav-item">
                                 <a class="nav-link" :class="{active: isSelectedTab('council')}" href="#" @click.prevent="select('council')">
                                     {{ __('messages.council.title') }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" :class="{active: isSelectedTab('war')}" href="#" @click.prevent="select('war')">
+                                    {{ __('messages.war.title') }}
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -153,6 +162,7 @@
 
                     @include('partials.alliance-works')
                     @include('partials.alliance-council')
+                    @include('partials.alliance-war')
 
                     <template v-if="alliance && isSelectedTab('members')">
                         <div v-if="isOfficer" class="modal-body separator">

@@ -7,6 +7,7 @@ use App\Game\EnemyManager;
 use App\Game\EspionageManager;
 use App\Game\FairnessManager;
 use App\Game\InvasionManager;
+use App\Game\WarManager;
 use App\Models\Planet;
 use App\Support\Universe;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -54,6 +55,7 @@ class PlanetShowTransformer extends Transformer
                 : $this->translator->get('messages.free'),
             'alliance' => $item->user?->alliance?->tag,
             'is_ally' => (bool) $this->user()?->isAlliedWith($item->user),
+            'is_war' => $this->user() && app(WarManager::class)->isEnemy($this->user(), $item->user),
             'can_help' => (bool) $this->user()?->can('support', $item),
             'enemy' => $this->user() && ! $item->user_id && $item->enemy
                 ? app(EnemyManager::class)->transform($item->enemy, $this->user())

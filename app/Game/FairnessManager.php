@@ -93,7 +93,7 @@ class FairnessManager
             return 'newcomer';
         }
 
-        return $this->isMuchWeaker($attacker, $defender) ? 'weaker' : null;
+        return $this->isMuchWeaker($attacker, $defender) && ! app(WarManager::class)->isEnemy($attacker, $defender) ? 'weaker' : null;
     }
 
     /**

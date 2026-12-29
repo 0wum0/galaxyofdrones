@@ -149,6 +149,16 @@ return [
         'max_days' => 30,
         'pause_days' => 7,
     ],
+    'war' => [
+        'is_enabled' => true,
+        'warning_hours' => 24,
+        'days' => 5,
+        'pause_days' => 3,
+        'max_factor' => 3,
+        'loot_rate' => 10,
+        'loot_max' => 2000,
+        'reward_factor' => 1,
+    ],
     'share' => [
         'is_enabled' => true,
     ],

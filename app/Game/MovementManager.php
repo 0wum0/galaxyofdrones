@@ -531,6 +531,7 @@ class MovementManager
 
             $this->taskManager->track($movement->user, TaskManager::ATTACK);
             app(NewsManager::class)->battle($battleLog);
+            app(WarManager::class)->score($battleLog);
             app(FairnessManager::class)->claim($battleLog);
             app(DiscoveryManager::class)->battle($battleLog, $movement->end->x, $movement->end->y);
 
@@ -562,6 +563,7 @@ class MovementManager
             }
 
             app(NewsManager::class)->battle($battleLog, $isOccupied ?? false);
+            app(WarManager::class)->score($battleLog, $isOccupied ?? false);
             app(DiscoveryManager::class)->battle($battleLog, $movement->end->x, $movement->end->y);
             app(FairnessManager::class)->claim($battleLog);
         }

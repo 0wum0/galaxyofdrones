@@ -28,6 +28,8 @@ export default Modal.extend({
             page: 1,
             works: null,
             council: null,
+            war: null,
+            warSearch: '',
             donation: {},
             list: { data: [], last_page: 1, total: 0 },
             messages: [],
@@ -45,6 +47,7 @@ export default Modal.extend({
         EventBus.$on('alliance-click', this.open);
         EventBus.$on('user-updated', this.refresh);
 
+        this.searchWarLater = _.debounce(() => this.fetchWar(), 250);
         this.searchLater = _.debounce(() => this.fetchList(1), 250);
     },
 
@@ -113,6 +116,8 @@ export default Modal.extend({
                 this.fetchWorks();
             } else if (tab === 'council') {
                 this.fetchCouncil();
+            } else if (tab === 'war') {
+                this.fetchWar();
             } else if (tab === 'list') {
                 this.fetchList(1);
             } else if (tab === 'edit') {
@@ -138,6 +143,8 @@ export default Modal.extend({
                     this.fetchWorks();
                 } else if (this.alliance && this.isSelectedTab('council')) {
                     this.fetchCouncil();
+                } else if (this.alliance && this.isSelectedTab('war')) {
+                    this.fetchWar();
                 }
             });
         },
@@ -148,6 +155,40 @@ export default Modal.extend({
 
         fetchCouncil() {
             axios.get(this.urls.council).then(response => { this.council = response.data; });
+        },
+
+        fetchWar() {
+            const q = this.warSearch;
+
+            axios.get(this.urls.war, { params: { q } }).then(response => {
+                if (q === this.warSearch) {
+                    this.war = response.data;
+                }
+            });
+        },
+
+        warShare({ own, enemy }) {
+            const total = own.points + enemy.points;
+
+            return total ? (own.points / total) * 100 : 50;
+        },
+
+        declareWar(target) {
+            const text = this.translations.declare.replace('__name__', target.name);
+
+            this.confirm(text, () => {
+                this.send('post', this.urls.declare.replace('__id__', target.id)).then(response => {
+                    this.war = response.data;
+                }).catch(() => {});
+            });
+        },
+
+        surrender() {
+            this.confirm(this.translations.surrender, () => {
+                this.send('delete', this.urls.war).then(response => {
+                    this.war = response.data;
+                }).catch(() => {});
+            });
         },
 
         openPlace(item) {

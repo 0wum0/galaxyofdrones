@@ -34,6 +34,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Lexikon (`App\Game\LexiconManager`): Drohnen, Gebäude, Rohstoffe und Kampfregeln. Die Zahlen und die Vergleiche kommen aus der Datenbank.
 - Geschichte (`App\Game\CampaignManager`, Texte unter `messages.campaign`): fünf Kapitel mit je drei Aufgaben und einem Endgegner (`Enemy::TYPE_CAMPAIGN`, Stufe = Kapitel). `users.campaign_base` merkt sich den Zählerstand am Anfang der Aufgabe. Nur im Hauptspiel.
 - Urlaubsmodus (`App\Game\VacationManager`, Seite `/urlaub`): `users.vacation_until` schützt die Planeten und hält die Produktion an (`HasVacation::producesSince()`). Er endet von selbst. Laufende Bauten werden fertig. Nur im Hauptspiel.
+- Allianzkriege (`App\Game\WarManager`, Tabellen `alliance_wars` und `alliance_war_scores`): Offiziere erklären den Krieg, nach der Vorwarnzeit zählen Kämpfe um Planeten. Punkte gibt es nur für Mitglieder von vor der Erklärung. `war:run` startet und beendet die Kriege und verteilt die Beute. Nur im Hauptspiel.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

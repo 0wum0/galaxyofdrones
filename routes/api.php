@@ -465,6 +465,9 @@ Route::group([
     Route::get('council', [AllianceController::class, 'council'])
         ->name('alliance_council');
 
+    Route::get('war', [AllianceController::class, 'war'])
+        ->name('alliance_war');
+
     Route::group([
         'middleware' => 'throttle:60,1,alliance',
     ], function () {
@@ -473,6 +476,13 @@ Route::group([
 
         Route::post('council', [AllianceController::class, 'vote'])
             ->name('alliance_vote');
+
+        Route::post('{alliance}/war', [AllianceController::class, 'declareWar'])
+            ->name('alliance_war_store')
+            ->where('alliance', '\d+');
+
+        Route::delete('war', [AllianceController::class, 'surrender'])
+            ->name('alliance_war_destroy');
 
         Route::post('/', [AllianceController::class, 'store'])
             ->name('alliance_store');
