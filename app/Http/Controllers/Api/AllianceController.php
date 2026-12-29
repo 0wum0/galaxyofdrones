@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\SkinManager;
 use App\Game\AllianceManager;
 use App\Game\CouncilManager;
 use App\Game\MegastructureManager;
@@ -105,6 +106,7 @@ class AllianceController extends Controller
                     ->map(fn (User $member) => [
                         'username' => $member->username,
                         'avatar' => $member->avatar(),
+                        'frame' => SkinManager::chosen($member, SkinManager::FRAME),
                         'level' => $member->level,
                         'is_online' => ! $member->is_bot && app(PresenceManager::class)->isOnline($member),
                         'planet_count' => $member->planets_count,

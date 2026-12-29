@@ -29,7 +29,7 @@
                     </button>
                 </div>
                 <div class="profile-head" :class="data.card && `card-${data.card.type}`" :style="{backgroundImage: `url('${data.card ? data.card.image : '{{ App\Game\NewsManager::image('banner-fame') }}'}')`}">
-                    <figure class="profile-avatar">
+                    <figure class="profile-avatar" :class="data.frame && `avatar-frame frame-${data.frame}`">
                         <svg viewBox="0 0 120 120" aria-hidden="true">
                             <circle cx="60" cy="60" r="55" />
                             <circle class="is-value" cx="60" cy="60" r="55" pathLength="100" :stroke-dasharray="`${level * 100 * t} 100`" transform="rotate(-90 60 60)" />

@@ -60,6 +60,7 @@ class UserShowTransformer extends Transformer
             'role' => $item->teamRole(),
             'is_bot' => $item->isVisibleBot(),
             'avatar' => $item->avatar(),
+            'frame' => SkinManager::chosen($item, SkinManager::FRAME),
             'has_own_avatar' => str_starts_with((string) $item->avatar, 'own-'),
             'can_reset' => $user->isTeam() && ! $item->isAdmin(),
             'play_seconds' => $user->isTeam() ? (int) $item->play_seconds : null,

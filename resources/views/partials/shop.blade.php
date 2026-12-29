@@ -57,6 +57,16 @@
                         <p class="mb-0">{{ __('messages.shop.use_free') }}</p>
                     </div>
                 </div>
+                @if (config('game.pass.is_enabled'))
+                    <div class="modal-body separator shop-pack">
+                        <img src="{{ NewsManager::image('pass') }}" alt="">
+                        <div>
+                            <strong>{{ __('messages.pass.title') }}</strong>
+                            <p class="mb-1">{{ __('messages.pass.shop') }}</p>
+                            <button type="button" class="btn btn-sm btn-warning" @click="openPass()"><i class="fas fa-ticket-alt"></i> {{ __('messages.pass.open') }}</button>
+                        </div>
+                    </div>
+                @endif
                 @if (config('game.skin.is_enabled'))
                     <div class="modal-body separator shop-balance">
                         <img src="{{ NewsManager::image('skins') }}" alt="">

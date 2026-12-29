@@ -64,6 +64,11 @@ class AchievementManager
     {
         [$type, $tier] = explode('-', (string) $title) + [1 => 0];
 
+        // The titles of the galaxy pass.
+        if ($type === 'pass') {
+            return isset(SkinManager::SKINS[SkinManager::TITLE][$tier]) ? trans("messages.skin.names.title.{$tier}") : null;
+        }
+
         return isset(static::ACHIEVEMENTS[$type][1][(int) $tier - 1])
             ? trans("messages.achievement.types.{$type}.titles.{$tier}")
             : null;

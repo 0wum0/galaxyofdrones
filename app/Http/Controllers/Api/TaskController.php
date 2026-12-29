@@ -8,6 +8,7 @@ use App\Game\CouncilManager;
 use App\Game\EventManager;
 use App\Game\InvasionManager;
 use App\Game\LoginBonusManager;
+use App\Game\PassManager;
 use App\Game\TaskManager;
 use App\Game\TournamentManager;
 use App\Http\Controllers\Controller;
@@ -46,6 +47,7 @@ class TaskController extends Controller
             'achievements' => $achievements,
             'campaign' => app(CampaignManager::class)->summary($user),
             'tournament' => app(TournamentManager::class)->summary($user),
+            'pass' => app(PassManager::class)->summary($user),
             'title' => $user->title,
             'events' => array_values(array_filter([
                 app(InvasionManager::class)->event(),

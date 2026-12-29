@@ -192,6 +192,7 @@ return [
                 ['Wie lösche ich mein Konto?', 'In den Einstellungen unter Profil, ganz unten. Überlege es dir gut: Danach ist alles weg und kommt nicht wieder.'],
                 ['Etwas funktioniert nicht. Wie melde ich das?', 'Tippe auf den kleinen Käfer oben im Fenster. Ein Foto vom Bildschirm und dein Gerät schicken wir gleich mit, wenn du das möchtest.'],
                 ['Was sind Lackierungen?', 'Damit gibst du deinen Drohnen, Planeten und deiner Spielerkarte ein neues Aussehen. Manche verdienst du mit Erfolgen, andere kaufst du mit Solarion. Stärker macht dich keine davon.'],
+                ['Was ist der Galaxie-Pass?', 'Mit der täglichen Belohnung und den täglichen Aufgaben sammelst du Punkte. Jede Stufe schaltet Rahmen, Titel oder Lackierungen frei. Eine Reihe ist kostenlos, die Gold-Reihe kostet einmal Solarion. Stärker macht dich nichts davon.'],
             ],
         ],
     ],

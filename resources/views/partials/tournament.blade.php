@@ -80,7 +80,7 @@
                                     @foreach (range(1, 3) as $place)
                                         <img v-if="user.place === {{ $place }}" class="tournament-cup" src="{{ NewsManager::image("cup-{$place}") }}" alt="">
                                     @endforeach
-                                    <span class="rank-avatar"><img :src="user.avatar" alt=""></span>
+                                    <span class="rank-avatar"><img :class="user.frame && `frame-${user.frame}`" :src="user.avatar" alt=""></span>
                                     <strong class="rank-winner"><template v-if="user.alliance">[@{{ user.alliance }}]</template> @{{ user.username }}</strong>
                                     <span class="rank-step">
                                         <strong>@{{ user.place }}</strong>

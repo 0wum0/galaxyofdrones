@@ -390,6 +390,8 @@ class TaskManager
                 $task->energy, $task->experience, $tasks->every(fn ($task) => $task->claimed_at) ? 1 : 0
             )];
         });
+
+        app(PassManager::class)->score($user);
     }
 
     /**

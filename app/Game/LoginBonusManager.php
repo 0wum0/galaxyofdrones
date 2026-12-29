@@ -97,6 +97,7 @@ class LoginBonusManager
             ];
         });
 
+        app(PassManager::class)->score($user);
         app(TaskManager::class)->track($user, TaskManager::LOGIN);
     }
 

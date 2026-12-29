@@ -426,6 +426,7 @@ class TournamentManager
             'username' => $score->user->username,
             'alliance' => $score->user->alliance?->tag,
             'avatar' => $score->user->avatar(),
+            'frame' => SkinManager::chosen($score->user, SkinManager::FRAME),
             'level' => $score->user->level,
             'place' => $place,
             'points' => $score->points,

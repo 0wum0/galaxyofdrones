@@ -4,6 +4,7 @@
             <div class="player-top" v-cloak>
                 <a href="#" @click.prevent="openUser()">
                     <img class="player-avatar"
+                         :class="data.frame && `frame-${data.frame}`"
                          :src="data.avatar"
                          :alt="data.username">
                 </a>

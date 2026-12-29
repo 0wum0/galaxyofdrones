@@ -1377,16 +1377,42 @@ return [
         'missing' => 'This planet is short of :count ships for it.',
     ],
 
+    'pass' => [
+        'title' => 'Galaxy pass',
+        'open' => 'Show the pass',
+        'shop' => 'Unlock frames, titles and skins with your daily tasks.',
+        'stage' => 'Stage',
+        'done' => 'All stages are done!',
+        'today' => 'Today',
+        'claim' => 'Claim',
+        'tasks' => 'Get points',
+        'free' => 'Free',
+        'gold' => 'Golden row',
+        'buy' => 'Golden row',
+        'buy_help' => 'Pay once, the stages which you have reached are yours at once.',
+        'confirm' => 'Unlock the golden row for :count Solarion?',
+        'help' => 'The daily reward and every daily task bring 25 points. You only get new looks here, nobody gets stronger. What you have reached is not lost at the end. If you already have something, you get Solarion for it.',
+        'empty' => 'There is no pass at the moment. Come back soon!',
+        'failed' => 'This did not work. Please try again.',
+        'message' => 'The pass “:name” is over. We have claimed these rewards for you: :rewards. You find them at the skins.',
+        'themes' => [
+            'fire' => ['name' => 'Solar storm', 'text' => 'The suns burn brighter than ever. Get the phoenix!'],
+            'deep' => ['name' => 'Sea of mist', 'text' => 'Something giant swims deep in the mist. Follow the leviathan!'],
+        ],
+    ],
+
     'skin' => [
         'title' => 'Skins',
         'banner' => 'Show everybody your style. Skins make nobody stronger.',
         'open' => 'Skins',
         'shop' => 'New colors for your drones, your planets and your player card.',
-        'slots' => ['drone' => 'Drones', 'planet' => 'Planets', 'card' => 'Player card'],
+        'slots' => ['drone' => 'Drones', 'planet' => 'Planets', 'card' => 'Card', 'frame' => 'Frames', 'title' => 'Titles'],
         'help' => [
             'drone' => 'Everybody sees your drones like this: on the starmap and in the battle.',
             'planet' => 'All your planets shine like this on the starmap.',
             'card' => 'Your player card looks like this when somebody taps on your name.',
+            'frame' => 'The frame glows around your picture everywhere: in the chat, in the ranking and on your card.',
+            'title' => 'The title is on your card and in the ranking below your name.',
         ],
         'normal' => 'Normal',
         'active' => 'In use',
@@ -1399,9 +1425,11 @@ return [
         'confirm' => 'Buy ":name" for :count Solarion?',
         'failed' => 'That did not work. Please try again.',
         'names' => [
-            'drone' => ['ember' => 'Ember', 'ice' => 'Ice blue', 'toxic' => 'Toxic green', 'violet' => 'Violet', 'neon' => 'Neon pink', 'gold' => 'Gold'],
-            'planet' => ['aurora' => 'Northern lights', 'stars' => 'Wreath of stars', 'shield' => 'Energy grid', 'ring' => 'Golden ring', 'plasma' => 'Plasma storm'],
-            'card' => ['nebula' => 'Star nebula', 'forge' => 'Forge', 'ice' => 'Ice world', 'city' => 'Neon city', 'dragon' => 'Space dragon', 'gold' => 'Golden palace'],
+            'drone' => ['ember' => 'Ember', 'ice' => 'Ice blue', 'toxic' => 'Toxic green', 'violet' => 'Violet', 'neon' => 'Neon pink', 'gold' => 'Gold', 'magma' => 'Magma', 'phoenix' => 'Phoenix', 'mist' => 'Mist', 'abyss' => 'Deep sea'],
+            'planet' => ['aurora' => 'Northern lights', 'stars' => 'Wreath of stars', 'shield' => 'Energy grid', 'ring' => 'Golden ring', 'plasma' => 'Plasma storm', 'sparks' => 'Flying sparks', 'corona' => 'Corona', 'pearls' => 'String of pearls', 'tide' => 'Tides'],
+            'card' => ['nebula' => 'Star nebula', 'forge' => 'Forge', 'ice' => 'Ice world', 'city' => 'Neon city', 'dragon' => 'Space dragon', 'gold' => 'Golden palace', 'volcano' => 'World of fire', 'phoenix' => 'Phoenix', 'reef' => 'Star reef', 'leviathan' => 'Leviathan'],
+            'frame' => ['neon' => 'Neon', 'gold' => 'Gold', 'copper' => 'Copper', 'flame' => 'Ring of flames', 'solar' => 'Solar storm', 'steel' => 'Steel', 'wave' => 'Flood light', 'vortex' => 'Vortex'],
+            'title' => ['spark' => 'Spark catcher', 'firebird' => 'Firebird', 'sunlord' => 'Sun lord', 'drifter' => 'Mist walker', 'diver' => 'Deep diver', 'leviathan' => 'Leviathan'],
         ],
     ],
     'commander' => [
@@ -2287,6 +2315,14 @@ return [
                 ],
                 'body' => [
                     'The planet “:planet” now belongs to :user. If nobody takes it back, the season is decided on :time.',
+                ],
+            ],
+            'pass' => [
+                'title' => [
+                    'The new galaxy pass “:name” is here!',
+                ],
+                'body' => [
+                    'Whoever does the daily tasks unlocks frames, titles and skins from “:name”.',
                 ],
             ],
             'tournament' => [

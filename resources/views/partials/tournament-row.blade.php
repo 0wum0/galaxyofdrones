@@ -1,6 +1,6 @@
 {{-- One player in the tournament, the variable is "user". --}}
 <span class="rank-place"><strong>@{{ user.place }}</strong></span>
-<span class="rank-avatar"><img :src="user.avatar" alt="" loading="lazy"></span>
+<span class="rank-avatar"><img :class="user.frame && `frame-${user.frame}`" :src="user.avatar" alt="" loading="lazy"></span>
 <span class="rank-text">
     <span class="rank-name">
         <strong><template v-if="user.alliance">[@{{ user.alliance }}]</template> @{{ user.username }}</strong>

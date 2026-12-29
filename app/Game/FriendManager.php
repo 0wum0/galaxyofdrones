@@ -559,6 +559,7 @@ class FriendManager
             'user_id' => $user->id,
             'username' => $user->username,
             'avatar' => $user->avatar(),
+            'frame' => SkinManager::chosen($user, SkinManager::FRAME),
             'level' => $user->level,
             'title' => AchievementManager::title($user->title),
             'alliance' => $user->alliance?->tag,

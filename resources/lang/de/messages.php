@@ -1377,16 +1377,42 @@ return [
         'missing' => 'Dafür fehlen auf diesem Planeten :count Schiffe.',
     ],
 
+    'pass' => [
+        'title' => 'Galaxie-Pass',
+        'open' => 'Pass ansehen',
+        'shop' => 'Schalte mit deinen täglichen Aufgaben Rahmen, Titel und Lackierungen frei.',
+        'stage' => 'Stufe',
+        'done' => 'Alle Stufen geschafft!',
+        'today' => 'Heute',
+        'claim' => 'Abholen',
+        'tasks' => 'Punkte holen',
+        'free' => 'Kostenlos',
+        'gold' => 'Gold-Reihe',
+        'buy' => 'Gold-Reihe',
+        'buy_help' => 'Einmal zahlen, auch schon erreichte Stufen gehören dir sofort.',
+        'confirm' => 'Gold-Reihe für :count Solarion freischalten?',
+        'help' => 'Die tägliche Belohnung und jede tägliche Aufgabe bringen 25 Punkte. Hier gibt es nur neues Aussehen, stärker wird niemand. Was du erreicht hast, geht am Ende nicht verloren. Hast du etwas schon, bekommst du dafür Solarion.',
+        'empty' => 'Gerade läuft kein Pass. Schau bald wieder vorbei!',
+        'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
+        'message' => 'Der Pass „:name“ ist zu Ende. Diese Belohnungen haben wir für dich abgeholt: :rewards. Du findest sie bei den Lackierungen.',
+        'themes' => [
+            'fire' => ['name' => 'Sonnensturm', 'text' => 'Die Sonnen brennen heller als je zuvor. Hol dir den Phönix!'],
+            'deep' => ['name' => 'Nebelmeer', 'text' => 'Tief im Nebel schwimmt etwas Riesiges. Folge dem Leviathan!'],
+        ],
+    ],
+
     'skin' => [
         'title' => 'Lackierungen',
         'banner' => 'Zeig allen deinen Stil. Lackierungen machen niemanden stärker.',
         'open' => 'Lackierungen',
         'shop' => 'Neue Farben für deine Drohnen, Planeten und deine Spielerkarte.',
-        'slots' => ['drone' => 'Drohnen', 'planet' => 'Planeten', 'card' => 'Spielerkarte'],
+        'slots' => ['drone' => 'Drohnen', 'planet' => 'Planeten', 'card' => 'Karte', 'frame' => 'Rahmen', 'title' => 'Titel'],
         'help' => [
             'drone' => 'Alle sehen deine Drohnen so: auf der Sternenkarte und in der Schlacht.',
             'planet' => 'So leuchten alle deine Planeten auf der Sternenkarte.',
             'card' => 'So sieht deine Spielerkarte aus, wenn jemand auf deinen Namen tippt.',
+            'frame' => 'Der Rahmen leuchtet überall um dein Bild: im Chat, in der Rangliste und auf deiner Karte.',
+            'title' => 'Der Titel steht auf deiner Spielerkarte und in der Rangliste unter deinem Namen.',
         ],
         'normal' => 'Normal',
         'active' => 'Angelegt',
@@ -1399,9 +1425,11 @@ return [
         'confirm' => '„:name“ für :count Solarion kaufen?',
         'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
         'names' => [
-            'drone' => ['ember' => 'Glutrot', 'ice' => 'Eisblau', 'toxic' => 'Giftgrün', 'violet' => 'Violett', 'neon' => 'Neonpink', 'gold' => 'Gold'],
-            'planet' => ['aurora' => 'Polarlicht', 'stars' => 'Sternenkranz', 'shield' => 'Energiegitter', 'ring' => 'Goldring', 'plasma' => 'Plasmasturm'],
-            'card' => ['nebula' => 'Sternennebel', 'forge' => 'Schmiede', 'ice' => 'Eiswelt', 'city' => 'Neonstadt', 'dragon' => 'Raumdrache', 'gold' => 'Goldpalast'],
+            'drone' => ['ember' => 'Glutrot', 'ice' => 'Eisblau', 'toxic' => 'Giftgrün', 'violet' => 'Violett', 'neon' => 'Neonpink', 'gold' => 'Gold', 'magma' => 'Magma', 'phoenix' => 'Phönix', 'mist' => 'Nebelgrau', 'abyss' => 'Tiefsee'],
+            'planet' => ['aurora' => 'Polarlicht', 'stars' => 'Sternenkranz', 'shield' => 'Energiegitter', 'ring' => 'Goldring', 'plasma' => 'Plasmasturm', 'sparks' => 'Funkenflug', 'corona' => 'Sonnenkrone', 'pearls' => 'Perlenkette', 'tide' => 'Gezeiten'],
+            'card' => ['nebula' => 'Sternennebel', 'forge' => 'Schmiede', 'ice' => 'Eiswelt', 'city' => 'Neonstadt', 'dragon' => 'Raumdrache', 'gold' => 'Goldpalast', 'volcano' => 'Feuerwelt', 'phoenix' => 'Phönix', 'reef' => 'Sternenriff', 'leviathan' => 'Leviathan'],
+            'frame' => ['neon' => 'Neon', 'gold' => 'Gold', 'copper' => 'Kupfer', 'flame' => 'Flammenkranz', 'solar' => 'Sonnensturm', 'steel' => 'Stahl', 'wave' => 'Flutlicht', 'vortex' => 'Strudel'],
+            'title' => ['spark' => 'Funkenfänger', 'firebird' => 'Feuervogel', 'sunlord' => 'Sonnenfürst', 'drifter' => 'Nebelwanderer', 'diver' => 'Tiefentaucher', 'leviathan' => 'Leviathan'],
         ],
     ],
     'commander' => [
@@ -2287,6 +2315,14 @@ return [
                 ],
                 'body' => [
                     'Der Planet „:planet“ gehört jetzt :user. Holt ihn niemand zurück, ist die Saison am :time Uhr entschieden.',
+                ],
+            ],
+            'pass' => [
+                'title' => [
+                    'Der neue Galaxie-Pass „:name“ ist da!',
+                ],
+                'body' => [
+                    'Wer seine täglichen Aufgaben erledigt, schaltet Rahmen, Titel und Lackierungen aus „:name“ frei.',
                 ],
             ],
             'tournament' => [

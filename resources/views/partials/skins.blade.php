@@ -24,7 +24,7 @@
                 <template v-if="state">
                     <div class="modal-body skins-head">
                         <ul class="nav nav-tabs nav-fill">
-                            @foreach (['drone' => 'fa-space-shuttle', 'planet' => 'fa-globe-americas', 'card' => 'fa-id-card'] as $slot => $icon)
+                            @foreach (['drone' => 'fa-space-shuttle', 'planet' => 'fa-globe-americas', 'card' => 'fa-id-card', 'frame' => 'fa-portrait', 'title' => 'fa-medal'] as $slot => $icon)
                                 <li class="nav-item">
                                     <a class="nav-link" :class="{active: slot === '{{ $slot }}'}" href="#" @click.prevent="selectSlot('{{ $slot }}')">
                                         <i class="fas {{ $icon }}"></i> {{ __("messages.skin.slots.{$slot}") }}
@@ -42,11 +42,13 @@
                                 <span class="item planet-3"></span>
                                 <i v-if="shown" class="planet-skin" :class="`planet-skin-${shown.type}`"></i>
                             </span>
+                            <span v-else-if="slot === 'frame'" class="avatar-frame" :class="shown && `frame-${shown.type}`"><img src="{{ NewsManager::image('avatar-pilot') }}" alt=""></span>
+                            <span v-else-if="slot === 'title' && shown" class="skin-title"><i class="fas fa-medal"></i> @{{ shown.name }}</span>
                         </div>
                         <div>
                             <h4 v-if="shown">@{{ shown.name }}</h4>
                             <h4 v-else>{{ __('messages.skin.normal') }}</h4>
-                            @foreach (['drone', 'planet', 'card'] as $slot)
+                            @foreach (['drone', 'planet', 'card', 'frame', 'title'] as $slot)
                                 <p v-if="slot === '{{ $slot }}'">{{ __("messages.skin.help.{$slot}") }}</p>
                             @endforeach
                             <p v-if="shown ? shown.is_active : !active" class="highlight-success mb-0"><i class="fas fa-check"></i> {{ __('messages.skin.active') }}</p>
@@ -54,6 +56,9 @@
                                 <i class="fas fa-paint-roller"></i> {{ __('messages.skin.wear') }}
                             </button>
                             <p v-else-if="shown.achievement" class="mb-0"><i class="fas fa-medal highlight-warning"></i> {{ __('messages.skin.earn') }}: <strong>@{{ shown.achievement }}</strong></p>
+                            <button v-else-if="shown.is_pass" type="button" class="btn btn-warning" @click="openPass()">
+                                <i class="fas fa-ticket-alt"></i> {{ __('messages.pass.open') }}
+                            </button>
                             <template v-else>
                                 <button v-if="state.solarion >= shown.price" type="button" class="btn btn-primary" :disabled="isSubmitted" @click="buy(shown)">
                                     {{ __('messages.skin.buy') }}: @{{ shown.price }} {{ __('messages.solarion.name') }}
@@ -71,24 +76,20 @@
                             <span class="skins-thumb">
                                 <span v-if="slot === 'drone'" class="fleet-ship unit-5"></span>
                                 <span v-else-if="slot === 'planet'" class="skins-planet"><span class="item item-sm planet-3"></span></span>
-                                <img v-else src="{{ NewsManager::image('banner-fame') }}" alt="" loading="lazy">
+                                <img v-else-if="slot === 'card'" src="{{ NewsManager::image('banner-fame') }}" alt="" loading="lazy">
+                                <span v-else-if="slot === 'frame'" class="avatar-frame"><img src="{{ NewsManager::image('avatar-pilot') }}" alt=""></span>
+                                <span v-else>–</span>
                             </span>
                             <strong>{{ __('messages.skin.normal') }}</strong>
                             <small v-if="!active" class="highlight-success"><i class="fas fa-check"></i> {{ __('messages.skin.active') }}</small>
                         </button>
                         <button v-for="skin in skins" :key="`${slot}-${skin.type}`" type="button" :class="{active: shown && shown.type === skin.type}" :aria-pressed="`${!!shown && shown.type === skin.type}`" @click="select(skin.type)">
-                            <span class="skins-thumb">
-                                <span v-if="slot === 'drone'" class="fleet-ship unit-5" :class="`skin-${skin.type}`"></span>
-                                <span v-else-if="slot === 'planet'" class="skins-planet">
-                                    <span class="item item-sm planet-3"></span>
-                                    <i class="planet-skin" :class="`planet-skin-${skin.type}`"></i>
-                                </span>
-                                <img v-else :src="skin.image" alt="" loading="lazy">
-                            </span>
+                            <span class="skins-thumb">@include('partials.skin-preview', ['skin' => 'skin'])</span>
                             <strong>@{{ skin.name }}</strong>
                             <small v-if="skin.is_active" class="highlight-success"><i class="fas fa-check"></i> {{ __('messages.skin.active') }}</small>
                             <small v-else-if="skin.is_owned">{{ __('messages.skin.owned') }}</small>
                             <small v-else-if="skin.achievement"><i class="fas fa-medal highlight-warning"></i> @{{ skin.achievement }}</small>
+                            <small v-else-if="skin.is_pass" class="highlight-warning"><i class="fas fa-ticket-alt"></i> {{ __('messages.pass.title') }}</small>
                             <small v-else class="highlight-warning">@{{ skin.price }} {{ __('messages.solarion.name') }}</small>
                         </button>
                     </div>

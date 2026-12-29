@@ -1,0 +1,262 @@
+// The galaxy pass, the stages stand next to each other on one long track.
+$pass-gold: #ffd166;
+
+.pass {
+    &-hero {
+        align-items: flex-end;
+        background: #070c15 center / cover;
+        display: flex;
+        min-height: 190px;
+        padding: 14px 16px;
+        position: relative;
+
+        &::before {
+            background: linear-gradient(transparent 20%, rgba(#070c15, .92));
+            bottom: 0;
+            content: '';
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        > div {
+            position: relative;
+            text-shadow: 0 1px 4px #000;
+        }
+        h4 {
+            color: $white;
+            font-size: 1.6rem;
+            margin: 0;
+        }
+        p {
+            margin: 0;
+        }
+
+        @include media-breakpoint-down(xs) {
+            min-height: 150px;
+        }
+    }
+    &-time {
+        color: $pass-gold;
+        font-size: .875rem;
+    }
+    &-status {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+    }
+    &-level {
+        text-align: center;
+
+        small,
+        strong {
+            display: block;
+            line-height: 1.1;
+        }
+        strong {
+            color: $white;
+            font-size: 1.7rem;
+        }
+    }
+    &-bar {
+        flex: 1;
+        min-width: 150px;
+
+        .progress {
+            height: 10px;
+        }
+        small {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 12px;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+    }
+
+    &-track {
+        -webkit-overflow-scrolling: touch;
+        background: rgba($black, .25);
+        display: flex;
+        overflow-x: auto;
+        padding: 10px 10px 12px;
+        position: relative;
+    }
+    &-names {
+        display: grid;
+        flex: none;
+        font-size: .75rem;
+        gap: 34px;
+        grid-template-rows: 88px 88px;
+        line-height: 1.2;
+        margin-right: 8px;
+        text-align: center;
+        width: 66px;
+
+        span {
+            align-self: center;
+        }
+        .is-gold {
+            color: $pass-gold;
+        }
+        i {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 3px;
+        }
+    }
+    &-stage {
+        display: grid;
+        flex: 1 0 96px;
+        grid-template-rows: 88px 34px 88px;
+        padding: 0 4px;
+    }
+    &-number {
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        margin: 0 -4px;
+        position: relative;
+
+        &::before {
+            background: rgba($white, .14);
+            content: '';
+            height: 4px;
+            left: 0;
+            position: absolute;
+            right: 0;
+        }
+        b {
+            background: $card-bg;
+            border: 2px solid rgba($white, .25);
+            border-radius: 50%;
+            height: 26px;
+            line-height: 22px;
+            position: relative;
+            text-align: center;
+            width: 26px;
+        }
+    }
+    .is-reached .pass-number {
+        &::before {
+            background: $success;
+        }
+        b {
+            background: $success;
+            border-color: $success;
+            color: $white;
+        }
+    }
+    .is-next:not(.is-reached) .pass-number b {
+        border-color: $white;
+        color: $white;
+    }
+
+    &-item {
+        background: rgba($primary, .1);
+        border: 1px solid rgba($primary, .4);
+        border-radius: 10px;
+        color: inherit;
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        padding: 4px;
+        position: relative;
+
+        &.is-premium {
+            background: linear-gradient(160deg, rgba($pass-gold, .22), rgba($pass-gold, .05));
+            border-color: rgba($pass-gold, .5);
+        }
+        &.is-empty {
+            background: none;
+            border-style: dashed;
+            opacity: .3;
+        }
+        &.active {
+            box-shadow: 0 0 0 2px $white;
+        }
+        &.claimable {
+            animation: pass-glow 1.4s ease-in-out infinite alternate;
+        }
+        &.claimed .skin-preview {
+            opacity: .55;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none !important;
+        }
+    }
+    &-mark {
+        background: rgba(#070c15, .85);
+        border-radius: 50%;
+        font-size: .65rem;
+        height: 20px;
+        line-height: 20px;
+        position: absolute;
+        right: 3px;
+        text-align: center;
+        top: 3px;
+        width: 20px;
+
+        &.fa-check {
+            color: $success;
+        }
+        &.fa-gift {
+            color: $pass-gold;
+        }
+    }
+
+    &-detail {
+        align-items: center;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 210px 1fr;
+
+        h4 {
+            color: $white;
+        }
+
+        @include media-breakpoint-down(xs) {
+            gap: 12px;
+            grid-template-columns: 110px 1fr;
+
+            p {
+                font-size: .875rem;
+                margin-bottom: 8px;
+            }
+        }
+    }
+    &-look {
+        background: radial-gradient(circle at 50% 40%, #16304a, #060a12 75%);
+        border-radius: 12px;
+        height: 120px;
+        overflow: hidden;
+
+        .skin-card {
+            height: 100%;
+        }
+        .avatar-frame,
+        .fleet-ship {
+            height: 92px;
+            width: 92px;
+        }
+        .skins-planet {
+            height: 64px;
+            width: 64px;
+        }
+        .skin-title {
+            font-size: 1rem;
+        }
+    }
+    &-help {
+        font-size: .8125rem;
+        margin: 0;
+    }
+}
+
+@keyframes pass-glow {
+    to {
+        box-shadow: 0 0 14px rgba($pass-gold, .9);
+    }
+}

@@ -387,6 +387,13 @@ return [
         'is_enabled' => true,
         'price_factor' => 1.0,
     ],
+    'pass' => [
+        'is_enabled' => true,
+        'days' => 42,
+        // The golden row in Solarion.
+        'price' => 30,
+        'stage_points' => 350,
+    ],
     'commander' => [
         'is_enabled' => true,
         'trace_factor' => 1.0,

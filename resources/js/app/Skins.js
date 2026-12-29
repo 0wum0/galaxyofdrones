@@ -43,7 +43,8 @@ export default Modal.extend({
     },
 
     methods: {
-        show() {
+        show(slot) {
+            this.slot = typeof slot === 'string' ? slot : this.slot;
             this.selected = undefined;
             this.error = '';
             this.$modal.modal();
@@ -106,6 +107,10 @@ export default Modal.extend({
                     this.submit('post', `${this.slot}/${type}`, { price });
                 }
             });
+        },
+
+        openPass() {
+            this.openAfterHidden(() => EventBus.$emit('pass-click'));
         },
 
         openShop() {

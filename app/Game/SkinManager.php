@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 /**
  * Another look for the drones, the planets and the card of the player. A skin
  * never makes anybody stronger. Some are the reward of an achievement, the
- * others cost Solarion.
+ * others cost Solarion or belong to the galaxy pass.
  */
 class SkinManager
 {
@@ -22,6 +22,15 @@ class SkinManager
     const PLANET = 'planet';
 
     const CARD = 'card';
+
+    const FRAME = 'frame';
+
+    const TITLE = 'title';
+
+    /**
+     * This look is only in the galaxy pass.
+     */
+    const PASS = 'pass';
 
     /**
      * The price in Solarion or the achievement with its tier.
@@ -34,6 +43,10 @@ class SkinManager
             'violet' => 5,
             'neon' => 8,
             'gold' => 15,
+            'magma' => self::PASS,
+            'phoenix' => self::PASS,
+            'mist' => self::PASS,
+            'abyss' => self::PASS,
         ],
         self::PLANET => [
             'aurora' => ['expedition', 1],
@@ -41,6 +54,10 @@ class SkinManager
             'shield' => 5,
             'ring' => 8,
             'plasma' => 10,
+            'sparks' => self::PASS,
+            'corona' => self::PASS,
+            'pearls' => self::PASS,
+            'tide' => self::PASS,
         ],
         self::CARD => [
             'nebula' => ['level', 1],
@@ -49,6 +66,28 @@ class SkinManager
             'city' => 8,
             'dragon' => 12,
             'gold' => 15,
+            'volcano' => self::PASS,
+            'phoenix' => self::PASS,
+            'reef' => self::PASS,
+            'leviathan' => self::PASS,
+        ],
+        self::FRAME => [
+            'neon' => 6,
+            'gold' => 12,
+            'copper' => self::PASS,
+            'flame' => self::PASS,
+            'solar' => self::PASS,
+            'steel' => self::PASS,
+            'wave' => self::PASS,
+            'vortex' => self::PASS,
+        ],
+        self::TITLE => [
+            'spark' => self::PASS,
+            'firebird' => self::PASS,
+            'sunlord' => self::PASS,
+            'drifter' => self::PASS,
+            'diver' => self::PASS,
+            'leviathan' => self::PASS,
         ],
     ];
 
@@ -67,7 +106,8 @@ class SkinManager
      */
     public static function chosen(?User $user, $slot)
     {
-        $type = config('game.skin.is_enabled') ? ($user?->skins[$slot] ?? null) : null;
+        $type = $slot === static::TITLE ? substr((string) $user?->title, 5) : ($user?->skins[$slot] ?? null);
+        $type = config('game.skin.is_enabled') ? $type : null;
 
         return isset(static::SKINS[$slot][$type]) ? $type : null;
     }
@@ -90,6 +130,7 @@ class SkinManager
                     $achievement = is_array($skins[$type]) ? $skins[$type] : null;
 
                     $slots[$slot][] = [
+                        'slot' => $slot,
                         'type' => $type,
                         'name' => trans("messages.skin.names.{$slot}.{$type}"),
                         'image' => $slot === static::CARD ? NewsManager::image("card-{$type}") : null,
@@ -97,7 +138,8 @@ class SkinManager
                             ? $tiers->get($achievement[0], 0) >= $achievement[1]
                             : (bool) $bought->get($slot)?->contains($type),
                         'is_active' => static::chosen($user, $slot) === $type,
-                        'price' => $achievement ? null : static::price($skins[$type]),
+                        'price' => is_int($skins[$type]) ? static::price($skins[$type]) : null,
+                        'is_pass' => $skins[$type] === static::PASS,
                         'achievement' => $achievement ? trans("messages.achievement.types.{$achievement[0]}.name") : null,
                     ];
                 }
@@ -178,6 +220,15 @@ class SkinManager
 
     protected function wear(User $user, $slot, $type)
     {
+        // The title is shared with the achievements.
+        if ($slot === static::TITLE) {
+            if ($type || str_starts_with((string) $user->title, 'pass-')) {
+                $user->update(['title' => $type ? "pass-{$type}" : null]);
+            }
+
+            return;
+        }
+
         $user->update(['skins' => array_filter([$slot => $type] + (array) $user->skins) ?: null]);
     }
 

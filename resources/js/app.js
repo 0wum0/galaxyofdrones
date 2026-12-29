@@ -35,6 +35,7 @@ import Navigation from './app/Navigation';
 import News from './app/News';
 import NewsTicker from './app/NewsTicker';
 import Planet from './app/Planet';
+import Pass from './app/Pass';
 import Player from './app/Player';
 import PlayerNotes from './app/PlayerNotes';
 import Popover from './app/Popover';
@@ -118,6 +119,7 @@ const router = new VueRouter({
 
 // The windows which send a fleet all use it.
 Vue.component('commander-picker', CommanderPicker);
+Vue.component('pass', Pass);
 Vue.component('skins', Skins);
 Vue.component('chat', Chat);
 

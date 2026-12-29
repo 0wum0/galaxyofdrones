@@ -5,6 +5,8 @@ namespace App\Admin\Sections;
 use App\Admin\Field;
 use App\Admin\Section;
 use App\Game\TournamentManager;
+use App\Models\Pass;
+use App\Models\PassScore;
 use App\Models\Tournament;
 use App\Models\TournamentScore;
 use Carbon\Carbon;
@@ -26,6 +28,8 @@ class Tournaments
         return [
             static::tournaments(),
             static::scores(),
+            static::passes(),
+            static::passScores(),
         ];
     }
 
@@ -65,6 +69,74 @@ class Tournaments
                     : [],
             related: [
                 'Punkte' => ['turnier-punkte', 'tournament_id'],
+            ],
+        );
+    }
+
+    protected static function passes()
+    {
+        return new Section(
+            key: 'paesse',
+            group: static::GROUP,
+            title: 'Galaxie-Pässe',
+            singular: 'Galaxie-Pass',
+            icon: 'fa-ticket-alt',
+            model: Pass::class,
+            label: fn ($pass) => "{$pass->name} bis {$pass->ended_at->copy()->setTimezone(config('game.admin_timezone'))->format('d.m.Y')}",
+            canCreate: false,
+            canDelete: false,
+            sort: ['id', 'desc'],
+            help: 'Der nächste Pass beginnt von selbst, sobald der alte endet. Was jemand erreicht, aber nicht abgeholt hat, wird dann automatisch verteilt. Dauer und Preis stehen unter „Einstellungen“.',
+            columns: [
+                'Name' => fn ($pass) => $pass->name,
+                'Beginn' => 'starts_at',
+                'Ende' => 'ended_at',
+                'Zustand' => fn ($pass) => $pass->finished_at ? 'beendet' : 'läuft',
+                'Spieler' => fn ($pass) => $pass->scores()->where('points', '>', 0)->count(),
+                'Gold-Reihe gekauft' => fn ($pass) => $pass->scores()->where('is_premium', true)->count(),
+            ],
+            fields: [
+                Field::datetime('starts_at', 'Beginn')->readonly(),
+                Field::datetime('ended_at', 'Ende')->help('Stelle „jetzt“ ein, um den Pass zu beenden.'),
+                Field::int('price', 'Preis der Gold-Reihe', 1),
+            ],
+            check: fn (Pass $pass, array $values) => $pass->finished_at
+                && ! Carbon::parse($values['ended_at'], config('game.admin_timezone'))->equalTo($pass->ended_at)
+                    ? ['ended_at' => 'Dieser Pass ist schon beendet.']
+                    : [],
+            related: [
+                'Punkte' => ['pass-punkte', 'pass_id'],
+            ],
+        );
+    }
+
+    protected static function passScores()
+    {
+        return new Section(
+            key: 'pass-punkte',
+            group: static::GROUP,
+            title: 'Pass-Punkte',
+            singular: 'Pass-Stand',
+            icon: 'fa-star-half-alt',
+            model: PassScore::class,
+            canCreate: false,
+            canDelete: false,
+            search: ['user.username'],
+            filters: ['pass_id', 'user_id'],
+            sort: ['id', 'desc'],
+            with: ['pass', 'user'],
+            help: 'Hier kannst du jemandem Punkte geben oder die Gold-Reihe schenken.',
+            columns: [
+                'Pass' => fn ($score) => $score->pass->name,
+                'Spieler' => fn ($score) => $score->user->username,
+                'Punkte' => 'points',
+                'Gold-Reihe' => 'is_premium',
+            ],
+            fields: [
+                Field::relation('pass_id', 'Pass', 'paesse')->readonly(),
+                Field::relation('user_id', 'Spieler', 'spieler')->readonly(),
+                Field::int('points', 'Punkte', 0),
+                Field::bool('is_premium', 'Gold-Reihe freigeschaltet'),
             ],
         );
     }

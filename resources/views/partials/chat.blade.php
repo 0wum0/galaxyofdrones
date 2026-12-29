@@ -83,7 +83,7 @@
                             <time>@{{ time(item.created_at) }}</time> @{{ item.event }}
                         </p>
                         <article v-else :key="item.id" class="chat-line" :class="{own: item.is_own}">
-                            <img v-if="item.avatar" :src="item.avatar" alt="" loading="lazy">
+                            <img v-if="item.avatar" :class="item.frame && `frame-${item.frame}`" :src="item.avatar" alt="" loading="lazy">
                             <div class="chat-body">
                                 <div class="chat-name">
                                     <button type="button" :disabled="!item.username" @click="openUser(item.username)">@{{ item.username || '–' }}</button>

@@ -222,7 +222,7 @@
                             </div>
                         </div>
                         <div v-for="member in alliance.members" :key="member.username" class="modal-body separator alliance-item">
-                            <div class="alliance-member"><img :src="member.avatar" alt=""><span>
+                            <div class="alliance-member"><img :class="member.frame && `frame-${member.frame}`" :src="member.avatar" alt=""><span>
                                 <span v-if="member.is_online" class="is-online" title="online"></span>
                                 <a href="#" @click.prevent="openUser(member.username)">@{{ member.username }}</a>
                                 <i v-if="member.is_bot" class="fas fa-robot" title="{{ __('messages.bot.singular') }}"></i>

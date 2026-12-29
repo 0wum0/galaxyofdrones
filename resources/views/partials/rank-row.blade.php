@@ -5,7 +5,7 @@
     <small v-else-if="moved(user) < 0" class="highlight-danger" title="{{ __('messages.rank.down') }}"><i class="fas fa-caret-down"></i>@{{ -moved(user) }}</small>
 </span>
 <span class="rank-avatar">
-    <img :src="user.avatar" alt="" loading="lazy">
+    <img :class="user.frame && `frame-${user.frame}`" :src="user.avatar" alt="" loading="lazy">
     <i v-if="user.is_online" class="is-online" title="{{ __('messages.rank.online') }}"></i>
 </span>
 <span class="rank-text">

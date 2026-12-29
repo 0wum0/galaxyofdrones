@@ -263,6 +263,10 @@ $chat-private: #c9a2ff;
             object-fit: cover;
             width: 30px;
         }
+        > img[class*='frame-'] {
+            border-radius: 50%;
+            clip-path: none;
+        }
     }
     &-body {
         flex: 1;

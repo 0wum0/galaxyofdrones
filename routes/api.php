@@ -34,6 +34,7 @@ use App\Http\Controllers\Api\MissionLogController;
 use App\Http\Controllers\Api\MonitorController;
 use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\NewsController;
+use App\Http\Controllers\Api\PassController;
 use App\Http\Controllers\Api\PictureController;
 use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\PresetController;
@@ -541,6 +542,12 @@ Route::group([
     Route::post('/', [FriendController::class, 'store'])->name('friend_store');
     Route::put('{id}', [FriendController::class, 'update'])->name('friend_update')->whereNumber('id');
     Route::delete('{id}', [FriendController::class, 'destroy'])->name('friend_destroy')->whereNumber('id');
+});
+
+Route::prefix('pass')->group(function () {
+    Route::get('/', [PassController::class, 'index'])->name('pass');
+    Route::post('/', [PassController::class, 'store'])->name('pass_store');
+    Route::post('claim', [PassController::class, 'claim'])->name('pass_claim');
 });
 
 Route::group([

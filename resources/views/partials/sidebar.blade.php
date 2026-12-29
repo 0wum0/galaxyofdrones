@@ -252,6 +252,18 @@
                         <i class="fas fa-th-large"></i>
                     </a>
                 </li>
+                @if (config('game.pass.is_enabled'))
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           :class="{unread: passCount > 0}"
+                           href="#"
+                           title="{{ __('messages.pass.title') }}"
+                           @click.prevent="openPass()">
+                            <i class="fas fa-ticket-alt"></i>
+                            <span v-if="passCount" class="notification" v-cloak>@{{ passCount }}</span>
+                        </a>
+                    </li>
+                @endif
                 @if (config('game.skin.is_enabled'))
                     <li class="nav-item">
                         <a class="nav-link"

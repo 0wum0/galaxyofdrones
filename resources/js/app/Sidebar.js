@@ -25,6 +25,7 @@ export default {
             referralCount: 0,
             hasCampaign: false,
             taskCount: 0,
+            passCount: 0,
             newsCount: 0,
             supportCount: 0,
             teamCount: 0,
@@ -84,7 +85,8 @@ export default {
         });
         EventBus.$on('enemy-seen', this.seeEnemies);
         EventBus.$on('alliance-read', count => { this.allianceCount = count; });
-        EventBus.$on('task-updated', ({ claimable_count: count, campaign }) => {
+        EventBus.$on('task-updated', ({ claimable_count: count, campaign, pass }) => {
+            this.passCount = pass ? pass.claimable_count : 0;
             this.taskCount = count;
             this.hasCampaign = !!campaign && (campaign.is_claimable || !campaign.is_started);
         });
@@ -400,6 +402,10 @@ export default {
 
         openEmpire() {
             EventBus.$emit('empire-click');
+        },
+
+        openPass() {
+            EventBus.$emit('pass-click');
         },
 
         openSkins() {

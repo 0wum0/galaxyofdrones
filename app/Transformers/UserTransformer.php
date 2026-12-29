@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\SkinManager;
 use App\Game\AllianceManager;
 use App\Game\EnemyManager;
 use App\Game\EventManager;
@@ -40,6 +41,7 @@ class UserTransformer extends Transformer
             'is_notification_enabled' => $item->is_notification_enabled,
             'is_online_visible' => $item->is_online_visible,
             'avatar' => $item->avatar(),
+            'frame' => SkinManager::chosen($item, SkinManager::FRAME),
             'picture' => $item->avatar,
         ];
     }

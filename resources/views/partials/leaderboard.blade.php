@@ -19,7 +19,7 @@
                         @click="openUser(user.username)">
                     <i v-if="user.place === 1" class="fas fa-crown"></i>
                     <span class="rank-avatar">
-                        <img :src="user.avatar" alt="">
+                        <img :class="user.frame && `frame-${user.frame}`" :src="user.avatar" alt="">
                         <i v-if="user.is_online" class="is-online" title="{{ __('messages.rank.online') }}"></i>
                     </span>
                     <strong class="rank-winner"><template v-if="user.alliance">[@{{ user.alliance }}]</template> @{{ user.username }}</strong>

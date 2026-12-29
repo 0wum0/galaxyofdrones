@@ -181,6 +181,7 @@ class RankManager
             'user_id' => $user->id,
             'username' => $user->username,
             'avatar' => $user->avatar(),
+            'frame' => SkinManager::chosen($user, SkinManager::FRAME),
             'level' => $user->level,
             'alliance' => $user->alliance?->tag,
             'title' => AchievementManager::title($user->title),

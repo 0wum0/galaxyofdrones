@@ -507,6 +507,17 @@ class SettingController extends Controller
                         ->help('Die Preise liegen bei 5 bis 15 Solarion. 2 = doppelt so teuer'),
                 ],
             ],
+            'pass' => [
+                'title' => 'Galaxie-Pass',
+                'fields' => [
+                    Field::bool('game.pass.is_enabled', 'Es läuft immer ein Galaxie-Pass')
+                        ->help('Tägliche Aufgaben bringen Punkte, die Stufen schalten neues Aussehen frei. Niemand wird dadurch stärker.'),
+                    Field::int('game.pass.days', 'Dauer (Tage)', 7, 180)->help('Er endet immer an einem Montag. Änderungen gelten ab dem nächsten Pass.'),
+                    Field::int('game.pass.price', 'Preis der Gold-Reihe (Solarion)', 1, 10000)->help('Gilt ab dem nächsten Pass.'),
+                    Field::int('game.pass.stage_points', 'Punkte je Stufe', 1, 10000)
+                        ->help('Es gibt acht Stufen, und ein Spieler schafft höchstens 100 Punkte am Tag. Gilt ab dem nächsten Pass.'),
+                ],
+            ],
             'freunde' => [
                 'title' => 'Freundesliste',
                 'fields' => [

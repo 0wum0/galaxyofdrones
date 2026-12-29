@@ -42,6 +42,10 @@ export default Modal.extend({
     },
 
     methods: {
+        openPass() {
+            this.openAfterHidden(() => EventBus.$emit('pass-click'));
+        },
+
         openSkins() {
             this.openAfterHidden(() => EventBus.$emit('skins-click'));
         },
