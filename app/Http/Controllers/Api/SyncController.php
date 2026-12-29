@@ -6,6 +6,7 @@ use App\Game\AwayManager;
 use App\Game\CelebrationManager;
 use App\Game\CompletionManager;
 use App\Game\ForumManager;
+use App\Game\FriendManager;
 use App\Game\ModerationManager;
 use App\Game\PresenceManager;
 use App\Game\StatisticManager;
@@ -76,6 +77,7 @@ class SyncController extends Controller
             $user = User::find($userId);
 
             return $user ? [
+                'friends' => app(FriendManager::class)->note($user),
                 'unread' => app(ForumManager::class)->unreadCount($user),
                 'support' => app(TicketManager::class)->unreadCount($user),
                 'team' => $user->isTeam()

@@ -10,6 +10,7 @@ export default Modal.extend({
         'url',
         'blockUrl',
         'inviteUrl',
+        'friendUrl',
         'resetUrl',
         'resetLogoUrl',
         'translations'
@@ -28,6 +29,8 @@ export default Modal.extend({
         return {
             isBlocked: false,
             isInvited: false,
+            isBefriending: false,
+            friendFailure: '',
             username: '',
             selectedTab: 'overview',
             // The day which is touched in a chart.
@@ -47,6 +50,13 @@ export default Modal.extend({
     computed: {
         joined() {
             return this.translations.joined.replace('__datetime__', Filters.fromNow(this.data.created_at));
+        },
+
+        canBefriend() {
+            const { state } = this.data.friend;
+
+            return !this.isBlocked && !this.data.is_blocked_by && !this.isBefriending
+                && (!state || state === 'received');
         },
 
         level() {
@@ -127,6 +137,7 @@ export default Modal.extend({
                 this.battleDay = null;
                 this.isBlocked = this.data.is_blocked;
                 this.isInvited = false;
+                this.friendFailure = '';
 
                 this.$nextTick(
                     () => {
@@ -192,6 +203,23 @@ export default Modal.extend({
             }).catch(() => { this.isInvited = false; });
         },
 
+        // An answer to a request of the other player makes them friends at once.
+        befriend() {
+            const { friend } = this.data;
+
+            this.isBefriending = true;
+            this.friendFailure = '';
+
+            axios.post(this.friendUrl, { username: this.username })
+                .then(() => {
+                    friend.state = friend.state === 'received' ? 'friends' : 'sent';
+                })
+                .catch(error => {
+                    this.friendFailure = _.get(error, 'response.data.errors.username.0', this.translations.friend_failed);
+                })
+                .finally(() => { this.isBefriending = false; });
+        },
+
         // Only the team can do this.
         resetPicture(url) {
             Swal.fire({
@@ -209,6 +237,11 @@ export default Modal.extend({
 
         toggleBlock() {
             this.isBlocked = !this.isBlocked;
+
+            // Blocking ends the friendship.
+            if (this.isBlocked && this.data.friend) {
+                this.data.friend.state = null;
+            }
 
             axios.put(
                 this.blockUrl.replace('__user__', this.username)

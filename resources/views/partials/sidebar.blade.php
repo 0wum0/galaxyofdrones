@@ -244,6 +244,18 @@
                         <span v-if="allianceCount" class="notification" v-cloak>@{{ allianceCount }}</span>
                     </a>
                 </li>
+                @if (config('game.friend.is_enabled'))
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="#"
+                           title="{{ __('messages.friend.title') }}"
+                           @click.prevent="openFriends()">
+                            <i class="fas fa-user-friends"></i>
+                            <span v-if="friendRequestCount" key="requests" class="notification" v-cloak>@{{ friendRequestCount }}</span>
+                            <span v-else-if="friendOnlineCount" key="online" class="notification is-online" title="{{ __('messages.friend.online_count') }}" v-cloak>@{{ friendOnlineCount }}</span>
+                        </a>
+                    </li>
+                @endif
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"

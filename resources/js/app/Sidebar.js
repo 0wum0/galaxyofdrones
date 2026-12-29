@@ -28,6 +28,8 @@ export default {
             newsCount: 0,
             supportCount: 0,
             teamCount: 0,
+            friendRequestCount: 0,
+            friendOnlineCount: 0,
             trainings: [],
             selected: undefined,
             name: '',
@@ -62,6 +64,8 @@ export default {
         EventBus.$on('sync', ({ forum }) => {
             this.supportCount = _.get(forum, 'support', 0);
             this.teamCount = _.get(forum, 'team', 0);
+            this.friendRequestCount = _.get(forum, 'friends.requests', 0);
+            this.friendOnlineCount = _.get(forum, 'friends.online', 0);
         });
         EventBus.$on('prev-planet', this.prevPlanet);
         EventBus.$on('next-planet', this.nextPlanet);
@@ -382,6 +386,10 @@ export default {
 
         openLexicon() {
             EventBus.$emit('lexicon-click');
+        },
+
+        openFriends() {
+            EventBus.$emit('friends-click', this.friendRequestCount ? 'requests' : undefined);
         },
 
         openReferral() {

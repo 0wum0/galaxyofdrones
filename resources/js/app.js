@@ -56,6 +56,7 @@ import Task from './app/Task';
 import Tournament from './app/Tournament';
 import TournamentNote from './app/TournamentNote';
 import Trophy from './app/Trophy';
+import Friends from './app/Friends';
 import Guide from './app/Guide';
 import Tutorial from './app/Tutorial';
 import TutorialPopup from './app/TutorialPopup';
@@ -149,6 +150,7 @@ const app = new Vue({
         Profile,
         ProgressNotes,
         PushHint,
+        Friends,
         Referral,
         Report,
         Season,

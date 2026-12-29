@@ -33,6 +33,7 @@ class ProfileManager
             'achievements' => $achievements,
             'tier_count' => array_sum(array_column($achievements, 'tier')),
             'tier_total' => array_sum(array_column($achievements, 'tier_count')),
+            'friend' => app(FriendManager::class)->status($viewer, $user),
             'cups' => app(TournamentManager::class)->cups($user->id),
             'history' => $this->history($user),
             'battles' => $this->battles($user),

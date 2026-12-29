@@ -31,7 +31,7 @@ class SettingController extends Controller
         'rechtliches' => 'fa-balance-scale', 'ueberspringen' => 'fa-forward', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
         'sicherung' => 'fa-database', 'server' => 'fa-server', 'mail' => 'fa-envelope', 'bots' => 'fa-robot', 'aufgaben' => 'fa-tasks',
         'teilen' => 'fa-chart-line', 'vorschau' => 'fa-crosshairs', 'geschichte' => 'fa-book-open', 'urlaub' => 'fa-umbrella-beach',
-        'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
+        'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'freunde' => 'fa-user-friends', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
         'schlachtberichte' => 'fa-microphone', 'fairness' => 'fa-balance-scale', 'technologien' => 'fa-sitemap', 'ereignisse' => 'fa-calendar-alt',
         'allianzen' => 'fa-handshake', 'bilder' => 'fa-image', 'anticheat' => 'fa-user-secret', 'gegner' => 'fa-skull-crossbones',
         'markt' => 'fa-store', 'auftraege' => 'fa-file-signature', 'konvois' => 'fa-truck', 'sensoren' => 'fa-satellite-dish',
@@ -471,6 +471,14 @@ class SettingController extends Controller
                     Field::int('game.war.loot_max', 'Höchste Beute je Stufe des Verlierers (Energie)', 0, 1000000),
                     Field::decimal('game.war.reward_factor', 'Belohnungs-Faktor', 0, 1000)
                         ->help('Die Belohnung bekommt jeder Kämpfer der Sieger zusätzlich zur Beute. 2 = doppelte Energie und Erfahrung'),
+                ],
+            ],
+            'freunde' => [
+                'title' => 'Freundesliste',
+                'fields' => [
+                    Field::bool('game.friend.is_enabled', 'Spieler können Freunde hinzufügen'),
+                    Field::int('game.friend.limit', 'Freunde je Spieler', 1, 500)
+                        ->help('Offene Anfragen, die jemand gestellt hat, zählen mit.'),
                 ],
             ],
             'einladungen' => [

@@ -7,10 +7,12 @@
         'yes' => __('messages.alliance.yes'),
         'cancel' => __('messages.cancel'),
         'cups' => __('messages.tournament.cups'),
+        'friend_failed' => __('messages.friend.failed'),
     ];
 @endphp
 <profile url="{{ route('api_user_show', '__user__') }}"
          invite-url="{{ route('api_alliance_invite') }}"
+         friend-url="{{ route('api_friend_store') }}"
          reset-url="{{ route('api_picture_reset_avatar', '__user__') }}"
          reset-logo-url="{{ str_replace('/0', '/__id__', route('api_picture_reset_logo', 0)) }}"
          block-url="{{ route('api_block_update', '__user__') }}"
@@ -72,6 +74,13 @@
                     <button type="button" class="btn btn-primary" @click="visit()"><i class="fas fa-globe-americas"></i> {{ __('messages.rank.visit') }}</button>
                     <template v-if="data.can_block">
                         <button type="button" class="btn btn-success" :disabled="isBlocked || data.is_blocked_by" @click="sendMessage()"><i class="fas fa-envelope"></i> {{ __('messages.message.send') }}</button>
+                        <button v-if="data.friend" type="button" class="btn btn-success" :disabled="!canBefriend" @click="befriend()">
+                            <i class="fas" :class="data.friend.state === 'friends' ? 'fa-user-check' : 'fa-user-plus'"></i>
+                            <template v-if="data.friend.state === 'friends'">{{ __('messages.friend.friends') }}</template>
+                            <template v-else-if="data.friend.state === 'sent'">{{ __('messages.friend.sent') }}</template>
+                            <template v-else-if="data.friend.state === 'received'">{{ __('messages.friend.accept') }}</template>
+                            <template v-else>{{ __('messages.friend.add') }}</template>
+                        </button>
                         <button v-if="data.can_invite" type="button" class="btn btn-success" :disabled="isInvited" @click="invite()">
                             <i class="fas fa-users"></i>
                             <template v-if="isInvited">{{ __('messages.alliance.invite_sent') }}</template>
@@ -85,6 +94,7 @@
                         <button v-if="!data.is_bot" type="button" class="btn btn-outline-danger" @click="report()"><i class="fas fa-flag"></i> {{ __('messages.report.title') }}</button>
                     </template>
                 </div>
+                <p v-if="friendFailure" class="modal-body highlight-danger mb-0 pt-0" role="alert">@{{ friendFailure }}</p>
                 <div class="modal-body profile-tabs">
                     <ul class="nav nav-tabs nav-fill">
                         @foreach (['overview' => 'fa-chart-line', 'achievements' => 'fa-medal', 'planets' => 'fa-globe-americas'] as $tab => $icon)

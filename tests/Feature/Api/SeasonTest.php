@@ -6,6 +6,7 @@ use App\Game\AccountManager;
 use App\Game\MovementManager;
 use App\Game\PushManager;
 use App\Game\SeasonManager;
+use App\Models\Friendship;
 use App\Models\GalaxyEvent;
 use App\Models\Message;
 use App\Models\Movement;
@@ -147,6 +148,31 @@ class SeasonTest extends AdminTestCase
 
         $this->assertTrue(Schema::hasColumns(Universe::PREFIX.'alliances', ['logo', 'energy']));
         $this->assertSame('', DB::getTablePrefix());
+    }
+
+    public function testFriendsAreTheSame()
+    {
+        $friend = $this->start(User::factory()->create(['username' => 'kumpel']), 3000);
+        $this->startSeason();
+        Passport::actingAs($this->player);
+        $this->postJson('/api/season/join')->assertOk();
+
+        $this->season('POST', '/api/friend', ['username' => 'kumpel'])->assertOk()->assertJsonPath('sent.0.username', 'kumpel');
+        $this->season('GET', '/api/friend/search?q=kum')->assertExactJson(['kumpel']);
+        $this->assertSame(1, Message::where('recipient_id', $friend->id)->count());
+        Friendship::sole()->update(['accepted_at' => now()]);
+
+        // The friend is not in the season, so nobody can write there.
+        $this->season('GET', '/api/friend')->assertJsonPath('friends.0.can_write', false)->assertJsonPath('friends.0.is_online', false);
+
+        Passport::actingAs($friend);
+        $this->postJson('/api/season/join')->assertOk();
+        $this->inSeason(fn () => User::whereKey($friend->id)->update(['seen_at' => now()]));
+
+        // The season is seen from the main game too.
+        Passport::actingAs($this->player);
+        $this->season('GET', '/api/friend')->assertJsonPath('friends.0.can_write', true);
+        $this->getJson('/api/friend')->assertJsonPath('friends.0.is_online', true)->assertJsonPath('friends.0.is_in_season', true);
     }
 
     public function testConfigIsRestored()

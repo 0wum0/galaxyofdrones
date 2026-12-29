@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\FriendManager;
 use App\Http\Controllers\Controller;
 use App\Models\Block;
 use App\Models\User;
@@ -38,6 +39,8 @@ class BlockController extends Controller
                     'blocked_id' => $user->id,
                     'user_id' => auth()->id(),
                 ]);
+
+                app(FriendManager::class)->block(auth()->id(), $user->id);
             }
         });
     }

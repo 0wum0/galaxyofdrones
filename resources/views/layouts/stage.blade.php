@@ -64,6 +64,7 @@
         @include('partials.mothership')
         @include('partials.news')
         @include('partials.profile')
+        @includeWhen(config('game.friend.is_enabled'), 'partials.friends')
         @if (config('game.referral.is_enabled') && ! App\Support\Universe::isSeason())
             @include('partials.referral')
         @endif

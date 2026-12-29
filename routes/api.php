@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\FairnessController;
 use App\Http\Controllers\Api\FleetController;
 use App\Http\Controllers\Api\ForecastController;
 use App\Http\Controllers\Api\ForumController;
+use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LexiconController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
@@ -509,6 +510,16 @@ Route::group([
     Route::delete('{grid}', [TrainerController::class, 'destroy'])
         ->name('trainer_destroy')
         ->where('grid', '\d+');
+});
+
+Route::group([
+    'prefix' => 'friend',
+], function () {
+    Route::get('/', [FriendController::class, 'index'])->name('friend');
+    Route::get('search', [FriendController::class, 'search'])->name('friend_search');
+    Route::post('/', [FriendController::class, 'store'])->name('friend_store');
+    Route::put('{id}', [FriendController::class, 'update'])->name('friend_update')->whereNumber('id');
+    Route::delete('{id}', [FriendController::class, 'destroy'])->name('friend_destroy')->whereNumber('id');
 });
 
 Route::group([

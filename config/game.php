@@ -354,6 +354,10 @@ return [
         'sweep_cost' => 300,
         'sweep_cooldown' => 3600,
     ],
+    'friend' => [
+        'is_enabled' => true,
+        'limit' => 50,
+    ],
     'tournament' => [
         'is_enabled' => true,
         'reward_factor' => 1.0,
