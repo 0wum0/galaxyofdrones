@@ -22,7 +22,7 @@ class Menu
             'spieler', 'nachrichten', 'forum', 'technologien', 'erfolge', 'bauweisen', 'horchposten', 'lesezeichen',
         ]],
         'Allianzen' => ['fa-handshake', 'banner-alliance', ['allianzen', 'allianz-chat', 'grossbauten', 'allianzkriege']],
-        'Handel' => ['fa-store', 'banner-market', ['marktplatz', 'auftraege', 'kaeufe', 'einladungen']],
+        'Handel' => ['fa-store', 'banner-market', ['marktplatz', 'auftraege', 'kaeufe', 'eigene-werbung', 'einladungen']],
         'Gerade im Gange' => ['fa-rocket', 'banner-convoy', [
             'flotten', 'bauten', 'ausbauten', 'produktion', 'forschungen', 'missionen', 'expeditionen', 'gegner',
         ]],

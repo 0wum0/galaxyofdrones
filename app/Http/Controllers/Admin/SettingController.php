@@ -316,7 +316,9 @@ class SettingController extends Controller
             'werbung' => [
                 'title' => 'Werbung gegen Solarion',
                 'fields' => [
-                    Field::bool('game.ads.is_enabled', 'Spieler können freiwillig Werbung ansehen')
+                    Field::bool('game.ads.house_enabled', 'Eigene Werbung zeigen')
+                        ->help('Die Anzeigen bearbeitest du links im Menü unter „Handel“ → „Eigene Werbung“. Sie laufen ohne Google.'),
+                    Field::bool('game.ads.is_enabled', 'Werbung von Google zeigen')
                         ->help('Läuft erst, wenn das Impressum ausgefüllt ist und Google deine Website freigegeben hat.'),
                     Field::text('game.ads.client', 'Google-AdSense-Nummer')->rules('regex:/^ca-pub-\d{10,20}$/D')->optional()
                         ->help('Sieht so aus: ca-pub-1234567890123456. Du findest sie bei Google AdSense unter „Konto“ → „Kontoinformationen“. Davor kommt „ca-“.'),

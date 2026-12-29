@@ -2616,6 +2616,10 @@ return [
     ],
 
     'ad' => [
+        'label' => 'Ad',
+        'skip' => 'Cancel',
+        'wait' => 'Reward in',
+        'collect' => 'Collect Solarion',
         'watch' => 'Watch an ad',
         'title' => 'Solarion for ads',
         'text' => 'You never have to watch ads. If you like, you get :count Solarion for every ad you watch to the end.',

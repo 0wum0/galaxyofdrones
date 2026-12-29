@@ -3,7 +3,7 @@
     $services = config('game.story.is_enabled')
         ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], $model->providers())
         : [];
-    $hasAds = App\Game\AdManager::isEnabled();
+    $hasAds = App\Game\AdManager::isGoogleEnabled();
 @endphp
 
 <h2>Who is responsible?</h2>
@@ -12,7 +12,7 @@
 <h2>In short</h2>
 <p>
     We only store what the game needs. There are no statistics services of others.
-    You only see ads of Google if you start them yourself and agree before.
+    You only see ads if you start them yourself, and ads of Google only if you agree before.
     Fonts, icons and images
     come from our own server. You can delete your account at any time.
 </p>
@@ -158,14 +158,25 @@
     </p>
 @endif
 
+<h2 id="eigene-werbung">Our own ads in the game</h2>
+<p>
+    You can voluntarily watch ads which we have put into the game ourselves and get Solarion for it. The picture and the text come from our own
+    server. No data goes to the advertiser, and no cookies are set. Only when you tap on the button in the ad, your browser opens the other
+    website. Its privacy policy applies there.
+</p>
+<p>
+    We count how often an ad was seen and tapped, but not who has tapped it. With your account we store for {{ App\Game\AdManager::KEEP_DAYS }} days when you have seen which ad, so that the
+    reward only comes once and the limit per day is right (Art. 6(1)(b) and (f) GDPR, our interest is the protection against abuse).
+</p>
+
 <h2 id="werbung">Voluntary ads of Google</h2>
 @unless ($hasAds)
-    <p><strong>At the moment the ads are turned off, and your browser loads nothing from Google.</strong> This section applies as soon as we turn them on.</p>
+    <p><strong>At the moment the ads of Google are turned off, and your browser loads nothing from Google.</strong> This section applies as soon as we turn them on.</p>
 @endunless
 <p>
     <strong>What happens?</strong> You can voluntarily watch an ad and get Solarion for it. For this we use Google AdSense with the
-    “H5 Games Ads”. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Apart from these
-    voluntary ads we do not show any.
+    “H5 Games Ads”. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Ads never
+    start by themselves.
 </p>
 <p>
     <strong>When is data transferred?</strong> Only when you tap on “Watch ad” and agree in the window after it. Before that there is no

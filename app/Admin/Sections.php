@@ -3,6 +3,7 @@
 namespace App\Admin;
 
 use App\Admin\Sections\Activity;
+use App\Admin\Sections\Ads;
 use App\Admin\Sections\Content;
 use App\Admin\Sections\Forum;
 use App\Admin\Sections\Galaxy;
@@ -29,7 +30,7 @@ class Sections
         if (static::$sections === null) {
             static::$sections = [];
 
-            foreach ([Players::class, Content::class, Galaxy::class, Seasons::class, Activity::class, Forum::class, Logs::class] as $group) {
+            foreach ([Players::class, Content::class, Galaxy::class, Seasons::class, Activity::class, Forum::class, Ads::class, Logs::class] as $group) {
                 foreach ($group::sections() as $section) {
                     static::$sections[$section->key] = $section;
                 }

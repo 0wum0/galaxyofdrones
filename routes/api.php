@@ -137,6 +137,9 @@ Route::group([
     Route::post('ad', [ShopController::class, 'startAd'])
         ->name('shop_ad');
 
+    Route::post('ad/{token}/click', [ShopController::class, 'clickAd'])
+        ->name('shop_ad_click');
+
     Route::post('ad/{token}', [ShopController::class, 'finishAd'])
         ->name('shop_ad_finish');
 });

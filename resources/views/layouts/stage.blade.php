@@ -69,6 +69,7 @@
         @include('partials.season')
         @include('partials.setting')
         @include('partials.shop')
+        @include('partials.house-ad')
         @include('partials.task')
         @include('partials.trophy')
         @include('partials.unit-progress')

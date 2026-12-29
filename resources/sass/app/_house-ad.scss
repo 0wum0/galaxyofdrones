@@ -1,0 +1,133 @@
+$house-ad-ink: #20221f;
+
+.house-ad {
+    align-items: center;
+    background: rgba(0, 0, 0, .85);
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    left: 0;
+    overflow-y: auto;
+    padding: 12px;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 2000;
+}
+
+.house-ad-box {
+    border-radius: 18px;
+    color: $house-ad-ink;
+    margin: auto;
+    max-width: 640px;
+    outline: 0;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+.house-ad-bar {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    left: 0;
+    padding: 12px;
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+.house-ad-label,
+.house-ad-skip {
+    background: #fff;
+    border: 0;
+    border-radius: 20px;
+    color: $house-ad-ink;
+    font-size: 13px;
+    padding: 5px 12px;
+}
+
+.house-ad-image {
+    display: block;
+    height: 240px;
+    object-fit: cover;
+    width: 100%;
+
+    @media (max-height: 640px) {
+        height: 150px;
+    }
+}
+
+.house-ad-text {
+    padding: 18px 22px 24px;
+
+    h2 {
+        color: inherit;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.15;
+    }
+
+    p {
+        margin-bottom: 16px;
+    }
+
+    .house-ad-name {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 12px;
+
+        i {
+            background: #fff;
+            border-radius: 50%;
+            display: inline-block;
+            height: 8px;
+            margin-left: 2px;
+            width: 8px;
+        }
+    }
+}
+
+.house-ad-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    a,
+    button {
+        border: 0;
+        border-radius: 10px;
+        flex: 1 1 200px;
+        font-weight: 700;
+        padding: 12px 14px;
+        text-align: center;
+    }
+
+    a {
+        background: $house-ad-ink;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    button {
+        background: #fff;
+        color: $house-ad-ink;
+
+        &:disabled {
+            opacity: .75;
+        }
+    }
+}
+
+.house-ad-time {
+    background: rgba(255, 255, 255, .4);
+    height: 5px;
+
+    span {
+        background: $house-ad-ink;
+        display: block;
+        height: 100%;
+        transition: width 1s linear;
+    }
+}

@@ -115,6 +115,8 @@ return [
         'cost' => 1,
     ],
     'ads' => [
+        // The ads of our own from the admin panel.
+        'house_enabled' => true,
         'is_enabled' => false,
         'client' => '',
         'is_test' => false,

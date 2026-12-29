@@ -148,6 +148,12 @@ export default Modal.extend({
         },
 
         watch(callback) {
+            if (!this.data.ads.has_google) {
+                this.showHouseAd(callback);
+
+                return;
+            }
+
             if (Ads.hasConsent()) {
                 this.showAd(callback);
 
@@ -187,23 +193,54 @@ export default Modal.extend({
                     Swal.close();
                 })
             }).then(result => {
+                // Google has nothing or is blocked.
+                if (result === 'unavailable' && this.data.ads.has_house) {
+                    Swal.close();
+                    this.showHouseAd(callback);
+
+                    return;
+                }
+
                 if (result !== 'viewed') {
                     this.notify('info', this.texts[result]);
 
                     return;
                 }
 
-                axios.post(`${this.adUrl}/${token}`)
-                    .then(({ data }) => {
-                        this.data = data;
-                        this.notify('success', this.texts.rewarded);
-
-                        if (_.isFunction(callback)) {
-                            callback();
-                        }
-                    })
-                    .catch(() => this.notify('error', this.texts.failed));
+                this.finishAd(token, callback);
             });
+        },
+
+        /**
+         * An ad of our own needs no consent, because nothing goes to others.
+         */
+        showHouseAd(callback) {
+            axios.post(this.adUrl, { source: 'house' })
+                .then(({ data: { ad, token } }) => EventBus.$emit('house-ad', {
+                    ad,
+                    click: () => axios.post(`${this.adUrl}/${token}/click`),
+                    done: result => {
+                        if (result === 'viewed') {
+                            this.finishAd(token, callback);
+                        } else {
+                            this.notify('info', this.texts[result]);
+                        }
+                    }
+                }))
+                .catch(() => this.notify('error', this.texts.failed));
+        },
+
+        finishAd(token, callback) {
+            axios.post(`${this.adUrl}/${token}`)
+                .then(({ data }) => {
+                    this.data = data;
+                    this.notify('success', this.texts.rewarded);
+
+                    if (_.isFunction(callback)) {
+                        callback();
+                    }
+                })
+                .catch(() => this.notify('error', this.texts.failed));
         },
 
         notify(icon, title) {

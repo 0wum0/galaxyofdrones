@@ -3,7 +3,7 @@
     $services = config('game.story.is_enabled')
         ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], $model->providers())
         : [];
-    $hasAds = App\Game\AdManager::isEnabled();
+    $hasAds = App\Game\AdManager::isGoogleEnabled();
 @endphp
 
 <h2>Wer ist verantwortlich?</h2>
@@ -12,7 +12,7 @@
 <h2>Kurz gesagt</h2>
 <p>
     Wir speichern nur, was das Spiel braucht. Es gibt keine fremden Statistik-Dienste.
-    Werbung von Google siehst du nur, wenn du sie selbst startest und vorher zustimmst.
+    Werbung siehst du nur, wenn du sie selbst startest, und Werbung von Google nur, wenn du vorher zustimmst.
     Schriften,
     Symbole und Bilder kommen von unserem eigenen Server. Dein Konto kannst du jederzeit selbst löschen.
 </p>
@@ -159,14 +159,26 @@
     </p>
 @endif
 
+<h2 id="eigene-werbung">Eigene Werbung im Spiel</h2>
+<p>
+    Du kannst freiwillig Anzeigen ansehen, die wir selbst ins Spiel gestellt haben, und bekommst dafür Solarion. Bild und Text kommen von
+    unserem eigenen Server. Dabei gehen keine Daten an den Werbenden, und es werden keine Cookies gesetzt. Erst wenn du den Knopf
+    in der Anzeige antippst, öffnet dein Browser die fremde Website. Dort gilt deren Datenschutzerklärung.
+</p>
+<p>
+    Wir zählen, wie oft eine Anzeige angesehen und angetippt wurde, aber nicht, wer sie angetippt hat. Zu deinem Konto speichern wir {{ App\Game\AdManager::KEEP_DAYS }} Tage lang, wann du welche
+    Anzeige gesehen hast, damit die Belohnung nur einmal kommt und die Grenze am Tag stimmt (Art. 6 Abs. 1 Buchst. b und f DSGVO, unser
+    Interesse ist der Schutz vor Missbrauch).
+</p>
+
 <h2 id="werbung">Freiwillige Werbung von Google</h2>
 @unless ($hasAds)
-    <p><strong>Zurzeit ist die Werbung ausgeschaltet, und dein Browser lädt nichts von Google.</strong> Sobald wir sie einschalten, gilt dieser Abschnitt.</p>
+    <p><strong>Zurzeit ist die Werbung von Google ausgeschaltet, und dein Browser lädt nichts von Google.</strong> Sobald wir sie einschalten, gilt dieser Abschnitt.</p>
 @endunless
 <p>
     <strong>Was passiert?</strong> Du kannst freiwillig eine Werbung ansehen und bekommst dafür Solarion. Dafür nutzen wir Google
     AdSense mit den „H5 Games Ads“. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.
-    Außerhalb dieser freiwilligen Werbung zeigen wir keine Anzeigen.
+    Anzeigen laufen nie von selbst.
 </p>
 <p>
     <strong>Wann werden Daten übertragen?</strong> Erst wenn du auf „Werbung ansehen“ tippst und in dem Fenster danach zustimmst.

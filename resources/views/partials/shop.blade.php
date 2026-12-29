@@ -66,7 +66,7 @@
                             <i class="fas fa-play"></i> {{ __('messages.ad.watch') }}
                         </button>
                         <small>{{ __('messages.ad.left') }}: @{{ data.ads.left }} / @{{ data.ads.limit }}</small>
-                        <details class="mt-2">
+                        <details v-if="data.ads.has_google" class="mt-2">
                             <summary>{{ __('messages.ad.consent_title') }}</summary>
                             @include('partials.ad-consent')
                         </details>

@@ -8,6 +8,7 @@ use App\Game\ConstructionManager;
 use App\Game\ShopManager;
 use App\Http\Controllers\Web\LegalController;
 use App\Models\AdView;
+use App\Models\HouseAd;
 use App\Models\AwayEntry;
 use App\Models\Building;
 use App\Models\Construction;
@@ -134,6 +135,44 @@ class ShopTest extends AdminTestCase
         config(['game.ads.client' => '']);
         $this->get('/ads.txt')->assertNotFound();
         $this->postJson('/api/shop/ad')->assertNotFound();
+    }
+
+    public function testHouseAds()
+    {
+        config(['game.ads.client' => '']);
+        $this->getJson('/api/shop')->assertJson(['ads' => ['is_enabled' => false]]);
+        $this->postJson('/api/shop/ad', ['source' => 'house'])->assertNotFound();
+
+        $ad = ['name' => 'leiu', 'text' => 'Text', 'button' => 'Los', 'url' => 'https://example.com/', 'image' => 'banner-shop', 'seconds' => 10];
+        HouseAd::create(['title' => 'Eins'] + $ad);
+        HouseAd::create(['title' => 'Zwei'] + $ad);
+        HouseAd::create(['title' => 'Aus', 'is_enabled' => false] + $ad);
+
+        $this->getJson('/api/shop')->assertJson(['ads' => ['is_enabled' => true, 'has_google' => false, 'has_house' => true, 'left' => 2]]);
+        $this->postJson('/api/shop/ad')->assertNotFound();
+
+        $before = $this->solarion();
+        $titles = [];
+
+        foreach ([1, 2] as $time) {
+            $data = $this->postJson('/api/shop/ad', ['source' => 'house'])->assertOk()->json();
+            $titles[] = $data['ad']['title'];
+            $this->postJson("/api/shop/ad/{$data['token']}/click")->assertNoContent();
+            $this->postJson("/api/shop/ad/{$data['token']}/click")->assertNoContent();
+            $this->travel(6)->seconds();
+            $this->postJson("/api/shop/ad/{$data['token']}")->assertStatus(400);
+            $this->travel(5)->seconds();
+            $this->postJson("/api/shop/ad/{$data['token']}")->assertOk();
+        }
+
+        // Not the same one twice.
+        $this->assertEqualsCanonicalizing(['Eins', 'Zwei'], $titles);
+        $this->assertSame($before + 2, $this->solarion());
+        $this->assertEquals([2, 2], [HouseAd::sum('views'), HouseAd::sum('clicks')]);
+        $this->postJson('/api/shop/ad', ['source' => 'house'])->assertStatus(400);
+
+        config(['game.ads.house_enabled' => false]);
+        $this->getJson('/api/shop')->assertJson(['ads' => ['is_enabled' => false]]);
     }
 
     public function testShopIsClosed()

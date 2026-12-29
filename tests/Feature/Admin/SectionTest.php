@@ -17,6 +17,7 @@ use App\Models\Expedition;
 use App\Models\ExpeditionLog;
 use App\Models\GalaxyEvent;
 use App\Models\Grid;
+use App\Models\HouseAd;
 use App\Models\Invasion;
 use App\Models\ListeningPost;
 use App\Models\MarketOffer;
@@ -101,6 +102,7 @@ class SectionTest extends AdminTestCase
         Sector::create(['type' => 'nebula', 'x' => 100, 'y' => 100, 'radius' => 500]);
         Wormhole::create(['x' => 1, 'y' => 2, 'end_x' => 3, 'end_y' => 4, 'ended_at' => $time]);
         Wreck::create($user + ['x' => 5, 'y' => 6, 'resources' => [1 => 7, 2 => 8], 'has_blackbox' => true, 'ended_at' => $time]);
+        HouseAd::create(['name' => 'leiu', 'title' => 'Titel', 'text' => 'Text', 'button' => 'Los', 'url' => 'https://example.com/', 'image' => 'banner-shop']);
         News::create(['type' => 'path', 'image' => 'path-trader', 'data' => ['user' => 'X', 'path' => 'Y']]);
         UserAchievement::create($user + ['type' => 'planet', 'tier' => 2]);
         Season::create([

@@ -123,7 +123,7 @@ class ShopManager
             'tax' => ! config('game.shop.tax'),
             'provider' => ! collect(array_keys(static::PROVIDERS))->contains(fn ($name) => $this->provider($name)->isReady()),
             'shop' => ! config('game.shop.is_enabled'),
-            'ads' => ! AdManager::isEnabled(),
+            'ads' => ! AdManager::isGoogleEnabled(),
         ]));
     }
 

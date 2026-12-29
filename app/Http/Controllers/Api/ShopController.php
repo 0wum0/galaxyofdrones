@@ -59,9 +59,19 @@ class ShopController extends Controller
      *
      * @return array
      */
-    public function startAd()
+    public function startAd(Request $request)
     {
-        return ['token' => $this->adManager->start(auth()->user())];
+        return $this->adManager->start(auth()->user(), $request->input('source') === 'house');
+    }
+
+    /**
+     * The player has opened the website of an ad.
+     */
+    public function clickAd($token)
+    {
+        $this->adManager->click(auth()->user(), $token);
+
+        return response()->noContent();
     }
 
     /**

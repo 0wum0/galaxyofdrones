@@ -20,6 +20,7 @@ import Campaign from './app/Campaign';
 import Faq from './app/Faq';
 import Forum from './app/Forum';
 import Helpdesk from './app/Helpdesk';
+import HouseAd from './app/HouseAd';
 import Lexicon from './app/Lexicon';
 import Market from './app/Market';
 import Filters from './app/Filters';
@@ -125,6 +126,7 @@ const app = new Vue({
         Faq,
         Forum,
         Helpdesk,
+        HouseAd,
         Contract,
         Fleet,
         Campaign,

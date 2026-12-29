@@ -2616,6 +2616,10 @@ return [
     ],
 
     'ad' => [
+        'label' => 'Anzeige',
+        'skip' => 'Abbrechen',
+        'wait' => 'Belohnung in',
+        'collect' => 'Solarion abholen',
         'watch' => 'Werbung ansehen',
         'title' => 'Solarion für Werbung',
         'text' => 'Du musst keine Werbung ansehen. Wenn du möchtest, bekommst du für jede ganz angesehene Werbung :count Solarion.',

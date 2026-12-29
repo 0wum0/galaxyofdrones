@@ -69,7 +69,7 @@
         </button>
     </div>
 </form>
-@if (App\Game\AdManager::isEnabled())
+@if (App\Game\AdManager::isGoogleEnabled())
     <div v-if="isSelectedTab('profile')" class="modal-body separator">
         <h5>{{ __('messages.ad.consent_title') }}</h5>
         @include('partials.ad-consent')
