@@ -2412,6 +2412,22 @@ return [
         'go' => 'Keep playing',
     ],
 
+    'progress' => [
+        'builds' => 'Construction',
+        'researches' => 'Research',
+        'waiting' => 'Waiting for energy',
+        'more' => 'Show more',
+        'less' => 'Show less',
+        'available' => 'Available',
+        'running' => 'In production',
+        'queued' => 'Waiting',
+        'remaining' => 'remaining',
+        'ends' => 'Ready',
+        'later' => 'Starts as soon as the factory is free.',
+        'idle' => 'This unit is not in production right now.',
+        'factory' => 'Open factory',
+    ],
+
     'speedup' => [
         'button' => 'Skip :time',
         'hours' => ':count h',

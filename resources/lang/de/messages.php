@@ -2412,6 +2412,22 @@ return [
         'go' => 'Weiter spielen',
     ],
 
+    'progress' => [
+        'builds' => 'Bauschleife',
+        'researches' => 'Forschungsschleife',
+        'waiting' => 'Wartet auf Energie',
+        'more' => 'Weitere anzeigen',
+        'less' => 'Weniger anzeigen',
+        'available' => 'Vorhanden',
+        'running' => 'Im Bau',
+        'queued' => 'Wartet',
+        'remaining' => 'verbleibend',
+        'ends' => 'Fertig',
+        'later' => 'Startet, sobald die Fabrik frei ist.',
+        'idle' => 'Von dieser Einheit wird gerade nichts gebaut.',
+        'factory' => 'Zur Fabrik',
+    ],
+
     'speedup' => [
         'button' => ':time überspringen',
         'hours' => ':count Std.',

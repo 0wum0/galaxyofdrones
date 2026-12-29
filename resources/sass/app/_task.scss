@@ -7,6 +7,17 @@
     top: 144px;
     width: 202px;
     z-index: $zindex-player;
+
+    &:not(.collapsed) {
+        max-height: calc(100% - 154px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: none;
+
+        > * {
+            flex: none;
+        }
+    }
 }
 
 .notes-toggle {
@@ -610,4 +621,201 @@
 
 .season-modal .modal-body > .fairness-notice:not(:last-child) {
     margin-bottom: 1rem;
+}
+
+.progress-notes {
+    background: $card-bg;
+    border: 1px solid $primary;
+    padding: 8px 10px;
+
+    section + section {
+        border-top: 1px solid $blue-dark;
+        margin-top: 8px;
+        padding-top: 8px;
+    }
+    h6 {
+        color: $primary;
+        font-size: .8125rem;
+        margin-bottom: 6px;
+    }
+    a {
+        color: $white;
+        display: block;
+        font-size: .8125rem;
+        line-height: 1.25;
+        min-height: 40px;
+        padding-left: 46px;
+        position: relative;
+
+        @include hover-focus {
+            color: $white;
+            text-decoration: none;
+            text-shadow: 0 0 15px $glow-color;
+        }
+        + a {
+            margin-top: 8px;
+        }
+    }
+    strong,
+    small {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+    small {
+        color: $gray-500;
+    }
+    .note-level {
+        color: $success;
+    }
+    .note-timer {
+        color: $warning;
+        font-variant-numeric: tabular-nums;
+
+        span {
+            color: $primary;
+            margin-left: 4px;
+        }
+    }
+    .note-time {
+        display: none;
+    }
+    .btn {
+        margin-top: 6px;
+        padding: 2px;
+    }
+}
+
+.note-art {
+    height: 38px;
+    left: 0;
+    overflow: hidden;
+    position: absolute;
+    top: 0;
+    width: 38px;
+
+    img {
+        height: 100%;
+        width: 100%;
+    }
+    .item {
+        height: 48px;
+        margin: -5px;
+        padding: 0;
+        width: 48px;
+    }
+}
+
+.player-notes.collapsed .progress-notes {
+    background: none;
+    border: 0;
+    display: contents;
+
+    section {
+        display: contents;
+    }
+    h6,
+    .btn,
+    // The other ones are in the list.
+    a:nth-of-type(n+4) {
+        display: none;
+    }
+    a {
+        min-height: 0;
+    }
+    a > .note-art {
+        display: block;
+        height: 34px;
+        width: 34px;
+    }
+    .note-time {
+        background: rgba($black, .75);
+        bottom: 0;
+        color: $warning;
+        display: block;
+        font-size: .625rem;
+        left: 0;
+        line-height: 12px;
+        position: absolute;
+        right: 0;
+        text-align: center;
+    }
+}
+
+.item-training {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    overflow: visible;
+    padding-left: 0;
+    padding-right: 0;
+
+    > .fa-clock {
+        background: $card-bg;
+        border-radius: 50%;
+        color: $warning;
+        font-size: .9375rem;
+        left: 50%;
+        margin-left: 9px;
+        padding: 2px;
+        position: absolute;
+        top: 0;
+    }
+}
+
+.unit-progress {
+    &-head {
+        align-items: stretch;
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+
+        .item {
+            align-self: center;
+            flex: none;
+            height: 48px;
+            padding: 0;
+            width: 48px;
+        }
+        .attribute {
+            flex: 1 1 0;
+            margin: 0;
+            min-width: 0;
+
+            // Three words have to fit on a small phone.
+            .modal & h6 {
+                font-size: .75rem;
+            }
+        }
+    }
+    &-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+            align-items: center;
+            background: $attribute-bg;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            padding: 10px;
+
+            + li {
+                margin-top: 8px;
+            }
+        }
+        p {
+            flex: 1 1 9rem;
+            margin: 0;
+        }
+    }
+    &-time {
+        color: $warning;
+        font-variant-numeric: tabular-nums;
+        min-width: 6rem;
+
+        small {
+            display: block;
+        }
+    }
 }

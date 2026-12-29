@@ -42,6 +42,9 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Zeit überspringen (`App\Game\SpeedupManager`): 1 Solarion = 1 Stunde bei Bau, Ausbau, Produktion, Forschung und Technologie. Flotten sind ausgenommen, sonst könnte niemand auf einen Angriff reagieren.
 - Werbung (`App\Game\AdManager`, `Ads.js`, Tabelle `ad_views`): freiwillig, Google Ad Placement API, lädt erst nach Zustimmung. Der Browser meldet das Ansehen, deshalb gilt eine Grenze am Tag. Nur im Hauptspiel.
 - Shop (`App\Game\ShopManager`, `App\Support\Payments`, Tabelle `purchases`): Stripe und PayPal ohne Zusatzpakete. Gutgeschrieben wird genau einmal, nach geprüfter Meldung (`/shop/meldung/<Anbieter>`) oder bei der Rückkehr. Testschlüssel sieht nur der Administrator. Schlüssel, Preise und Steuer stehen im Admin-Panel. Nur im Hauptspiel. In den späteren Apps verlangen Google und Apple für Spielwährung meist ihre eigenen Käufe (Play Billing, In-App-Kauf).
+- Bau- und Forschungsschleife (`App\Game\ProgressManager`, `ProgressNotes.js`, `api/progress`): rechts in der einklappbaren Leiste, für alle Planeten. Ein Tipp öffnet das Gebäude oder das Labor.
+- Drohnen im Bau (`UnitProgress.js`): eine Uhr an der Einheit im linken Menü öffnet Bestand, Anzahl im Bau, Ende und Restzeit.
+- Tippen auf dem Planeten (`Surface.vue`, `ModalPatch.js`): Während der Finger unten ist, wird nicht neu gezeichnet. Bis 12 Pixel gilt es als Tippen. Fenster, die noch auf- oder zugehen, merken sich den nächsten Aufruf.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

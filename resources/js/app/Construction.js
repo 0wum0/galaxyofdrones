@@ -58,7 +58,9 @@ export default Modal.extend({
 
                 this.data = response.data;
 
-                if (!(showModal || isRunning) || !this.data.buildings.length) {
+                if (showModal && !this.data.buildings.length) {
+                    this.openBuilding(this.grid.id);
+                } else if (!(showModal || isRunning) || !this.data.buildings.length) {
                     this.close();
                 } else {
                     this.initRemaining(this.data.remaining);
@@ -74,6 +76,21 @@ export default Modal.extend({
                     }
                 }
             });
+        },
+
+        /**
+         * The construction is finished, but the surface still shows the site.
+         */
+        openBuilding(id) {
+            EventBus.$once('planet-updated', ({ grids }) => {
+                const grid = _.find(grids, { id });
+
+                if (grid && grid.building_id) {
+                    EventBus.$emit('building-click', grid);
+                }
+            });
+
+            EventBus.$emit('planet-refresh');
         },
 
         store() {

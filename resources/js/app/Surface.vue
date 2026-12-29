@@ -18,6 +18,8 @@ const BORDER = {
     top: 230, right: 60, bottom: 130, left: 130
 };
 const RING_SIZE = 0.5;
+// The window comes from the server, so the tap is visible until then.
+const TAP_TIME = 1500;
 
 export default {
     props: {
@@ -56,11 +58,13 @@ export default {
         return {
             $viewport: undefined,
             animationFrame: undefined,
-            clickTreshold: 5,
+            // A finger is never completely still.
+            clickTreshold: 12,
             isDragging: false,
+            isMoved: false,
+            isSetupPending: false,
             dragStartX: 0,
             dragStartY: 0,
-            dragged: 0,
             container: undefined,
             intervals: [],
             loader: undefined,
@@ -135,7 +139,7 @@ export default {
             this.loader.add('grid', this.gridTextureAtlas);
             this.loader.add('level', this.levelTextureAtlas);
             this.loader.load(() => {
-                this.setup();
+                this.backgroundLoaded();
                 this.align();
                 this.animate();
             });
@@ -152,6 +156,7 @@ export default {
             this.container.on('touchmove', this.mouseMove);
             this.container.on('touchend', this.mouseUp);
             this.container.on('touchendoutside', this.mouseUp);
+            this.container.on('touchcancel', this.mouseUp);
             this.stage.addChild(this.container);
 
             // These objects are not observed by Vue, they change with every picture.
@@ -170,14 +175,30 @@ export default {
         },
 
         updatePixi() {
-            const backgroundName = this.backgroundName();
+            const name = this.backgroundName();
 
-            if (!this.loader.resources[backgroundName]) {
-                this.loader.add(backgroundName, this.background());
-                this.loader.load(this.setup);
-            } else {
+            if (this.hasTexture(name)) {
                 this.setup();
+            } else if (!this.loader.loading) {
+                // It may be there without a texture, if the loading failed.
+                delete this.loader.resources[name];
+
+                this.loader.add(name, this.background());
+                this.loader.load(this.backgroundLoaded);
             }
+        },
+
+        backgroundLoaded() {
+            // The planet may be another one since the start of the loading.
+            if (this.loader.resources[this.backgroundName()]) {
+                this.setup();
+            } else {
+                this.updatePixi();
+            }
+        },
+
+        hasTexture(name) {
+            return !!_.get(this.loader.resources[name], 'texture');
         },
 
         destoryPixi() {
@@ -210,15 +231,31 @@ export default {
         },
 
         setup() {
+            // A new picture under the finger would swallow the tap.
+            if (this.isDragging) {
+                this.isSetupPending = true;
+
+                return;
+            }
+
+            this.isSetupPending = false;
             this.clearIntervals();
 
-            this.normalizeTexture(this.backgroundName(), this.width);
+            const hasBackground = this.hasTexture(this.backgroundName());
+
+            if (hasBackground) {
+                this.normalizeTexture(this.backgroundName(), this.width);
+            }
+
             this.normalizeTexture('grid', Sprites.width);
             this.normalizeTexture('level', Sprites.levelWidth);
 
             this.container.removeChildren();
             this.labels.removeChildren().forEach(label => label.destroy());
-            this.container.addChild(this.backgroundSprite());
+
+            if (hasBackground) {
+                this.container.addChild(this.backgroundSprite());
+            }
 
             _.forEach(
                 this.planet.grids, grid => this.container.addChild(this.gridSprite(grid))
@@ -305,30 +342,46 @@ export default {
         mouseDown(e) {
             const start = e.data.getLocalPosition(this.container.parent);
 
-            this.dragStartX = start.x - this.container.position.x;
-            this.dragStartY = start.y - this.container.position.y;
+            this.dragStartX = start.x;
+            this.dragStartY = start.y;
 
             this.isDragging = true;
-            this.dragged = 0;
+            this.isMoved = false;
         },
 
         mouseMove(e) {
-            if (this.isDragging) {
-                const moved = e.data.getLocalPosition(this.container.parent);
-
-                const positionX = this.container.position.x;
-                const positionY = this.container.position.y;
-
-                this.container.position.x = moved.x - this.dragStartX;
-                this.container.position.y = moved.y - this.dragStartY;
-
-                this.dragged += Math.abs(positionX - this.container.position.x);
-                this.dragged += Math.abs(positionY - this.container.position.y);
+            if (!this.isDragging) {
+                return;
             }
+
+            const moved = e.data.getLocalPosition(this.container.parent);
+            const x = moved.x - this.dragStartX;
+            const y = moved.y - this.dragStartY;
+
+            if (!this.isMoved && Math.hypot(x, y) <= this.clickTreshold) {
+                return;
+            }
+
+            // The first step only starts the move, so the surface does not jump.
+            if (this.isMoved) {
+                this.container.position.x += x;
+                this.container.position.y += y;
+            }
+
+            this.isMoved = true;
+            this.dragStartX = moved.x;
+            this.dragStartY = moved.y;
         },
 
         mouseUp() {
             this.isDragging = false;
+
+            // The tap comes after this event.
+            setTimeout(() => {
+                if (this.isSetupPending && this.stage) {
+                    this.setup();
+                }
+            });
         },
 
         background() {
@@ -413,8 +466,8 @@ export default {
 
             sprite.on('mouseover', () => this.gridOver(sprite));
             sprite.on('mouseout', () => this.gridOut(sprite));
-            sprite.on('click', () => this.gridClick(grid));
-            sprite.on('tap', () => this.gridClick(grid));
+            sprite.on('click', () => this.gridClick(grid, sprite));
+            sprite.on('tap', () => this.gridClick(grid, sprite));
 
             this.gridLevel(grid);
             this.gridRemaining(grid);
@@ -534,10 +587,13 @@ export default {
             sprite.alpha = 1;
         },
 
-        gridClick(grid) {
-            if (this.dragged > this.clickTreshold) {
+        gridClick(grid, sprite) {
+            if (this.isMoved) {
                 return;
             }
+
+            this.gridOver(sprite);
+            setTimeout(() => this.gridOut(sprite), TAP_TIME);
 
             EventBus.$emit(grid.building_id
                 ? 'building-click'

@@ -30,6 +30,7 @@ import Player from './app/Player';
 import PlayerNotes from './app/PlayerNotes';
 import Popover from './app/Popover';
 import Profile from './app/Profile';
+import ProgressNotes from './app/ProgressNotes';
 import PushHint from './app/PushHint';
 import Referral from './app/Referral';
 import Report from './app/Report';
@@ -48,6 +49,7 @@ import Trophy from './app/Trophy';
 import Guide from './app/Guide';
 import Tutorial from './app/Tutorial';
 import TutorialPopup from './app/TutorialPopup';
+import UnitProgress from './app/UnitProgress';
 import Upgrade from './app/Upgrade';
 import UpgradeAll from './app/UpgradeAll';
 
@@ -128,6 +130,7 @@ const app = new Vue({
         Player,
         PlayerNotes,
         Profile,
+        ProgressNotes,
         PushHint,
         Referral,
         Report,
@@ -143,6 +146,7 @@ const app = new Vue({
         Guide,
         Tutorial,
         TutorialPopup,
+        UnitProgress,
         Upgrade,
         UpgradeAll
     },

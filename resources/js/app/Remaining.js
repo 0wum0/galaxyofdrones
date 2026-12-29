@@ -10,11 +10,14 @@ export default Vue.extend({
     },
 
     created() {
-        EventBus.$on('modal-hidden', this.clearRemaining);
+        EventBus.$on('modal-hidden', this.pauseRemaining);
+        EventBus.$on('modal-show', this.resumeRemaining);
     },
 
     beforeDestroy() {
-        EventBus.$off('modal-hidden', this.clearRemaining);
+        EventBus.$off('modal-hidden', this.pauseRemaining);
+        EventBus.$off('modal-show', this.resumeRemaining);
+        this.clearRemaining();
     },
 
     methods: {
@@ -37,6 +40,19 @@ export default Vue.extend({
 
         speedup(type, id) {
             EventBus.$emit('speedup-click', { type, id, done: this.initRemaining });
+        },
+
+        pauseRemaining() {
+            // Another window may be open already.
+            if (!document.querySelector('.modal.show')) {
+                this.clearRemaining();
+            }
+        },
+
+        resumeRemaining() {
+            if (this.remaining > 0 && !this.remainingInterval) {
+                this.initRemaining(this.remaining);
+            }
         },
 
         clearRemaining() {

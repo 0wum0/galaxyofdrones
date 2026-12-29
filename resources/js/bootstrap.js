@@ -1,5 +1,6 @@
 import Effects from './app/Effects';
 import InstallApp from './app/InstallApp';
+import patchModal from './app/ModalPatch';
 import Push from './app/Push';
 import StartScene from './app/StartScene';
 import Sync from './app/Sync';
@@ -17,6 +18,7 @@ try {
     window.$ = window.jQuery = require('jquery');
 
     require('bootstrap');
+    patchModal(window.$);
 } catch (e) {}
 
 /**

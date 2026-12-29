@@ -27,6 +27,7 @@
         @include('partials.monitor')
         <player-notes collapse-title="{{ __('messages.notes.collapse') }}" expand-title="{{ __('messages.notes.expand') }}">
             @include('partials.season-bar')
+            @include('partials.progress-notes')
             @include('partials.galaxy-event')
             @include('partials.news-ticker')
             @if ($pushKey)
@@ -66,5 +67,6 @@
         @include('partials.shop')
         @include('partials.task')
         @include('partials.trophy')
+        @include('partials.unit-progress')
     </section>
 @endsection

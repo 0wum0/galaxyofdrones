@@ -26,6 +26,7 @@ export default {
             hasCampaign: false,
             taskCount: 0,
             newsCount: 0,
+            trainings: [],
             selected: undefined,
             name: '',
             usedCapacity: 0,
@@ -58,6 +59,8 @@ export default {
         EventBus.$on('sync', this.sync);
         EventBus.$on('prev-planet', this.prevPlanet);
         EventBus.$on('next-planet', this.nextPlanet);
+        EventBus.$on('planet-refresh', this.fetchData);
+        EventBus.$on('progress-updated', ({ trainings }) => { this.trainings = trainings; });
         EventBus.$on('user-updated', user => {
             this.allianceCount = user.alliance_notification_count;
             this.referralCount = user.referral_count;
@@ -303,6 +306,14 @@ export default {
             return Math.round(
                 this.resourceQuantity(resource)
             );
+        },
+
+        isTraining(unit) {
+            return _.some(this.trainings, { unit_id: unit.id });
+        },
+
+        openUnitProgress(unit) {
+            EventBus.$emit('unit-progress-click', unit.id);
         },
 
         openMothership() {

@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\ProducerController;
+use App\Http\Controllers\Api\ProgressController;
 use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\Api\QueueController;
 use App\Http\Controllers\Api\RankController;
@@ -112,6 +113,9 @@ Route::get('away', [AwayController::class, 'index'])
 
 Route::delete('away', [AwayController::class, 'destroy'])
     ->name('away_destroy');
+
+Route::get('progress', [ProgressController::class, 'index'])
+    ->name('progress');
 
 Route::post('speedup/{type}/{id}', [ShopController::class, 'speedup'])
     ->name('speedup');

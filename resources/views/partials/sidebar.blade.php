@@ -152,7 +152,15 @@
                 </div>
                 <div class="item-row">
                     <div class="col-3" v-for="unit in data.units">
-                        <span class="item item-sm"
+                        <button v-if="isTraining(unit)" key="training" type="button"
+                                class="item item-sm item-training"
+                                :class="unit | item('unit')"
+                                :aria-label="`${unit.name}: {{ __('messages.progress.running') }}`"
+                                @click="openUnitProgress(unit)">
+                            <i class="fas fa-clock"></i>
+                            @{{ unit.quantity | number }}
+                        </button>
+                        <span v-else key="idle" class="item item-sm"
                               :class="unit | item('unit')"
                               v-popover="{trigger: 'hover', title: unit.name, content: unit.quantity}">
                             @{{ unit.quantity | number }}
