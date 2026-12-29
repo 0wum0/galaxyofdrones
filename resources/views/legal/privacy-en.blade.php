@@ -37,6 +37,7 @@
 <p>For your account and for playing we store:</p>
 <ul>
     <li>username, email address and your password (only as a hash)</li>
+    <li>if you turn on the two-factor login: the key for your app (encrypted) and your emergency codes (as a check value), until you turn it off</li>
     <li>the time of your registration and last login and your settings</li>
     @if (config('game.statistic.is_enabled'))
         <li>your play time, and for every day the play time, the hours, the number of actions and the kind of device, for 100 days at most (see “Statistics”)</li>

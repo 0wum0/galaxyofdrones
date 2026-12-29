@@ -184,7 +184,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      * {@inheritdoc}
      */
     protected $hidden = [
-        'password', 'remember_token', 'discord_webhook',
+        'password', 'remember_token', 'discord_webhook', 'two_factor_secret', 'two_factor_codes', 'two_factor_step',
     ];
 
     /**
@@ -192,6 +192,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      */
     protected $guarded = [
         'id', 'is_admin', 'role', 'muted_until', 'is_bot', 'bot_skill', 'bot_behavior', 'bot_next_at', 'remember_token', 'created_at', 'updated_at',
+        'two_factor_secret', 'two_factor_codes', 'two_factor_step', 'two_factor_at',
     ];
 
     /**
@@ -217,6 +218,10 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'return_asked_at' => 'datetime',
         'return_sent_at' => 'datetime',
         'return_stage' => 'int',
+        'two_factor_secret' => 'encrypted',
+        'two_factor_codes' => 'encrypted:array',
+        'two_factor_step' => 'int',
+        'two_factor_at' => 'datetime',
         'vacation_reminded_at' => 'datetime',
         'bounty' => 'int',
         'bounty_raised_at' => 'datetime',

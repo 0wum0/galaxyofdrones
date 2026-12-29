@@ -57,7 +57,10 @@
 @endprepend
 
 @push('dialogs')
-    @include('partials.install-app')
+    {{-- It would cover the field for the code. --}}
+    @unless (request()->routeIs('two_factor'))
+        @include('partials.install-app')
+    @endunless
 @endpush
 
 @prepend('javascripts')

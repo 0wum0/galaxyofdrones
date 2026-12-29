@@ -190,6 +190,7 @@ return [
                 ['Where do I change sound and voice?', 'Tap on the gear at the top right. There you find music, sounds, speech and notifications.'],
                 ['Somebody is mean to me. What can I do?', 'Tap on the small flag next to the message or in the profile. Our team has a look at it, and nobody learns that it was you. You can also block the player.'],
                 ['What happens if somebody cheats?', 'The game notices suspicious players and tells our team. A human looks at every case. Who really cheats gets blocked.'],
+                ['How do I protect my account especially well?', 'Turn on the two-factor login in the settings on Profile. Then you also need a code from your phone to log in. Keep the emergency codes in a safe place.'],
                 ['Do I get emails if I am away for longer?', 'Only if you want it. Then we send you two reminders at most, each with a gift. You can turn them on and off in the settings on Profile.'],
                 ['Where do I get help?', 'In the forum other players help you. If it is about your account or a payment, write to the support. Only our team reads it.'],
                 ['How do I delete my account?', 'In the settings under Profile, at the very bottom. Think about it carefully: afterwards everything is gone and does not come back.'],

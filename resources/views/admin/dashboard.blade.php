@@ -13,6 +13,10 @@
         <p class="notice"><i class="fas fa-exclamation-triangle"></i> Spielzeit und Online-Liste werden gerade nicht gemessen. Einschalten kannst du das unter <a href="{{ route('admin_settings') }}#teilen">Einstellungen</a>.</p>
     @endif
 
+    @unless ($hasTwoFactor)
+        <p class="notice"><i class="fas fa-user-shield"></i> Schütze dein Admin-Konto mit einem zweiten Code: im Spiel oben rechts auf das Zahnrad, dann „Profil“ und „Zwei-Faktor-Anmeldung“.</p>
+    @endunless
+
     <section class="todos" aria-label="Zu erledigen">
         @foreach ($places as $name => [$title, $image])
             <a href="{{ route($name) }}" @class(['todo', 'is-open' => $todos[$name]])>

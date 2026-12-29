@@ -6,6 +6,7 @@ use App\Admin\Menu;
 use App\Game\InsightManager;
 use App\Game\PresenceManager;
 use App\Game\StatisticManager;
+use App\Game\TwoFactorManager;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Web\LegalController;
 use App\Models\Alliance;
@@ -32,7 +33,7 @@ class DashboardController extends Controller
     /**
      * Show the dashboard.
      */
-    public function index(StatisticManager $statistics, InsightManager $insights, PresenceManager $presence)
+    public function index(StatisticManager $statistics, InsightManager $insights, PresenceManager $presence, Request $request)
     {
         if (! Menu::isOwner()) {
             return view('admin.team-dashboard', ['todos' => Menu::counts(), 'online' => $presence->online()]);
@@ -56,6 +57,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'online' => $presence->online(),
+            'hasTwoFactor' => app(TwoFactorManager::class)->isActive($request->user()->id),
             // title, value, icon, hint, the last days, address
             'stats' => [
                 ['Heute gespielt', $count(end($players)), 'fa-user-clock', 'von '.$count($total).' Spielern', $players, route('admin_statistics')],

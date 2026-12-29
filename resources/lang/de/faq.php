@@ -190,6 +190,7 @@ return [
                 ['Wo stelle ich Ton und Stimme ein?', 'Tippe oben rechts auf das Zahnrad. Dort findest du Musik, Geräusche, Sprachausgabe und Benachrichtigungen.'],
                 ['Jemand ist gemein zu mir. Was kann ich tun?', 'Tippe auf die kleine Fahne neben der Nachricht oder im Profil. Unser Team sieht sich das an, und niemand erfährt, dass du es warst. Du kannst den Spieler auch blockieren.'],
                 ['Was passiert, wenn jemand schummelt?', 'Das Spiel erkennt auffällige Spieler und sagt unserem Team Bescheid. Ein Mensch sieht sich jeden Fall an. Wer wirklich schummelt, wird gesperrt.'],
+                ['Wie schütze ich mein Konto besonders gut?', 'Schalte in den Einstellungen unter Profil die Zwei-Faktor-Anmeldung ein. Dann brauchst du beim Anmelden auch einen Code von deinem Handy. Bewahre die Notfall-Codes gut auf.'],
                 ['Bekomme ich E-Mails, wenn ich länger weg bin?', 'Nur wenn du das möchtest. Dann schicken wir dir höchstens zwei Erinnerungen, jede mit einem Geschenk. Ein- und ausschalten kannst du sie in den Einstellungen unter Profil.'],
                 ['Wo bekomme ich Hilfe?', 'Im Forum helfen dir andere Spieler. Geht es um dein Konto oder eine Zahlung, schreibe dem Support. Den liest nur unser Team.'],
                 ['Wie lösche ich mein Konto?', 'In den Einstellungen unter Profil, ganz unten. Überlege es dir gut: Danach ist alles weg und kommt nicht wieder.'],

@@ -11,6 +11,7 @@ use App\Game\DesignManager;
 use App\Game\MegastructureManager;
 use App\Game\StateManager;
 use App\Game\TechnologyManager;
+use App\Game\TwoFactorManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
 use App\Models\AllianceWar;
@@ -122,6 +123,10 @@ class Players
                     ->read(fn ($user) => $user->email_verified_at !== null)
                     ->write(fn () => null),
                 Field::bool('is_notification_enabled', 'E-Mail-Benachrichtigungen')->default('1'),
+                Field::bool('two_factor_at', 'Zwei-Faktor-Anmeldung')->optional()
+                    ->read(fn ($user) => $user->two_factor_at !== null)
+                    ->write(fn ($user, $value) => $value ? null : $user->forceFill(TwoFactorManager::emptyValues()))
+                    ->help('Einschalten kann sie nur der Spieler selbst. Ausschalten hilft, wenn er sein Handy und die Notfall-Codes verloren hat. Prüfe vorher, ob er es wirklich ist.'),
                 Field::datetime('return_consent_at', 'Rückhol-E-Mails erlaubt seit')->readonly()
                     ->help('Das kann nur der Spieler selbst einschalten.'),
                 Field::int('energy', 'Energie', 0, 9000000000000000)->default(fn () => config('game.user.start_energy'))

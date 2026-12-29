@@ -15,6 +15,7 @@ use App\Http\Controllers\Web\ResetPasswordController;
 use App\Http\Controllers\Web\ReturnController;
 use App\Http\Controllers\Web\ShopController;
 use App\Http\Controllers\Web\StartController;
+use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\VacationController;
 use App\Http\Controllers\Web\VerificationController;
 
@@ -89,6 +90,18 @@ Route::group([
     Route::post('/', [LoginController::class, 'login'])
         ->name('login');
 });
+
+Route::get('login/code', [TwoFactorController::class, 'show'])
+    ->name('two_factor');
+
+Route::post('login/code', [TwoFactorController::class, 'login']);
+
+Route::post('account/two-factor', [TwoFactorController::class, 'store'])
+    ->name('two_factor_setting');
+
+Route::put('account/two-factor', [TwoFactorController::class, 'update']);
+
+Route::delete('account/two-factor', [TwoFactorController::class, 'destroy']);
 
 Route::get('logout', [LoginController::class, 'logout'])
     ->name('logout');

@@ -1,0 +1,66 @@
+.two-factor {
+    code {
+        color: inherit;
+        font-size: 1rem;
+        word-break: break-word;
+    }
+}
+
+.two-factor-head,
+.two-factor-scan {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+
+    .art {
+        flex: none;
+    }
+}
+
+.two-factor-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.two-factor-image {
+    background: #fff;
+    flex: none;
+    width: 170px;
+
+    svg {
+        display: block;
+        height: auto;
+        width: 100%;
+    }
+}
+
+.two-factor-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin-top: 14px;
+
+    .form-group {
+        flex: 1 1 160px;
+        margin-bottom: 6px;
+    }
+}
+
+.two-factor-codes {
+    display: grid;
+    font-family: monospace;
+    font-size: 1.1rem;
+    gap: 6px 18px;
+    grid-template-columns: repeat(2, max-content);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.battle-share-cover.two-factor-cover {
+    height: 150px;
+    min-height: 0;
+    padding: 0;
+}

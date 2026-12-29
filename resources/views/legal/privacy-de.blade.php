@@ -37,6 +37,7 @@
 <p>Für dein Konto und das Spielen speichern wir:</p>
 <ul>
     <li>Benutzername, E-Mail-Adresse und dein Passwort (nur verschlüsselt als Prüfwert)</li>
+    <li>wenn du die Zwei-Faktor-Anmeldung einschaltest: den Schlüssel für deine App (verschlüsselt) und deine Notfall-Codes (als Prüfwert), bis du sie ausschaltest</li>
     <li>Zeitpunkt der Registrierung und der letzten Anmeldung sowie deine Einstellungen</li>
     @if (config('game.statistic.is_enabled'))
         <li>deine Spielzeit, und je Tag Spielzeit, Stunden, Zahl der Aktionen und Art des Geräts, höchstens 100 Tage (siehe „Auswertung“)</li>

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Game\TwoFactorManager;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -12,6 +14,13 @@ use Illuminate\Validation\ValidationException;
 class LoginController extends Controller
 {
     use AuthenticatesUsers;
+
+    /**
+     * The player who still has to enter the second code.
+     *
+     * @var User|null
+     */
+    protected $waiting;
 
     /**
      * Constructor.
@@ -35,6 +44,30 @@ class LoginController extends Controller
     public function redirectPath()
     {
         return route('home');
+    }
+
+    /**
+     * The password is right, but some players also want to get a code.
+     */
+    protected function attemptLogin(Request $request)
+    {
+        $isSuccessful = $this->guard()->attemptWhen($this->credentials($request), function (User $user) {
+            if (app(TwoFactorManager::class)->isActive($user->id)) {
+                $this->waiting = $user;
+            }
+
+            return ! $this->waiting;
+        }, $request->boolean('remember'));
+
+        if ($this->waiting) {
+            $this->clearLoginAttempts($request);
+
+            throw new HttpResponseException(
+                TwoFactorController::challenge($request, $this->waiting, $request->boolean('remember'))
+            );
+        }
+
+        return $isSuccessful;
     }
 
     /**

@@ -8,6 +8,7 @@ import HasTab from './HasTab';
 import PictureChooser from './Picture';
 import PushSetting from './PushSetting';
 import SoundSetting from './SoundSetting';
+import TwoFactorSetting from './TwoFactorSetting';
 import VacationSetting from './VacationSetting';
 
 export default Form.extend({
@@ -19,6 +20,7 @@ export default Form.extend({
         PictureChooser,
         PushSetting,
         SoundSetting,
+        TwoFactorSetting,
         VacationSetting
     },
 
@@ -35,7 +37,8 @@ export default Form.extend({
                 avatar: '',
                 is_notification_enabled: true,
                 is_online_visible: true,
-                is_return_enabled: false
+                is_return_enabled: false,
+                has_two_factor: false
             }
         };
     },
@@ -43,6 +46,7 @@ export default Form.extend({
     created() {
         EventBus.$on('setting-click', this.open);
         EventBus.$on('user-updated', user => { this.user = user; });
+        EventBus.$on('two-factor-changed', isActive => { this.user.has_two_factor = isActive; });
     },
 
     computed: {

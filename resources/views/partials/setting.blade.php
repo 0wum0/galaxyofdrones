@@ -27,6 +27,7 @@
 
                 @unless (App\Support\Universe::isSeason())
                     @include('partials.setting-profile')
+                    @include('partials.setting-two-factor')
                     @if (config('game.vacation.is_enabled'))
                         @include('partials.setting-vacation')
                     @endif
