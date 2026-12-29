@@ -228,6 +228,10 @@ Route::group([
         ->name('ticket_show')
         ->whereNumber('ticket');
 
+    Route::get('{ticket}/picture/{message}', [TicketController::class, 'picture'])
+        ->name('ticket_picture')
+        ->whereNumber(['ticket', 'message']);
+
     Route::post('{ticket}', [TicketController::class, 'reply'])
         ->middleware('throttle:20,10,ticket-reply')
         ->name('ticket_reply')

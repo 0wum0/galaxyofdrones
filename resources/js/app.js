@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
+import BugReport from './app/BugReport';
 import AdConsent from './app/AdConsent';
 import Alliance from './app/Alliance';
 import PictureChooser from './app/Picture';
@@ -152,6 +153,7 @@ const app = new Vue({
         Profile,
         ProgressNotes,
         PushHint,
+        BugReport,
         Empire,
         Fleets,
         Friends,

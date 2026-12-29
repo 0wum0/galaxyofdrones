@@ -92,6 +92,16 @@
         </section>
 
         <section class="panel">
+            <h2>Einführung Schritt für Schritt</h2>
+            <p class="muted">So viele der neuen Spieler aus den letzten {{ $days }} Tagen haben den Schritt geschafft. Wo der Balken kürzer wird, hören Spieler auf.</p>
+            @if (reset($steps))
+                @include('admin.bars', ['items' => $steps, 'total' => reset($steps)])
+            @else
+                <p class="empty">In diesem Zeitraum hat noch niemand angefangen.</p>
+            @endif
+        </section>
+
+        <section class="panel">
             <h2>Wo hören Spieler in der Einführung auf?</h2>
             <p class="muted">Spieler, die seit 7 Tagen nicht da waren, und der Schritt, an dem sie stehen.</p>
             @if ($lost === null)

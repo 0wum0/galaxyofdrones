@@ -1,7 +1,7 @@
 {
-    "/js/app.js": "/js/app.js?id=59de408a68930e08ff63a790fbd5185c",
+    "/js/app.js": "/js/app.js?id=86d9fa96f9dc430271c4c5e792d156be",
     "/js/manifest.js": "/js/manifest.js?id=bdb55797a19e7389d1304a14a3e52aeb",
-    "/css/app.css": "/css/app.css?id=098388e17401f71687c2a09f6cb4c571",
+    "/css/app.css": "/css/app.css?id=9293b2095bb91749af8ef12bc07a1c52",
     "/css/admin.css": "/css/admin.css?id=8c4153d7c59ea7448a0ca8c54806816c",
     "/js/vendor.js": "/js/vendor.js?id=0e6c812f0ccf97f19e686fc49e2ef937",
     "/images/app-badge.png": "/images/app-badge.png?id=d27c43cfb3e559abdbab549b635e2618",
@@ -125,6 +125,7 @@
     "/images/art/banner-away.jpg": "/images/art/banner-away.jpg?id=7f943f22f28618b292c0d163433d2f1e",
     "/images/art/banner-battle.jpg": "/images/art/banner-battle.jpg?id=d08b3f65520dd0a12549bcf68b911bee",
     "/images/art/banner-bounty.jpg": "/images/art/banner-bounty.jpg?id=072490626ac8facbbd435bcde6a2378f",
+    "/images/art/banner-bug.jpg": "/images/art/banner-bug.jpg?id=6572e48f90efa22d91b0a71f8ed3bdc8",
     "/images/art/banner-contract.jpg": "/images/art/banner-contract.jpg?id=02eb7448bb0bd1f8352014e3eed4abb5",
     "/images/art/banner-convoy.jpg": "/images/art/banner-convoy.jpg?id=d7ef56466d88bac7487af69ab36562e5",
     "/images/art/banner-council.jpg": "/images/art/banner-council.jpg?id=bcabfac20dbae8e182356493d8f71b7c",
@@ -339,6 +340,7 @@
     "/fonts/fa-solid-900.woff2": "/fonts/fa-solid-900.woff2?id=89b1706ee4f0554f6414da80a7e572c4",
     "/videos/invite-de.mp4": "/videos/invite-de.mp4?id=2e1c331086c3d1a66a1516e4a09cdb1f",
     "/videos/invite-en.mp4": "/videos/invite-en.mp4?id=094110d570fb67d5fa56e90c9d407aa2",
+    "/js/screenshot.js": "/js/screenshot.js?id=d7530aa0b7587e627484c49fdf8f13f2",
     "/js/admin.js": "/js/admin.js?id=1c69ff01ebb767fabf7dab38084e6170",
     "/favicon.ico": "/favicon.ico?id=36918ffa5197ed45f0a88f4be28f34c9",
     "/sw.js": "/sw.js?id=68bda4ae7107495b7d060c2fb2108408"

@@ -30,6 +30,7 @@ class TicketMessage extends Model
      */
     protected $casts = [
         'is_team' => 'bool',
+        'device' => 'array',
     ];
 
     public function user()

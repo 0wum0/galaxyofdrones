@@ -22,6 +22,9 @@ mix.copyDirectory('resources/fonts', 'public/fonts');
 
 mix.copyDirectory('resources/video', 'public/videos');
 
+// Only loaded for a bug report, so it is not part of the vendor file.
+mix.copy('node_modules/html2canvas/dist/html2canvas.min.js', 'public/js/screenshot.js');
+
 mix.options({ processCssUrls: false })
     .js('resources/js/app.js', 'public/js')
     .sass('resources/sass/app.scss', 'public/css')

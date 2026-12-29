@@ -262,6 +262,11 @@
     löschen. Löschst du dein Konto, bleiben die Beiträge ohne deinen Namen stehen, damit die Gespräche verständlich bleiben.
 </p>
 <p>
+    Meldest du einen Fehler, schickst du uns deine Beschreibung, auf Wunsch ein Bildschirmfoto des Spiels und Angaben zu deinem Gerät:
+    Browser, Bildschirmgröße, Sprache, Verbindung, die geöffnete Seite und die letzten technischen Fehler. Das Foto entsteht nur in
+    deinem Browser, du siehst es vor dem Absenden und kannst es weglassen. Es wird mit der Anfrage gelöscht.
+</p>
+<p>
     Anfragen an den Support liest nur unser Team. Fragen zu deinem Konto oder zu Zahlungen sehen darin nur die Administratoren.
     Geschlossene Anfragen löschen wir nach {{ App\Game\ModerationManager::KEEP_DAYS }} Tagen (Art. 6 Abs. 1 Buchst. b und f
     DSGVO, unser Interesse ist ein Austausch unter den Spielern und schnelle Hilfe).

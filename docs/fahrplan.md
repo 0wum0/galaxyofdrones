@@ -75,6 +75,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Startplanet (`api/movement/origins/{planet}`, `move-origin.blade.php`): Beim Angreifen, Spähen, Besetzen, Verlegen und Transportieren wählt man, von welchem eigenen Planeten die Flotte startet. `MovementController::chooseOrigin()` setzt ihn nur für diese Anfrage, der aktuelle Planet bleibt.
 - Gespeicherte Flotten (`App\Game\PresetManager`, `Presets.js`): höchstens 10 je Konto, sie gelten auch in der Saison. Hat der Startplanet zu wenig Schiffe, springt die Auswahl zum nächsten Planeten, der alle hat.
 - Mein Reich (`App\Game\EmpireManager`, `Empire.js`): alle eigenen Planeten mit freien Bauplätzen, vollem Lager, Quartieren, Schiffen und Angriffen.
+- Fehler melden (`BugReport.js`, `Screenshot.js`, `ErrorLog.js`): Käfer im Menü und in jedem Fenster. Das Foto entsteht im Browser (`public/js/screenshot.js`, wird erst dann geladen), dazu Angaben zum Gerät und die letzten Fehler. Beides landet als Anfrage im Support, das Bild liegt in `storage/app/tickets` und wird mit der Anfrage gelöscht.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

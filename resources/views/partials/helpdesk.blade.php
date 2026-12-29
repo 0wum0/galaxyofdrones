@@ -58,6 +58,7 @@
                             <span>{{ __('messages.ticket.faq_hint') }}
                                 <a href="#" @click.prevent="openFaq()">{{ __('messages.ticket.faq_open') }}</a>
                             </span>
+                            <button type="button" class="btn btn-outline-primary" @click="reportBug()"><i class="fas fa-bug"></i> {{ __('messages.bug.title') }}</button>
                             <button type="button" class="btn btn-success" @click="write()"><i class="fas fa-pen"></i> {{ __('messages.ticket.create') }}</button>
                         </div>
                         <p v-if="!data.tickets.data.length" class="modal-body separator text-center mb-0">
@@ -186,6 +187,15 @@
                             <div v-for="item in ticket.messages" :key="item.id" class="message-bubble" :class="{own: item.is_own}">
                                 <small v-if="item.is_team"><i class="fas fa-user-shield"></i> {{ __('messages.ticket.team') }} (@{{ item.author }})</small>
                                 <div class="message-content">@{{ item.text }}</div>
+                                <a v-if="pictures[item.id]" :href="pictures[item.id]" target="_blank" rel="noopener"><img class="bug-picture" :src="pictures[item.id]" alt="{{ __('messages.bug.picture') }}"></a>
+                                <details v-if="item.device" class="bug-device">
+                                    <summary>{{ __('messages.bug.device') }}</summary>
+                                    <dl>
+                                        @foreach (trans('messages.bug.fields') as $key => $text)
+                                            <template v-if="item.device.{{ $key }}"><dt>{{ $text }}</dt><dd>@{{ item.device.{!! $key !!} }}</dd></template>
+                                        @endforeach
+                                    </dl>
+                                </details>
                                 <small>@{{ item.created_at | fromNow }}</small>
                             </div>
                         </div>

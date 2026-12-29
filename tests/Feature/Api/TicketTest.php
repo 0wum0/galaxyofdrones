@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Api;
 
+use App\Game\TicketManager;
 use App\Models\Message;
 use App\Models\Report;
 use App\Models\Ticket;
+use App\Models\TicketMessage;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Laravel\Passport\Passport;
 use Tests\Feature\Admin\AdminTestCase;
 
@@ -35,6 +38,46 @@ class TicketTest extends AdminTestCase
         $this->other->forceFill(['role' => User::ROLE_MODERATOR])->save();
 
         Passport::actingAs($this->other);
+    }
+
+    public function testBugReport()
+    {
+        $this->post('/api/ticket', [
+            'category' => 'bug', 'subject' => 'Fehler', 'body' => 'Nichts passiert', 'picture' => UploadedFile::fake()->image('bild.png', 2400, 1200),
+            'device' => ['browser' => 'Test', 'errors' => '500 GET /api', 'fremd' => 'x'],
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $message = TicketMessage::latest('id')->first();
+        $path = app(TicketManager::class)->picturePath($message->picture);
+        $url = "/api/ticket/{$message->ticket_id}/picture/{$message->id}";
+
+        try {
+            $this->assertSame(['browser' => 'Test', 'errors' => '500 GET /api'], $message->device);
+            $this->assertSame([1600, 800], array_slice(getimagesize($path), 0, 2));
+            $this->getJson("/api/ticket/{$message->ticket_id}")->assertJsonPath('messages.0.has_picture', true)->assertJsonPath('messages.0.device.browser', 'Test');
+            $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+
+            // Only the team can see it.
+            Passport::actingAs($this->other);
+            $this->getJson($url)->assertNotFound();
+            $this->moderator();
+            $this->getJson($url)->assertOk();
+
+            // It is deleted together with the ticket.
+            touch($path, time() - 2 * 86400);
+            app(TicketManager::class)->clearPictures();
+            $this->assertFileExists($path);
+            Ticket::whereKey($message->ticket_id)->delete();
+            app(TicketManager::class)->clearPictures();
+            $this->assertFileDoesNotExist($path);
+        } finally {
+            @unlink($path);
+        }
+
+        Passport::actingAs($this->player);
+        $this->post('/api/ticket', [
+            'category' => 'bug', 'subject' => 'Fehler', 'body' => 'x', 'picture' => UploadedFile::fake()->createWithContent('a.jpg', '<?php'),
+        ], ['Accept' => 'application/json'])->assertStatus(422);
     }
 
     public function testConversation()

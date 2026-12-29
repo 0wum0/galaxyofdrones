@@ -56,6 +56,7 @@
         @include('partials.empire')
         @include('partials.forum')
         @include('partials.helpdesk')
+        @include('partials.bug-report')
         @include('partials.watch-alert')
         @include('partials.lexicon')
         @include('partials.market')

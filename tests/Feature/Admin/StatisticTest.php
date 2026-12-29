@@ -87,6 +87,10 @@ class StatisticTest extends AdminTestCase
         $this->assertSame(1, $progress['Stufe 5 erreicht']);
         $this->assertSame(0, $progress['Stufe 10 erreicht']);
 
+        $steps = array_values($this->manager()->tutorialSteps(30));
+        $this->assertSame([1, 1, 1, 0], array_slice($steps, 0, 4));
+        $this->assertSame(0, array_sum($this->manager()->tutorialSteps(7)));
+
         $this->assertNull($this->manager()->lostInTutorial());
         $this->days($this->admin, [Carbon::now()->subDays(8)->toDateString()]);
 

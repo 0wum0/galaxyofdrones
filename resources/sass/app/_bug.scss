@@ -1,0 +1,72 @@
+.bug {
+    &-button {
+        background: none;
+        border: 0;
+        color: inherit;
+        margin: -8px 4px -8px auto;
+        opacity: .45;
+        padding: 8px;
+
+        &:hover,
+        &:focus {
+            opacity: 1;
+        }
+        & + .close {
+            margin-left: 0;
+        }
+    }
+
+    &-taking {
+        background: $dark;
+        border: 1px solid $primary;
+        border-radius: 20px;
+        color: $white;
+        left: 50%;
+        margin: 0;
+        padding: 8px 18px;
+        position: fixed;
+        top: 12px;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        z-index: 2000;
+    }
+
+    &-extras {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        margin: 14px 0;
+    }
+
+    &-picture {
+        border: 1px solid $modal-header-border-color;
+        border-radius: 8px;
+        display: block;
+        margin-top: 8px;
+        max-height: 240px;
+        max-width: 100%;
+
+        &.is-off {
+            opacity: .25;
+        }
+    }
+
+    &-device {
+        font-size: .875rem;
+
+        summary {
+            cursor: pointer;
+        }
+        dl {
+            margin: 8px 0 0;
+        }
+        dt {
+            color: $white;
+        }
+        dd {
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+        }
+    }
+}

@@ -10,7 +10,9 @@ use App\Models\User;
 use App\Notifications\MessageSended;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,6 +27,16 @@ class TicketManager
      * Nobody needs more at the same time.
      */
     const MAX_OPEN = 5;
+
+    /**
+     * What the browser may tell about the device with a bug.
+     */
+    const DEVICE = ['page', 'window', 'planet', 'browser', 'screen', 'app', 'version', 'effects', 'connection', 'language', 'universe', 'errors'];
+
+    /**
+     * The longer side of a picture.
+     */
+    const PICTURE_SIZE = 1600;
 
     /**
      * Get the own tickets, or the ones of all players for the team.
@@ -68,6 +80,8 @@ class TicketManager
             'messages' => $ticket->messages()->with('user')->orderBy('id')->get()->map(fn (TicketMessage $message) => [
                 'id' => $message->id,
                 'text' => $message->body,
+                'has_picture' => (bool) $message->picture,
+                'device' => $message->device,
                 'is_team' => $message->is_team,
                 'is_own' => $message->user_id === $user->id,
                 'author' => $message->user?->username ?? trans('messages.forum.deleted_player'),
@@ -81,15 +95,18 @@ class TicketManager
      *
      * @return Ticket
      */
-    public function create(User $user, $category, $subject, $body)
+    public function create(User $user, $category, $subject, $body, ?UploadedFile $picture = null, array $device = [])
     {
         if (Ticket::where('user_id', $user->id)->where('status', '!=', Ticket::STATUS_CLOSED)->count() >= static::MAX_OPEN) {
             throw ValidationException::withMessages(['subject' => trans('messages.ticket.too_many', ['count' => static::MAX_OPEN])]);
         }
 
-        $ticket = DB::transaction(function () use ($user, $category, $subject, $body) {
+        $picture = $picture ? $this->storePicture($picture) : null;
+        $device = array_filter(array_intersect_key($device, array_flip(static::DEVICE))) ?: null;
+
+        $ticket = DB::transaction(function () use ($user, $category, $subject, $body, $picture, $device) {
             $ticket = Ticket::create(['user_id' => $user->id, 'category' => $category, 'subject' => $subject]);
-            $ticket->messages()->create(['user_id' => $user->id, 'body' => $body]);
+            $ticket->messages()->create(['user_id' => $user->id, 'body' => $body, 'picture' => $picture, 'device' => $device]);
 
             return $ticket;
         });
@@ -101,6 +118,30 @@ class TicketManager
         }
 
         return $ticket;
+    }
+
+    /**
+     * Get the file of a picture.
+     *
+     * @return string
+     */
+    public function picturePath($picture)
+    {
+        return storage_path("app/tickets/{$picture}.jpg");
+    }
+
+    /**
+     * Delete the pictures without a ticket.
+     */
+    public function clearPictures()
+    {
+        $limit = Carbon::now()->subDay()->getTimestamp();
+
+        foreach (glob($this->picturePath('*')) ?: [] as $path) {
+            if (filemtime($path) < $limit && ! TicketMessage::where('picture', basename($path, '.jpg'))->exists()) {
+                @unlink($path);
+            }
+        }
     }
 
     /**
@@ -212,6 +253,43 @@ class TicketManager
             'created_at' => $ticket->created_at->toDateTimeString(),
             'updated_at' => $ticket->updated_at->toDateTimeString(),
         ];
+    }
+
+    /**
+     * Paint the picture again, so nothing else is in the file.
+     *
+     * @return string
+     */
+    protected function storePicture(UploadedFile $file)
+    {
+        // A small file can still need a lot of memory.
+        [$width, $height] = @getimagesize($file->getPathname()) ?: [0, 0];
+        $source = $width && $height && $width * $height <= 24000000
+            ? @imagecreatefromstring((string) file_get_contents($file->getPathname()))
+            : false;
+
+        if (! $source) {
+            throw ValidationException::withMessages(['picture' => trans('messages.bug.picture_failed')]);
+        }
+
+        $scale = min(1, static::PICTURE_SIZE / max($width, $height));
+        $size = [max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale))];
+        $image = imagecreatetruecolor(...$size);
+        imagefill($image, 0, 0, imagecolorallocate($image, 17, 25, 37));
+        imagecopyresampled($image, $source, 0, 0, 0, 0, $size[0], $size[1], $width, $height);
+
+        $name = strtolower(Str::random(32));
+        $path = $this->picturePath($name);
+
+        if (! is_dir(dirname($path))) {
+            @mkdir(dirname($path), 0755, true);
+        }
+
+        if (! imagejpeg($image, $path, 80)) {
+            throw ValidationException::withMessages(['picture' => trans('messages.bug.picture_failed')]);
+        }
+
+        return $name;
     }
 
     protected function notify(User $user, $text)

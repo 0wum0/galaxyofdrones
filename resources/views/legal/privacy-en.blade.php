@@ -255,6 +255,11 @@
     delete your account, the posts stay without your name, so that the conversations remain understandable.
 </p>
 <p>
+    If you report a bug, you send us your description, a screenshot of the game if you like, and details about your device: browser,
+    screen size, language, connection, the open page and the last technical errors. The screenshot is made only in your browser, you see
+    it before you send it and can leave it out. It is deleted together with the request.
+</p>
+<p>
     Only our team reads requests to the support. Within the team, only the administrators see questions about your account or
     payments. Closed requests are deleted after {{ App\Game\ModerationManager::KEEP_DAYS }} days (Art. 6(1)(b) and (f) GDPR,
     our interest is an exchange between the players and quick help).

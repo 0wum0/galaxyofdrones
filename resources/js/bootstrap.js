@@ -1,4 +1,5 @@
 import Effects from './app/Effects';
+import ErrorLog from './app/ErrorLog';
 import InstallApp from './app/InstallApp';
 import patchModal from './app/ModalPatch';
 import Push from './app/Push';
@@ -64,6 +65,8 @@ window.Vue = require('vue');
 window.Swal = require('sweetalert2');
 window.moment = require('moment');
 
+ErrorLog.start();
+
 moment.locale(document.querySelector('html').getAttribute('lang'));
 
 require('leaflet');
@@ -83,6 +86,8 @@ window.axios.interceptors.response.use(response => {
 }, error => {
     const status = _.get(error.response, 'status');
     const config = error.config || {};
+
+    ErrorLog.addRequest(status, config);
 
     // Too many or no connection for a moment: reading again changes nothing.
     if ((status === 429 || !error.response) && config.method === 'get' && !config.isRepeated) {

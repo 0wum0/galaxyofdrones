@@ -55,9 +55,31 @@ class TicketController extends Controller
             'category' => ['required', Rule::in(Ticket::CATEGORIES)],
             'subject' => 'required|string|min:3|max:120',
             'body' => 'required|string|max:5000',
+            'picture' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:8192',
+            'device' => 'nullable|array|max:20',
+            'device.*' => 'nullable|string|max:2000',
         ]);
 
-        return ['id' => $this->manager->create($request->user(), $data['category'], $data['subject'], $data['body'])->id];
+        return ['id' => $this->manager->create(
+            $request->user(), $data['category'], $data['subject'], $data['body'], $request->file('picture'), $data['device'] ?? []
+        )->id];
+    }
+
+    /**
+     * Show the picture of a message to everybody who can read the ticket.
+     */
+    public function picture(Request $request, $ticket, $message)
+    {
+        $message = $this->manager->find($request->user(), $ticket)->messages()->findOrFail($message);
+        $path = $this->manager->picturePath($message->picture);
+
+        abort_unless($message->picture && is_file($path), 404);
+
+        return response()->file($path, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**

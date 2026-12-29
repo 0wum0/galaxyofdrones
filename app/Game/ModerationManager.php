@@ -199,6 +199,7 @@ class ModerationManager
         Report::where('closed_at', '<', $limit)->delete();
         TeamLog::where('created_at', '<', $limit)->delete();
         Ticket::where('status', Ticket::STATUS_CLOSED)->where('updated_at', '<', $limit)->delete();
+        app(TicketManager::class)->clearPictures();
     }
 
     /**

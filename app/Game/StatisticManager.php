@@ -241,6 +241,30 @@ class StatisticManager
     }
 
     /**
+     * How many of the new players have done each step of the introduction?
+     *
+     * @return array
+     */
+    public function tutorialSteps($days)
+    {
+        $counts = $this->players()
+            ->whereNotNull('started_at')
+            ->where('started_at', '>=', $this->start($days))
+            ->toBase()
+            ->selectRaw('tutorial_step, count(*) as total')
+            ->groupBy('tutorial_step')
+            ->pluck('total', 'tutorial_step');
+
+        $result = ['Ersten Planeten bezogen' => (int) $counts->sum()];
+
+        foreach (app(TaskManager::class)->tutorialTitles() as $step => $title) {
+            $result[($step + 1).'. '.$title] = (int) $counts->filter(fn ($total, $reached) => $reached > $step)->sum();
+        }
+
+        return $result;
+    }
+
+    /**
      * How many players have used the parts of the game?
      *
      * @return array

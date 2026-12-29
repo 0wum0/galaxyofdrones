@@ -335,6 +335,14 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
+                       title="{{ __('messages.bug.title') }}"
+                       @click.prevent="reportBug()">
+                        <i class="fas fa-bug"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
                        title="{{ __('messages.ticket.title') }}"
                        data-guide="support" @click.prevent="openHelpdesk()">
                         <i class="fas fa-life-ring"></i>

@@ -19,6 +19,8 @@ export default Modal.extend({
             page: 1,
             data: undefined,
             ticket: undefined,
+            // The addresses of the pictures by the message.
+            pictures: {},
             reports: undefined,
             cases: undefined,
             // The chosen decision and the reason for every reported player.
@@ -131,6 +133,7 @@ export default Modal.extend({
                 this.ticket = data;
                 this.body = '';
                 this.view = 'ticket';
+                this.loadPictures();
                 Sync.poll();
 
                 this.$nextTick(() => {
@@ -139,6 +142,26 @@ export default Modal.extend({
                     conversation.scrollTop = conversation.scrollHeight;
                 });
             }).catch(() => { this.error = this.texts.failed; });
+        },
+
+        /**
+         * Only the owner and the team can load them.
+         */
+        loadPictures() {
+            const { ticket, messages } = this.ticket;
+
+            _.forEach(this.pictures, URL.revokeObjectURL);
+            this.pictures = {};
+
+            _.forEach(_.filter(messages, 'has_picture'), ({ id }) => {
+                axios.get(`${this.url}/${ticket.id}/picture/${id}`, { responseType: 'blob' })
+                    .then(({ data }) => this.$set(this.pictures, id, URL.createObjectURL(data)))
+                    .catch(() => {});
+            });
+        },
+
+        reportBug() {
+            this.openAfterHidden(() => EventBus.$emit('bug-click'));
         },
 
         write() {

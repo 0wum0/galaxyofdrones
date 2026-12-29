@@ -394,6 +394,10 @@ export default {
             EventBus.$emit('lexicon-click');
         },
 
+        reportBug() {
+            EventBus.$emit('bug-click');
+        },
+
         openEmpire() {
             EventBus.$emit('empire-click');
         },

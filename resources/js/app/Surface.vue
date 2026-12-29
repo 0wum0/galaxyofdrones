@@ -404,6 +404,20 @@ export default {
             this.renderer.render(this.stage);
         },
 
+        /**
+         * The picture is only there right after the painting.
+         */
+        copyTo(canvas) {
+            if (!this.stage || !this.renderer) {
+                return;
+            }
+
+            this.renderer.render(this.stage);
+            canvas.width = this.$el.width;
+            canvas.height = this.$el.height;
+            canvas.getContext('2d').drawImage(this.$el, 0, 0);
+        },
+
         mouseDown(e) {
             const start = e.data.getLocalPosition(this.container.parent);
 
