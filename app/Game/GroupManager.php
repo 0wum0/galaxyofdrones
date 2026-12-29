@@ -226,9 +226,11 @@ class GroupManager
             $fleet->id => $fleet->units->sum(fn (Unit $unit) => $unit->capacity * ($unit->pivot->quantity - $unit->pivot->losses)),
         ]);
         $isWon = $battleLog->winner == BattleLog::WINNER_ATTACKER;
+        $capacity = $capacities->sum();
+        $shares = [];
 
         foreach ($partners as $fleet) {
-            $share = $capacities->sum() ? $capacities[$fleet->id] / $capacities->sum() : 0;
+            $share = $capacity ? $capacities[$fleet->id] / $capacity : 0;
             $resources = [];
 
             foreach ($loot as $resource) {
@@ -248,11 +250,11 @@ class GroupManager
 
             $this->fleetManager->applyLosses($fleet, $losses);
             $this->sendHome(collect([$fleet]), $resources);
-            $capacities[$fleet->id] = $resources;
+            $shares[$fleet->id] = $resources;
         }
 
-        return $loot->each(function ($resource) use ($capacities, $partners) {
-            $resource->pivot->losses -= $partners->sum(fn (Movement $fleet) => $capacities[$fleet->id][$resource->id] ?? 0);
+        return $loot->each(function ($resource) use ($shares) {
+            $resource->pivot->losses -= array_sum(array_column($shares, $resource->id));
         });
     }
 

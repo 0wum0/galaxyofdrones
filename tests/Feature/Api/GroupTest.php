@@ -88,6 +88,29 @@ class GroupTest extends FleetTestCase
         $this->assertLessThan(100, $this->quantity($this->player));
     }
 
+    /**
+     * The loot is also divided between more than two fleets.
+     */
+    public function testManyFleets()
+    {
+        $this->defend(1);
+        Stock::firstWhere('planet_id', $this->enemy->capital_id)->update(['quantity' => 1000000, 'last_quantity_changed' => now()]);
+        $attack = $this->attack(50);
+
+        foreach ([20, 30, 10] as $quantity) {
+            $this->send($this->player, $attack, $quantity)->assertOk();
+        }
+
+        $this->travelTo($attack->ended_at->copy()->addSecond());
+        $this->finishAll();
+
+        $log = BattleLog::sole();
+        $loot = Movement::with('resources')->orderBy('id')->get()->map(fn ($item) => $item->resources->sum('pivot.quantity'));
+        $this->assertCount(4, $loot);
+        $this->assertGreaterThan(0, $loot->min());
+        $this->assertEquals($log->resources()->sum('losses'), $loot->sum());
+    }
+
     public function testAttackWaits()
     {
         $planet = Planet::find($this->player->capital_id);
