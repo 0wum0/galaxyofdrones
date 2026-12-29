@@ -266,6 +266,17 @@
                         <i class="fas fa-hourglass-half"></i>
                     </a>
                 </li>
+                @if (config('game.referral.is_enabled') && ! App\Support\Universe::isSeason())
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="#"
+                           title="{{ __('messages.referral.title') }}"
+                           @click.prevent="openReferral()">
+                            <i class="fas fa-user-plus"></i>
+                            <span v-if="referralCount" class="notification" v-cloak>@{{ referralCount }}</span>
+                        </a>
+                    </li>
+                @endif
             </ul>
         </div>
     </div>

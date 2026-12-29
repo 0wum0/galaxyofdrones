@@ -22,6 +22,7 @@ export default {
             allianceCount: 0,
             enemyIds: [],
             seenEnemyId: 0,
+            referralCount: 0,
             taskCount: 0,
             newsCount: 0,
             selected: undefined,
@@ -58,6 +59,7 @@ export default {
         EventBus.$on('next-planet', this.nextPlanet);
         EventBus.$on('user-updated', user => {
             this.allianceCount = user.alliance_notification_count;
+            this.referralCount = user.referral_count;
             this.enemyIds = user.enemy_ids;
         });
         EventBus.$on('enemy-seen', this.seeEnemies);
@@ -343,6 +345,10 @@ export default {
 
         openSeason() {
             EventBus.$emit('season-click');
+        },
+
+        openReferral() {
+            EventBus.$emit('referral-click');
         },
 
         openEspionage() {

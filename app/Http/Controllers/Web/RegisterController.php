@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Game\ReferralManager;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
@@ -29,6 +32,46 @@ class RegisterController extends Controller
     }
 
     /**
+     * Show the registration.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function showRegistrationForm(Request $request)
+    {
+        return $this->form($request->session()->get('recruiter'));
+    }
+
+    /**
+     * Show the registration to an invited player. The name is kept in the
+     * session, because the player can also have a look at the other pages.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function invite(Request $request, $username)
+    {
+        $recruiter = app(ReferralManager::class)->recruiter($username);
+
+        if (! $recruiter) {
+            return redirect()->route('register');
+        }
+
+        $request->session()->put('recruiter', $recruiter->username);
+
+        return $this->form($recruiter->username)->header('X-Robots-Tag', 'noindex');
+    }
+
+    protected function form($username)
+    {
+        $manager = app(ReferralManager::class);
+        $recruiter = $manager->recruiter($username);
+
+        return response()->view('auth.register', [
+            'recruiter' => $recruiter,
+            'gift' => $recruiter && $manager->hasRoom($recruiter) ? $manager->gift() : null,
+        ]);
+    }
+
+    /**
      * Get a validator for an incoming registration request.
      *
      * @return \Illuminate\Contracts\Validation\Validator
@@ -49,12 +92,23 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        return User::create([
-            'username' => $data['username'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'energy' => config('game.user.start_energy'),
-            'solarion' => config('game.user.start_solarion'),
-        ]);
+        $manager = app(ReferralManager::class);
+        $recruiter = $manager->recruiter(session()->pull('recruiter'));
+
+        return DB::transaction(function () use ($data, $manager, $recruiter) {
+            $user = User::create([
+                'username' => $data['username'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'energy' => config('game.user.start_energy'),
+                'solarion' => config('game.user.start_solarion'),
+            ]);
+
+            if ($recruiter) {
+                $manager->register($user, $recruiter);
+            }
+
+            return $user;
+        });
     }
 }

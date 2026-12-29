@@ -336,6 +336,19 @@ class SettingController extends Controller
                         ->help('Gilt für Energie und Erfahrung. 2 = doppelte Belohnung'),
                 ],
             ],
+            'einladungen' => [
+                'title' => 'Freunde einladen',
+                'fields' => [
+                    Field::bool('game.referral.is_enabled', 'Spieler können Freunde einladen'),
+                    Field::int('game.referral.gift_energy', 'Startgeschenk für den Freund (Energie)', 0, 1000000)
+                        ->help('Kommt zur normalen Start-Energie dazu.'),
+                    Field::int('game.referral.gift_solarion', 'Startgeschenk für den Freund (Solarion)', 0, 1000),
+                    Field::decimal('game.referral.reward_factor', 'Belohnungs-Faktor', 0, 1000)
+                        ->help('Die Belohnung gibt es erst, wenn der Freund Stufe 3, 7 und 15 erreicht. 2 = doppelte Energie und Erfahrung'),
+                    Field::int('game.referral.limit', 'Höchstzahl der Freunde je Spieler', 1, 10000)
+                        ->help('Eine Grenze verhindert, dass sich Spieler mit Zweitkonten beschenken.'),
+                ],
+            ],
             'zeitung' => [
                 'title' => 'Galaktische Zeitung und Discord',
                 'fields' => [

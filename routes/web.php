@@ -32,6 +32,9 @@ Route::group([
         ->name('register');
 });
 
+Route::get('einladung/{username}', [RegisterController::class, 'invite'])
+    ->name('invite');
+
 Route::group([
     'prefix' => 'password',
 ], function () {

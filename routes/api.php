@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\Api\RankController;
+use App\Http\Controllers\Api\ReferralController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ResearchController;
 use App\Http\Controllers\Api\ScoutController;
@@ -91,6 +92,17 @@ Route::group([
 ], function () {
     Route::put('{user}', [BlockController::class, 'update'])
         ->name('block_update');
+});
+
+Route::group([
+    'prefix' => 'referral',
+], function () {
+    Route::get('/', [ReferralController::class, 'index'])
+        ->name('referral');
+
+    Route::post('{id}', [ReferralController::class, 'claim'])
+        ->name('referral_claim')
+        ->whereNumber('id');
 });
 
 Route::post('report', [ReportController::class, 'store'])

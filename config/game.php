@@ -125,6 +125,13 @@ return [
         'keep_days' => 7,
         'directory' => env('GAME_BACKUP_DIRECTORY', storage_path('app/backups')),
     ],
+    'referral' => [
+        'is_enabled' => true,
+        'gift_energy' => 1000,
+        'gift_solarion' => 2,
+        'reward_factor' => 1.0,
+        'limit' => 25,
+    ],
     'push' => [
         'is_enabled' => true,
         'key_file' => env('GAME_PUSH_KEY_FILE', storage_path('app/push-keys.json')),

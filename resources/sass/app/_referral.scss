@@ -1,0 +1,33 @@
+.referral-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .75rem;
+
+    .btn {
+        flex: 1 1 auto;
+    }
+}
+
+.referral-step {
+    display: inline-block;
+    margin-right: .75rem;
+    white-space: nowrap;
+}
+
+.referral-welcome {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+
+    img {
+        border: 1px solid $primary;
+        flex: none;
+        height: 84px;
+        width: 84px;
+    }
+
+    p {
+        margin: 0;
+    }
+}

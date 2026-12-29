@@ -30,7 +30,7 @@ class AchievementTest extends AdminTestCase
     {
         foreach (['de', 'en'] as $locale) {
             app()->setLocale($locale);
-            $this->assertCount(48, array_unique(AchievementManager::titles()));
+            $this->assertCount(51, array_unique(AchievementManager::titles()));
             $this->assertStringNotContainsString('messages.', implode(AchievementManager::titles()).json_encode($this->getJson('/api/task')->json('achievements')));
         }
 

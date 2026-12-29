@@ -8,6 +8,7 @@ use App\Models\BattleLog;
 use App\Models\ExpeditionLog;
 use App\Models\MissionLog;
 use App\Models\Rank;
+use App\Models\Referral;
 
 class Logs
 {
@@ -114,6 +115,33 @@ class Logs
                     Field::int('solarion', 'Solarion'),
                     Field::int('experience', 'Erfahrung'),
                     static::losses('units', 'Einheiten'),
+                ],
+            ),
+            new Section(
+                key: 'einladungen',
+                group: static::GROUP,
+                title: 'Einladungen',
+                singular: 'Einladung',
+                icon: 'fa-user-plus',
+                model: Referral::class,
+                search: ['user.username', 'friend.username'],
+                filters: ['user_id'],
+                with: ['user', 'friend'],
+                canCreate: false,
+                canEdit: false,
+                help: 'Wer hat wen eingeladen? Gelöschte Freunde bleiben ohne Namen stehen, damit es die Belohnung nicht mehrfach gibt. Löschst du eine Zeile, ist für den Spieler wieder ein Platz frei.',
+                columns: [
+                    'Zeit' => 'created_at',
+                    'Eingeladen von' => fn ($referral) => $referral->user?->username,
+                    'Freund' => fn ($referral) => $referral->friend?->username ?? '–',
+                    'Stufe des Freundes' => fn ($referral) => $referral->friend?->level,
+                    'Abgeholte Belohnungen' => 'claimed',
+                ],
+                fields: [
+                    Field::datetime('created_at', 'Zeit'),
+                    Field::relation('user_id', 'Eingeladen von', 'spieler'),
+                    Field::relation('friend_id', 'Freund', 'spieler'),
+                    Field::int('claimed', 'Abgeholte Belohnungen'),
                 ],
             ),
             new Section(

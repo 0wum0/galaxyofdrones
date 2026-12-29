@@ -26,6 +26,7 @@ use App\Models\Movement;
 use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
+use App\Models\Referral;
 use App\Models\Research;
 use App\Models\Season;
 use App\Models\Sector;
@@ -104,6 +105,7 @@ class SectionTest extends AdminTestCase
             'starts_at' => $time, 'artifact_at' => $time, 'ended_at' => $time->copy()->addHour(),
         ])->results()->create($user + ['place' => 1, 'level' => 3, 'planet_count' => 2]);
         UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
+        Referral::create($user + ['friend_id' => $other->id]);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

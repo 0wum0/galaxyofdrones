@@ -78,6 +78,16 @@
     </p>
 @endif
 
+@if (config('game.referral.is_enabled'))
+    <h2>Inviting friends</h2>
+    <p>
+        The invitation link contains the username of the person who invites you. If you use such a link, we remember it for
+        the session. If you then create an account, we store who has invited you. This person sees your username and your
+        level and gets a reward in the game (Art. 6(1)(f) GDPR, our interest is that friends play together). Something is
+        only sent to WhatsApp or other services if you share it there yourself.
+    </p>
+@endif
+
 <h2>Reports and blocks</h2>
 <p>
     If a player is reported, we store the report with the reason, both players and a copy of the reported text. The other

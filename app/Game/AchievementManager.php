@@ -5,10 +5,12 @@ namespace App\Game;
 use App\Models\BattleLog;
 use App\Models\Grid;
 use App\Models\Population;
+use App\Models\Referral;
 use App\Models\SeasonResult;
 use App\Models\User;
 use App\Models\UserAchievement;
 use App\Models\UserActivity;
+use App\Support\Universe;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
@@ -36,6 +38,7 @@ class AchievementManager
         'login' => ['fa-calendar-check', [7, 30, 100]],
         'season' => ['fa-hourglass-half', [1, 5, 15]],
         'artifact' => ['fa-gem', [1, 3, 5]],
+        'friend' => ['fa-user-plus', [1, 5, 15]],
     ];
 
     /**
@@ -202,6 +205,8 @@ class AchievementManager
             'market' => $count(TaskManager::MARKET),
             'season' => SeasonResult::where('user_id', $user->id)->count(),
             'artifact' => SeasonResult::where('user_id', $user->id)->where('place', 1)->count(),
+            // The invitations belong to the main game.
+            'friend' => Universe::isSeason() ? 0 : Referral::where('user_id', $user->id)->where('claimed', '>', 0)->count(),
             'login' => $count(TaskManager::LOGIN, $user->login_streak),
         ];
     }

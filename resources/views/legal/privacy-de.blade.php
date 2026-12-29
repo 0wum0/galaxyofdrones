@@ -78,6 +78,16 @@
     </p>
 @endif
 
+@if (config('game.referral.is_enabled'))
+    <h2>Freunde einladen</h2>
+    <p>
+        Im Einladungslink steht der Benutzername der einladenden Person. Kommst du über so einen Link, merken wir uns das
+        für die Sitzung. Legst du dann ein Konto an, speichern wir, wer dich eingeladen hat. Diese Person sieht deinen
+        Benutzernamen und deine Stufe und bekommt eine Belohnung im Spiel (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse
+        ist, dass Freunde zusammen spielen). An WhatsApp oder andere Dienste geht nur etwas, wenn du selbst dort teilst.
+    </p>
+@endif
+
 <h2>Meldungen und Sperren</h2>
 <p>
     Wird ein Spieler gemeldet, speichern wir die Meldung mit Grund, beiden Spielern und einer Kopie des gemeldeten Textes.

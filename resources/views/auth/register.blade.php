@@ -6,6 +6,19 @@
 
 @section('subtitle', $subtitle)
 
+@if ($recruiter)
+    @section('og')
+        <meta property="og:title" content="{{ __('messages.referral.og_title', ['name' => $recruiter->username, 'title' => setting('title')]) }}">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ route('invite', $recruiter->username) }}">
+        <meta property="og:image" content="{{ url(App\Game\NewsManager::image('banner-invite')) }}">
+        <meta property="og:image:width" content="960">
+        <meta property="og:image:height" content="384">
+        <meta property="og:description" content="{{ __('messages.auth.tagline') }}. {{ __('messages.auth.tagline_text') }}">
+        <meta name="twitter:card" content="summary_large_image">
+    @endsection
+@endif
+
 @section('body')
     @include('partials.start-scene')
     <section id="app" class="container-app container-app-standalone">
@@ -28,6 +41,23 @@
             <form action="{{ route('register') }}" method="post">
                 {{ csrf_field() }}
 
+                @if ($recruiter)
+                    <div class="card-body border-bottom border-primary referral-welcome">
+                        <img src="{{ App\Game\NewsManager::image($gift ? 'invite-gift' : 'achievement-friend') }}" alt="">
+                        <div>
+                            <p><strong>{{ __('messages.referral.invited', ['name' => $recruiter->username]) }}</strong></p>
+                            @if ($gift && ($gift['energy'] || $gift['solarion']))
+                                <p>{{ __('messages.referral.your_gift') }}</p>
+                                @if ($gift['energy'])
+                                    <span class="highlight-warning"><i class="fas fa-bolt"></i> +{{ $gift['energy'] }} {{ __('messages.energy') }}</span>
+                                @endif
+                                @if ($gift['solarion'])
+                                    <span class="highlight-success"><i class="fas fa-sun"></i> +{{ $gift['solarion'] }} {{ __('messages.solarion.name') }}</span>
+                                @endif
+                            @endif
+                        </div>
+                    </div>
+                @endif
                 <div class="card-body">
                     <div class="form-group">
                         <label class="required" for="username">

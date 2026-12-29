@@ -50,6 +50,9 @@
         @include('partials.mothership')
         @include('partials.news')
         @include('partials.profile')
+        @if (config('game.referral.is_enabled') && ! App\Support\Universe::isSeason())
+            @include('partials.referral')
+        @endif
         @include('partials.report')
         @include('partials.season')
         @include('partials.setting')

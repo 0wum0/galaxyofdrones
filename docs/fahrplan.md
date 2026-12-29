@@ -27,6 +27,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Konto löschen (`App\Game\AccountManager`): löscht auch den Spieler der laufenden Saison und ersetzt den Namen in Texten der anderen.
 - Melden und Sperren (`App\Game\ModerationManager`): Meldungen liegen immer im Hauptspiel. Sperren auf Zeit beendet `moderation:run`.
 - Datensicherung (`App\Support\BackupManager`): täglich nach `storage/app/backups`, reines PHP. Wiederherstellen erledigt der Cronjob im Wartungsmodus und sichert vorher den alten Stand.
+- Freunde einladen (`App\Game\ReferralManager`, Tabelle `referrals`): Jeder Spieler hat den Link `/einladung/<Name>`. Der Freund startet mit einem Geschenk, die Belohnung gibt es ab Stufe 3, 7 und 15 des Freundes. Alles liegt im Hauptspiel. Die Nachrichten verschickt `referral:run`.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 
