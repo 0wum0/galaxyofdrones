@@ -34,6 +34,7 @@ use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\PictureController;
 use App\Http\Controllers\Api\PlanetController;
+use App\Http\Controllers\Api\PresetController;
 use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\ProgressController;
 use App\Http\Controllers\Api\PushController;
@@ -317,6 +318,9 @@ Route::group([
     Route::get('capital', [PlanetController::class, 'capital'])
         ->name('planet_capital');
 
+    Route::get('empire', [PlanetController::class, 'empire'])
+        ->name('planet_empire');
+
     Route::get('{planet}', [PlanetController::class, 'show'])
         ->name('planet_show')
         ->where('planet', '\d+');
@@ -406,6 +410,13 @@ Route::group([
 Route::group([
     'prefix' => 'movement',
 ], function () {
+    Route::get('origins/{planet}', [MovementController::class, 'origins'])
+        ->name('movement_origins')
+        ->whereNumber('planet');
+
+    Route::post('preset', [PresetController::class, 'store'])->name('preset_store');
+    Route::delete('preset/{id}', [PresetController::class, 'destroy'])->name('preset_destroy')->whereNumber('id');
+
     Route::post('scout/{planet}', [MovementController::class, 'storeScout'])
         ->name('movement_scout_store')
         ->where('planet', '\d+');

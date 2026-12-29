@@ -8,6 +8,8 @@
         </button>
     </div>
     @include('partials.time')
+    @include('partials.move-origin')
+    @include('partials.presets')
     <div v-if="selected.enemy" class="modal-body separator text-center">
         {{ __('messages.enemy.power') }}:
         <strong :class="attackPower >= selected.enemy.health ? 'highlight-success' : 'highlight-warning'">@{{ attackPower | number }}</strong>
@@ -53,7 +55,7 @@
                 <button class="btn btn-danger btn-block"
                         type="button"
                         @click="attack()"
-                        :disabled="!hasFighterUnits">
+                        :disabled="isSubmitted || !hasFighterUnits">
                     {{ __('messages.movement.attack') }}
                 </button>
             </div>

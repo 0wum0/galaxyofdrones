@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Events\PlanetUpdated;
+use App\Game\EmpireManager;
 use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Grid;
@@ -61,6 +62,16 @@ class PlanetController extends Controller
         return $transformer->transform(
             auth()->user()->capital
         );
+    }
+
+    /**
+     * Show all own planets at once in json format.
+     *
+     * @return array
+     */
+    public function empire(EmpireManager $manager)
+    {
+        return ['planets' => $manager->state(auth()->user()->fresh())];
     }
 
     /**

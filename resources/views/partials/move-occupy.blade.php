@@ -8,6 +8,7 @@
         </button>
     </div>
     @include('partials.time')
+    @include('partials.move-origin')
     <div class="modal-body separator">
         <div class="row info-row">
             <div class="col-lg-6 text-center">
@@ -38,7 +39,7 @@
                             <button class="btn btn-success btn-block"
                                     type="button"
                                     @click="occupy()"
-                                    :disabled="!canOccupy">
+                                    :disabled="isSubmitted || !canOccupy">
                                 {{ __('messages.movement.occupy') }}
                             </button>
                         </div>

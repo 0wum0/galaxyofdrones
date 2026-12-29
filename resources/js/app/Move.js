@@ -1,12 +1,15 @@
 import { EventBus } from '../event-bus';
 import Forecast from './Forecast';
 import Modal from './Modal';
+import Presets from './Presets';
 import Support from './Support';
 import Transport from './Transport';
 
 export default Modal.extend({
     props: [
+        'originsUrl',
         'settlerCount',
+        'translations',
         'types',
         'unitTypes',
         'urls'
@@ -14,6 +17,7 @@ export default Modal.extend({
 
     mixins: [
         Forecast,
+        Presets,
         Support,
         Transport
     ],
@@ -26,11 +30,14 @@ export default Modal.extend({
             scoutId: undefined,
             hasPost: false,
             error: '',
+            isSubmitted: false,
+            origins: [],
+            originId: undefined,
             selected: {
                 id: undefined,
                 travel_time: 0
             },
-            planet: {
+            current: {
                 id: undefined,
                 resource_id: undefined,
                 resources: [],
@@ -41,11 +48,29 @@ export default Modal.extend({
 
     created() {
         EventBus.$on('move-click', this.open);
-        EventBus.$on('planet-updated', planet => { this.planet = planet; });
+        EventBus.$on('planet-updated', planet => { this.current = planet; });
         EventBus.$on('resource-updated', resource => { this.mined = resource; });
     },
 
     computed: {
+        /**
+         * The planet where the fleet starts.
+         */
+        planet() {
+            return (this.originId !== this.current.id && this.origin) || this.current;
+        },
+
+        origin() {
+            return _.find(this.origins, { id: this.originId });
+        },
+
+        // Every planet which has the ships for this order, the nearest one first.
+        choosableOrigins() {
+            return _.filter(
+                this.origins, origin => origin === this.origin || this.shipCount(origin) > 0
+            );
+        },
+
         isScoutType() {
             return this.type === this.types.scout;
         },
@@ -122,7 +147,7 @@ export default Modal.extend({
 
         travelTime() {
             return Math.round(
-                this.selected.travel_time / this.slowestUnitSpeed
+                _.get(this.origin || this.selected, 'travel_time', 0) / this.slowestUnitSpeed
             );
         },
 
@@ -164,43 +189,121 @@ export default Modal.extend({
             this.hasPost = false;
             this.error = '';
             this.forecast = undefined;
+            this.origins = [];
+            this.originId = this.current.id;
+            this.presetName = undefined;
+            this.presetHint = '';
+            this.fetchOrigins();
             this.$nextTick(() => this.$modal.modal());
         },
 
+        fetchOrigins() {
+            const { id } = this.selected;
+
+            axios.get(this.originsUrl.replace('__planet__', id)).then(({ data }) => {
+                if (id !== this.selected.id) {
+                    return;
+                }
+
+                this.origins = _.map(data.planets, planet => ({ ...planet, is_origin: true }));
+                this.presets = data.presets;
+
+                // The current planet has no ships for this order.
+                if (!this.origin || !this.isReady(this.origin)) {
+                    const origin = _.find(this.origins, this.isReady);
+
+                    if (origin && _.isEmpty(this.quantity)) {
+                        this.originId = origin.id;
+                    }
+                }
+            }).catch(() => {});
+        },
+
+        selectOrigin({ id }) {
+            this.originId = id;
+            this.quantity = {};
+            this.escort = {};
+            this.presetHint = '';
+        },
+
+        /**
+         * The ships of the planet which this order needs.
+         */
+        shipsFor({ units }) {
+            const { unitTypes } = this;
+            const types = {
+                [this.types.scout]: [unitTypes.scout],
+                [this.types.attack]: [unitTypes.fighter, unitTypes.heavyFighter],
+                [this.types.occupy]: [unitTypes.settler],
+                [this.types.transport]: [unitTypes.transporter]
+            }[this.type];
+
+            return _.filter(units, unit => this.unitQuantity(unit) > 0
+                && (!types || _.includes(types, unit.type)));
+        },
+
+        shipCount(planet) {
+            return _.sumBy(this.shipsFor(planet), this.unitQuantity);
+        },
+
+        isReady(planet) {
+            return this.shipCount(planet) >= (this.isOccupyType ? this.settlerCount : 1);
+        },
+
+        // The time of the fastest ship there.
+        shortestTime(planet) {
+            return Math.round(
+                planet.travel_time / _.get(_.maxBy(this.shipsFor(planet), 'speed'), 'speed', 1)
+            );
+        },
+
+        errorText(error) {
+            return _.first(_.flatten(_.values(_.get(error, 'response.data.errors'))))
+                || this.translations.failed;
+        },
+
+        send(url, parameters) {
+            if (this.isSubmitted) {
+                return;
+            }
+
+            this.isSubmitted = true;
+            this.error = '';
+
+            axios.post(url.replace('__planet__', this.selected.id), {
+                ...parameters,
+                planet_id: this.planet.id
+            }).then(this.close)
+                .catch(error => { this.error = this.errorText(error); })
+                .finally(() => { this.isSubmitted = false; });
+        },
+
         scout() {
-            axios.post(this.urls.scout.replace('__planet__', this.selected.id), {
+            this.send(this.urls.scout, {
                 quantity: this.quantity[this.scoutUnit.id],
                 unit_id: this.scoutUnit.id,
                 has_post: this.hasPost ? 1 : 0
-            }).then(this.close).catch(error => {
-                this.error = _.get(error.response, 'data.errors.espionage.0', '');
             });
         },
 
         attack() {
-            axios.post(this.urls.attack.replace('__planet__', this.selected.id), {
-                quantity: this.quantity
-            }).then(this.close);
+            this.send(this.urls.attack, { quantity: this.quantity });
         },
 
         occupy() {
-            axios.post(
-                this.urls.occupy.replace('__planet__', this.selected.id)
-            ).then(this.close);
+            this.send(this.urls.occupy);
         },
 
         support() {
-            axios.post(this.urls.support.replace('__planet__', this.selected.id), {
-                quantity: this.quantity
-            }).then(this.close);
+            this.send(this.urls.support, { quantity: this.quantity });
         },
 
         transport() {
-            axios.post(this.urls.transport.replace('__planet__', this.selected.id), {
+            this.send(this.urls.transport, {
                 quantity: this.quantity,
                 unit_id: this.transporterUnit.id,
                 escort: _.pickBy(this.escort)
-            }).then(this.close);
+            });
         }
     }
 });

@@ -9,5 +9,6 @@
     </div>
 
     @include('partials.time')
+    @include('partials.move-origin')
     @include('partials.transport')
 </div>

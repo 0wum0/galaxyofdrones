@@ -52,6 +52,26 @@ class PlanetTransformer extends Transformer
     }
 
     /**
+     * Only what a fleet needs which starts from this planet.
+     *
+     * @return array
+     */
+    public function origin(Planet $planet, Planet $target)
+    {
+        $planet->stocks->each->setRelation('planet', $planet);
+
+        return [
+            'id' => $planet->id,
+            'display_name' => $planet->display_name,
+            'resource_id' => $planet->resource_id,
+            'is_capital' => $planet->isCapital(),
+            'travel_time' => $planet->travelTimeTo($target),
+            'resources' => $this->resources($planet),
+            'units' => $this->units($planet),
+        ];
+    }
+
+    /**
      * Get the planets.
      *
      * @return array

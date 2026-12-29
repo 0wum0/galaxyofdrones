@@ -20,8 +20,15 @@
         'support' => route('api_movement_support_store', '__planet__'),
         'transport' => route('api_movement_transport_store', '__planet__'),
     ];
+    $translations = [
+        'failed' => __('messages.fleets.failed'),
+        'missing' => __('messages.preset.missing', ['count' => '__count__']),
+    ];
 @endphp
-<move :forecast-url="'{{ config('game.forecast.is_enabled') ? route('api_movement_forecast', '__planet__') : '' }}'"
+<move origins-url="{{ route('api_movement_origins', '__planet__') }}"
+      preset-url="{{ route('api_preset_store') }}"
+      :translations='@json($translations, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP)'
+      :forecast-url="'{{ config('game.forecast.is_enabled') ? route('api_movement_forecast', '__planet__') : '' }}'"
       :types='@json($types)'
       :settler-count="{{ config('game.planet.settler_count') }}"
       :unit-types='@json($unitTypes)'

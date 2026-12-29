@@ -394,6 +394,10 @@ export default {
             EventBus.$emit('lexicon-click');
         },
 
+        openEmpire() {
+            EventBus.$emit('empire-click');
+        },
+
         openFleets() {
             EventBus.$emit('fleets-click');
         },

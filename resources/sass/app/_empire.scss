@@ -1,0 +1,113 @@
+.empire {
+    &-totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        justify-content: center;
+    }
+
+    &-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 1rem;
+
+        .btn {
+            flex: 1 1 auto;
+            margin: 0;
+        }
+    }
+
+    &-planets {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+
+        article {
+            background: $attribute-bg;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 10px;
+
+            &.is-current {
+                border-color: $primary;
+            }
+            &.is-threatened {
+                border-color: $danger;
+            }
+        }
+        header {
+            align-items: center;
+            display: flex;
+            gap: 10px;
+
+            .item {
+                flex-shrink: 0;
+                margin: 0;
+            }
+            strong,
+            small {
+                display: block;
+                overflow-wrap: anywhere;
+            }
+            strong {
+                color: $white;
+            }
+        }
+        footer {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+
+            .btn {
+                flex: 1 1 auto;
+                margin: 0;
+            }
+        }
+    }
+
+    &-facts {
+        display: flex;
+        flex-wrap: wrap;
+        font-size: .875rem;
+        gap: 2px 12px;
+        margin: 6px 0;
+    }
+
+    &-bar {
+        margin-top: 4px;
+
+        small {
+            display: flex;
+            justify-content: space-between;
+        }
+        .is-full {
+            background: $danger;
+        }
+    }
+}
+
+// The planets where the fleet can start.
+.move-origins .fleet-planets {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    margin-bottom: 0;
+    max-height: 190px;
+    overflow-y: auto;
+}
+
+.presets {
+    h6 img {
+        border-radius: 6px;
+        height: 28px;
+        width: 28px;
+    }
+    &-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+
+        .btn {
+            margin: 0;
+        }
+    }
+}

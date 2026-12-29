@@ -115,7 +115,8 @@ export default {
                 ? _.get(resource, 'storage', 0)
                 : 0;
 
-            if (this.planet.resource_id === resource.id) {
+            // Only the current planet counts live, the others are already counted.
+            if (this.planet.resource_id === resource.id && !this.planet.is_origin) {
                 return storage + Math.floor(this.mined);
             }
 

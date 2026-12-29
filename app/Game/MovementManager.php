@@ -113,7 +113,7 @@ class MovementManager
         $travelTime = app(TaskManager::class)->guidedTime($user, $travelTime, TaskManager::SCOUT);
 
         $movement = Movement::create([
-            'start_id' => $user->current_id,
+            'start_id' => $user->current->id,
             'end_id' => $planet->id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_SCOUT,
@@ -152,7 +152,7 @@ class MovementManager
         );
 
         $movement = Movement::create([
-            'start_id' => $user->current_id,
+            'start_id' => $user->current->id,
             'end_id' => $planet->id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_ATTACK,
@@ -209,7 +209,7 @@ class MovementManager
         );
 
         $movement = Movement::create([
-            'start_id' => $user->current_id,
+            'start_id' => $user->current->id,
             'end_id' => $planet->id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_OCCUPY,
@@ -253,7 +253,7 @@ class MovementManager
         ));
 
         $movement = Movement::create([
-            'start_id' => $user->current_id,
+            'start_id' => $user->current->id,
             'end_id' => $planet->id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_SUPPORT,
@@ -290,7 +290,7 @@ class MovementManager
         ));
 
         $movement = Movement::create([
-            'start_id' => $user->current_id,
+            'start_id' => $user->current->id,
             'end_id' => $planet->id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_TRANSPORT,
@@ -323,7 +323,7 @@ class MovementManager
         );
 
         $movement = Movement::create([
-            'start_id' => $user->current_id,
+            'start_id' => $user->current->id,
             'end_id' => $user->capital_id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_TRADE,
@@ -391,7 +391,7 @@ class MovementManager
         );
 
         $movement = Movement::create([
-            'start_id' => $user->current_id,
+            'start_id' => $user->current->id,
             'end_id' => $user->capital_id,
             'user_id' => $user->id,
             'type' => Movement::TYPE_PATROL,

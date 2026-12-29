@@ -8,6 +8,7 @@
         </button>
     </div>
     @include('partials.time')
+    @include('partials.move-origin')
     <div class="modal-body separator">
         <div class="row info-row">
             <div class="col-md-6 text-center">
@@ -45,7 +46,6 @@
                         <small>{{ __('messages.espionage.plant_help') }}</small>
                     </div>
                 </div>
-                <p v-if="error" class="highlight-danger" role="alert">@{{ error }}</p>
                 <div class="attribute-row">
                     <div class="col-lg-6">
                         <div class="form-group">
@@ -67,7 +67,7 @@
                                     <button class="btn btn-primary btn-block"
                                             type="button"
                                             @click="scout()"
-                                            :disabled="!canScout">
+                                            :disabled="isSubmitted || !canScout">
                                         {{ __('messages.movement.scout') }}
                                     </button>
                                 </span>

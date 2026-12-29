@@ -72,6 +72,9 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Flotten-Übersicht (`Fleets.js`, `api/fleet`): Angriffe auf dich und deine Freunde, eigene Flotten und die der Freunde, mit Hilferuf, Abwehr und Schutzflotte. Auf der weit herausgezoomten Karte erscheinen nur diese Flotten.
 - Tagesgeschenk (`FriendManager::gift()` und `open()`): kostet nichts, einmal am Tag je Freund, die Energie landet immer im Hauptspiel.
 - Planetenoberfläche (`Surface.vue`): Die Pixi-Objekte liegen außerhalb der Vue-Daten und nur geänderte Felder werden neu gezeichnet. Bitte nie wieder in `data` legen, sonst ruckelt es.
+- Startplanet (`api/movement/origins/{planet}`, `move-origin.blade.php`): Beim Angreifen, Spähen, Besetzen, Verlegen und Transportieren wählt man, von welchem eigenen Planeten die Flotte startet. `MovementController::chooseOrigin()` setzt ihn nur für diese Anfrage, der aktuelle Planet bleibt.
+- Gespeicherte Flotten (`App\Game\PresetManager`, `Presets.js`): höchstens 10 je Konto, sie gelten auch in der Saison. Hat der Startplanet zu wenig Schiffe, springt die Auswahl zum nächsten Planeten, der alle hat.
+- Mein Reich (`App\Game\EmpireManager`, `Empire.js`): alle eigenen Planeten mit freien Bauplätzen, vollem Lager, Quartieren, Schiffen und Angriffen.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

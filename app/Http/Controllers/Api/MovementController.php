@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Game\FleetManager;
 use App\Game\MovementManager;
+use App\Game\PresetManager;
 use App\Game\StorageManager;
 use App\Game\TechnologyManager;
 use App\Http\Controllers\Controller;
@@ -12,6 +13,7 @@ use App\Models\Grid;
 use App\Models\Planet;
 use App\Models\Resource;
 use App\Models\Unit;
+use App\Transformers\PlanetTransformer;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
@@ -28,6 +30,25 @@ class MovementController extends Controller
     }
 
     /**
+     * Show the ships and the resources of all own planets, the nearest one
+     * first, so the player can choose where the fleet starts.
+     *
+     * @return array
+     */
+    public function origins(Planet $planet, PlanetTransformer $transformer, PresetManager $presetManager)
+    {
+        $user = auth()->user()->fresh();
+
+        return [
+            'planets' => $user->planets()->with('populations', 'stocks')->whereKeyNot($planet->id)->get()
+                ->map(fn (Planet $origin) => $transformer->origin($origin->setRelation('user', $user), $planet))
+                ->sortBy('travel_time')
+                ->values(),
+            'presets' => $presetManager->all($user),
+        ];
+    }
+
+    /**
      * Store a newly created movement in storage.
      *
      * @throws \Exception|\Throwable
@@ -37,6 +58,7 @@ class MovementController extends Controller
     public function storeScout(Planet $planet, MovementManager $movementManager, StorageManager $storageManager)
     {
         $this->authorize('hostile', $planet);
+        $this->chooseOrigin($planet);
 
         $quantity = $this->quantity();
         $unit = $this->unit(Unit::TYPE_SCOUT);
@@ -64,6 +86,7 @@ class MovementController extends Controller
     public function storeAttack(Planet $planet, MovementManager $movementManager, StorageManager $storageManager)
     {
         $this->authorize('hostile', $planet);
+        $this->chooseOrigin($planet);
 
         $quantities = $this->quantities();
 
@@ -94,6 +117,7 @@ class MovementController extends Controller
     public function storeOccupy(Planet $planet, MovementManager $movementManager, StorageManager $storageManager)
     {
         $this->authorize('hostile', $planet);
+        $this->chooseOrigin($planet);
 
         /** @var \App\Models\User $user */
         $user = auth()->user();
@@ -125,6 +149,7 @@ class MovementController extends Controller
     public function storeSupport(Planet $planet, MovementManager $movementManager, StorageManager $storageManager)
     {
         $this->authorize('support', $planet);
+        $this->chooseOrigin($planet);
 
         $quantities = $this->quantities();
         $units = Unit::findAllByIds($quantities->keys());
@@ -152,6 +177,7 @@ class MovementController extends Controller
     public function storeTransport(Planet $planet, MovementManager $movementManager, StorageManager $storageManager)
     {
         $this->authorize('support', $planet);
+        $this->chooseOrigin($planet);
 
         $quantities = $this->quantities();
         $unit = app(TechnologyManager::class)->tune(auth()->user(), $this->unit(Unit::TYPE_TRANSPORTER));
@@ -265,6 +291,27 @@ class MovementController extends Controller
                 );
             }
         });
+    }
+
+    /**
+     * The fleet can start from every own planet, not only from the current one.
+     * The player stays on the current planet.
+     */
+    protected function chooseOrigin(Planet $target)
+    {
+        $data = request()->validate(['planet_id' => 'nullable|integer']);
+
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+        $id = (int) ($data['planet_id'] ?? $user->current_id);
+
+        if ($id === (int) $target->id) {
+            throw new BadRequestHttpException();
+        }
+
+        if ($id !== (int) $user->current_id) {
+            $user->setRelation('current', $user->planets()->findOrFail($id));
+        }
     }
 
     /**

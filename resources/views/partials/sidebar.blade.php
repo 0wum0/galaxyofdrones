@@ -247,6 +247,14 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
+                       title="{{ __('messages.empire.title') }}"
+                       @click.prevent="openEmpire()">
+                        <i class="fas fa-th-large"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
                        title="{{ __('messages.fleets.title') }}"
                        @click.prevent="openFleets()">
                         <i class="fas fa-space-shuttle"></i>
