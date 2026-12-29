@@ -6,6 +6,7 @@ use App\Admin\Sections;
 use App\Game\AllianceManager;
 use App\Game\EnemyManager;
 use App\Models\BattleLog;
+use App\Models\BattleShare;
 use App\Models\Block;
 use App\Models\Building;
 use App\Models\Construction;
@@ -106,6 +107,7 @@ class SectionTest extends AdminTestCase
         ])->results()->create($user + ['place' => 1, 'level' => 3, 'planet_count' => 2]);
         UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
         Referral::create($user + ['friend_id' => $other->id]);
+        BattleShare::create(['battle_log_id' => BattleLog::first()->id, 'user_id' => $this->player->id, 'token' => 'abc']);
 
         foreach (Sections::all() as $key => $section) {
             $model = $section->query()->first();

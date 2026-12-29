@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AllianceController;
 use App\Http\Controllers\Api\BattleLogController;
+use App\Http\Controllers\Api\BattleShareController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\ConstructionController;
@@ -49,6 +50,12 @@ Route::group([
 ], function () {
     Route::get('/', [BattleLogController::class, 'index'])
         ->name('battle_log');
+
+    Route::post('{id}/share', [BattleShareController::class, 'store'])
+        ->name('battle_log_share');
+
+    Route::delete('{id}/share', [BattleShareController::class, 'destroy'])
+        ->name('battle_log_unshare');
 });
 
 Route::group([

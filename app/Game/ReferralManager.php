@@ -7,6 +7,7 @@ use App\Models\Message;
 use App\Models\Referral;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\ShareLink;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -107,11 +108,7 @@ class ReferralManager
             $text = trans('messages.referral.share_text', ['title' => setting('title')]);
 
             return [
-                'link' => $link,
-                'title' => setting('title'),
-                'text' => $text,
-                'whatsapp' => 'https://wa.me/?text='.rawurlencode("{$text} {$link}"),
-                'mail' => 'mailto:?subject='.rawurlencode(setting('title')).'&body='.rawurlencode("{$text}\n\n{$link}"),
+                'share' => ShareLink::make($link, $text),
                 'count' => $referrals->count(),
                 'limit' => (int) config('game.referral.limit'),
                 'gift' => $this->gift(),

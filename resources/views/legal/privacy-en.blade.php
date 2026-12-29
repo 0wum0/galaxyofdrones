@@ -10,7 +10,7 @@
 
 <h2>In short</h2>
 <p>
-    We only store what the game needs. There are no ads, no visitor statistics and no tracking. Fonts, icons and images
+    We only store what the game needs. There are no ads, no statistics services of others and no tracking. Fonts, icons and images
     come from our own server. You can delete your account at any time.
 </p>
 
@@ -27,6 +27,9 @@
 <ul>
     <li>username, email address and your password (only as a hash)</li>
     <li>the time of your registration and last login and your settings</li>
+    @if (config('game.statistic.is_enabled'))
+        <li>the days on which you played, without the time and for 100 days at most (see “Statistics”)</li>
+    @endif
     <li>your progress, for example planets, fleets, battles, trade and alliance</li>
     <li>your messages to other players and in the alliance chat</li>
 </ul>
@@ -55,6 +58,25 @@
         Only if you turn them on, we store the push address of your device. The encrypted message goes through the service
         of your browser, for example of Google, Apple, Mozilla or Microsoft, also in the USA. This is based on your consent
         (Art. 6(1)(a) GDPR). You can turn them off in the settings at any time.
+    </p>
+@endif
+
+@if (config('game.statistic.is_enabled'))
+    <h2>Statistics</h2>
+    <p>
+        We count how many players were here on a day, whether new players come back and which parts of the game are used. For
+        this we remember the day with your account and evaluate the progress. This only happens on our server, and we only see
+        totals (Art. 6(1)(f) GDPR, our interest is to improve the game). You can object to this.
+    </p>
+@endif
+
+@if (config('game.share.is_enabled'))
+    <h2>Shared battles</h2>
+    <p>
+        If you share a battle, everybody with the link can watch it. It shows your username, the drones, the buildings that
+        were hit and the result. Only players who are logged in see the name of the other player. We count how often the link
+        is opened, but not by whom. You can turn off the link in the battle log at any time (Art. 6(1)(f) GDPR, our interest
+        is the exchange about the game).
     </p>
 @endif
 

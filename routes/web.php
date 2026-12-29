@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AppController;
+use App\Http\Controllers\Web\BattleShareController;
 use App\Http\Controllers\Web\ForgotPasswordController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LegalController;
@@ -34,6 +35,9 @@ Route::group([
 
 Route::get('einladung/{username}', [RegisterController::class, 'invite'])
     ->name('invite');
+
+Route::get('schlacht/{token}', [BattleShareController::class, 'show'])
+    ->name('battle_share');
 
 Route::group([
     'prefix' => 'password',
@@ -99,6 +103,8 @@ Route::group([
     Route::post('einstellungen/texte', [Admin\SettingController::class, 'texts'])->name('admin_settings_texts');
     Route::post('einstellungen/testmail', [Admin\SettingController::class, 'mail'])->name('admin_settings_mail');
     Route::post('einstellungen/{group}', [Admin\SettingController::class, 'update'])->name('admin_settings_update');
+
+    Route::get('auswertung', [Admin\StatisticController::class, 'index'])->name('admin_statistics');
 
     Route::post('galaxie', [Admin\DashboardController::class, 'universe'])->name('admin_universe');
 

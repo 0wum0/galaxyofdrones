@@ -22,7 +22,8 @@
             </div>
             <transition name="celebration">
                 <div v-if="isFinished" class="battle-view-result" :class="isWon ? 'highlight-success' : 'highlight-danger'">
-                    <h1 v-if="isWon">{{ __('messages.battle_view.won') }}</h1>
+                    <h1 v-if="battle.result" class="is-result">@{{ battle.result }}</h1>
+                    <h1 v-else-if="isWon">{{ __('messages.battle_view.won') }}</h1>
                     <h1 v-else>{{ __('messages.battle_view.lost') }}</h1>
                     <p>
                         <span v-for="(side, index) in sides" v-if="!index || !battle.enemy">
@@ -32,6 +33,10 @@
                     <button type="button" class="btn btn-primary" @click="replay">
                         <i class="fas fa-redo"></i>
                         {{ __('messages.battle_view.replay') }}
+                    </button>
+                    <button v-if="battle.can_share" type="button" class="btn btn-success" @click="share">
+                        <i class="fas fa-share-alt"></i>
+                        {{ __('messages.referral.share') }}
                     </button>
                 </div>
             </transition>

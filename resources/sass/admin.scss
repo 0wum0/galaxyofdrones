@@ -680,3 +680,44 @@ summary {
     font-size: .75rem;
     padding: .1rem .45rem;
 }
+
+.periods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.bars {
+    border-collapse: collapse;
+    width: 100%;
+
+    td,
+    th {
+        font-weight: normal;
+        padding: 6px 0;
+        text-align: left;
+    }
+    th {
+        padding-right: 12px;
+        width: 42%;
+    }
+    .number {
+        padding-left: 12px;
+        text-align: right;
+        white-space: nowrap;
+        width: 1%;
+    }
+    small {
+        color: $admin-muted;
+        display: inline-block;
+        min-width: 3.2em;
+    }
+    &-bar span {
+        background: $blue;
+        border-radius: 0 4px 4px 0;
+        display: block;
+        height: 14px;
+        min-width: 1px;
+    }
+}

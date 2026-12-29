@@ -132,6 +132,12 @@ return [
         'reward_factor' => 1.0,
         'limit' => 25,
     ],
+    'share' => [
+        'is_enabled' => true,
+    ],
+    'statistic' => [
+        'is_enabled' => true,
+    ],
     'push' => [
         'is_enabled' => true,
         'key_file' => env('GAME_PUSH_KEY_FILE', storage_path('app/push-keys.json')),

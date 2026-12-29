@@ -5,6 +5,7 @@ namespace App\Admin\Sections;
 use App\Admin\Field;
 use App\Admin\Section;
 use App\Models\BattleLog;
+use App\Models\BattleShare;
 use App\Models\ExpeditionLog;
 use App\Models\MissionLog;
 use App\Models\Rank;
@@ -115,6 +116,33 @@ class Logs
                     Field::int('solarion', 'Solarion'),
                     Field::int('experience', 'Erfahrung'),
                     static::losses('units', 'Einheiten'),
+                ],
+            ),
+            new Section(
+                key: 'geteilte-schlachten',
+                group: static::GROUP,
+                title: 'Geteilte Schlachten',
+                singular: 'Geteilte Schlacht',
+                icon: 'fa-share-alt',
+                model: BattleShare::class,
+                search: ['user.username', 'token'],
+                filters: ['user_id'],
+                with: ['user', 'battleLog.attacker', 'battleLog.defender'],
+                canCreate: false,
+                canEdit: false,
+                help: 'Diese Schlachten kann jeder mit dem Link ansehen. Löschst du eine Zeile, funktioniert der Link nicht mehr. Der Kampfbericht bleibt.',
+                columns: [
+                    'Zeit' => 'created_at',
+                    'Geteilt von' => fn ($share) => $share->user?->username,
+                    'Angreifer' => fn ($share) => $share->battleLog?->attacker?->username,
+                    'Verteidiger' => fn ($share) => $share->battleLog?->defender?->username ?? '–',
+                    'Aufrufe' => 'views',
+                ],
+                fields: [
+                    Field::datetime('created_at', 'Zeit'),
+                    Field::relation('user_id', 'Geteilt von', 'spieler'),
+                    Field::int('views', 'Aufrufe'),
+                    Field::text('link', 'Link')->read(fn ($share) => route('battle_share', $share->token)),
                 ],
             ),
             new Section(

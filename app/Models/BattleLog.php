@@ -193,6 +193,14 @@ class BattleLog extends Model
     }
 
     /**
+     * Get the public links.
+     */
+    public function shares()
+    {
+        return $this->hasMany(BattleShare::class);
+    }
+
+    /**
      * Get the units of both sides.
      */
     public function units()

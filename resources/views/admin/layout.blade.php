@@ -41,6 +41,7 @@
             @php
                 $links = [
                     ['admin', 'fa-tachometer-alt', 'Übersicht'],
+                    ['admin_statistics', 'fa-chart-line', 'Auswertung'],
                     ['admin_settings', 'fa-cog', 'Einstellungen'],
                     ['admin_reports', 'fa-flag', 'Meldungen', App\Support\Universe::inMain(fn () => App\Models\Report::whereNull('closed_at')->count())],
                     ['admin_bots', 'fa-robot', 'Bots'],

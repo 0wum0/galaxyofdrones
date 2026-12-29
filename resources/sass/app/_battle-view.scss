@@ -88,12 +88,95 @@
             font-size: 3rem;
             font-weight: 700;
             text-shadow: 0 0 26px currentColor;
+
+            // It also has the name of the player.
+            &.is-result {
+                font-size: 2rem;
+                overflow-wrap: anywhere;
+            }
         }
         p {
             color: #fff;
         }
         p span {
             display: block;
+        }
+    }
+}
+
+.battle-log-share {
+    display: flex;
+    gap: 1rem;
+
+    .art {
+        flex: none;
+        height: 84px;
+        object-fit: cover;
+        width: 84px;
+    }
+    > div {
+        flex: 1;
+        min-width: 0;
+    }
+    @media (max-width: 575px) {
+        .art {
+            display: none;
+        }
+    }
+}
+
+.battle-share {
+    margin: 0 auto;
+    max-width: 640px;
+
+    &-cover {
+        align-items: center;
+        background: center / cover no-repeat;
+        border: 0;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        justify-content: center;
+        min-height: 300px;
+        padding: 0;
+        width: 100%;
+
+        i {
+            background: rgba(#04070e, .75);
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            font-size: 2rem;
+            height: 92px;
+            line-height: 88px;
+            padding-left: 6px;
+            transition: transform .2s;
+            width: 92px;
+        }
+        strong {
+            background: rgba(#04070e, .75);
+            padding: .25rem .75rem;
+        }
+        &:hover i {
+            transform: scale(1.1);
+        }
+    }
+    &-sides {
+        display: flex;
+        gap: 1rem;
+
+        > div {
+            flex: 1;
+            min-width: 0;
+        }
+        small,
+        span,
+        strong {
+            display: block;
+        }
+        strong {
+            color: #fff;
+            overflow-wrap: anywhere;
         }
     }
 }

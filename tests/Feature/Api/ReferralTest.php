@@ -100,7 +100,7 @@ class ReferralTest extends AdminTestCase
 
         $this->getJson('/api/referral')
             ->assertOk()
-            ->assertJsonPath('link', route('invite', $this->player->username))
+            ->assertJsonPath('share.link', route('invite', $this->player->username))
             ->assertJsonPath('friends.0.username', 'freund')
             ->assertJsonPath('friends.0.is_claimable', false);
         $this->postJson("/api/referral/{$referral->id}")->assertStatus(400);

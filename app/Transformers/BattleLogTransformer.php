@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\BattleReporter;
+use App\Game\BattleShareManager;
 use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\Resource;
@@ -21,7 +22,7 @@ class BattleLogTransformer extends Transformer
     /**
      * Constructor.
      */
-    public function __construct(Auth $auth, protected BattleReporter $reporter)
+    public function __construct(Auth $auth, protected BattleReporter $reporter, protected BattleShareManager $shareManager)
     {
         $this->auth = $auth;
     }
@@ -40,8 +41,13 @@ class BattleLogTransformer extends Transformer
         $defender = $this->reporter->defenderName($item);
         $report = $this->reporter->report($item, $user, $defender);
 
+        $canShare = $this->shareManager->canShare($item);
+        $share = $canShare ? $item->shares->first() : null;
+
         return [
             'id' => $item->id,
+            'can_share' => $canShare,
+            'share' => $share ? $this->shareManager->link($share->setRelation('battleLog', $item)) : null,
             'report' => $report,
             'type' => $item->type,
             'winner' => $item->winner,

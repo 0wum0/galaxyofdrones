@@ -336,6 +336,15 @@ class SettingController extends Controller
                         ->help('Gilt für Energie und Erfahrung. 2 = doppelte Belohnung'),
                 ],
             ],
+            'teilen' => [
+                'title' => 'Schlachten teilen und Auswertung',
+                'fields' => [
+                    Field::bool('game.share.is_enabled', 'Spieler können Schlachten mit einem Link teilen')
+                        ->help('Ausgeschaltet funktionieren auch die alten Links nicht mehr.'),
+                    Field::bool('game.statistic.is_enabled', 'Speichern, an welchen Tagen ein Spieler da war')
+                        ->help('Das braucht die „Auswertung“. Gespeichert wird nur der Tag, und nach 100 Tagen wird er gelöscht.'),
+                ],
+            ],
             'einladungen' => [
                 'title' => 'Freunde einladen',
                 'fields' => [

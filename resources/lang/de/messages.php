@@ -56,6 +56,27 @@ return [
         'close' => 'Schließen',
     ],
 
+    'battle_share' => [
+        'help' => 'Mit diesem Link kann jeder deine Schlacht ansehen, auch ohne Konto. Planeten und Rohstoffe sind nicht zu sehen, und Gäste erfahren den Namen deines Gegners nicht.',
+        'link' => 'Link zur Schlacht',
+        'revoke' => 'Link abschalten',
+        'text_won' => 'Sieg! Schau dir meine Schlacht in :title an:',
+        'text_lost' => 'Das ging daneben! Schau dir meine Schlacht in :title an:',
+        'won' => ':name hat gesiegt!',
+        'lost' => ':name wurde geschlagen',
+        'og_text' => 'Schau dir die ganze Schlacht als Film an – ohne Anmeldung. :title ist ein kostenloses Weltraumspiel für den Browser.',
+        'hidden' => 'Unbekannter Kommandant',
+        'attacker' => 'Angreifer',
+        'defender' => 'Verteidiger',
+        'invite' => 'Bau deine eigene Drohnenflotte. Kostenlos und direkt im Browser.',
+        'invite_gift' => 'Bau deine eigene Drohnenflotte. Kostenlos, direkt im Browser und mit einem Geschenk zum Start.',
+        'play' => 'Jetzt mitspielen',
+        'login' => 'Ich habe schon ein Konto',
+        'back' => 'Zum Spiel',
+        'missing' => 'Diese Schlacht gibt es nicht mehr',
+        'missing_text' => 'Der Link wurde abgeschaltet oder ist nicht vollständig.',
+    ],
+
     'battle_log' => [
         'empty' => 'Keine Kampfberichte.',
         'plural' => 'Kampfberichte',

@@ -56,6 +56,27 @@ return [
         'close' => 'Close',
     ],
 
+    'battle_share' => [
+        'help' => 'With this link everybody can watch your battle, even without an account. Planets and resources are not shown, and guests do not see the name of your opponent.',
+        'link' => 'Link to the battle',
+        'revoke' => 'Turn off the link',
+        'text_won' => 'Victory! Watch my battle in :title:',
+        'text_lost' => 'That went wrong! Watch my battle in :title:',
+        'won' => ':name has won!',
+        'lost' => ':name was defeated',
+        'og_text' => 'Watch the whole battle as a film, no account needed. :title is a free space game for the browser.',
+        'hidden' => 'Unknown commander',
+        'attacker' => 'Attacker',
+        'defender' => 'Defender',
+        'invite' => 'Build your own fleet of drones. Free and right in the browser.',
+        'invite_gift' => 'Build your own fleet of drones. Free, right in the browser and with a gift to start.',
+        'play' => 'Play now',
+        'login' => 'I already have an account',
+        'back' => 'To the game',
+        'missing' => 'This battle does not exist any more',
+        'missing_text' => 'The link was turned off or is not complete.',
+    ],
+
     'battle_log' => [
         'empty' => 'No battle logs.',
         'plural' => 'Battle Logs',

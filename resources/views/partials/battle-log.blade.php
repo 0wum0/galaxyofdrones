@@ -1,6 +1,7 @@
 <battle-log :is-enabled="isEnabled && isSelectedTab('battle-log')"
             :open-after-hidden="openAfterHidden"
-            url="{{ route('api_battle_log') }}" inline-template>
+            url="{{ route('api_battle_log') }}"
+            share-url="{{ str_replace('/0/', '/__battle__/', route('api_battle_log_share', 0)) }}" inline-template>
     <div v-if="isEnabled" class="battle-log">
         <div v-if="isEmpty" class="modal-body separator">
             <p class="text-center">
@@ -92,6 +93,15 @@
                                 <i class="fas fa-play"></i>
                                 {{ __('messages.battle_view.watch') }}
                             </button>
+                            <button v-if="battle_log.can_share"
+                                    class="btn btn-block"
+                                    :class="battle_log.share ? 'btn-warning' : 'btn-secondary'"
+                                    type="button"
+                                    :aria-expanded="shared === battle_log.id ? 'true' : 'false'"
+                                    @click.prevent="toggleShare(battle_log)">
+                                <i class="fas fa-share-alt"></i>
+                                {{ __('messages.referral.share') }}
+                            </button>
                             <button class="btn btn-primary btn-block"
                                     type="button"
                                     title="{{ __('messages.battle_log.open') }}"
@@ -101,6 +111,19 @@
                                 <span class="sr-only">{{ __('messages.battle_log.open') }}</span>
                             </button>
                         </div>
+                    </div>
+                </div>
+                <div v-if="shared === battle_log.id" class="modal-body separator battle-log-share">
+                    <img class="art" src="{{ App\Game\NewsManager::image('banner-battle') }}" alt="">
+                    <div>
+                        <p>{{ __('messages.battle_share.help') }}</p>
+                        <p v-if="isShareFailed" class="highlight-danger" role="alert">{{ __('messages.task.failed') }}</p>
+                        <template v-if="battle_log.share">
+                            @include('partials.share-link', ['data' => 'battle_log.share', 'label' => __('messages.battle_share.link')])
+                            <button type="button" class="btn btn-sm btn-danger mt-3" :disabled="isSharing" @click="unshare(battle_log)">
+                                <i class="fas fa-unlink"></i> {{ __('messages.battle_share.revoke') }}
+                            </button>
+                        </template>
                     </div>
                 </div>
                 <div class="modal-body separator collapse" :class="{show: isCollapsed(battle_log)}">

@@ -10,7 +10,7 @@
 
 <h2>Kurz gesagt</h2>
 <p>
-    Wir speichern nur, was das Spiel braucht. Es gibt keine Werbung, keine Besucher-Statistik und kein Tracking. Schriften,
+    Wir speichern nur, was das Spiel braucht. Es gibt keine Werbung, keine fremden Statistik-Dienste und kein Tracking. Schriften,
     Symbole und Bilder kommen von unserem eigenen Server. Dein Konto kannst du jederzeit selbst löschen.
 </p>
 
@@ -27,6 +27,9 @@
 <ul>
     <li>Benutzername, E-Mail-Adresse und dein Passwort (nur verschlüsselt als Prüfwert)</li>
     <li>Zeitpunkt der Registrierung und der letzten Anmeldung sowie deine Einstellungen</li>
+    @if (config('game.statistic.is_enabled'))
+        <li>an welchen Tagen du gespielt hast, ohne Uhrzeit und für höchstens 100 Tage (siehe „Auswertung“)</li>
+    @endif
     <li>deinen Spielstand, zum Beispiel Planeten, Flotten, Kämpfe, Handel und Allianz</li>
     <li>deine Nachrichten an andere Spieler und im Allianz-Chat</li>
 </ul>
@@ -55,6 +58,26 @@
         Nur wenn du sie einschaltest, speichern wir die Push-Adresse deines Geräts. Die verschlüsselte Nachricht läuft über
         den Dienst deines Browsers, zum Beispiel von Google, Apple, Mozilla oder Microsoft, auch in den USA. Grundlage ist
         deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie in den Einstellungen jederzeit abschalten.
+    </p>
+@endif
+
+@if (config('game.statistic.is_enabled'))
+    <h2>Auswertung</h2>
+    <p>
+        Wir zählen, wie viele Spieler an einem Tag da waren, ob neue Spieler wiederkommen und welche Teile des Spiels genutzt
+        werden. Dafür merken wir uns zu deinem Konto den Tag und werten den Spielstand aus. Das geschieht nur auf unserem
+        Server, und wir sehen dabei nur Summen (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse ist, das Spiel zu verbessern).
+        Du kannst dem widersprechen.
+    </p>
+@endif
+
+@if (config('game.share.is_enabled'))
+    <h2>Geteilte Schlachten</h2>
+    <p>
+        Teilst du eine Schlacht, kann sie jeder mit dem Link ansehen. Zu sehen sind dein Benutzername, die Drohnen, die
+        getroffenen Gebäude und das Ergebnis. Den Namen des anderen Spielers sehen nur angemeldete Spieler. Wir zählen, wie
+        oft der Link geöffnet wird, aber nicht von wem. Du kannst den Link im Kampfbericht jederzeit abschalten (Art. 6
+        Abs. 1 Buchst. f DSGVO, unser Interesse ist der Austausch über das Spiel).
     </p>
 @endif
 

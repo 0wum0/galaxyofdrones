@@ -41,6 +41,7 @@ class Kernel extends ConsoleKernel
             $this->scheduleCommand($schedule, 'backup:run')->everyMinute()->evenInMaintenanceMode();
             $this->scheduleCommand($schedule, 'moderation:run')->everyMinute();
             $this->scheduleCommand($schedule, 'referral:run')->everyMinute();
+            $this->scheduleCommand($schedule, 'statistic:clear')->daily();
             $this->scheduleCommand($schedule, 'season:run')->everyMinute();
         }
 

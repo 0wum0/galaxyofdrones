@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Game\StatisticManager;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Web\LegalController;
 use App\Models\BattleLog;
@@ -19,7 +20,6 @@ use App\Support\BackupManager;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -28,7 +28,7 @@ class DashboardController extends Controller
     /**
      * Show the dashboard.
      */
-    public function index()
+    public function index(StatisticManager $statistics)
     {
         $now = Carbon::now();
 
@@ -47,8 +47,8 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'stats' => $stats,
             'charts' => [
-                'Neue Spieler pro Tag' => $this->perDay(User::where('is_bot', false)),
-                'Kämpfe pro Tag' => $this->perDay(BattleLog::query()),
+                'Neue Spieler pro Tag' => $statistics->perDay($statistics->players(), static::DAYS),
+                'Kämpfe pro Tag' => $statistics->perDay(BattleLog::query(), static::DAYS),
             ],
             'newUsers' => User::where('is_bot', false)->latest('id')->limit(6)->get(),
             'topUsers' => User::orderByDesc('experience')->limit(6)->withCount('planets')->get(),
@@ -66,43 +66,6 @@ class DashboardController extends Controller
         return redirect()->route('admin')->withCookie(
             $isSeason ? cookie(Universe::ADMIN_COOKIE, Universe::SEASON, 1440) : cookie()->forget(Universe::ADMIN_COOKIE)
         );
-    }
-
-    /**
-     * Count the items by the day.
-     *
-     * @return array
-     */
-    protected function perDay($query)
-    {
-        $timezone = config('game.admin_timezone');
-        $start = Carbon::now($timezone)->startOfDay()->subDays(static::DAYS - 1);
-        $days = [];
-
-        for ($i = 0; $i < static::DAYS; ++$i) {
-            $days[$start->copy()->addDays($i)->format('d.m.')] = 0;
-        }
-
-        // The hours are enough for the timezone and keep the result small.
-        $hour = DB::getDriverName() === 'sqlite'
-            ? "strftime('%Y-%m-%d %H:00:00', created_at)"
-            : "DATE_FORMAT(created_at, '%Y-%m-%d %H:00:00')";
-
-        $rows = $query->where('created_at', '>=', $start->copy()->setTimezone('UTC'))
-            ->toBase()
-            ->selectRaw("{$hour} as created_hour, count(*) as total")
-            ->groupBy('created_hour')
-            ->get();
-
-        foreach ($rows as $row) {
-            $day = Carbon::parse($row->created_hour, 'UTC')->setTimezone($timezone)->format('d.m.');
-
-            if (isset($days[$day])) {
-                $days[$day] += (int) $row->total;
-            }
-        }
-
-        return $days;
     }
 
     /**

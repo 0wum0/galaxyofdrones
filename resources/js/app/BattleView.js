@@ -151,6 +151,13 @@ export default {
             }
         },
 
+        share() {
+            const { battle } = this;
+
+            this.close();
+            EventBus.$emit('battle-share', battle);
+        },
+
         close() {
             document.removeEventListener('keydown', this.keydown, true);
             cancelAnimationFrame(this.frame);

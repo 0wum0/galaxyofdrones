@@ -28,6 +28,8 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Melden und Sperren (`App\Game\ModerationManager`): Meldungen liegen immer im Hauptspiel. Sperren auf Zeit beendet `moderation:run`.
 - Datensicherung (`App\Support\BackupManager`): täglich nach `storage/app/backups`, reines PHP. Wiederherstellen erledigt der Cronjob im Wartungsmodus und sichert vorher den alten Stand.
 - Freunde einladen (`App\Game\ReferralManager`, Tabelle `referrals`): Jeder Spieler hat den Link `/einladung/<Name>`. Der Freund startet mit einem Geschenk, die Belohnung gibt es ab Stufe 3, 7 und 15 des Freundes. Alles liegt im Hauptspiel. Die Nachrichten verschickt `referral:run`.
+- Schlachten teilen (`App\Game\BattleShareManager`, Tabelle `battle_shares`): Im Kampfbericht entsteht der Link `/schlacht/<Zeichen>`. Die Seite geht auch ohne Konto und lädt mit dem Einladungslink des Spielers ins Spiel ein. Gäste sehen den Gegner, die Planeten und die Rohstoffe nicht. Nur im Hauptspiel.
+- Auswertung (`App\Game\StatisticManager`, `/admin/auswertung`): `player_days` merkt sich je Spieler nur den Tag (höchstens 100 Tage), alles andere wird aus dem Spielstand gezählt.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

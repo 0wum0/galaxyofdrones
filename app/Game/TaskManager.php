@@ -100,6 +100,20 @@ class TaskManager
     }
 
     /**
+     * Get the titles of the introduction.
+     *
+     * @return array
+     */
+    public function tutorialTitles()
+    {
+        $names = $this->names();
+
+        return array_map(
+            fn ($key) => trans("messages.task.tutorial.{$key}.title", $names), array_keys(static::TUTORIAL)
+        );
+    }
+
+    /**
      * Get the steps of the introduction.
      *
      * @return array

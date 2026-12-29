@@ -1,7 +1,10 @@
 import { EventBus } from '../event-bus';
 import Modal from './Modal';
+import ShareLink from './ShareLink';
 
 export default Modal.extend({
+    components: { ShareLink },
+
     props: [
         'url',
         'claimUrl'
@@ -11,9 +14,7 @@ export default Modal.extend({
         return {
             data: undefined,
             isSubmitted: false,
-            isFailed: false,
-            isCopied: false,
-            canShare: !!navigator.share
+            isFailed: false
         };
     },
 
@@ -25,47 +26,12 @@ export default Modal.extend({
     methods: {
         open() {
             this.isFailed = false;
-            this.isCopied = false;
 
             this.fetchData().then(() => this.$modal.modal());
         },
 
         fetchData() {
             return axios.get(this.url).then(({ data }) => { this.data = data; });
-        },
-
-        share() {
-            // The promise is also rejected if the player closes the dialog.
-            navigator.share({
-                title: this.data.title,
-                text: this.data.text,
-                url: this.data.link
-            }).catch(() => {});
-        },
-
-        copy() {
-            const { link } = this.$refs;
-
-            link.focus();
-            link.select();
-            link.setSelectionRange(0, link.value.length);
-
-            const done = () => {
-                this.isCopied = true;
-                setTimeout(() => { this.isCopied = false; }, 3000);
-            };
-
-            const fallback = () => {
-                if (document.execCommand('copy')) {
-                    done();
-                }
-            };
-
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(link.value).then(done, fallback);
-            } else {
-                fallback();
-            }
         },
 
         claim(friend) {

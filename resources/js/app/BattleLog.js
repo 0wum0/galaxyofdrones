@@ -1,13 +1,24 @@
 import { EventBus } from '../event-bus';
 import CompletionLog from './CompletionLog';
+import ShareLink from './ShareLink';
 
 export default CompletionLog.extend({
-    props: ['openAfterHidden'],
+    components: { ShareLink },
+
+    props: ['openAfterHidden', 'shareUrl'],
 
     data() {
         return {
-            collapsed: []
+            collapsed: [],
+            // The battle whose link is shown.
+            shared: undefined,
+            isSharing: false,
+            isShareFailed: false
         };
+    },
+
+    created() {
+        EventBus.$on('battle-share', this.share);
     },
 
     methods: {
@@ -35,6 +46,64 @@ export default CompletionLog.extend({
 
         view(battleLog) {
             EventBus.$emit('battle-view', battleLog);
+        },
+
+        // A second click closes the link again.
+        toggleShare(battleLog) {
+            if (this.shared === battleLog.id) {
+                this.shared = undefined;
+            } else {
+                this.share(battleLog);
+            }
+        },
+
+        async share(battleLog) {
+            this.shared = battleLog.id;
+            this.isShareFailed = false;
+
+            if (!battleLog.share) {
+                await this.changeShare(battleLog, 'post');
+            }
+
+            await this.$nextTick();
+
+            const panel = this.$el.querySelector('.battle-log-share');
+
+            if (panel) {
+                panel.scrollIntoView({ block: 'nearest' });
+            }
+        },
+
+        async unshare(battleLog) {
+            await this.changeShare(battleLog, 'delete');
+
+            if (!this.isShareFailed) {
+                this.shared = undefined;
+            }
+        },
+
+        async changeShare(battleLog, method) {
+            if (this.isSharing) {
+                return;
+            }
+
+            this.isSharing = true;
+            this.isShareFailed = false;
+
+            try {
+                const { data } = await axios[method](this.shareUrl.replace('__battle__', battleLog.id));
+
+                // The list could have been loaded again.
+                const current = _.find(this.data.data, { id: battleLog.id });
+
+                if (current) {
+                    current.share = data || null;
+                }
+            } catch (error) {
+                this.isShareFailed = true;
+            } finally {
+                this.isSharing = false;
+            }
         },
 
         openUser(username) {
