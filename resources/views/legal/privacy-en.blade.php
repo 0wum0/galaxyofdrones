@@ -104,7 +104,8 @@
 @if (config('game.push.is_enabled'))
     <h2>Push messages</h2>
     <p>
-        Only if you turn them on, we store the push address of your device. The encrypted message goes through the service
+        Only if you turn them on, we store the push address of your device. You choose what we notify you about, for
+        example in the evening about your daily reward. For this we remember your days in a row. The encrypted message goes through the service
         of your browser, for example of Google, Apple, Mozilla or Microsoft, also in the USA. This is based on your consent
         (Art. 6(1)(a) GDPR). You can turn them off in the settings at any time.
     </p>

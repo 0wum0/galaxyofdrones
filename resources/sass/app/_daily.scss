@@ -1,0 +1,333 @@
+.daily-hero {
+    align-items: center;
+    background: $black center / cover;
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    overflow: hidden;
+    padding: 20px 15px;
+    position: relative;
+
+    &:before {
+        background: linear-gradient(rgba(#050a14, .5), rgba(#050a14, .85));
+        bottom: 0;
+        content: '';
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: 0;
+    }
+    > div {
+        position: relative;
+    }
+    h4 {
+        text-shadow: 0 1px 6px #000;
+    }
+}
+
+.daily-box {
+    --glow: #6fd8ff;
+    flex: none;
+    height: 150px;
+    width: 150px;
+
+    .chest > & {
+        --glow: #ffcf5a;
+    }
+    img {
+        animation: daily-float 3s ease-in-out infinite alternate;
+        border: 1px solid var(--glow);
+        border-radius: 12px;
+        box-shadow: 0 0 26px var(--glow);
+        height: 100%;
+        position: relative;
+        width: 100%;
+    }
+    .open > & img {
+        animation: daily-open .7s ease-out;
+    }
+}
+
+.daily-rays {
+    animation: daily-turn 18s linear infinite;
+    background: repeating-conic-gradient(var(--glow) 0 9deg, transparent 9deg 30deg);
+    height: 340px;
+    left: 50%;
+    margin: -170px 0 0 -170px;
+    mask-image: radial-gradient(circle, rgba(#000, .5) 20%, transparent 68%);
+    opacity: .45;
+    position: absolute;
+    top: 50%;
+    width: 340px;
+}
+
+.daily-spark {
+    animation: daily-spark 1.4s ease-out both;
+    background: var(--glow);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--glow);
+    height: var(--size);
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    width: var(--size);
+}
+
+.daily-now {
+    min-width: 0;
+
+    p {
+        margin-bottom: 10px;
+        text-shadow: 0 1px 4px #000;
+    }
+}
+
+.daily-gain {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.daily-stats {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 14px;
+
+    > div {
+        background: $attribute-bg;
+        line-height: 1.25;
+        padding: 8px 4px;
+        text-align: center;
+    }
+    strong {
+        font-size: 1.15rem;
+    }
+    small {
+        display: block;
+    }
+    .fas {
+        color: $primary;
+    }
+    .fa-fire {
+        color: #ff8a3a;
+    }
+    .fa-trophy {
+        color: $warning;
+    }
+}
+
+.daily-weeks {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 8px;
+}
+
+.daily-week {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid $blue-dark;
+    color: $white;
+    padding: 0 0 4px;
+
+    &.active {
+        border-color: $primary;
+    }
+    small {
+        display: block;
+        margin-top: 4px;
+    }
+    &-image {
+        display: inline-block;
+        position: relative;
+
+        img {
+            border-radius: 8px;
+            height: 52px;
+            width: 52px;
+        }
+        .fa-check {
+            background: $success;
+            border-radius: 50%;
+            bottom: -4px;
+            font-size: .625rem;
+            padding: 4px;
+            position: absolute;
+            right: -4px;
+        }
+    }
+}
+
+// The chest is as wide as two days, so a week always fills the rows.
+.daily-days {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(8, 1fr);
+}
+
+.daily-day {
+    background: $attribute-bg;
+    border: 1px solid transparent;
+    font-size: .8125rem;
+    line-height: 1.35;
+    min-width: 0;
+    padding: 6px 2px;
+    position: relative;
+    text-align: center;
+
+    &.chest {
+        border-color: rgba($warning, .5);
+        grid-column: span 2;
+    }
+    &.active {
+        border-color: $success;
+        box-shadow: 0 0 12px rgba($success, .5);
+    }
+    &.done > :not(.daily-check) {
+        opacity: .45;
+    }
+    > strong {
+        display: block;
+    }
+    > img {
+        border-radius: 6px;
+        height: 44px;
+        margin: 4px 0;
+        width: 44px;
+    }
+    .reward > span {
+        display: block;
+        margin: 0;
+    }
+    &.chest .reward > span {
+        display: inline-block;
+        margin: 0 3px;
+    }
+}
+
+.daily-check {
+    background: $success;
+    border-radius: 50%;
+    left: 50%;
+    margin-left: -11px;
+    padding: 5px;
+    position: absolute;
+    top: 36px;
+    width: 22px;
+}
+
+.daily-help {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+
+    img {
+        border-radius: 8px;
+        flex: none;
+        height: 48px;
+        width: 48px;
+    }
+    p {
+        font-size: .875rem;
+        margin: 0;
+    }
+}
+
+@include media-breakpoint-down(xs) {
+    .daily-hero {
+        gap: 14px;
+        padding: 16px 12px;
+
+        h4 {
+            font-size: 1.05rem;
+        }
+        .btn {
+            font-size: 1rem;
+            padding: .5rem .75rem;
+        }
+    }
+    .daily-box {
+        height: 104px;
+        width: 104px;
+    }
+    .daily-gain {
+        font-size: 1rem;
+    }
+    .daily-days {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .daily-day {
+        font-size: .75rem;
+    }
+}
+
+.daily-hero.still * {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .daily-reward * {
+        animation: none !important;
+    }
+}
+
+@keyframes daily-float {
+    to {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes daily-turn {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes daily-open {
+    30% {
+        transform: scale(.9) rotate(-3deg);
+    }
+    60% {
+        transform: scale(1.18) rotate(2deg);
+    }
+}
+
+@keyframes daily-spark {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(.3);
+    }
+}
+
+.daily-reward .reward {
+    white-space: normal;
+
+    > span {
+        white-space: nowrap;
+    }
+}
+
+.player-streak {
+    background: none;
+    border: 0;
+    color: #ff8a3a;
+    line-height: inherit;
+    padding: 0;
+    white-space: nowrap;
+
+    @include hover-focus {
+        color: $white;
+    }
+    &.claimable {
+        color: $success;
+    }
+}
+
+.daily-day .reward {
+    display: block;
+}

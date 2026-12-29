@@ -51,6 +51,7 @@ import Star from './app/Star';
 import Starmap from './app/Starmap.vue';
 import Surface from './app/Surface.vue';
 import GalaxyEvent from './app/GalaxyEvent';
+import DailyReward from './app/DailyReward';
 import Task from './app/Task';
 import Trophy from './app/Trophy';
 import Guide from './app/Guide';
@@ -155,6 +156,7 @@ const app = new Vue({
         Sidebar,
         Star,
         GalaxyEvent,
+        DailyReward,
         Task,
         Trophy,
         Guide,

@@ -7,6 +7,7 @@ use App\Game\CampaignManager;
 use App\Game\CouncilManager;
 use App\Game\EventManager;
 use App\Game\InvasionManager;
+use App\Game\LoginBonusManager;
 use App\Game\TaskManager;
 use App\Http\Controllers\Controller;
 use App\Models\UserActivity;
@@ -113,7 +114,7 @@ class TaskController extends Controller
      */
     public function claimLogin()
     {
-        $this->manager->claimLogin(auth()->user());
+        app(LoginBonusManager::class)->claim(auth()->user());
 
         return $this->index();
     }

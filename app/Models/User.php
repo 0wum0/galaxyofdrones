@@ -173,6 +173,8 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'is_online_visible' => true,
         'tutorial_step' => 0,
         'login_streak' => 0,
+        'login_record' => 0,
+        'login_shields' => 0,
         'alliance_role' => 0,
         'alliance_read_id' => 0,
     ];
@@ -232,6 +234,8 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'campaign_base' => 'int',
         'is_tutorial_hidden' => 'bool',
         'login_streak' => 'int',
+        'login_record' => 'int',
+        'login_shields' => 'int',
         'alliance_role' => 'int',
         'alliance_joined_at' => 'datetime',
         'alliance_read_id' => 'int',

@@ -54,11 +54,6 @@ class TaskManager
     const DAILY_COUNT = 3;
 
     /**
-     * The days until the login bonus starts again.
-     */
-    const LOGIN_DAYS = 7;
-
-    /**
      * The steps of the introduction with the energy, experience, solarion,
      * and the place where the player can do it.
      */
@@ -313,42 +308,6 @@ class TaskManager
     }
 
     /**
-     * Get the login bonus.
-     *
-     * @return array
-     */
-    public function login(User $user)
-    {
-        $isClaimed = $user->login_bonus_on === $this->today();
-        $streak = $isClaimed || $user->login_bonus_on === $this->now()->subDay()->toDateString()
-            ? $user->login_streak
-            : 0;
-
-        // The day which is or was claimed today.
-        $current = $isClaimed ? $streak : $streak + 1;
-        $day = ($current - 1) % static::LOGIN_DAYS + 1;
-
-        $days = [];
-
-        for ($i = 1; $i <= static::LOGIN_DAYS; ++$i) {
-            $days[] = [
-                'day' => $i,
-                'is_claimed' => $i < $day || ($i == $day && $isClaimed),
-                'is_claimable' => $i == $day && ! $isClaimed,
-                'reward' => $this->reward(
-                    (150 + 50 * $user->level) * $i, 20 * $i, $i == static::LOGIN_DAYS ? 1 : 0
-                ),
-            ];
-        }
-
-        return [
-            'streak' => $streak,
-            'is_claimable' => ! $isClaimed,
-            'days' => $days,
-        ];
-    }
-
-    /**
      * Get everything the player sees.
      *
      * @return array
@@ -356,7 +315,7 @@ class TaskManager
     public function state(User $user)
     {
         $tutorial = config('game.task.is_tutorial_enabled') ? $this->tutorial($user) : [];
-        $login = config('game.task.is_enabled') ? $this->login($user) : null;
+        $login = config('game.task.is_enabled') ? app(LoginBonusManager::class)->state($user) : null;
         $daily = config('game.task.is_enabled') ? $this->daily($user) : collect();
 
         $daily = $daily->map(fn (DailyTask $task) => [
@@ -406,29 +365,6 @@ class TaskManager
 
             return ['tutorial_step' => $user->tutorial_step + 1] + ['reward' => $step['reward']];
         });
-    }
-
-    /**
-     * Claim the login bonus.
-     */
-    public function claimLogin(User $user)
-    {
-        $this->claim($user, 'is_enabled', function (User $user) {
-            $login = $this->login($user);
-            $day = collect($login['days'])->firstWhere('is_claimable', true);
-
-            if (! $day) {
-                throw new BadRequestHttpException();
-            }
-
-            return [
-                'login_streak' => $login['streak'] + 1,
-                'login_bonus_on' => $this->today(),
-                'reward' => $day['reward'],
-            ];
-        });
-
-        $this->track($user, static::LOGIN);
     }
 
     /**

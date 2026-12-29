@@ -402,8 +402,12 @@ class SettingController extends Controller
                 'title' => 'Aufgaben und Einführung',
                 'fields' => [
                     Field::bool('game.task.is_tutorial_enabled', 'Einführung für neue Spieler')
-                        ->help('Zwölf Schritte vom ersten Gebäude bis zur Allianz, jeder mit Belohnung.'),
-                    Field::bool('game.task.is_enabled', 'Tägliche Aufgaben und Login-Bonus'),
+                        ->help('Dreizehn Schritte vom ersten Gebäude bis zur Allianz, jeder mit Belohnung.'),
+                    Field::bool('game.task.is_enabled', 'Tägliche Aufgaben und tägliche Belohnung')
+                        ->help('Die Belohnung wächst mit jedem Tag in Folge. Alle sieben Tage gibt es eine Truhe mit Solarion und einem Serien-Schutz.'),
+                    Field::bool('game.task.is_reminder_enabled', 'Abends an die tägliche Belohnung erinnern')
+                        ->help('Nur Spieler mit einer laufenden Serie, die diese Push-Nachricht eingeschaltet haben. Höchstens einmal am Tag.'),
+                    Field::int('game.task.reminder_hour', 'Uhrzeit der Erinnerung (Stunde)', 8, 21),
                     Field::bool('game.task.is_achievement_enabled', 'Erfolge und Titel'),
                     Field::decimal('game.task.reward_factor', 'Belohnungs-Faktor', 0, 1000)
                         ->help('Gilt für Energie und Erfahrung. 2 = doppelte Belohnung'),

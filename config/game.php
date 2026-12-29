@@ -93,6 +93,8 @@ return [
         'is_tutorial_enabled' => true,
         'is_enabled' => true,
         'is_achievement_enabled' => true,
+        'is_reminder_enabled' => true,
+        'reminder_hour' => 18,
         'reward_factor' => 1.0,
     ],
 

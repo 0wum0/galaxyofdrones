@@ -966,6 +966,28 @@ return [
         'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
     ],
 
+    'reward' => [
+        'title' => 'Tägliche Belohnung',
+        'banner' => 'Die Drohnen haben dir etwas mitgebracht.',
+        'streak' => 'Tage in Folge',
+        'record' => 'Rekord',
+        'shields' => 'Serien-Schutz',
+        'shield_help' => 'In jeder Truhe steckt ein Serien-Schutz, du kannst höchstens :max haben. Er rettet deine Serie, wenn du einen Tag verpasst. Urlaubstage zählen nicht als verpasst.',
+        'today' => 'Heute für dich: Tag :day',
+        'claimed' => 'Abgeholt!',
+        'next' => 'Die nächste Belohnung gibt es',
+        'week' => 'Woche :week',
+        'chest' => 'Truhe',
+        'shield' => 'Serien-Schutz',
+        'saved' => 'Dein Serien-Schutz hat deine Serie gerettet!',
+        'lost' => 'Deine Serie von :count Tagen ist gerissen. Heute beginnt eine neue.',
+        'chests' => 'Truhen in diesem Kalender',
+        'later' => 'Später',
+        'done' => 'Bis morgen!',
+        'push_title' => 'Deine Belohnung wartet',
+        'push_text' => 'Tage in Folge bisher: :count. Hol sie heute noch ab, dann geht deine Serie weiter.',
+    ],
+
     'task' => [
         'popup_banner' => 'Funke und sein Helfer zeigen dir, wie es geht',
         'step' => 'Schritt :step von :count',
@@ -983,8 +1005,7 @@ return [
         'daily_title' => 'Tägliche Aufgaben',
         'daily_bonus' => 'Hol alle drei Belohnungen ab und du bekommst zusätzlich',
         'reset' => 'Neue Aufgaben',
-        'login' => 'Login-Bonus',
-        'login_description' => 'Komm jeden Tag wieder, dann wächst dein Bonus. Verpasst du einen Tag, geht es wieder bei Tag 1 los.',
+        'login' => 'Belohnung',
         'day' => 'Tag',
         'daily' => [
             'build' => 'Baue Gebäude oder baue sie aus: :count',
@@ -1179,7 +1200,7 @@ return [
                 'titles' => [1 => 'Krämer', 'Händler', 'Marktmogul'],
             ],
             'login' => [
-                'name' => 'Login-Bonus abgeholt',
+                'name' => 'Tägliche Belohnung abgeholt',
                 'titles' => [1 => 'Stammgast', 'Treue Seele', 'Urgestein'],
             ],
             'season' => [
@@ -2195,6 +2216,7 @@ return [
             'build' => ':count Aufträge fertig',
             'market' => ':count Meldungen vom Marktplatz',
             'offer' => ':count neue Angebote auf dem Marktplatz',
+            'daily' => 'Deine Belohnung wartet',
         ],
         'types' => [
             'attack' => 'Angriffe auf mich und meine Allianz',
@@ -2204,6 +2226,7 @@ return [
             'build' => 'Fertige Gebäude und Einheiten',
             'market' => 'Verkäufe und Aufträge',
             'offer' => 'Neue Angebote auf dem Marktplatz',
+            'daily' => 'Erinnerung an die tägliche Belohnung',
         ],
         'offline_title' => 'Keine Verbindung zur Galaxie',
         'offline_text' => 'Dein Gerät ist gerade offline. Sobald das Internet wieder da ist, geht es automatisch weiter.',

@@ -7,6 +7,7 @@ export default {
         return {
             isLoading: false,
             forumCount: 0,
+            login: undefined,
             energy: 0,
             energyInterval: undefined,
             data: {
@@ -28,6 +29,7 @@ export default {
         this.fetchData();
 
         EventBus.$on('sync', this.sync);
+        EventBus.$on('task-updated', ({ login }) => { this.login = login; });
     },
 
     computed: {
@@ -105,6 +107,10 @@ export default {
 
         openForum() {
             EventBus.$emit('forum-click');
+        },
+
+        openReward() {
+            EventBus.$emit('daily-reward-click');
         },
 
         openShop() {

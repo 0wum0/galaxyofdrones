@@ -64,6 +64,8 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Spiel-Admins im Admin-Panel: nur die Seiten in `EnsureAdmin::TEAM_ROUTES`, jede neue Seite ist für sie zu. Über das Team entscheidet nur Spieler 1 (`User::canModerate()`).
 - Einladungsvideo (`resources/video`, `InviteVideo.js`): Messenger bewegen kein Linkbild, deshalb wird ein kurzes Video mit dem Link geteilt.
 
+- Tägliche Belohnung (`App\Game\LoginBonusManager`, `DailyReward.js`): Kalender mit 28 Tagen, jede Woche eine Truhe mit Solarion und Serien-Schutz (`users.login_shields`, höchstens 2). Der Schutz rettet verpasste Tage, Urlaub zählt nicht als verpasst. Das Fenster öffnet sich einmal am Tag von selbst, nie in der Einführung. `login:remind` erinnert abends per Push (Art `daily`), nur bei laufender Serie.
+
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 
 ## Technik der Saisons

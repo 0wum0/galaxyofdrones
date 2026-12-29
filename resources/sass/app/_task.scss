@@ -214,28 +214,6 @@
             margin-right: 10px;
         }
     }
-    &-days {
-        display: grid;
-        gap: 10px;
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        margin-bottom: 1rem;
-    }
-    &-day {
-        border: 1px solid $modal-header-border-color;
-        padding: 10px;
-        text-align: center;
-
-        &.active {
-            border-color: $success;
-        }
-        &.done {
-            opacity: .6;
-        }
-        .reward > span {
-            display: block;
-            margin: 0;
-        }
-    }
 }
 
 .alliance {

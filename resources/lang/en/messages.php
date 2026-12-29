@@ -966,6 +966,28 @@ return [
         'failed' => 'That did not work. Please try again.',
     ],
 
+    'reward' => [
+        'title' => 'Daily Reward',
+        'banner' => 'The drones have brought you something.',
+        'streak' => 'Days in a row',
+        'record' => 'Record',
+        'shields' => 'Streak shields',
+        'shield_help' => 'There is a streak shield in every chest, you can have :max at most. It saves your streak if you miss a day. Days on vacation do not count as missed.',
+        'today' => 'For you today: day :day',
+        'claimed' => 'Claimed!',
+        'next' => 'You get the next reward',
+        'week' => 'Week :week',
+        'chest' => 'Chest',
+        'shield' => 'Streak shield',
+        'saved' => 'Your streak shield has saved your streak!',
+        'lost' => 'Your streak of :count days is over. A new one starts today.',
+        'chests' => 'Chests in this calendar',
+        'later' => 'Later',
+        'done' => 'See you tomorrow!',
+        'push_title' => 'Your reward is waiting',
+        'push_text' => 'Days in a row so far: :count. Claim it today to keep your streak going.',
+    ],
+
     'task' => [
         'popup_banner' => 'Spark and his helper show you how it works',
         'step' => 'Step :step of :count',
@@ -983,8 +1005,7 @@ return [
         'daily_title' => 'Daily Tasks',
         'daily_bonus' => 'Claim all three rewards and you also get',
         'reset' => 'New tasks',
-        'login' => 'Login Bonus',
-        'login_description' => 'Come back every day and your bonus grows. If you miss a day, it starts again at day 1.',
+        'login' => 'Reward',
         'day' => 'Day',
         'daily' => [
             'build' => 'Construct or upgrade buildings: :count',
@@ -1179,7 +1200,7 @@ return [
                 'titles' => [1 => 'Peddler', 'Merchant', 'Market Mogul'],
             ],
             'login' => [
-                'name' => 'Claimed login bonuses',
+                'name' => 'Daily rewards claimed',
                 'titles' => [1 => 'Regular', 'Loyal Soul', 'Veteran'],
             ],
             'season' => [
@@ -2195,6 +2216,7 @@ return [
             'build' => ':count orders finished',
             'market' => ':count messages from the market',
             'offer' => ':count new offers on the market',
+            'daily' => 'Your reward is waiting',
         ],
         'types' => [
             'attack' => 'Attacks on me and my alliance',
@@ -2204,6 +2226,7 @@ return [
             'build' => 'Finished buildings and units',
             'market' => 'Sales and contracts',
             'offer' => 'New offers on the market',
+            'daily' => 'Reminder of the daily reward',
         ],
         'offline_title' => 'No connection to the galaxy',
         'offline_text' => 'Your device is offline. The game continues as soon as the internet is back.',

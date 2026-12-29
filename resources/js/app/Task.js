@@ -40,6 +40,8 @@ export default Modal.extend({
         EventBus.$on('task-claim', this.claimTutorial);
         EventBus.$on('task-show', this.visit);
         EventBus.$on('user-updated', this.fetchData);
+        EventBus.$on('task-refresh', this.fetchData);
+        EventBus.$on('daily-reward-claim', this.claimLogin);
     },
 
     computed: {
@@ -128,6 +130,10 @@ export default Modal.extend({
             this.submit('put', this.titleUrl, {
                 title: this.data.title === title.key ? null : title.key
             });
+        },
+
+        openReward() {
+            this.openAfterHidden(() => EventBus.$emit('daily-reward-click'));
         },
 
         progress(item) {

@@ -74,6 +74,10 @@
                 <i class="fas fa-bolt"></i>
                 @{{ energy | number }}
             </span>
+            <button v-if="login" type="button" class="player-streak" :class="{claimable: login.is_claimable}" title="{{ __('messages.reward.title') }}" @click="openReward()">
+                <i class="fas" :class="login.is_claimable ? 'fa-gift' : 'fa-fire'"></i>
+                @{{ login.streak }}
+            </button>
             <button type="button" class="player-solarion" title="{{ __('messages.shop.title') }}" @click="openShop()">
                 <img src="{{ App\Game\NewsManager::image('solarion') }}" alt="{{ __('messages.solarion.name') }}">
                 @{{ data.solarion | number }}

@@ -59,6 +59,7 @@
         @include('partials.mailbox')
         @include('partials.message')
         @include('partials.away')
+        @include('partials.daily-reward')
         @include('partials.mothership')
         @include('partials.news')
         @include('partials.profile')

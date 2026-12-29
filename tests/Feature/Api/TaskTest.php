@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Game\LoginBonusManager;
 use App\Game\TaskManager;
 use App\Game\TrainingManager;
 use App\Models\Building;
@@ -9,6 +10,8 @@ use App\Models\Construction;
 use App\Models\DailyTask;
 use App\Models\Grid;
 use App\Models\Population;
+use App\Models\PushMessage;
+use App\Models\PushSubscription;
 use App\Models\Stock;
 use App\Models\Unit;
 use App\Models\UserActivity;
@@ -161,13 +164,71 @@ class TaskTest extends AdminTestCase
             Carbon::setTestNow(Carbon::now()->addDay());
         }
 
-        $this->assertSame(1, $this->player->fresh()->solarion);
-        $this->get('/api/task')->assertJsonPath('login.days.0.is_claimable', true)->assertJsonPath('login.days.1.is_claimed', false);
+        // The first chest has a solarion and a shield.
+        $this->assertSame([1, 1, 7], [$this->player->fresh()->solarion, $this->player->fresh()->login_shields, $this->player->fresh()->login_record]);
+        $this->get('/api/task')->assertJsonPath('login.days.7.is_claimable', true)->assertJsonPath('login.days.6.chest', 1);
+        $energy = $this->player->fresh()->energy;
         $this->post('/api/task/login')->assertJsonPath('login.streak', 8);
+        $this->assertSame((int) $energy + 250, (int) $this->player->fresh()->getRawOriginal('energy'));
+    }
 
-        Carbon::setTestNow(Carbon::now()->addDays(2));
-        $this->get('/api/task')->assertJsonPath('login.streak', 0)->assertJsonPath('login.days.0.is_claimable', true);
-        $this->post('/api/task/login')->assertJsonPath('login.streak', 1);
+    protected function streak($streak, $days, array $values = [])
+    {
+        $this->player->forceFill([
+            'login_streak' => $streak, 'login_record' => 20, 'login_bonus_on' => Carbon::now()->subDays($days)->toDateString(),
+        ] + $values + ['login_shields' => 0])->save();
+
+        return $this->get('/api/task')->assertOk()->json('login');
+    }
+
+    public function testLoginShield()
+    {
+        $login = $this->streak(9, 2);
+        $this->assertSame([0, 20, 9, 1], [$login['streak'], $login['record'], $login['lost_streak'], $login['day']]);
+
+        // It is only used if it is enough.
+        $login = $this->streak(9, 4, ['login_shields' => 2]);
+        $this->assertSame([0, 2, 0], [$login['streak'], $login['shields'], $login['used_shields']]);
+
+        $login = $this->streak(13, 3, ['login_shields' => 2]);
+        $this->assertSame([13, 0, 2, 0], [$login['streak'], $login['shields'], $login['used_shields'], $login['lost_streak']]);
+        $this->post('/api/task/login')->assertOk()->assertJsonPath('login.streak', 14)->assertJsonPath('login.shields', 1)->assertJsonPath('login.used_shields', 0);
+        $this->assertSame(2, $this->player->fresh()->solarion);
+
+        // The days of a vacation are not missed.
+        $vacation = ['vacation_started_at' => Carbon::now()->subDays(9), 'vacation_until' => Carbon::now()->subHour()];
+        $this->assertSame(5, $this->streak(5, 10, $vacation)['streak']);
+        $this->assertSame(0, $this->streak(5, 12, $vacation)['streak']);
+
+        // The calendar starts again, but the player keeps the best week.
+        $login = $this->streak(28, 1, ['vacation_started_at' => null, 'vacation_until' => null, 'login_shields' => 2]);
+        $this->assertSame([1, 2, 400], [$login['day'], $login['shields'], $login['days'][0]['reward']['energy']]);
+    }
+
+    public function testLoginReminder()
+    {
+        $remind = function ($hour) {
+            Carbon::setTestNow(Carbon::parse("2026-12-28 {$hour}:00:00", config('game.admin_timezone')));
+
+            return app(LoginBonusManager::class)->remind();
+        };
+
+        $this->player->forceFill(['login_streak' => 4, 'login_bonus_on' => '2026-12-27', 'seen_at' => null])->save();
+        $this->assertSame(0, $remind(19));
+
+        PushSubscription::create([
+            'user_id' => $this->player->id, 'hash' => 'x', 'endpoint' => 'x', 'public_key' => 'x', 'auth_token' => 'x', 'types' => ['daily'],
+        ]);
+        $this->assertSame(0, $remind(17));
+        $this->assertSame(0, $remind(22));
+        $this->assertSame(1, $remind(18));
+        $this->assertSame(0, $remind(19));
+        $this->assertStringContainsString('4', PushMessage::sole()->text);
+
+        foreach ([['login_bonus_on' => '2026-12-28'], ['login_bonus_on' => '2026-12-25'], ['login_streak' => 0], ['seen_at' => Carbon::now()]] as $values) {
+            $this->player->forceFill($values + ['login_streak' => 4, 'login_bonus_on' => '2026-12-27', 'login_reminded_on' => null, 'seen_at' => null])->save();
+            $this->assertSame(0, $remind(19));
+        }
     }
 
     public function testBotsHaveNoTasks()

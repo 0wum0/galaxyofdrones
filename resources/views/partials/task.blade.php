@@ -17,7 +17,7 @@
                 </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
-                        @foreach (['daily' => 'task.daily_title', 'achievement' => 'achievement.plural', 'login' => 'task.login', 'event' => 'event.plural', 'tutorial' => 'task.introduction'] as $tab => $title)
+                        @foreach (['daily' => 'task.daily_title', 'achievement' => 'achievement.plural', 'event' => 'event.plural', 'tutorial' => 'task.introduction'] as $tab => $title)
                             <li class="nav-item">
                                 <a class="nav-link"
                                    :class="{active: isSelectedTab('{{ $tab }}')}"
@@ -27,6 +27,13 @@
                                 </a>
                             </li>
                         @endforeach
+                        <li v-if="data.login" class="nav-item">
+                            <a class="nav-link" href="#" @click.prevent="openReward()">
+                                <i class="fas fa-gift"></i>
+                                {{ __('messages.task.login') }}
+                                <span v-if="data.login.is_claimable" class="badge badge-danger">1</span>
+                            </a>
+                        </li>
                     </ul>
                     <p v-if="isFailed" class="highlight-danger mt-3 mb-0" role="alert">
                         {{ __('messages.task.failed') }}
@@ -115,24 +122,6 @@
                         </div>
                     </div>
                 </template>
-
-                <div v-if="isSelectedTab('login')" class="modal-body separator">
-                    <p v-if="!data.login" class="text-center">{{ __('messages.task.disabled') }}</p>
-                    <template v-else>
-                        <p>{{ __('messages.task.login_description') }}</p>
-                        <div class="task-days">
-                            <div v-for="day in data.login.days" :key="day.day" class="task-day" :class="{done: day.is_claimed, active: day.is_claimable}">
-                                <strong>{{ __('messages.task.day') }} @{{ day.day }}</strong>
-                                @include('partials.reward', ['reward' => 'day.reward'])
-                                <i v-if="day.is_claimed" class="fas fa-check highlight-success"></i>
-                            </div>
-                        </div>
-                        <button type="button" class="btn btn-success btn-block" :disabled="!data.login.is_claimable || isSubmitted" @click="claimLogin()">
-                            <template v-if="data.login.is_claimable">{{ __('messages.task.claim') }}</template>
-                            <template v-else>{{ __('messages.task.claimed') }}</template>
-                        </button>
-                    </template>
-                </div>
 
                 <template v-if="isSelectedTab('tutorial')">
                     <div v-if="!data.tutorial.length" class="modal-body separator">

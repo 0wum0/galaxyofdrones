@@ -28,6 +28,7 @@ class PushManager
         'build' => ['push-build', true],
         'market' => ['news-market', true],
         'offer' => ['contract-delivery', false],
+        'daily' => ['daily-shield', true],
     ];
 
     const MAX_ATTEMPTS = 3;
