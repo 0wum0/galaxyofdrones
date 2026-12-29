@@ -298,7 +298,10 @@ class UpgradeTest extends TestCase
         ]);
 
         $this->post("/api/upgrade/{$grid->id}")
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertHeader('X-RateLimit-Limit', config('app.api_limit'))
+            ->assertJsonPath('building.id', $building->id)
+            ->assertJsonPath('building.level', $grid->fresh()->level);
     }
 
     public function testStoreAll()
@@ -417,7 +420,8 @@ class UpgradeTest extends TestCase
         ]);
 
         $this->delete("/api/upgrade/{$grid->id}")
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertJsonPath('remaining', null);
 
         $this->assertDatabaseMissing('upgrades', [
             'id' => $upgrade->id,

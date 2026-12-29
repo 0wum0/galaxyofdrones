@@ -91,8 +91,12 @@ export default Modal.extend({
         /**
          * Skip a part of the time. The caller gets the new time.
          */
-        speedup({ type, id, done }) {
+        speedup({
+            type, id, done, finish = _.noop
+        }) {
             if (this.isSubmitted) {
+                finish();
+
                 return;
             }
 
@@ -109,7 +113,10 @@ export default Modal.extend({
                         this.notify('info', status === 400 ? this.texts.gone : this.texts.failed);
                     }
                 })
-                .finally(() => { this.isSubmitted = false; });
+                .finally(() => {
+                    this.isSubmitted = false;
+                    finish();
+                });
         },
 
         /**

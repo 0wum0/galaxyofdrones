@@ -93,6 +93,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | API Limit
+    |--------------------------------------------------------------------------
+    |
+    | The requests of one player in a minute. One finished building needs about
+    | ten of them, so a fast player needs a lot more than the usual limit.
+    |
+    */
+
+    'api_limit' => max(60, (int) env('APP_API_LIMIT', 900)),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

@@ -11,6 +11,7 @@ export default Modal.extend({
     data() {
         return {
             isSubscribed: false,
+            isSubmitted: false,
             canDemolish: false,
             energy: 0,
             selected: {
@@ -50,9 +51,16 @@ export default Modal.extend({
                 return;
             }
 
+            const { id } = this.grid;
+
             axios.get(
-                this.url.replace('__grid__', this.grid.id)
+                this.url.replace('__grid__', id)
             ).then(response => {
+                // The player has already chosen another field.
+                if (id !== this.grid.id) {
+                    return;
+                }
+
                 // The window stays open while the time is only getting shorter.
                 const isRunning = this.data.remaining > 0 && response.data.remaining > 0;
 
@@ -94,15 +102,24 @@ export default Modal.extend({
         },
 
         store() {
-            axios.post(
-                this.storeUrl.replace('__grid__', this.grid.id).replace('__building__', this.selected.id)
-            );
+            this.submit('post', this.storeUrl.replace('__building__', this.selected.id));
+        },
+
+        submit(method, url) {
+            if (this.isSubmitted) {
+                return;
+            }
+
+            this.isSubmitted = true;
+
+            axios[method](url.replace('__grid__', this.grid.id))
+                .then(() => this.close())
+                .catch(() => this.fetchData())
+                .finally(() => { this.isSubmitted = false; });
         },
 
         destroy() {
-            axios.delete(
-                this.destroyUrl.replace('__grid__', this.grid.id)
-            );
+            this.submit('delete', this.destroyUrl);
         },
 
         isSelected(building) {

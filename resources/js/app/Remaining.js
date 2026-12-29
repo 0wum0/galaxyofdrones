@@ -5,6 +5,7 @@ export default Vue.extend({
     data() {
         return {
             remaining: 0,
+            isSkipping: false,
             remainingInterval: undefined
         };
     },
@@ -39,7 +40,28 @@ export default Vue.extend({
         },
 
         speedup(type, id) {
-            EventBus.$emit('speedup-click', { type, id, done: this.initRemaining });
+            this.isSkipping = true;
+
+            EventBus.$emit('speedup-click', {
+                type,
+                id,
+                done: remaining => {
+                    // The next one of the queue may run already, so the button
+                    // waits for the new state.
+                    const request = remaining < 1
+                        && _.isFunction(this.fetchData)
+                        && this.fetchData();
+
+                    if (request) {
+                        return request.catch(() => this.initRemaining(remaining));
+                    }
+
+                    this.initRemaining(remaining);
+
+                    return undefined;
+                },
+                finish: () => { this.isSkipping = false; }
+            });
         },
 
         pauseRemaining() {

@@ -39,7 +39,10 @@ export default Modal.extend({
         EventBus.$on('task-click', this.open);
         EventBus.$on('task-claim', this.claimTutorial);
         EventBus.$on('task-show', this.visit);
-        EventBus.$on('user-updated', this.fetchData);
+        // Only one request for many changes in a row.
+        EventBus.$on('user-updated', _.debounce(
+            () => this.fetchData(), 1000, { leading: true, maxWait: 3000 }
+        ));
         EventBus.$on('task-refresh', this.fetchData);
         EventBus.$on('daily-reward-claim', this.claimLogin);
     },

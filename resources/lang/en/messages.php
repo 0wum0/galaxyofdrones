@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'loading' => 'Loading your empire …',
 
     'armory' => 'Armory',
     'cargo' => 'Cargo',

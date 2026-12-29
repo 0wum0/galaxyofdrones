@@ -41,6 +41,7 @@ $input-btn-focus-color: rgba($input-focus-border-color, .35);
 $input-placeholder-color: darken($body-color, 20%);
 $link-color: $green;
 $modal-backdrop-opacity: .7;
+$modal-transition: transform .15s ease-out;
 $modal-content-bg: $base-bg;
 $modal-content-border-color: $blue;
 $modal-header-border-color: $blue-dark;

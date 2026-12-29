@@ -157,7 +157,7 @@
             </li>
         </ul>
         <div v-if="remaining" class="running-row">
-            <button class="btn btn-warning" @click="destroy()">
+            <button class="btn btn-warning" :disabled="isSubmitted" @click="destroy()">
                 {{ __('messages.cancel') }}
             </button>
             <h5>@{{ remaining | timer }}</h5>
@@ -172,7 +172,8 @@
                     <button class="btn btn-success btn-block"
                             data-guide-build
                             @click="store()"
-                            :disabled="!canConstruct">
+                            :disabled="isSubmitted || !canConstruct">
+                        <i v-if="isSubmitted" class="fas fa-spinner fa-spin"></i>
                         <template v-if="grid.building_id">{{ __('messages.upgrade.singular') }}</template>
                         <template v-else>{{ __('messages.construction.construct') }}</template>
                     </button>

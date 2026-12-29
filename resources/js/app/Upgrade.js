@@ -29,6 +29,7 @@ export default Modal.extend({
     data() {
         return {
             isCapitalPlanet: false,
+            isSubmitted: false,
             energy: 0,
             grid: {
                 id: undefined,
@@ -94,31 +95,62 @@ export default Modal.extend({
 
         fetchData(showModal = false) {
             if (!showModal && !this.isEnabled) {
-                return;
+                return undefined;
             }
 
-            axios.get(
-                this.url.replace('__grid__', this.grid.id)
-            ).then(response => {
-                this.data = response.data;
-                this.initRemaining(this.data.remaining);
-
-                if (showModal) {
+            return this.load(axios.get(this.url.replace('__grid__', this.grid.id))).then(isLoaded => {
+                if (showModal && isLoaded) {
                     this.$nextTick(() => this.$modal.modal());
                 }
             });
         },
 
+        /**
+         * A late answer can belong to the building before, or be older than
+         * the one which is already shown.
+         */
+        load(request) {
+            this.requestCount = (this.requestCount || 0) + 1;
+
+            const number = this.requestCount;
+            const { id } = this.grid;
+
+            return request.then(({ data }) => {
+                if (id !== this.grid.id) {
+                    return false;
+                }
+
+                if (number > (this.lastRequest || 0)) {
+                    this.lastRequest = number;
+                    this.data = data;
+                    this.initRemaining(data.remaining);
+                }
+
+                return true;
+            });
+        },
+
+        /**
+         * The answer has the new state, so nobody has to wait for the update.
+         */
+        submit(method, url) {
+            if (this.isSubmitted) {
+                return;
+            }
+
+            this.isSubmitted = true;
+
+            this.load(axios[method](url.replace('__grid__', this.grid.id)))
+                .catch(() => this.fetchData())
+                .finally(() => { this.isSubmitted = false; });
+        },
+
         store() {
-            axios.post(
-                this.storeUrl.replace('__grid__', this.grid.id)
-            );
+            this.submit('post', this.storeUrl);
         },
 
         destroy() {
-            axios.delete(
-                this.destroyUrl.replace('__grid__', this.grid.id)
-            );
+            this.submit('delete', this.destroyUrl);
         }
     }
 });

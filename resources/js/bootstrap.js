@@ -82,6 +82,13 @@ window.axios.interceptors.response.use(response => {
     return response;
 }, error => {
     const status = _.get(error.response, 'status');
+    const config = error.config || {};
+
+    // Too many or no connection for a moment: reading again changes nothing.
+    if ((status === 429 || !error.response) && config.method === 'get' && !config.isRepeated) {
+        return new Promise(resolve => setTimeout(resolve, 1500))
+            .then(() => window.axios({ ...config, isRepeated: true }));
+    }
 
     if (status === 401 || status === 403) {
         window.location.reload();

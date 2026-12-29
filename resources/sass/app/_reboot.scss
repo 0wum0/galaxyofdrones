@@ -2,6 +2,42 @@
     display: none !important;
 }
 
+// The game itself appears as soon as it can fill in its texts.
+.app-loading {
+    display: none;
+}
+
+#app[v-cloak] + .app-loading {
+    align-items: center;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+
+    img {
+        animation: app-loading 1.4s ease-in-out infinite alternate;
+        border-radius: 22px;
+        height: 96px;
+        margin-bottom: 1rem;
+        width: 96px;
+    }
+}
+
+@keyframes app-loading {
+    from { opacity: .55; transform: scale(.94); }
+    to { opacity: 1; transform: scale(1.04); }
+}
+
+// A window which fades out must not swallow the next tap.
+.modal.fade:not(.show),
+.modal-backdrop:not(.show) {
+    pointer-events: none;
+}
+
 body {
     min-height: 320px;
     min-width: 320px;

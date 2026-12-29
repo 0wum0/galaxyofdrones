@@ -63,7 +63,7 @@ export default class BattleScene {
     async load() {
         const ids = _.uniq(_.flatMap(this.sides, side => _.map(side.units, 'id')))
             .map(unit => image('unit', unit));
-        const names = [...ids.map(id => `drone-${id}.webp`), 'sprite-item.png'];
+        const names = [...ids.map(id => `drone-${id}.webp`), 'sprite-item.webp'];
 
         if (this.enemy) {
             names.push(this.enemy.picture);
@@ -523,7 +523,7 @@ export default class BattleScene {
         context.arc(x, y, radius * 1.05, 0, Math.PI * 2);
         context.fill();
 
-        const picture = this.pictures['sprite-item.png'];
+        const picture = this.pictures['sprite-item.webp'];
         const size = this.unit * 1.7;
 
         this.sites.forEach(site => {

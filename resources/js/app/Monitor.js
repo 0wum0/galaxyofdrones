@@ -24,7 +24,10 @@ export default {
 
         EventBus.$on('sync', ({ voice }) => Voice.sync(voice));
 
-        EventBus.$on('user-updated', () => this.fetchData());
+        // Only one request for many changes in a row.
+        EventBus.$on('user-updated', _.debounce(
+            () => this.fetchData(), 1000, { leading: true, maxWait: 3000 }
+        ));
     },
 
     computed: {

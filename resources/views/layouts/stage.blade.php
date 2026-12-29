@@ -21,7 +21,7 @@
             ]) }};
         @endif
     </script>
-    <section id="app" class="container-app">
+    <section id="app" class="container-app" v-cloak>
         @include('partials.sidebar')
         @include('partials.player')
         @include('partials.monitor')
@@ -79,4 +79,8 @@
         @include('partials.trophy')
         @include('partials.unit-progress')
     </section>
+    <div class="app-loading">
+        <img src="{{ mix('images/app-icon-192.png') }}" alt="">
+        <span>{{ __('messages.loading') }}</span>
+    </div>
 @endsection

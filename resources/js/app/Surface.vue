@@ -374,6 +374,11 @@ export default {
                 return;
             }
 
+            // An open window covers the surface and needs the power itself.
+            if (document.body.classList.contains('modal-open') && time - this.lastTime < 60) {
+                return;
+            }
+
             this.life.animate((time - (this.lastTime || time)) / 1000);
             this.lastTime = time;
 

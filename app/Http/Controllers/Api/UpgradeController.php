@@ -60,7 +60,7 @@ class UpgradeController extends Controller
      *
      * @return mixed|\Illuminate\Http\Response
      */
-    public function store(Grid $grid, UpgradeManager $manager)
+    public function store(Grid $grid, UpgradeManager $manager, UpgradeTransformer $transformer)
     {
         $this->authorize('friendly', $grid->planet);
 
@@ -85,6 +85,8 @@ class UpgradeController extends Controller
         DB::transaction(function () use ($grid, $manager) {
             $manager->create($grid);
         });
+
+        return $transformer->transform($grid->fresh());
     }
 
     /**
@@ -121,7 +123,7 @@ class UpgradeController extends Controller
      *
      * @return mixed|\Illuminate\Http\Response
      */
-    public function destroy(Grid $grid, UpgradeManager $manager)
+    public function destroy(Grid $grid, UpgradeManager $manager, UpgradeTransformer $transformer)
     {
         $this->authorize('friendly', $grid->planet);
 
@@ -132,5 +134,7 @@ class UpgradeController extends Controller
         DB::transaction(function () use ($grid, $manager) {
             $manager->cancel($grid->upgrade);
         });
+
+        return $transformer->transform($grid->fresh());
     }
 }
