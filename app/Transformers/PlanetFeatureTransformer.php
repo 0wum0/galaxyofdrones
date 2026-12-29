@@ -45,9 +45,12 @@ class PlanetFeatureTransformer extends Transformer
                 'is_boss' => ! $item->user_id && $item->enemy?->isBoss(),
                 'is_artifact' => Universe::isArtifact($item),
                 'is_swarm' => ! $item->user_id && $item->enemy?->isSwarm(),
-                'image' => ! $item->user_id && $item->enemy?->isCampaign()
-                    ? NewsManager::image("campaign-boss-{$item->enemy->level}")
-                    : null,
+                'image' => match (true) {
+                    $item->user_id || ! $item->enemy => null,
+                    $item->enemy->isCampaign() => NewsManager::image("campaign-boss-{$item->enemy->level}"),
+                    $item->enemy->isTitan() => NewsManager::image('titan'),
+                    default => null,
+                },
             ],
             'geometry' => [
                 'type' => 'Point',

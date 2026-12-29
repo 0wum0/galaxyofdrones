@@ -10,6 +10,7 @@ use App\Game\InvasionManager;
 use App\Game\LoginBonusManager;
 use App\Game\PassManager;
 use App\Game\TaskManager;
+use App\Game\TitanManager;
 use App\Game\TournamentManager;
 use App\Http\Controllers\Controller;
 use App\Models\UserActivity;
@@ -52,6 +53,7 @@ class TaskController extends Controller
             'events' => array_values(array_filter([
                 app(InvasionManager::class)->event(),
                 app(CouncilManager::class)->event(),
+                app(TitanManager::class)->event(),
                 ...$this->eventManager->state(),
             ])),
         ];

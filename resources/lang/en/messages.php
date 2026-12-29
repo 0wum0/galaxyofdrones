@@ -954,6 +954,7 @@ return [
             '0' => ['Smuggler Gang', 'Rusty Blade', 'Black Comets', 'Nebula Raiders', 'Bloody Corsairs', 'Armada of the Damned'],
             '1' => ['Star Kraken', 'Iron Leviathan', 'Plasma Dragon', 'Void Devourer', 'Titan of Ashes', 'World Eater'],
             '2' => ['Brood node', 'Swarm nest', 'Chitin fortress', 'Brood mother', 'Larva maw', 'Heart of the swarm'],
+            '4' => ['Colossus', 'Morgath the Eternal', 'Obsidian Titan', 'Starbreaker', 'The Nameless', 'Primal Kronos'],
         ],
     ],
 
@@ -1375,6 +1376,39 @@ return [
         'empty' => 'Choose some ships first.',
         'full' => 'You can save up to :count fleets.',
         'missing' => 'This planet is short of :count ships for it.',
+    ],
+
+    'titan' => [
+        'title' => 'Attack of the titan',
+        'short' => 'Titan',
+        'banner' => 'An enemy nobody can defeat alone. Fight all together!',
+        'help' => 'The titan attacks through rifts in space, one of them is very close to you. Every hit at a rift weakens it for everybody.',
+        'hint' => 'You can not defeat it alone. Every hit counts, feel free to come back several times.',
+        'running' => 'The titan is here! Time left:',
+        'next' => 'Next attack',
+        'days' => 'days',
+        'hours' => 'hours',
+        'minutes' => 'minutes',
+        'seconds' => 'seconds',
+        'last' => 'Last fight',
+        'won' => 'defeated',
+        'lost' => 'escaped',
+        'fighters' => 'Fighters',
+        'own' => 'Your damage',
+        'nobody' => 'Nobody has attacked yet. Be the first!',
+        'rewards' => 'You get energy for your damage. If the titan falls, you also get :won solarion, and the first place :first more. If it escapes, you get half of the energy and :lost solarion.',
+        'minimum' => 'For solarion you need at least this damage',
+        'push' => [
+            'soon' => 'The titan attacks soon!',
+            'soon_text' => 'It starts at :time. Get your fleet ready!',
+            'start' => 'The titan is here!',
+            'start_text' => ':name attacks. Fight together against it until :time!',
+        ],
+        'message' => [
+            'start' => ":name attacks the galaxy! A rift has opened near you. Attack all together until :time.\nYou find it under “Enemies” on the tab “Titan”.",
+            'won' => ":name is defeated!\nYour damage: :damage (place :place)\nYour reward: :energy energy, :experience experience and :solarion solarion",
+            'lost' => ":name has escaped. Next time it will be weaker!\nYour damage: :damage (place :place)\nYour reward: :energy energy, :experience experience and :solarion solarion",
+        ],
     ],
 
     'territory' => [
@@ -2342,6 +2376,30 @@ return [
                     'The planet “:planet” now belongs to :user. If nobody takes it back, the season is decided on :time.',
                 ],
             ],
+            'titan' => [
+                'title' => [
+                    ':name attacks!',
+                ],
+                'body' => [
+                    'A titan threatens the galaxy. Until :time everybody fights together against it.',
+                ],
+            ],
+            'titan_won' => [
+                'title' => [
+                    ':name has fallen!',
+                ],
+                'body' => [
+                    ':count commanders have defeated the titan together. The most damage was done by :user.',
+                ],
+            ],
+            'titan_lost' => [
+                'title' => [
+                    ':name has escaped',
+                ],
+                'body' => [
+                    'The titan was too strong this time. It will come back, but weakened.',
+                ],
+            ],
             'territory' => [
                 'title' => [
                     'Territory :name conquered!',
@@ -2530,6 +2588,7 @@ return [
             'market' => ':count messages from the market',
             'offer' => ':count new offers on the market',
             'daily' => 'Your reward is waiting',
+            'event' => 'The titan attacks',
         ],
         'types' => [
             'attack' => 'Attacks on me and my alliance',
@@ -2540,6 +2599,7 @@ return [
             'market' => 'Sales and contracts',
             'offer' => 'New offers on the market',
             'daily' => 'Reminder of the daily reward',
+            'event' => 'Event evening: the titan attacks',
         ],
         'offline_title' => 'No connection to the galaxy',
         'offline_text' => 'Your device is offline. The game continues as soon as the internet is back.',

@@ -387,6 +387,16 @@ return [
         'is_enabled' => true,
         'price_factor' => 1.0,
     ],
+    'titan' => [
+        'is_enabled' => true,
+        // 0 is Sunday, 6 is Saturday. The hour belongs to the timezone of the admin.
+        'day' => 6,
+        'hour' => 20,
+        // In minutes.
+        'duration' => 120,
+        'strength_factor' => 1.0,
+        'reward_factor' => 1.0,
+    ],
     'territory' => [
         'is_enabled' => true,
         // The bonus in percent for the mines and the refineries.

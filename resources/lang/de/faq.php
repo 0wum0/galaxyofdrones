@@ -141,6 +141,7 @@ return [
                 ['Was bringt mir eine Allianz?', 'Mitglieder greifen sich nicht an. Ihr schickt euch Rohstoffe und Drohnen, sprecht im Chat und besiegt gemeinsam große Gegner.'],
                 ['Wie trete ich einer bei?', 'Tippe links auf das Zeichen mit den Personen. Dort siehst du alle Allianzen und kannst beitreten oder dich bewerben. Du kannst auch selbst eine gründen.'],
                 ['Was sind Weltraumbosse?', 'Riesige Gegner, die für einen allein zu stark sind. Greift gemeinsam an. Der Schaden bleibt, und jeder bekommt seinen Anteil an der Belohnung.'],
+                ['Was ist der Titan?', 'Einmal in der Woche greift abends ein riesiger Gegner alle Spieler an. Neben deinem Hauptplaneten öffnet sich ein Riss. Greif ihn an, so oft du willst: Der Schaden von allen zählt zusammen. Wann es losgeht, siehst du unter „Feinde“ im Reiter „Titan“.'],
                 ['Wie schicke ich jemandem Energie?', 'Öffne deine Allianz und tippe auf Hilfe. Wähle ein Mitglied, gib die Menge ein und tippe auf Geben. Die Energie kommt sofort an. Jeder kann an einem Tag nur eine bestimmte Menge bekommen, und neue Mitglieder warten zuerst einen Tag.'],
                 ['Ich habe zu wenig Energie. Was nun?', 'Bitte deine Allianz darum. Unter Hilfe schreibst du, wie viel du brauchst und wofür. Alle Mitglieder sehen deinen Wunsch und können dir etwas geben.'],
                 ['Was ist die Allianz-Kasse?', 'Ein gemeinsamer Topf voller Energie. Jeder darf einzahlen. Anführer und Offiziere geben sie an Mitglieder weiter oder bauen damit Großbauten.'],

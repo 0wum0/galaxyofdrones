@@ -141,6 +141,7 @@ return [
                 ['What does an alliance bring me?', 'Members do not attack each other. You send each other resources and drones, talk in the chat and defeat big enemies together.'],
                 ['How do I join one?', 'Tap on the sign with the people on the left. There you see all alliances and can join or apply. You can also found one yourself.'],
                 ['What are space bosses?', 'Huge enemies which are too strong for one player. Attack together. The damage stays, and everybody gets their share of the reward.'],
+                ['What is the titan?', 'Once a week a giant enemy attacks all players in the evening. A rift opens near your capital. Attack it as often as you want: The damage of everybody counts together. You can see when it starts under “Enemies” on the tab “Titan”.'],
                 ['How do I send energy to somebody?', 'Open your alliance and tap on Help. Choose a member, enter the amount and tap on Give. The energy arrives at once. Everybody can only get a certain amount per day, and new members wait for one day first.'],
                 ['I do not have enough energy. What now?', 'Ask your alliance for it. Under Help you write how much you need and what for. All members see your wish and can give you something.'],
                 ['What is the alliance bank?', 'A shared pot full of energy. Everybody can pay in. Leaders and officers pass it on to members or build megastructures with it.'],

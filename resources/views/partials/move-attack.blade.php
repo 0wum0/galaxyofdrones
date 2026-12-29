@@ -18,6 +18,7 @@
         <br>
         <small v-if="selected.enemy.is_boss">{{ __('messages.enemy.boss_hint') }}</small>
         <small v-else-if="selected.enemy.is_campaign">{{ __('messages.campaign.hint') }}</small>
+        <small v-else-if="selected.enemy.is_titan">{{ __('messages.titan.hint') }}</small>
         <small v-else-if="selected.enemy.is_swarm">{{ __('messages.invasion.hint') }}</small>
         <small v-else>{{ __('messages.enemy.pirate_hint') }}</small>
     </div>

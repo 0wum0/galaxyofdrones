@@ -13,7 +13,7 @@ export default {
 
     computed: {
         running() {
-            return _.filter(this.events, event => event.is_running);
+            return _.filter(this.events, event => event.is_running || event.is_note);
         }
     },
 
@@ -21,6 +21,8 @@ export default {
         open(event) {
             if (_.startsWith(event.id, 'invasion-')) {
                 EventBus.$emit('enemy-click', 'swarm');
+            } else if (_.startsWith(event.id, 'titan-')) {
+                EventBus.$emit('enemy-click', 'titan');
             } else {
                 EventBus.$emit('task-click', 'event');
             }

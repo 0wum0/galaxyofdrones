@@ -199,7 +199,8 @@
                                     <small>{{ __('validation.attributes.level') }} @{{ data.enemy.level }}</small>
                                     @include('partials.enemy-health', ['enemy' => 'data.enemy'])
                                 </div>
-                                <p>
+                                <p v-if="data.enemy.is_titan">{{ __('messages.titan.help') }}</p>
+                                <p v-else>
                                     {{ __('messages.enemy.reward') }}:
                                     @include('partials.reward', ['reward' => 'data.enemy.reward'])
                                 </p>

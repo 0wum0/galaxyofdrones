@@ -20,10 +20,13 @@ export default Modal.extend({
             isSubmitted: false,
             failure: '',
             level: 1,
+            seconds: 0,
+            timer: undefined,
             data: {
                 pirates: [],
                 boss: null,
                 invasion: null,
+                titan: null,
                 alliance: null
             }
         };
@@ -33,6 +36,11 @@ export default Modal.extend({
         EventBus.$on('enemy-click', this.open);
         EventBus.$on('user-updated', this.refresh);
         EventBus.$on('planet-updated', this.refresh);
+        this.timer = setInterval(this.tick, 1000);
+    },
+
+    beforeDestroy() {
+        clearInterval(this.timer);
     },
 
     computed: {
@@ -41,11 +49,31 @@ export default Modal.extend({
                 return _.get(this.data.invasion, 'nests', []);
             }
 
+            if (this.isSelectedTab('titan')) {
+                return _.compact([_.get(this.data.titan, 'rift')]);
+            }
+
             if (this.isSelectedTab('pirates')) {
                 return this.data.pirates;
             }
 
             return this.data.boss ? [this.data.boss] : [];
+        },
+
+        countdown() {
+            if (!this.data.titan || this.data.titan.seconds === null) {
+                return null;
+            }
+
+            const seconds = Math.max(0, this.seconds);
+            const digits = value => _.padStart(Math.floor(value), 2, '0');
+
+            return {
+                days: Math.floor(seconds / 86400),
+                hours: digits((seconds % 86400) / 3600),
+                minutes: digits((seconds % 3600) / 60),
+                seconds: digits(seconds % 60)
+            };
         }
     },
 
@@ -75,9 +103,30 @@ export default Modal.extend({
             return axios.get(this.url).then(response => {
                 this.data = response.data;
                 this.isLoaded = true;
+                this.loadedAt = Date.now();
+                this.seconds = _.get(this.data.titan, 'seconds') || 0;
 
                 EventBus.$emit('enemy-seen');
             });
+        },
+
+        /**
+         * Count down, and follow the fight of the others.
+         */
+        tick() {
+            if (!this.isEnabled || !this.countdown || !this.isSelectedTab('titan')) {
+                return;
+            }
+
+            const age = Math.floor((Date.now() - this.loadedAt) / 1000);
+
+            this.seconds = Math.max(0, this.data.titan.seconds - age);
+
+            const isSoon = this.data.titan.is_running || this.data.titan.seconds < 600;
+
+            if (isSoon && !document.hidden && age && age % 10 === 0) {
+                this.fetchData();
+            }
         },
 
         summon() {

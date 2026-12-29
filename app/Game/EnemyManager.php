@@ -12,6 +12,7 @@ use App\Models\Invasion;
 use App\Models\Message;
 use App\Models\Movement;
 use App\Models\Planet;
+use App\Models\Titan;
 use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\MessageSended;
@@ -60,6 +61,8 @@ class EnemyManager
         Enemy::TYPE_BOSS => 0.25,
         Enemy::TYPE_SWARM => 0.3,
         Enemy::TYPE_CAMPAIGN => 0.25,
+        // The titan is always stronger, and the players should come back.
+        Enemy::TYPE_TITAN => 0.15,
     ];
 
     /**
@@ -189,6 +192,38 @@ class EnemyManager
     }
 
     /**
+     * Open a rift to the titan near the capital of the player.
+     *
+     * @return Enemy|null
+     */
+    public function spawnRift(Titan $titan, User $user)
+    {
+        $planet = $user->capital ? $this->findPlanets($user->capital->x, $user->capital->y, 4)->shuffle()->first() : null;
+
+        if (! $planet) {
+            return null;
+        }
+
+        $enemy = Enemy::create([
+            'planet_id' => $planet->id,
+            'type' => Enemy::TYPE_TITAN,
+            'level' => $titan->level,
+            'user_id' => $user->id,
+            'titan_id' => $titan->id,
+            'health' => $titan->health,
+            'max_health' => $titan->max_health,
+            'energy' => 0,
+            'experience' => 0,
+            'solarion' => 0,
+            'expires_at' => $titan->ended_at,
+        ]);
+
+        $this->refresh($enemy);
+
+        return $enemy;
+    }
+
+    /**
      * Create the boss of a chapter of the story near the capital of the player.
      *
      * @return Enemy
@@ -296,6 +331,10 @@ class EnemyManager
     public function attack(Movement $movement, Enemy $enemy, ?Collection $partners = null)
     {
         return DB::transaction(function () use ($movement, $enemy, $partners) {
+            if ($enemy->isTitan()) {
+                app(TitanManager::class)->lock($enemy);
+            }
+
             $fleets = collect($partners)->push($movement);
             $attacks = $fleets->map(fn (Movement $fleet) => app(FleetManager::class)->strength($fleet, 'attack')
                 * (1 + app(CommanderManager::class)->bonus($fleet, CommanderManager::HUNT)));
@@ -308,6 +347,10 @@ class EnemyManager
                 * min(1, ($enemy->health / max(1, $attack)) ** 1.5);
 
             $enemy->update(['health' => $enemy->health - $total]);
+
+            if ($enemy->isTitan()) {
+                app(TitanManager::class)->hit($enemy);
+            }
 
             $battleLog = $this->battleManager->createLog(
                 $movement, $isDefeated ? BattleLog::WINNER_ATTACKER : BattleLog::WINNER_DEFENDER, $enemy, $total
@@ -342,6 +385,10 @@ class EnemyManager
                 if ($enemy->isSwarm()) {
                     app(InvasionManager::class)->score($enemy, $fleet->user, $damage);
                 }
+
+                if ($enemy->isTitan()) {
+                    app(TitanManager::class)->score($enemy, $fleet->user, $damage);
+                }
             }
 
             $fleets->each(fn (Movement $fleet) => app(CommanderManager::class)->fought(
@@ -352,7 +399,7 @@ class EnemyManager
                 $battleLog->attackerUnits()->attach($unitId, ['owner' => BattleLog::OWNER_ATTACKER] + $values);
             }
 
-            if ($isDefeated) {
+            if ($isDefeated && ! $enemy->isTitan()) {
                 $this->defeat($enemy);
             }
 
@@ -408,14 +455,15 @@ class EnemyManager
             'is_boss' => $enemy->isBoss(),
             'is_swarm' => $enemy->isSwarm(),
             'is_campaign' => $enemy->isCampaign(),
+            'is_titan' => $enemy->isTitan(),
             'name' => $enemy->name,
             'level' => $enemy->level,
-            'health' => $enemy->health,
+            'health' => $enemy->isTitan() ? (int) $enemy->titan?->health : $enemy->health,
             'max_health' => $enemy->max_health,
             'alliance' => $enemy->alliance?->tag,
             'expires_at' => $enemy->expires_at->toDateTimeString(),
             'can_attack' => $enemy->isAttackableBy($user),
-            'reward' => [
+            'reward' => $enemy->isTitan() ? null : [
                 'energy' => (int) round($enemy->energy * $factor),
                 'experience' => (int) round($enemy->experience * $factor),
                 'solarion' => $enemy->solarion,

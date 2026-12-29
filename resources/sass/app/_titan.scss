@@ -1,0 +1,43 @@
+.titan-banner {
+    min-height: 150px;
+}
+
+.titan-countdown {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 8px 0 14px;
+
+    span {
+        background: rgba(#ff3b4e, .1);
+        border: 1px solid rgba(#ff3b4e, .45);
+        border-radius: 8px;
+        box-shadow: 0 0 14px -4px #ff3b4e;
+        font-size: .75rem;
+        min-width: 68px;
+        padding: 6px 4px;
+    }
+    b {
+        color: $white;
+        display: block;
+        font-size: 1.6rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+    }
+}
+
+// The button for the attack comes first.
+.titan-details {
+    order: 1;
+}
+
+@media (max-width: 575px) {
+    .enemy .nav-tabs {
+        flex-wrap: nowrap;
+
+        .nav-link {
+            font-size: .85rem;
+            padding: .5rem .3rem;
+        }
+    }
+}

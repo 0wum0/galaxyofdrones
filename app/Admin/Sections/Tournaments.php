@@ -7,6 +7,8 @@ use App\Admin\Section;
 use App\Game\TournamentManager;
 use App\Models\Pass;
 use App\Models\PassScore;
+use App\Models\Titan;
+use App\Models\TitanScore;
 use App\Models\Tournament;
 use App\Models\TournamentScore;
 use Carbon\Carbon;
@@ -30,6 +32,8 @@ class Tournaments
             static::scores(),
             static::passes(),
             static::passScores(),
+            static::titans(),
+            static::titanScores(),
         ];
     }
 
@@ -169,6 +173,75 @@ class Tournaments
                 Field::int('points', 'Punkte', 0),
                 Field::int('stage', 'Abgeholte Etappen')->readonly(),
                 Field::int('place', 'Platz')->readonly(),
+            ],
+        );
+    }
+
+    protected static function titans()
+    {
+        $states = [Titan::STATE_RUNNING => 'läuft', Titan::STATE_WON => 'besiegt', Titan::STATE_LOST => 'entkommen'];
+
+        return new Section(
+            key: 'titanen',
+            group: static::GROUP,
+            title: 'Titanen',
+            singular: 'Titan',
+            icon: 'fa-dragon',
+            model: Titan::class,
+            label: fn ($titan) => "{$titan->name} vom {$titan->created_at->copy()->setTimezone(config('game.admin_timezone'))->format('d.m.Y')}",
+            canCreate: false,
+            sort: ['id', 'desc'],
+            help: 'Der Titan kommt von selbst zum Event-Abend. Tag und Uhrzeit stehen unter „Einstellungen“, sofort geht es unter „Werkzeuge“.',
+            columns: [
+                'Name' => fn ($titan) => $titan->name,
+                'Stufe' => 'level',
+                'Zustand' => fn ($titan) => $states[$titan->state],
+                'Stärke' => fn ($titan) => number_format($titan->health, 0, ',', '.').' / '.number_format($titan->max_health, 0, ',', '.'),
+                'Kämpfer' => fn ($titan) => $titan->scores()->count(),
+                'Ende' => 'ended_at',
+            ],
+            fields: [
+                Field::select('state', 'Zustand', $states)->readonly(),
+                Field::int('level', 'Stufe', 1, 65535)->help('Der nächste Titan richtet sich danach.'),
+                Field::int('health', 'Verbleibende Stärke', 0, 9000000000000000)->help('Bei 0 ist er besiegt.'),
+                Field::int('max_health', 'Volle Stärke', 1, 9000000000000000),
+                Field::datetime('ended_at', 'Ende'),
+            ],
+            check: fn (Titan $titan, array $values) => $titan->state !== Titan::STATE_RUNNING
+                && ! Carbon::parse($values['ended_at'], config('game.admin_timezone'))->equalTo($titan->ended_at)
+                    ? ['ended_at' => 'Dieser Kampf ist schon vorbei.']
+                    : [],
+            saved: fn (Titan $titan) => $titan->rifts()->update(['expires_at' => $titan->ended_at, 'max_health' => $titan->max_health]),
+            blocker: fn (Titan $titan) => $titan->state === Titan::STATE_RUNNING ? 'Dieser Kampf läuft noch. Beende ihn zuerst.' : null,
+            related: [
+                'Kämpfer' => ['titan-schaden', 'titan_id'],
+            ],
+        );
+    }
+
+    protected static function titanScores()
+    {
+        return new Section(
+            key: 'titan-schaden',
+            group: static::GROUP,
+            title: 'Schaden am Titan',
+            singular: 'Kämpfer',
+            icon: 'fa-crosshairs',
+            model: TitanScore::class,
+            canCreate: false,
+            search: ['user.username'],
+            filters: ['titan_id', 'user_id'],
+            sort: ['damage', 'desc'],
+            with: ['titan', 'user'],
+            columns: [
+                'Titan' => fn ($score) => $score->titan->name,
+                'Spieler' => fn ($score) => $score->user->username,
+                'Schaden' => 'damage',
+            ],
+            fields: [
+                Field::relation('titan_id', 'Titan', 'titanen')->readonly(),
+                Field::relation('user_id', 'Spieler', 'spieler')->readonly(),
+                Field::int('damage', 'Schaden', 0),
             ],
         );
     }

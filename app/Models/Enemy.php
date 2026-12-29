@@ -35,6 +35,14 @@ class Enemy extends Model
     const TYPE_CAMPAIGN = 3;
 
     /**
+     * A rift to the titan of the evening event. Everybody can attack it, and
+     * all rifts share the strength of the titan.
+     *
+     * @var int
+     */
+    const TYPE_TITAN = 4;
+
+    /**
      * The number of the translated names.
      *
      * @var int
@@ -107,6 +115,16 @@ class Enemy extends Model
     }
 
     /**
+     * Does it lead to the titan?
+     *
+     * @return bool
+     */
+    public function isTitan()
+    {
+        return $this->type === static::TYPE_TITAN;
+    }
+
+    /**
      * Does it belong to the story?
      *
      * @return bool
@@ -138,6 +156,11 @@ class Enemy extends Model
     public function alliance()
     {
         return $this->belongsTo(Alliance::class);
+    }
+
+    public function titan()
+    {
+        return $this->belongsTo(Titan::class);
     }
 
     public function damages()

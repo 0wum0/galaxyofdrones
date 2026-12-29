@@ -127,6 +127,7 @@ class BattleReporter
             'title' => $this->text($battleLog, "title.{$result}", $values),
             'image' => NewsManager::image(match ((int) $battleLog->enemy_type) {
                 Enemy::TYPE_SWARM => 'swarm-nest',
+                Enemy::TYPE_TITAN => 'titan',
                 Enemy::TYPE_CAMPAIGN => "campaign-boss-{$battleLog->enemy_level}",
                 default => $image,
             }),

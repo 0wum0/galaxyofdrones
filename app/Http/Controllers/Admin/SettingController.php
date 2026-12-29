@@ -507,6 +507,19 @@ class SettingController extends Controller
                         ->help('Die Preise liegen bei 5 bis 15 Solarion. 2 = doppelt so teuer'),
                 ],
             ],
+            'titan' => [
+                'title' => 'Event-Abend mit dem Titan',
+                'fields' => [
+                    Field::bool('game.titan.is_enabled', 'Jede Woche greift ein Titan an')
+                        ->help('Alle kämpfen gemeinsam. Vorher gibt es einen Countdown und eine Push-Nachricht. Sofort starten kannst du ihn unter „Werkzeuge“.'),
+                    Field::select('game.titan.day', 'Wochentag', ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']),
+                    Field::int('game.titan.hour', 'Beginn (Uhr)', 0, 23),
+                    Field::int('game.titan.duration', 'Dauer (Minuten)', 10, 1440),
+                    Field::decimal('game.titan.strength_factor', 'Stärke-Faktor', 0.01, 1000)
+                        ->help('Die Stärke richtet sich nach den aktiven Spielern. Nach einem Sieg wird der nächste Titan stärker, nach einer Niederlage schwächer.'),
+                    Field::decimal('game.titan.reward_factor', 'Belohnungs-Faktor', 0, 1000),
+                ],
+            ],
             'gebiete' => [
                 'title' => 'Allianz-Gebiete',
                 'fields' => [

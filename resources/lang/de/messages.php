@@ -954,6 +954,7 @@ return [
             '0' => ['Schmugglerbande', 'Rostige Klinge', 'Schwarze Kometen', 'Nebelräuber', 'Blutige Korsaren', 'Armada der Verdammten'],
             '1' => ['Sternenkrake', 'Eisenleviathan', 'Plasmadrache', 'Leerenschlinger', 'Titan der Asche', 'Weltenfresser'],
             '2' => ['Brutknoten', 'Schwarmnest', 'Chitinfestung', 'Brutmutter', 'Larvenschlund', 'Herz des Schwarms'],
+            '4' => ['Kolossus', 'Morgath der Ewige', 'Obsidian-Titan', 'Sternenbrecher', 'Der Namenlose', 'Urgewalt Kronos'],
         ],
     ],
 
@@ -1375,6 +1376,39 @@ return [
         'empty' => 'Wähle zuerst Schiffe aus.',
         'full' => 'Du kannst höchstens :count Flotten speichern.',
         'missing' => 'Dafür fehlen auf diesem Planeten :count Schiffe.',
+    ],
+
+    'titan' => [
+        'title' => 'Angriff des Titans',
+        'short' => 'Titan',
+        'banner' => 'Ein Gegner, den niemand allein besiegt. Kämpft alle gemeinsam!',
+        'help' => 'Der Titan greift durch Risse im All an, einer davon ist ganz in deiner Nähe. Jeder Treffer an einem Riss schwächt ihn für alle.',
+        'hint' => 'Allein besiegst du ihn nicht. Jeder Treffer zählt, komm ruhig mehrmals wieder.',
+        'running' => 'Der Titan ist da! Verbleibende Zeit:',
+        'next' => 'Nächster Angriff',
+        'days' => 'Tage',
+        'hours' => 'Stunden',
+        'minutes' => 'Minuten',
+        'seconds' => 'Sekunden',
+        'last' => 'Letzter Kampf',
+        'won' => 'besiegt',
+        'lost' => 'entkommen',
+        'fighters' => 'Kämpfer',
+        'own' => 'Dein Schaden',
+        'nobody' => 'Noch hat niemand angegriffen. Mach den Anfang!',
+        'rewards' => 'Du bekommst Energie für deinen Schaden. Fällt der Titan, gibt es dazu :won Solarion und für Platz 1 noch :first mehr. Entkommt er, gibt es die halbe Energie und :lost Solarion.',
+        'minimum' => 'Für Solarion brauchst du mindestens diesen Schaden',
+        'push' => [
+            'soon' => 'Gleich greift der Titan an!',
+            'soon_text' => 'Um :time Uhr geht es los. Mach deine Flotte bereit!',
+            'start' => 'Der Titan ist da!',
+            'start_text' => ':name greift an. Kämpft bis :time Uhr gemeinsam gegen ihn!',
+        ],
+        'message' => [
+            'start' => ":name greift die Galaxie an! In deiner Nähe hat sich ein Riss geöffnet. Greift bis :time Uhr alle gemeinsam an.\nDu findest ihn unter „Feinde“ im Reiter „Titan“.",
+            'won' => ":name ist besiegt!\nDein Schaden: :damage (Platz :place)\nDeine Belohnung: :energy Energie, :experience Erfahrung und :solarion Solarion",
+            'lost' => ":name ist entkommen. Beim nächsten Mal ist er schwächer!\nDein Schaden: :damage (Platz :place)\nDeine Belohnung: :energy Energie, :experience Erfahrung und :solarion Solarion",
+        ],
     ],
 
     'territory' => [
@@ -2342,6 +2376,30 @@ return [
                     'Der Planet „:planet“ gehört jetzt :user. Holt ihn niemand zurück, ist die Saison am :time Uhr entschieden.',
                 ],
             ],
+            'titan' => [
+                'title' => [
+                    ':name greift an!',
+                ],
+                'body' => [
+                    'Ein Titan bedroht die Galaxie. Bis :time Uhr kämpfen alle gemeinsam gegen ihn.',
+                ],
+            ],
+            'titan_won' => [
+                'title' => [
+                    ':name ist gefallen!',
+                ],
+                'body' => [
+                    ':count Kommandanten haben den Titan gemeinsam besiegt. Den größten Schaden machte :user.',
+                ],
+            ],
+            'titan_lost' => [
+                'title' => [
+                    ':name ist entkommen',
+                ],
+                'body' => [
+                    'Der Titan war dieses Mal zu stark. Er kommt wieder, aber geschwächt.',
+                ],
+            ],
             'territory' => [
                 'title' => [
                     'Gebiet :name erobert!',
@@ -2530,6 +2588,7 @@ return [
             'market' => ':count Meldungen vom Marktplatz',
             'offer' => ':count neue Angebote auf dem Marktplatz',
             'daily' => 'Deine Belohnung wartet',
+            'event' => 'Der Titan greift an',
         ],
         'types' => [
             'attack' => 'Angriffe auf mich und meine Allianz',
@@ -2540,6 +2599,7 @@ return [
             'market' => 'Verkäufe und Aufträge',
             'offer' => 'Neue Angebote auf dem Marktplatz',
             'daily' => 'Erinnerung an die tägliche Belohnung',
+            'event' => 'Event-Abend: Der Titan greift an',
         ],
         'offline_title' => 'Keine Verbindung zur Galaxie',
         'offline_text' => 'Dein Gerät ist gerade offline. Sobald das Internet wieder da ist, geht es automatisch weiter.',
