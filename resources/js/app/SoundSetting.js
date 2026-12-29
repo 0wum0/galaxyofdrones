@@ -5,6 +5,7 @@ export default {
     data() {
         return {
             form: { ...Sound.settings },
+            hasSession: Sound.hasSession(),
             hasVoice: Voice.isSupported()
         };
     },
@@ -26,9 +27,8 @@ export default {
         },
 
         test() {
-            Sound.unlock();
             // The first sound needs a moment until the browser is ready.
-            setTimeout(() => Sound.ping(), 100);
+            Sound.unlock().then(() => Sound.ping());
         }
     }
 };

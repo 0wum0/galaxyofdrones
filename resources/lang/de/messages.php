@@ -1973,6 +1973,8 @@ return [
         'ambient' => 'Weltraum-Klang im Hintergrund',
         'battle' => 'Geräusche beim Ansehen von Schlachten',
         'volume' => 'Lautstärke',
+        'silent' => 'Töne auch abspielen, wenn das iPhone stumm geschaltet ist',
+        'silent_help' => 'Musik aus anderen Apps kann dabei anhalten. Ausgeschaltet bleibt das Spiel im Stumm-Modus leise.',
         'test' => 'Radar-Ping anhören',
         'description' => 'Diese Einstellungen gelten nur für dieses Gerät.',
     ],

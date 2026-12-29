@@ -16,7 +16,7 @@ export default {
     created() {
         Sound.start();
 
-        ['pointerup', 'keydown'].forEach(
+        ['touchend', 'click', 'keydown'].forEach(
             type => document.addEventListener(type, () => Voice.unlock(), { once: true })
         );
 

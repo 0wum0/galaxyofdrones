@@ -1973,6 +1973,8 @@ return [
         'ambient' => 'Space sound in the background',
         'battle' => 'Sounds while watching battles',
         'volume' => 'Volume',
+        'silent' => 'Play sounds even if the iPhone is muted',
+        'silent_help' => 'Music from other apps can stop. If this is off, the game stays quiet while the phone is muted.',
         'test' => 'Listen to the radar ping',
         'description' => 'These settings are only for this device.',
     ],

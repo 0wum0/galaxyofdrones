@@ -9,6 +9,13 @@
                 </label>
             </div>
         @endforeach
+        <div v-if="hasSession" class="form-check mb-3">
+            <label class="form-check-label">
+                <input class="form-check-input" type="checkbox" v-model="form.silent">
+                {{ __('messages.sound.silent') }}
+                <small class="d-block">{{ __('messages.sound.silent_help') }}</small>
+            </label>
+        </div>
         <div class="fairness-notice">
             <img class="art" src="{{ App\Game\NewsManager::image('push-message') }}" alt="">
             <div>

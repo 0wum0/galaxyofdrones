@@ -4,12 +4,18 @@
 const KEY = 'sound';
 const PING_INTERVAL = 30000;
 
+/**
+ * An iPhone does not accept the first touch, only the end of it.
+ */
+const GESTURES = ['touchend', 'click', 'keydown'];
+
 export default {
     settings: {
         ping: true,
         ambient: false,
         battle: true,
         volume: 40,
+        silent: true,
         voice: true,
         voice_building: true,
         voice_drones: true,
@@ -30,27 +36,69 @@ export default {
             // Nothing is stored or it is not allowed.
         }
 
-        // The browsers allow sounds only after the first click.
-        const unlock = () => {
-            ['pointerdown', 'keydown'].forEach(type => document.removeEventListener(type, unlock));
-            this.unlock();
-        };
+        // The browsers allow sounds only after a click. A call or another app can
+        // stop them again, so every click checks it.
+        GESTURES.forEach(type => document.addEventListener(type, () => {
+            if (!this.isRunning()) {
+                this.unlock();
+            }
+        }, { capture: true, passive: true }));
 
-        ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, unlock));
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && this.context && !this.isRunning()) {
+                this.resume();
+            }
 
-        document.addEventListener('visibilitychange', () => this.updateAmbient());
+            this.updateAmbient();
+        });
     },
 
     unlock() {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
 
         if (!AudioContext) {
+            return Promise.resolve();
+        }
+
+        this.updateSession();
+        this.context = this.context || new AudioContext();
+
+        const promise = this.resume();
+
+        this.updateAmbient();
+
+        return promise;
+    },
+
+    isRunning() {
+        return !!this.context && this.context.state === 'running';
+    },
+
+    /**
+     * It is not an error if the browser wants to wait for a click.
+     */
+    resume() {
+        return Promise.resolve(this.context.resume()).catch(() => {});
+    },
+
+    /**
+     * The mute switch of an iPhone also turns off the sounds of a website,
+     * unless they are played like a video.
+     */
+    hasSession() {
+        return 'audioSession' in navigator;
+    },
+
+    updateSession() {
+        if (!this.hasSession()) {
             return;
         }
 
-        this.context = this.context || new AudioContext();
-        this.context.resume();
-        this.updateAmbient();
+        try {
+            navigator.audioSession.type = this.settings.silent ? 'playback' : 'ambient';
+        } catch (e) {
+            // The browser decides on its own.
+        }
     },
 
     save(settings) {
@@ -89,7 +137,7 @@ export default {
     },
 
     ping() {
-        if (!this.context || this.context.state !== 'running') {
+        if (!this.isRunning()) {
             return;
         }
 
@@ -118,7 +166,7 @@ export default {
      * Four rising tones and a chord for the big moments.
      */
     fanfare() {
-        if (!this.context || this.context.state !== 'running') {
+        if (!this.isRunning()) {
             return;
         }
 
@@ -200,7 +248,7 @@ export default {
      * Get the time for the next sound of a battle if one is allowed now.
      */
     battleTime(name, pause) {
-        if (!this.settings.battle || !this.context || this.context.state !== 'running') {
+        if (!this.settings.battle || !this.isRunning()) {
             return undefined;
         }
 
