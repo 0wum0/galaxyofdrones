@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Game\VoiceManager;
+use App\Models\Building;
+use App\Models\Unit;
+use Illuminate\Console\Command;
+
+class VoiceTexts extends Command
+{
+    /**
+     * The highest level with its own recording.
+     */
+    const MAX_LEVEL = 60;
+
+    /**
+     * {@inheritdoc}
+     */
+    protected $signature = 'voice:texts';
+
+    /**
+     * {@inheritdoc}
+     */
+    protected $description = 'List all sentences which can be recorded, see resources/voice/record.py';
+
+    /**
+     * Execute the console command.
+     */
+    public function handle(VoiceManager $manager)
+    {
+        $texts = [];
+
+        foreach (['de', 'en'] as $locale) {
+            app()->setLocale($locale);
+
+            $texts[$locale] = array_merge(
+                array_map(fn ($text) => ['voice' => 'computer', 'text' => $text], $this->computer($manager)),
+                $this->campaign()
+            );
+        }
+
+        $this->line(json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Get the news of the game.
+     */
+    protected function computer(VoiceManager $manager)
+    {
+        $texts = [
+            ...array_values(trans('messages.voice.simple')),
+            ...array_map(fn ($key) => trans("messages.voice.{$key}"), ['test_text', 'raid', 'siege', 'message']),
+            trans('messages.celebration.war.voice'),
+        ];
+
+        foreach (Building::orderBy('id')->get() as $building) {
+            $texts[] = $manager->clips('building', ['name' => $building->translation('name')])[0];
+        }
+
+        foreach (Unit::orderBy('id')->get() as $unit) {
+            $name = ['name' => $unit->translation('name')];
+
+            array_push($texts, $manager->clips('drone', $name)[0], $manager->clips('drones', $name)[0]);
+            $texts[] = trans('messages.celebration.drone.voice', $name);
+        }
+
+        for ($level = 2; $level <= static::MAX_LEVEL; $level++) {
+            $texts[] = trans('messages.celebration.level.voice', ['level' => $level]);
+        }
+
+        foreach (array_keys(trans('messages.campaign.chapters')) as $number) {
+            $texts[] = trans('messages.celebration.chapter.voice', [
+                'number' => $number,
+                'text' => trans("messages.campaign.chapters.{$number}.end"),
+            ]);
+        }
+
+        return array_values(array_unique($texts));
+    }
+
+    /**
+     * Get the lines of the story. Every figure has its own voice.
+     */
+    protected function campaign()
+    {
+        $texts = [];
+
+        foreach (trans('messages.campaign.chapters') as $chapter) {
+            foreach ($chapter['steps'] as $lines) {
+                foreach ($lines as $line) {
+                    [$voice, $text] = explode(': ', $line, 2);
+                    $texts[] = compact('voice', 'text');
+                }
+            }
+        }
+
+        return $texts;
+    }
+}

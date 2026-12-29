@@ -75,7 +75,7 @@ export default {
             Sound.fanfare();
 
             if (Sound.settings.voice && Sound.settings.voice_moment) {
-                setTimeout(() => Voice.speak(item.voice), 900);
+                setTimeout(() => Voice.speak(item.voice, { clips: item.clips }), 900);
             }
         },
 

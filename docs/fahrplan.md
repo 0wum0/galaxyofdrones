@@ -15,7 +15,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - App (PWA) mit Push-Nachrichten: Das Spiel lässt sich auf dem Startbildschirm installieren und warnt auch geschlossen vor Angriffen.
 - Elf weitere Drohnen (`App\Support\Drones`), darunter die Bergbaudrohne Vulcan und Drohnen mit angeborenen Fähigkeiten (Tarnung, Schildbrecher, Reparatur, Sensor). Auf der Karte fliegen alle in Draufsicht (`drone-<Nr>.webp`, Nase nach oben).
 - Sensoren (`App\Game\SensorManager`): Fremde Flotten erscheinen nur in Reichweite der Sensortürme. Vor Angriffen wird immer gewarnt.
-- Sprachausgabe (`App\Game\VoiceManager`, `Voice.js`): Der Browser spricht Fertigmeldungen, Angriffe und neue Nachrichten.
+- Sprachausgabe (`App\Game\VoiceManager`, `Voice.js`, `VoiceClips.js`): Aufnahmen unter `public/voice` spricht das Spiel selbst, Sätze mit Planeten- und Spielernamen spricht der Browser. Auf Apple-Geräten kommt stattdessen eine einfache Aufnahme ohne Namen. Neu aufnehmen: `resources/voice/README.md`.
 - Lebendige Sternenkarte: Flotten fliegen in Formation mit Triebwerksschweif, Sonnen pulsieren, das Radar dreht sich, dahinter liegen Sternenebenen (`StarField.js`). In den Einstellungen gibt es viele, wenige oder keine Effekte (`Effects.js`, Attribut `data-effects`).
 - Lebendiger Planet (`SurfaceLife.js`): Rauch, Lichter, Schweißfunken, kleine Drohnen, Überflüge, Tag und Nacht.
 - Gebäude bekommen ab Stufe 4 und 8 ein größeres Aussehen (`building-level.webp`, Aufteilung in `Sprites.js`).

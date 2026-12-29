@@ -98,6 +98,7 @@ class CelebrationManager
             'title' => trans("messages.celebration.{$type}.title", $replace),
             'text' => trans("messages.celebration.{$type}.text", $replace),
             'voice' => trans("messages.celebration.{$type}.voice", $replace),
+            'clips' => app(VoiceManager::class)->clips($type),
         ] + $values;
 
         // A cancelled transaction has nothing to celebrate.

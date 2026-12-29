@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Models\User;
 use App\Support\Universe;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * The sentences which the browser says. They are only interesting for a moment,
@@ -50,10 +51,25 @@ class VoiceManager
                 'id' => max((int) (microtime(true) * 1000), (end($items)['id'] ?? 0) + 1),
                 'type' => $type,
                 'text' => trans("messages.voice.{$key}", $replace),
+                'clips' => $this->clips($key, $replace),
             ];
 
             Cache::put($this->key($user), array_slice($items, -static::MAX_COUNT), static::LIFETIME);
         });
+    }
+
+    /**
+     * Get simple sentences without the names of planets and players. They are
+     * recorded, the first one which exists is played.
+     *
+     * @return array
+     */
+    public function clips($key, array $replace = [])
+    {
+        return array_map(
+            fn ($text) => trans($text, $replace),
+            array_values(array_filter(["messages.voice.short.{$key}", "messages.voice.simple.{$key}"], fn ($text) => Lang::has($text)))
+        );
     }
 
     /**

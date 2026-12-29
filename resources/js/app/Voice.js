@@ -1,8 +1,9 @@
 import Sound from './Sound';
+import VoiceClips from './VoiceClips';
 
 /**
- * The browser reads the news of the game aloud. There is nothing to load and
- * nobody else hears it.
+ * The game reads its news aloud: with a recording if there is one, otherwise
+ * with the voice of the device.
  */
 const KEY = 'voice';
 const MAX_COUNT = 3;
@@ -13,6 +14,7 @@ const PRIORITY = ['attack', 'message', 'building', 'drones'];
  */
 const START_TIME = 3000;
 const RETRY_PAUSE = 250;
+const LOAD_TIME = 8000;
 const LOCALES = { de: 'de-DE', en: 'en-US' };
 
 export default {
@@ -22,6 +24,10 @@ export default {
     timeout: undefined,
 
     isSupported() {
+        return this.hasDevice() || Sound.isSupported();
+    },
+
+    hasDevice() {
         return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
     },
 
@@ -29,7 +35,10 @@ export default {
      * Some browsers only speak if the first sentence belongs to a click.
      */
     unlock() {
-        if (this.isUnlocked || !this.isSupported()) {
+        VoiceClips.load();
+
+        // The recordings are used there.
+        if (this.isUnlocked || !this.hasDevice() || this.isApple()) {
             return;
         }
 
@@ -61,16 +70,18 @@ export default {
 
         _.sortBy(wanted, item => PRIORITY.indexOf(item.type))
             .slice(0, MAX_COUNT)
-            .forEach(item => this.speak(item.text));
+            .forEach(({ text, clips }) => this.speak(text, { clips }));
     },
 
-    speak(text, { pitch = 0.9, onEnd, onResult } = {}) {
+    speak(text, {
+        clips, pitch = 0.9, onEnd, onResult
+    } = {}) {
         if (!this.isSupported() || !text) {
             return;
         }
 
         this.queue.push({
-            text, pitch, onEnd, onResult
+            text, clips, pitch, onEnd, onResult
         });
 
         if (!this.current) {
@@ -85,9 +96,101 @@ export default {
     next() {
         this.current = this.queue.shift();
 
-        if (this.current) {
-            this.say(this.current, true);
+        const item = this.current;
+
+        if (!item) {
+            return;
         }
+
+        const start = () => {
+            if (this.current === item) {
+                this.play(item);
+            }
+        };
+
+        if (VoiceClips.index) {
+            start();
+        } else {
+            VoiceClips.load().then(start);
+        }
+    },
+
+    /**
+     * The names of planets and players are not recorded, so only devices which
+     * stay silent otherwise get the simple sentence.
+     */
+    play(item) {
+        const isReliable = this.hasDevice() && !this.isApple();
+        const url = VoiceClips.find([item.text, ...(isReliable ? [] : item.clips || [])]);
+
+        if (!url) {
+            this.sayOrSkip(item);
+
+            return;
+        }
+
+        const player = Sound.play(url);
+
+        const finish = () => {
+            if (this.player === player) {
+                this.player = undefined;
+                clearTimeout(this.timeout);
+                this.finish(item);
+            }
+        };
+
+        const fail = () => {
+            if (this.player === player) {
+                player.stop();
+                this.player = undefined;
+                clearTimeout(this.timeout);
+                this.sayOrSkip(item);
+            }
+        };
+
+        this.player = player;
+        // The browser can wait forever for a click.
+        this.timeout = setTimeout(fail, LOAD_TIME);
+
+        player.start.then(() => {
+            if (this.player !== player) {
+                return;
+            }
+
+            clearTimeout(this.timeout);
+
+            if (item.onResult) {
+                item.onResult('started');
+            }
+
+            player.end.then(finish);
+            // A call can stop the sound without an end.
+            this.timeout = setTimeout(finish, player.length + 2000);
+        }).catch(fail);
+    },
+
+    sayOrSkip(item) {
+        if (this.hasDevice()) {
+            this.say(item, true);
+        } else {
+            this.finish(item, 'silent');
+        }
+    },
+
+    finish(item, result) {
+        if (item.onResult && result) {
+            item.onResult(result);
+        }
+
+        if (item.onEnd) {
+            item.onEnd();
+        }
+
+        this.next();
+    },
+
+    isApple() {
+        return _.startsWith(navigator.vendor, 'Apple');
     },
 
     say(item, isFirst) {
@@ -102,16 +205,7 @@ export default {
             }
 
             clearTimeout(this.timeout);
-
-            if (item.onResult && result) {
-                item.onResult(result);
-            }
-
-            if (item.onEnd) {
-                item.onEnd();
-            }
-
-            this.next();
+            this.finish(item, result);
         };
 
         const fail = reason => {
@@ -189,7 +283,7 @@ export default {
      * lists voices which are not loaded, so there the device has to choose.
      */
     voice() {
-        if (_.startsWith(navigator.vendor, 'Apple')) {
+        if (this.isApple()) {
             return undefined;
         }
 
@@ -206,7 +300,12 @@ export default {
         this.current = undefined;
         clearTimeout(this.timeout);
 
-        if (this.isSupported() && window.speechSynthesis.speaking) {
+        if (this.player) {
+            this.player.stop();
+            this.player = undefined;
+        }
+
+        if (this.hasDevice() && window.speechSynthesis.speaking) {
             window.speechSynthesis.cancel();
         }
     },

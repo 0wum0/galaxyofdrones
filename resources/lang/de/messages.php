@@ -2234,10 +2234,26 @@ return [
     ],
 
     'voice' => [
+        'short' => [
+            'building' => ':name ist fertig.',
+            'drone' => 'Neue Drohne bereit: :name.',
+            'drones' => 'Neue Drohnen bereit: :name.',
+        ],
+        'simple' => [
+            'building' => 'Ein Gebäude ist fertig.',
+            'drone' => 'Eine neue Drohne ist einsatzbereit.',
+            'drones' => 'Neue Drohnen sind einsatzbereit.',
+            'attack' => 'Warnung! Feindliche Flotte im Anflug.',
+            'message_from' => 'Du hast eine neue Nachricht.',
+            'level' => 'Glückwunsch, Commander! Du hast ein neues Level erreicht.',
+            'boss' => 'Sieg! Der Boss ist besiegt.',
+            'chapter' => 'Kapitel geschafft!',
+        ],
+        'made' => 'Die aufgenommenen Stimmen sind mit einer Sprach-KI erzeugt.',
         'waiting' => 'Einen Moment …',
         'started' => 'Dein Gerät spricht gerade.',
         'started_help' => 'Hörst du nichts? Schalte den Stumm-Modus aus und drück beim Sprechen die Lauter-Taste.',
-        'not_started' => 'Dein Gerät hat nicht gesprochen. Prüfe in den Einstellungen deines Geräts, ob eine deutsche Stimme geladen ist. Beim iPhone steht das unter Bedienungshilfen.',
+        'not_started' => 'Dein Gerät hat nicht gesprochen. Tippe noch einmal auf den Knopf und prüfe deine Internetverbindung.',
         'title' => 'Sprachausgabe',
         'enable' => 'Eine Stimme sagt mir, was passiert',
         'types' => [

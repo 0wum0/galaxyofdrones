@@ -70,6 +70,10 @@ export default {
         return promise;
     },
 
+    isSupported() {
+        return !!(window.AudioContext || window.webkitAudioContext);
+    },
+
     isRunning() {
         return !!this.context && this.context.state === 'running';
     },
@@ -261,6 +265,53 @@ export default {
         this.nextBattle[name] = now + pause;
 
         return now;
+    },
+
+    /**
+     * Play a file. The promise ends with the sound.
+     */
+    play(url) {
+        const player = { isStopped: false };
+
+        player.start = window.fetch(url)
+            .then(response => (response.ok ? response.arrayBuffer() : Promise.reject(new Error('missing'))))
+            .then(data => this.unlock().then(() => data))
+            .then(data => {
+                if (!this.isRunning()) {
+                    throw new Error('locked');
+                }
+
+                // Older devices from Apple do not know the promise.
+                return new Promise((resolve, reject) => {
+                    this.context.decodeAudioData(data, resolve, reject);
+                });
+            })
+            .then(buffer => {
+                const source = this.context.createBufferSource();
+                const gain = this.context.createGain();
+
+                source.buffer = buffer;
+                gain.gain.value = Math.sqrt(this.settings.volume / 100);
+                source.connect(gain).connect(this.context.destination);
+
+                player.end = new Promise(resolve => { source.onended = resolve; });
+                player.length = buffer.duration * 1000;
+
+                if (!player.isStopped) {
+                    source.start();
+                    player.source = source;
+                }
+            });
+
+        player.stop = () => {
+            if (!player.isStopped && player.source) {
+                player.source.stop();
+            }
+
+            player.isStopped = true;
+        };
+
+        return player;
     },
 
     updateAmbient() {

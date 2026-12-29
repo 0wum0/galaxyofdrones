@@ -1,6 +1,7 @@
 import { EventBus } from '../event-bus';
 import Sound from './Sound';
 import Voice from './Voice';
+import VoiceClips from './VoiceClips';
 
 export default {
     props: ['url'],
@@ -15,6 +16,7 @@ export default {
 
     created() {
         Sound.start();
+        VoiceClips.load();
 
         ['touchend', 'click', 'keydown'].forEach(
             type => document.addEventListener(type, () => Voice.unlock(), { once: true })

@@ -78,8 +78,8 @@
 
 <h2>Speech output</h2>
 <p>
-    If you turn on the speech output or have a text read to you, your browser speaks. We choose a voice that is stored on your
-    device. If there is none, the browser can send the text to its manufacturer, for example Google or Microsoft. We have no
+    Many sentences are recordings from our own server that were made by a speech AI. None of your data goes to others for
+    this. Your browser speaks the other sentences. We choose a voice that is stored on your device. If there is none, the browser can send the text to its manufacturer, for example Google or Microsoft. We have no
     influence on this. We do not record any sound.
 </p>
 

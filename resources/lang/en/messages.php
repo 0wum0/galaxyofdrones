@@ -2234,10 +2234,26 @@ return [
     ],
 
     'voice' => [
+        'short' => [
+            'building' => ':name is finished.',
+            'drone' => 'New drone ready: :name.',
+            'drones' => 'New drones ready: :name.',
+        ],
+        'simple' => [
+            'building' => 'A building is finished.',
+            'drone' => 'A new drone is ready.',
+            'drones' => 'New drones are ready.',
+            'attack' => 'Warning! Hostile fleet approaching.',
+            'message_from' => 'You have a new message.',
+            'level' => 'Congratulations, Commander! You have reached a new level.',
+            'boss' => 'Victory! The boss is defeated.',
+            'chapter' => 'Chapter completed!',
+        ],
+        'made' => 'The recorded voices are made by a speech AI.',
         'waiting' => 'One moment …',
         'started' => 'Your device is speaking.',
         'started_help' => 'You hear nothing? Turn off the silent mode and press the volume-up button while it speaks.',
-        'not_started' => 'Your device did not speak. Check in the settings of your device whether an English voice is loaded. On an iPhone this is under Accessibility.',
+        'not_started' => 'Your device did not speak. Tap the button again and check your internet connection.',
         'title' => 'Voice',
         'enable' => 'A voice tells me what happens',
         'types' => [

@@ -79,8 +79,8 @@
 
 <h2>Sprachausgabe</h2>
 <p>
-    Schaltest du die Sprachausgabe ein oder lässt dir einen Text vorlesen, spricht dein Browser. Wir nehmen dafür eine Stimme,
-    die auf deinem Gerät liegt. Gibt es keine, kann der Browser den Text an seinen Hersteller schicken, zum Beispiel an
+    Viele Sätze sind fertige Aufnahmen von unserem Server, die mit einer Sprach-KI erzeugt wurden. Dafür gehen keine Daten von
+    dir an andere. Die übrigen Sätze spricht dein Browser. Wir nehmen dafür eine Stimme, die auf deinem Gerät liegt. Gibt es keine, kann der Browser den Text an seinen Hersteller schicken, zum Beispiel an
     Google oder Microsoft. Darauf haben wir keinen Einfluss. Wir selbst nehmen keinen Ton auf.
 </p>
 

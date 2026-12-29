@@ -42,6 +42,7 @@
                         <i class="fas fa-bullhorn"></i>
                         {{ __('messages.voice.test') }}
                     </button>
+                    <small class="d-block mt-2">{{ __('messages.voice.made') }}</small>
                     <div v-if="voiceResult" class="mt-2" role="status">
                         <p v-if="voiceResult === 'waiting'" class="mb-0">{{ __('messages.voice.waiting') }}</p>
                         <p v-else-if="voiceResult === 'started'" class="mb-0">
