@@ -28,7 +28,7 @@ class SettingController extends Controller
      * The icons of the groups.
      */
     const ICONS = [
-        'rechtliches' => 'fa-balance-scale', 'ueberspringen' => 'fa-forward', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
+        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
         'sicherung' => 'fa-database', 'server' => 'fa-server', 'mail' => 'fa-envelope', 'bots' => 'fa-robot', 'aufgaben' => 'fa-tasks',
         'teilen' => 'fa-chart-line', 'vorschau' => 'fa-crosshairs', 'geschichte' => 'fa-book-open', 'urlaub' => 'fa-umbrella-beach',
         'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'freunde' => 'fa-user-friends', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
@@ -311,6 +311,13 @@ class SettingController extends Controller
                         ->help('Gilt für Bau, Ausbau, Produktion und Forschung. Flotten fliegen immer in normaler Zeit.'),
                     Field::int('game.speedup.seconds', 'So viele Sekunden werden übersprungen', 60, 604800)->help('3600 = eine Stunde'),
                     Field::int('game.speedup.cost', 'Kosten (Solarion)', 1, 1000),
+                ],
+            ],
+            'google' => [
+                'title' => 'Bei Google gefunden werden',
+                'fields' => [
+                    Field::text('game.seo.google', 'Bestätigungscode der Google Search Console')->rules('regex:/^[\w-]{20,100}$/')->optional()
+                        ->help('Wähle dort „HTML-Tag“ und trage nur den Teil zwischen den Anführungszeichen hinter „content“ ein. Eine Anleitung steht links im Menü unter „Bekannter werden“.'),
                 ],
             ],
             'werbung' => [

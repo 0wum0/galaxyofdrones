@@ -373,6 +373,10 @@ return [
         'gift_energy' => 100,
         'gift_limit' => 20,
     ],
+    'seo' => [
+        // The code which Google asks for to prove who owns the website.
+        'google' => null,
+    ],
     'skin' => [
         'is_enabled' => true,
         'price_factor' => 1.0,

@@ -4,10 +4,23 @@ namespace App\Http\Middleware;
 
 use App\Support\Universe;
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Cookie;
 
 class Authenticate extends Middleware
 {
+    /**
+     * Who opens the start page without an account sees what the game is about.
+     */
+    protected function unauthenticated($request, array $guards)
+    {
+        if ($request->is('/') && ! $request->expectsJson() && ! Universe::isSeason()) {
+            throw new HttpResponseException(response()->view('welcome.index'));
+        }
+
+        parent::unauthenticated($request, $guards);
+    }
+
     /**
      * Get the path the user should be redirected to when they are not authenticated.
      *

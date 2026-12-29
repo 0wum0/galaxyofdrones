@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AppController;
 use App\Http\Controllers\Web\BattleShareController;
 use App\Http\Controllers\Web\ForgotPasswordController;
+use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LegalController;
 use App\Http\Controllers\Web\LoginController;
@@ -119,6 +120,15 @@ Route::post('widerruf', [LegalController::class, 'withdraw'])
     ->middleware('throttle:5,1')
     ->name('withdraw');
 
+Route::get('hilfe', [GuideController::class, 'index'])
+    ->name('guide');
+
+Route::get('hilfe/{slug}', [GuideController::class, 'show'])
+    ->name('guide_area');
+
+Route::get('sitemap.xml', [GuideController::class, 'sitemap'])
+    ->name('sitemap');
+
 Route::get('ads.txt', [ShopController::class, 'ads'])
     ->name('ads_txt');
 
@@ -165,6 +175,7 @@ Route::group([
     Route::post('team/willkommen', [Admin\TeamController::class, 'welcome'])->name('admin_team_welcome');
     Route::delete('team/{user}', [Admin\TeamController::class, 'destroy'])->name('admin_team_destroy');
 
+    Route::get('bekannt', [Admin\PromotionController::class, 'index'])->name('admin_promotion');
     Route::get('sicherung', [Admin\BackupController::class, 'index'])->name('admin_backups');
     Route::post('sicherung', [Admin\BackupController::class, 'store'])->name('admin_backups_store');
     Route::get('sicherung/{name}', [Admin\BackupController::class, 'show'])->name('admin_backups_show');

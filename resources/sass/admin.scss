@@ -1550,3 +1550,41 @@ $chart-colors: #338ced, #e76624, #00a888, #d28e05, #e24d8b;
     align-self: center;
     flex: 0 0 auto;
 }
+
+.promotion {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+
+    video,
+    img {
+        background: #000;
+        border-radius: 10px;
+        display: block;
+        margin-bottom: 10px;
+        width: 100%;
+    }
+    video {
+        aspect-ratio: 9 / 16;
+    }
+    textarea {
+        margin-bottom: 10px;
+        width: 100%;
+    }
+    &-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    &-text {
+        margin-top: 16px;
+
+        textarea {
+            margin-bottom: 10px;
+            width: 100%;
+        }
+    }
+    &-steps li {
+        margin-bottom: 6px;
+    }
+}

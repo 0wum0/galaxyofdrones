@@ -2,7 +2,11 @@
 
 @php
     $title = setting('title');
-    $description = setting('description');
+    // The sections are escaped already.
+    $description = trim($__env->yieldContent('description'));
+    $description = $description ? new Illuminate\Support\HtmlString($description) : setting('description');
+    $canonical = trim($__env->yieldContent('canonical'));
+    $google = (string) config('game.seo.google');
     $author = setting('author');
 @endphp
 
@@ -17,14 +21,21 @@
     @if ($description)
         <meta name="description" content="{{ $description }}">
     @endif
+    @if ($canonical)
+        <link rel="canonical" href="{{ $canonical }}">
+    @endif
+    @if (preg_match('/^[\w-]{20,100}$/D', $google))
+        <meta name="google-site-verification" content="{{ $google }}">
+    @endif
     @if ($author)
         <meta name="author" content="{{ $author }}">
     @endif
     @section('og')
         <meta property="og:title" content="{{ $title }}">
+        <meta name="twitter:card" content="summary_large_image">
         <meta property="og:type" content="website">
-        <meta property="og:url" content="{{ route('home') }}">
-        <meta property="og:image" content="{{ asset('images/og-website.png') }}">
+        <meta property="og:url" content="{{ $canonical ?: route('home') }}">
+        <meta property="og:image" content="{{ asset('images/og-start.jpg') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:description" content="{{ $description ?: $title }}">

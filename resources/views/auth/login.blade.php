@@ -5,6 +5,8 @@
 @endphp
 
 @section('subtitle', $subtitle)
+@section('description', __('welcome.description'))
+@section('canonical', route('login'))
 
 @section('body')
     @include('partials.start-scene')

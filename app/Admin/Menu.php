@@ -16,7 +16,7 @@ class Menu
      * title => [icon, picture, routes and keys of the sections]
      */
     const GROUPS = [
-        'Überblick' => ['fa-chart-pie', 'banner-admin', ['admin', 'admin_statistics']],
+        'Überblick' => ['fa-chart-pie', 'banner-admin', ['admin', 'admin_statistics', 'admin_promotion']],
         'Sicherheit' => ['fa-shield-alt', 'banner-watch', ['admin_watch', 'admin_reports', 'admin_team', 'blockierungen']],
         'Spieler' => ['fa-users', 'banner-invite', [
             'spieler', 'nachrichten', 'forum', 'technologien', 'erfolge', 'bauweisen', 'horchposten', 'lesezeichen',
@@ -48,6 +48,7 @@ class Menu
         'admin_accounts' => ['fa-users', 'Konten'],
         'admin' => ['fa-tachometer-alt', 'Übersicht'],
         'admin_statistics' => ['fa-chart-line', 'Auswertung'],
+        'admin_promotion' => ['fa-bullhorn', 'Bekannter werden'],
         'admin_watch' => ['fa-user-secret', 'Anti-Cheat'],
         'admin_reports' => ['fa-flag', 'Meldungen'],
         'admin_team' => ['fa-user-shield', 'Team'],
