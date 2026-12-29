@@ -38,7 +38,7 @@
                         <div class="row">
                             <div class="col-md-4 text-center">
                                 <div class="fleet-portrait" :class="data.status">
-                                    <span class="fleet-ship" :class="data.unit_id | item('unit')"></span>
+                                    <span class="fleet-ship" :class="[$options.filters.item(data.unit_id, 'unit'), data.skin && `skin-${data.skin}`]"></span>
                                 </div>
                                 @foreach (['own', 'ally', 'neutral', 'hostile'] as $status)
                                     <span v-if="data.status === '{{ $status }}'" class="fleet-badge {{ $status }}">{{ __("messages.fleet.status_{$status}") }}</span>

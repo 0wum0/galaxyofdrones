@@ -4,6 +4,7 @@ namespace App\Transformers;
 
 use App\Game\CommanderManager;
 use App\Game\FleetManager;
+use App\Game\SkinManager;
 use App\Models\Movement;
 use App\Models\Unit;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -40,6 +41,7 @@ class FleetRowTransformer extends Transformer
             'is_joined' => $item->is_joined,
             'is_convoy' => $item->isConvoy(),
             'username' => $item->user->username,
+            'skin' => SkinManager::chosen($item->user, SkinManager::DRONE),
             'unit_id' => $this->manager->leader($item)?->id,
             'quantity' => $isKnown ? $quantity : FleetTransformer::estimate($quantity),
             'units' => $isKnown ? $item->units->sortBy('sort_order')->map(fn (Unit $unit) => [

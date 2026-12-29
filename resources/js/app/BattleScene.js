@@ -12,6 +12,11 @@ const TIMES = { arrive: 2.6, fight: 9.5, end: 3 };
 const MAX_BUILDINGS = 5;
 const MISSILE_SUPPLY = 8;
 
+// The colors of the skins, like the filters in the styles.
+const SKINS = {
+    ember: '#ff5a32', ice: '#8fe4ff', toxic: '#8fe83a', violet: '#a56bff', neon: '#ff4fc3', gold: '#ffc83d'
+};
+
 // The places of the buildings in the sheet of the items.
 const BUILDING_COLUMNS = 5;
 const BUILDING_ROW = 3;
@@ -37,6 +42,28 @@ const load = url => new Promise(resolve => {
     picture.onerror = () => resolve(undefined);
     picture.src = url;
 });
+
+// Not every phone knows the filters of a canvas, but all know this way.
+const paint = (picture, color) => {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+
+    canvas.width = picture.naturalWidth;
+    canvas.height = picture.naturalHeight;
+    context.drawImage(picture, 0, 0);
+    context.globalCompositeOperation = 'color';
+    context.fillStyle = color;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.globalCompositeOperation = 'lighter';
+    context.globalAlpha = 0.18;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    // The space around the ship stays empty.
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'destination-in';
+    context.drawImage(picture, 0, 0);
+
+    return canvas;
+};
 
 export default class BattleScene {
     /**
@@ -72,6 +99,14 @@ export default class BattleScene {
         const pictures = await Promise.all(names.map(name => load(`${this.imagePath}/${name}`)));
 
         names.forEach((name, index) => { this.pictures[name] = pictures[index]; });
+
+        this.ships.filter(ship => ship.skin && !this.pictures[ship.skin]).forEach(ship => {
+            const [name, type] = ship.skin.split('#');
+
+            if (this.pictures[name]) {
+                this.pictures[ship.skin] = paint(this.pictures[name], SKINS[type]);
+            }
+        });
     }
 
     reset() {
@@ -93,7 +128,7 @@ export default class BattleScene {
     /**
      * A few ships stand for the whole fleet, but every type is there.
      */
-    createFleet({ units }, side) {
+    createFleet({ units, skin }, side) {
         const total = Math.max(1, _.sumBy(units, 'quantity'));
         const maximum = MAX_SHIPS[Effects.level];
         const share = Math.min(1, maximum / total);
@@ -110,6 +145,7 @@ export default class BattleScene {
             return _.times(count, index => ({
                 side,
                 picture: `drone-${image('unit', unit.id)}.webp`,
+                skin: SKINS[skin] && `drone-${image('unit', unit.id)}.webp#${skin}`,
                 size: 0.8 + Math.min(1.1, Math.sqrt(unit.supply || 1) * 0.17),
                 hasMissiles: unit.supply >= MISSILE_SUPPLY,
                 isLost: index < lost
@@ -566,7 +602,7 @@ export default class BattleScene {
         const { context } = this;
         const { x, y } = this.shipPosition(ship);
         const size = this.unit * ship.size;
-        const picture = this.pictures[ship.picture];
+        const picture = this.pictures[ship.skin] || this.pictures[ship.picture];
         const color = ship.side ? '#ff6a4d' : '#62d0ff';
 
         context.save();

@@ -49,6 +49,7 @@ use App\Http\Controllers\Api\SeasonController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\ShieldController;
 use App\Http\Controllers\Api\ShopController;
+use App\Http\Controllers\Api\SkinController;
 use App\Http\Controllers\Api\StarController;
 use App\Http\Controllers\Api\StarmapController;
 use App\Http\Controllers\Api\StatusController;
@@ -797,6 +798,12 @@ Route::group([
             ->name('market_destroy')
             ->where('offer', '\d+');
     });
+});
+
+Route::prefix('skin')->group(function () {
+    Route::get('/', [SkinController::class, 'index'])->name('skin');
+    Route::put('{slot}/{type?}', [SkinController::class, 'update'])->name('skin_update')->whereAlpha(['slot', 'type']);
+    Route::post('{slot}/{type}', [SkinController::class, 'store'])->name('skin_store')->whereAlpha(['slot', 'type']);
 });
 
 Route::prefix('commander')->group(function () {

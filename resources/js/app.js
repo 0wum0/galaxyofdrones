@@ -48,6 +48,7 @@ import SeasonBar from './app/SeasonBar';
 import Setting from './app/Setting';
 import Shop from './app/Shop';
 import Sidebar from './app/Sidebar';
+import Skins from './app/Skins';
 import Star from './app/Star';
 import Starmap from './app/Starmap.vue';
 import Surface from './app/Surface.vue';
@@ -116,6 +117,7 @@ const router = new VueRouter({
 
 // The windows which send a fleet all use it.
 Vue.component('commander-picker', CommanderPicker);
+Vue.component('skins', Skins);
 
 const app = new Vue({
     router,

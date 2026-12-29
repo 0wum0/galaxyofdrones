@@ -4,6 +4,7 @@ namespace App\Transformers;
 
 use App\Game\BattleReporter;
 use App\Game\BattleShareManager;
+use App\Game\SkinManager;
 use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\Resource;
@@ -67,10 +68,12 @@ class BattleLogTransformer extends Transformer
             'attacker' => [
                 'id' => $item->attacker_id,
                 'username' => $item->attacker->username,
+                'skin' => SkinManager::chosen($item->attacker, SkinManager::DRONE),
             ],
             'defender' => [
                 'id' => $item->defender_id,
                 'username' => $defender,
+                'skin' => SkinManager::chosen($item->defender, SkinManager::DRONE),
             ],
             'enemy' => $item->enemy_type === null ? null : [
                 'type' => (int) $item->enemy_type,

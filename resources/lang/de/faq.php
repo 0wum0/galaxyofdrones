@@ -187,6 +187,7 @@ return [
                 ['Wo bekomme ich Hilfe?', 'Im Forum helfen dir andere Spieler. Geht es um dein Konto oder eine Zahlung, schreibe dem Support. Den liest nur unser Team.'],
                 ['Wie lösche ich mein Konto?', 'In den Einstellungen unter Profil, ganz unten. Überlege es dir gut: Danach ist alles weg und kommt nicht wieder.'],
                 ['Etwas funktioniert nicht. Wie melde ich das?', 'Tippe auf den kleinen Käfer oben im Fenster. Ein Foto vom Bildschirm und dein Gerät schicken wir gleich mit, wenn du das möchtest.'],
+                ['Was sind Lackierungen?', 'Damit gibst du deinen Drohnen, Planeten und deiner Spielerkarte ein neues Aussehen. Manche verdienst du mit Erfolgen, andere kaufst du mit Solarion. Stärker macht dich keine davon.'],
             ],
         ],
     ],

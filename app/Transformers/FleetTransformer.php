@@ -7,6 +7,7 @@ use App\Game\ContractManager;
 use App\Game\FairnessManager;
 use App\Game\FleetManager;
 use App\Game\GroupManager;
+use App\Game\SkinManager;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Unit;
@@ -44,6 +45,7 @@ class FleetTransformer extends Transformer
                 'username' => $item->user->username,
                 'alliance' => $item->user->alliance?->tag,
             ],
+            'skin' => SkinManager::chosen($item->user, SkinManager::DRONE),
             'unit_id' => $this->manager->leader($item)?->id,
             'start' => $this->planet($item->start),
             'end' => $this->planet($item->end),

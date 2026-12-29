@@ -42,6 +42,10 @@ export default Modal.extend({
     },
 
     methods: {
+        openSkins() {
+            this.openAfterHidden(() => EventBus.$emit('skins-click'));
+        },
+
         open() {
             this.selected = undefined;
             this.error = '';

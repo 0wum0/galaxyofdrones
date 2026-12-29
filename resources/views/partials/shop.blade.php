@@ -57,6 +57,16 @@
                         <p class="mb-0">{{ __('messages.shop.use_free') }}</p>
                     </div>
                 </div>
+                @if (config('game.skin.is_enabled'))
+                    <div class="modal-body separator shop-balance">
+                        <img src="{{ NewsManager::image('skins') }}" alt="">
+                        <div>
+                            <strong>{{ __('messages.skin.title') }}</strong>
+                            <p class="mb-1">{{ __('messages.skin.shop') }}</p>
+                            <button type="button" class="btn btn-sm btn-primary" @click="openSkins()"><i class="fas fa-paint-roller"></i> {{ __('messages.skin.open') }}</button>
+                        </div>
+                    </div>
+                @endif
                 <div v-if="data.ads.is_enabled" class="modal-body separator shop-balance">
                     <img src="{{ NewsManager::image('solarion-ad') }}" alt="">
                     <div>

@@ -373,6 +373,10 @@ return [
         'gift_energy' => 100,
         'gift_limit' => 20,
     ],
+    'skin' => [
+        'is_enabled' => true,
+        'price_factor' => 1.0,
+    ],
     'commander' => [
         'is_enabled' => true,
         'trace_factor' => 1.0,

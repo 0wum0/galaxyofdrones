@@ -482,6 +482,15 @@ class SettingController extends Controller
                     Field::int('game.commander.rest_hours', 'Pause nach dem Verlust der ganzen Flotte in Stunden', 0, 168),
                 ],
             ],
+            'lackierungen' => [
+                'title' => 'Lackierungen',
+                'fields' => [
+                    Field::bool('game.skin.is_enabled', 'Spieler können Drohnen, Planeten und ihre Spielerkarte verschönern')
+                        ->help('Lackierungen machen niemanden stärker.'),
+                    Field::decimal('game.skin.price_factor', 'Preis-Faktor', 0.1, 100)
+                        ->help('Die Preise liegen bei 5 bis 15 Solarion. 2 = doppelt so teuer'),
+                ],
+            ],
             'freunde' => [
                 'title' => 'Freundesliste',
                 'fields' => [

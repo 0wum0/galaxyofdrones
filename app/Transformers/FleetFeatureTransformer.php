@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\FleetManager;
+use App\Game\SkinManager;
 use App\Models\Movement;
 use App\Models\Unit;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -37,6 +38,7 @@ class FleetFeatureTransformer extends Transformer
                 'status' => $this->manager->status($this->auth->guard()->user(), $item),
                 'unit_id' => $leader?->id,
                 'ships' => $this->ships($item, $leader),
+                'skin' => SkinManager::chosen($item->user, SkinManager::DRONE),
                 'username' => $item->user->username,
                 'interval' => max(0, (int) round($interval)),
                 'start' => $start,

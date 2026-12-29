@@ -73,7 +73,7 @@
                             <h5><i class="fas {{ $icon }}"></i> {{ __("messages.fleets.{$key}") }} <small v-if="data.{{ $key }}.length">(@{{ data.{!! $key !!}.length }})</small></h5>
                             <p v-if="!data.{{ $key }}.length" class="fleets-empty {{ $key === 'threats' ? 'highlight-success' : '' }}">{{ __("messages.fleets.no_{$key}") }}</p>
                             <div v-for="fleet in data.{{ $key }}" :key="fleet.id" class="fleets-row" :class="fleet.status">
-                                <span class="fleets-ship"><span class="fleet-ship" :class="fleet.unit_id | item('unit')"></span></span>
+                                <span class="fleets-ship"><span class="fleet-ship" :class="[$options.filters.item(fleet.unit_id, 'unit'), fleet.skin && `skin-${fleet.skin}`]"></span></span>
                                 <div class="fleets-text">
                                     <strong>
                                         @if ($key !== 'own') @{{ fleet.username }}: @endif

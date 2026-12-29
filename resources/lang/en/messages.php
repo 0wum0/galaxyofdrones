@@ -1376,6 +1376,33 @@ return [
         'missing' => 'This planet is short of :count ships for it.',
     ],
 
+    'skin' => [
+        'title' => 'Skins',
+        'banner' => 'Show everybody your style. Skins make nobody stronger.',
+        'open' => 'Skins',
+        'shop' => 'New colors for your drones, your planets and your player card.',
+        'slots' => ['drone' => 'Drones', 'planet' => 'Planets', 'card' => 'Player card'],
+        'help' => [
+            'drone' => 'Everybody sees your drones like this: on the starmap and in the battle.',
+            'planet' => 'All your planets shine like this on the starmap.',
+            'card' => 'Your player card looks like this when somebody taps on your name.',
+        ],
+        'normal' => 'Normal',
+        'active' => 'In use',
+        'owned' => 'Yours',
+        'wear' => 'Use',
+        'buy' => 'Buy',
+        'have' => 'You have',
+        'get' => 'Get Solarion',
+        'earn' => 'You get it for the first tier of the achievement',
+        'confirm' => 'Buy ":name" for :count Solarion?',
+        'failed' => 'That did not work. Please try again.',
+        'names' => [
+            'drone' => ['ember' => 'Ember', 'ice' => 'Ice blue', 'toxic' => 'Toxic green', 'violet' => 'Violet', 'neon' => 'Neon pink', 'gold' => 'Gold'],
+            'planet' => ['aurora' => 'Northern lights', 'stars' => 'Wreath of stars', 'shield' => 'Energy grid', 'ring' => 'Golden ring', 'plasma' => 'Plasma storm'],
+            'card' => ['nebula' => 'Star nebula', 'forge' => 'Forge', 'ice' => 'Ice world', 'city' => 'Neon city', 'dragon' => 'Space dragon', 'gold' => 'Golden palace'],
+        ],
+    ],
     'commander' => [
         'singular' => 'Commander',
         'title' => 'Commanders',

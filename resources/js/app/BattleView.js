@@ -34,8 +34,18 @@ export default {
         async open(battle) {
             const own = battle.is_attack ? 0 : 1;
             const sides = [
-                { name: battle.attacker.username, units: battle.attacker_units, isDefender: false },
-                { name: battle.defender.username, units: battle.defender_units, isDefender: true }
+                {
+                    name: battle.attacker.username,
+                    units: battle.attacker_units,
+                    skin: battle.attacker.skin,
+                    isDefender: false
+                },
+                {
+                    name: battle.defender.username,
+                    units: battle.defender_units,
+                    skin: battle.defender.skin,
+                    isDefender: true
+                }
             ].map(side => {
                 const count = this.count(side.units);
 

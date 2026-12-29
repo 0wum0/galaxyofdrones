@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Game\NewsManager;
+use App\Game\SkinManager;
 use App\Models\Planet;
 use App\Support\Universe;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -40,6 +41,7 @@ class PlanetFeatureTransformer extends Transformer
                 'resource_id' => $item->resource_id,
                 'size' => 32 + ($item->size * 16),
                 'status' => $this->status($item),
+                'skin' => SkinManager::chosen($item->user, SkinManager::PLANET),
                 'is_boss' => ! $item->user_id && $item->enemy?->isBoss(),
                 'is_artifact' => Universe::isArtifact($item),
                 'is_swarm' => ! $item->user_id && $item->enemy?->isSwarm(),

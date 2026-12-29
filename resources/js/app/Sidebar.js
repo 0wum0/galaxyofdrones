@@ -402,6 +402,10 @@ export default {
             EventBus.$emit('empire-click');
         },
 
+        openSkins() {
+            EventBus.$emit('skins-click');
+        },
+
         openCommanders() {
             EventBus.$emit('commanders-click');
         },

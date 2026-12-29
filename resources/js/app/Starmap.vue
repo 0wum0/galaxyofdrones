@@ -128,6 +128,7 @@ export default {
         EventBus.$on('planet-updated', this.planetUpdated);
         EventBus.$on('starmap-move', this.starmapMove);
         EventBus.$on('effects-changed', this.redraw);
+        EventBus.$on('skins-changed', this.redraw);
         EventBus.$on('guide-planet', this.locatePlanet);
 
         // The other players do not tell us when they start.
@@ -142,6 +143,7 @@ export default {
         EventBus.$off('planet-updated', this.planetUpdated);
         EventBus.$off('starmap-move', this.starmapMove);
         EventBus.$off('effects-changed', this.redraw);
+        EventBus.$off('skins-changed', this.redraw);
         EventBus.$off('guide-planet', this.locatePlanet);
         clearInterval(this.fleetInterval);
         this.moveThrottled.cancel();
@@ -552,6 +554,10 @@ export default {
                 options.html = `<img src="${this.imagePath}/artifact-planet.webp" alt="">`;
             }
 
+            if (geoJsonPoint.properties.skin) {
+                options.html = `<b class="planet-skin planet-skin-${geoJsonPoint.properties.skin}"></b>${options.html || ''}`;
+            }
+
             if (this.map.getZoom() >= 8) {
                 // Everybody should see at once what the planet is good for.
                 const resource = this.resources[geoJsonPoint.properties.resource_id];
@@ -690,11 +696,13 @@ export default {
             const ships = _.isEmpty(properties.ships) ? [properties.unit_id] : properties.ships;
             const scale = FORMATION_SCALES[ships.length] || 1;
 
+            const skin = properties.skin ? ` skin-${properties.skin}` : '';
+
             const items = ships.map((id, index) => {
                 const [x, y] = ships.length > 1 ? FORMATION[index] : [0, 0];
                 const style = `transform: translate(${x * scale * 100}%, ${y * scale * 100}%) scale(${scale})`;
 
-                return `<i style="${style}"><i class="fleet-trail"></i><i class="fleet-ship unit-${image('unit', id)}"></i></i>`;
+                return `<i style="${style}"><i class="fleet-trail"></i><i class="fleet-ship unit-${image('unit', id)}${skin}"></i></i>`;
             });
 
             return `<i class="fleet-formation" style="transform: ${this.fleetTransform(properties)}">${items.join('')}</i>`;

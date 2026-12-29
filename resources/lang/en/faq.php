@@ -187,6 +187,7 @@ return [
                 ['Where do I get help?', 'In the forum other players help you. If it is about your account or a payment, write to the support. Only our team reads it.'],
                 ['How do I delete my account?', 'In the settings under Profile, at the very bottom. Think about it carefully: afterwards everything is gone and does not come back.'],
                 ['Something does not work. How do I report it?', 'Tap on the little bug at the top of the window. We attach a picture of the screen and your device, if you like.'],
+                ['What are skins?', 'They give your drones, your planets and your player card a new look. You earn some of them with achievements and buy others with Solarion. None of them makes you stronger.'],
             ],
         ],
     ],

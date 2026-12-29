@@ -122,6 +122,10 @@ export default Modal.extend({
     },
 
     methods: {
+        openSkins() {
+            this.openAfterHidden(() => EventBus.$emit('skins-click'));
+        },
+
         open(username) {
             this.username = username;
             this.selectedTab = 'overview';

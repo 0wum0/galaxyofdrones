@@ -1376,6 +1376,33 @@ return [
         'missing' => 'Dafür fehlen auf diesem Planeten :count Schiffe.',
     ],
 
+    'skin' => [
+        'title' => 'Lackierungen',
+        'banner' => 'Zeig allen deinen Stil. Lackierungen machen niemanden stärker.',
+        'open' => 'Lackierungen',
+        'shop' => 'Neue Farben für deine Drohnen, Planeten und deine Spielerkarte.',
+        'slots' => ['drone' => 'Drohnen', 'planet' => 'Planeten', 'card' => 'Spielerkarte'],
+        'help' => [
+            'drone' => 'Alle sehen deine Drohnen so: auf der Sternenkarte und in der Schlacht.',
+            'planet' => 'So leuchten alle deine Planeten auf der Sternenkarte.',
+            'card' => 'So sieht deine Spielerkarte aus, wenn jemand auf deinen Namen tippt.',
+        ],
+        'normal' => 'Normal',
+        'active' => 'Angelegt',
+        'owned' => 'Gehört dir',
+        'wear' => 'Anlegen',
+        'buy' => 'Kaufen',
+        'have' => 'Du hast',
+        'get' => 'Solarion holen',
+        'earn' => 'Gibt es für die erste Stufe des Erfolgs',
+        'confirm' => '„:name“ für :count Solarion kaufen?',
+        'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
+        'names' => [
+            'drone' => ['ember' => 'Glutrot', 'ice' => 'Eisblau', 'toxic' => 'Giftgrün', 'violet' => 'Violett', 'neon' => 'Neonpink', 'gold' => 'Gold'],
+            'planet' => ['aurora' => 'Polarlicht', 'stars' => 'Sternenkranz', 'shield' => 'Energiegitter', 'ring' => 'Goldring', 'plasma' => 'Plasmasturm'],
+            'card' => ['nebula' => 'Sternennebel', 'forge' => 'Schmiede', 'ice' => 'Eiswelt', 'city' => 'Neonstadt', 'dragon' => 'Raumdrache', 'gold' => 'Goldpalast'],
+        ],
+    ],
     'commander' => [
         'singular' => 'Kommandant',
         'title' => 'Kommandanten',

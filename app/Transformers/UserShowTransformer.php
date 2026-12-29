@@ -4,8 +4,10 @@ namespace App\Transformers;
 
 use App\Game\AchievementManager;
 use App\Game\FairnessManager;
+use App\Game\NewsManager;
 use App\Game\ProfileManager;
 use App\Game\RankManager;
+use App\Game\SkinManager;
 use App\Models\Alliance;
 use App\Models\Planet;
 use App\Models\User;
@@ -64,6 +66,7 @@ class UserShowTransformer extends Transformer
             'alliance' => $item->alliance ? $item->alliance->only(['id', 'name', 'tag']) + [
                 'logo' => $item->alliance->logo(), 'has_own_logo' => str_starts_with((string) $item->alliance->logo, 'own-'),
             ] : null,
+            'card' => ($card = SkinManager::chosen($item, SkinManager::CARD)) ? ['type' => $card, 'image' => NewsManager::image("card-{$card}")] : null,
             'bounty' => $item->bounty,
             'is_newcomer' => app(FairnessManager::class)->isNewcomer($item),
             'is_on_vacation' => $item->isOnVacation(),

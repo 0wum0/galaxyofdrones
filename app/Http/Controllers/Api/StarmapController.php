@@ -63,7 +63,7 @@ class StarmapController extends Controller
 
             $features = $features->merge(
                 app(PlanetFeatureTransformer::class)->transformCollection(Planet::inBounds($bounds)
-                    ->with('enemy')
+                    ->with('enemy', 'user')
                     ->limit(static::GEO_JSON_LIMIT - $limit)
                     ->get())
             );

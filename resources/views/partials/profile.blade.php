@@ -28,7 +28,7 @@
                         &times;
                     </button>
                 </div>
-                <div class="profile-head" style="background-image: url('{{ App\Game\NewsManager::image('banner-fame') }}')">
+                <div class="profile-head" :class="data.card && `card-${data.card.type}`" :style="{backgroundImage: `url('${data.card ? data.card.image : '{{ App\Game\NewsManager::image('banner-fame') }}'}')`}">
                     <figure class="profile-avatar">
                         <svg viewBox="0 0 120 120" aria-hidden="true">
                             <circle cx="60" cy="60" r="55" />
@@ -72,6 +72,9 @@
                 </div>
                 <div class="modal-body profile-actions">
                     <button type="button" class="btn btn-primary" @click="visit()"><i class="fas fa-globe-americas"></i> {{ __('messages.rank.visit') }}</button>
+                    @if (config('game.skin.is_enabled'))
+                        <button v-if="!data.can_block" type="button" class="btn btn-success" @click="openSkins()"><i class="fas fa-paint-roller"></i> {{ __('messages.skin.open') }}</button>
+                    @endif
                     <template v-if="data.can_block">
                         <button type="button" class="btn btn-success" :disabled="isBlocked || data.is_blocked_by" @click="sendMessage()"><i class="fas fa-envelope"></i> {{ __('messages.message.send') }}</button>
                         <button v-if="data.friend" type="button" class="btn btn-success" :disabled="!canBefriend" @click="befriend()">
