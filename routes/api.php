@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BattleShareController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\CampaignController;
+use App\Http\Controllers\Api\CommanderController;
 use App\Http\Controllers\Api\ConstructionController;
 use App\Http\Controllers\Api\ContractController;
 use App\Http\Controllers\Api\ConversationController;
@@ -796,6 +797,12 @@ Route::group([
             ->name('market_destroy')
             ->where('offer', '\d+');
     });
+});
+
+Route::prefix('commander')->group(function () {
+    Route::get('/', [CommanderController::class, 'index'])->name('commander');
+    Route::post('{type}', [CommanderController::class, 'store'])->name('commander_store')->whereAlpha('type');
+    Route::post('{type}/train', [CommanderController::class, 'train'])->name('commander_train')->whereAlpha('type');
 });
 
 Route::prefix('design')->group(function () {

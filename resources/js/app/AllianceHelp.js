@@ -1,4 +1,5 @@
 import { EventBus } from '../event-bus';
+import CommanderStore from './CommanderStore';
 
 /**
  * The members help each other: energy, the bank, wishes and guard fleets.
@@ -166,7 +167,13 @@ export default {
 
             axios.get(`${this.urls.defense}/${id}`).then(({ data: { planets } }) => {
                 this.station = {
-                    id, name, username, planets, planetId: _.get(planets, '0.id'), quantity: {}
+                    id,
+                    name,
+                    username,
+                    planets,
+                    planetId: _.get(planets, '0.id'),
+                    quantity: {},
+                    commanderId: undefined
                 };
                 this.$el.scrollTop = 0;
             }).catch(() => { this.failure = this.translations.failed; });
@@ -182,10 +189,18 @@ export default {
         },
 
         sendStation() {
-            const { id, planetId, quantity } = this.station;
+            const {
+                id, planetId, quantity, commanderId
+            } = this.station;
 
-            this.guard('post', id, { planet_id: planetId, quantity: _.pickBy(quantity) }, this.translations.stationSent)
+            this.guard('post', id, {
+                planet_id: planetId, quantity: _.pickBy(quantity), commander_id: commanderId
+            }, this.translations.stationSent)
                 .then(isSent => {
+                    if (isSent) {
+                        CommanderStore.sent(commanderId);
+                    }
+
                     this.station = isSent ? null : this.station;
                 });
         },

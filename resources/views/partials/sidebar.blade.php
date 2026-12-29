@@ -252,6 +252,16 @@
                         <i class="fas fa-th-large"></i>
                     </a>
                 </li>
+                @if (config('game.commander.is_enabled'))
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="#"
+                           title="{{ __('messages.commander.title') }}"
+                           @click.prevent="openCommanders()">
+                            <i class="fas fa-user-astronaut"></i>
+                        </a>
+                    </li>
+                @endif
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"

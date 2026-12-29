@@ -76,6 +76,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Gespeicherte Flotten (`App\Game\PresetManager`, `Presets.js`): höchstens 10 je Konto, sie gelten auch in der Saison. Hat der Startplanet zu wenig Schiffe, springt die Auswahl zum nächsten Planeten, der alle hat.
 - Mein Reich (`App\Game\EmpireManager`, `Empire.js`): alle eigenen Planeten mit freien Bauplätzen, vollem Lager, Quartieren, Schiffen und Angriffen.
 - Fehler melden (`BugReport.js`, `Screenshot.js`, `ErrorLog.js`): Käfer im Menü und in jedem Fenster. Das Foto entsteht im Browser (`public/js/screenshot.js`, wird erst dann geladen), dazu Angaben zum Gerät und die letzten Fehler. Beides landet als Anfrage im Support, das Bild liegt in `storage/app/tickets` und wird mit der Anfrage gelöscht.
+- Kommandanten (`App\Game\CommanderManager`, `Commanders.js`, `CommanderPicker.js`, Tabelle `commanders`): acht Figuren mit Bild, Stimme und zwei Fähigkeiten. Angeheuert und trainiert wird mit Spuren (`users.commander_traces`), die `TaskManager::track()` verteilt, nie mit Geld. Wer eine Flotte losschickt, gibt `commander_id` mit: `TechnologyManager::tune()` rechnet die Fähigkeiten ein, `board()` setzt ihn beim Start auf die Flotte, `follow()` auf den Rückflug. Ist die Flotte weg, ist er wieder da, nach einer Niederlage mit Pause. Die Saison hat ihre eigenen.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

@@ -5,6 +5,7 @@ namespace App\Battle;
 use App\Contracts\Battle\Simulator as SimulatorContract;
 use App\Game\AidManager;
 use App\Game\BattleManager;
+use App\Game\CommanderManager;
 use App\Game\DesignManager;
 use App\Game\DiscoveryManager;
 use App\Game\RepairManager;
@@ -133,7 +134,7 @@ class Simulator implements SimulatorContract
         $this->movement->end->load('user');
 
         $technologyManager = app(TechnologyManager::class);
-        $technologyManager->tune($this->movement->user, $this->movement->units);
+        $technologyManager->tune($this->movement->user, $this->movement->units, movement: $this->movement);
 
         if ($this->movement->end->isCapital()) {
             $technologyManager->tune($this->movement->end->user, $this->movement->end->user->units);
@@ -200,7 +201,7 @@ class Simulator implements SimulatorContract
     {
         $this->setup($movement);
         $this->partners = collect($partners)->each(
-            fn (Movement $fleet) => app(TechnologyManager::class)->tune($fleet->user, $fleet->units)
+            fn (Movement $fleet) => app(TechnologyManager::class)->tune($fleet->user, $fleet->units, movement: $fleet)
         );
         $this->battle();
 
@@ -331,9 +332,9 @@ class Simulator implements SimulatorContract
      */
     protected function battle()
     {
-        [$this->attackerLossRate, $this->defenderLossRate] = static::lossRates(
-            $this->attackerAttack(), $this->defenderDefense()
-        );
+        $attack = $this->attackerAttack();
+        $defense = $this->defenderDefense();
+        [$this->attackerLossRate, $this->defenderLossRate] = static::lossRates($attack, $defense);
 
         $this->battleLog = $this->battleManager->createLog(
             $this->movement, $this->attackerLossRate > $this->defenderLossRate
@@ -342,6 +343,16 @@ class Simulator implements SimulatorContract
         );
 
         $this->calculate();
+
+        $isWon = $this->attackerLossRate <= $this->defenderLossRate;
+        $commanderManager = app(CommanderManager::class);
+
+        $this->fleets()->each(fn (Movement $fleet) => $commanderManager->fought(
+            $fleet, $defense / max(1, $attack), $isWon, $this->attackerLossRate >= 1
+        ));
+        $this->guards->each(fn (Movement $fleet) => $commanderManager->fought(
+            $fleet, $attack / max(1, $defense), ! $isWon, $this->defenderLossRate >= 1
+        ));
     }
 
     /**
@@ -381,7 +392,7 @@ class Simulator implements SimulatorContract
 
         foreach ($this->fleets() as $fleet) {
             $lossRate = app(RepairManager::class)->rate(
-                $this->attackerLossRate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
+                $this->attackerLossRate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity]), $fleet
             );
 
             foreach ($fleet->units as $unit) {

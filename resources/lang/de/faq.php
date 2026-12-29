@@ -83,6 +83,7 @@ return [
                 ['Warum kann ich einen Planeten nicht besetzen?', 'Meistens fehlt der Siedler, die Forschung für den Rohstoff des Planeten, oder ein Schild schützt ihn. Das Spiel nennt dir den Grund, wenn du auf den Planeten tippst.'],
                 ['Kann mir jemand einen Planeten wegnehmen?', 'Ja, aber nie deinen Hauptplaneten. Den bewacht dein Mutterschiff. Die anderen schützt du mit Drohnen, Türmen und Schilden.'],
                 ['Wie wechsle ich zwischen meinen Planeten?', 'Klappe links das Menü auf und wähle oben den Planeten aus. Mit dem Stift daneben gibst du ihm einen eigenen Namen.'],
+                ['Wie sehe ich alle meine Planeten auf einmal?', 'Tippe links auf die Kacheln. Dort siehst du alle Planeten in einer Liste, mit freien Bauplätzen und vollen Lagern.'],
             ],
         ],
         'battle' => [
@@ -94,6 +95,10 @@ return [
                 ['Was bringt ein Sieg?', 'Deine Drohnen nehmen Rohstoffe mit, so viele, wie sie tragen können. Dazu bekommst du Erfahrung.'],
                 ['Warum darf ich manche Spieler nicht angreifen?', 'Neulinge und viel schwächere Spieler sind geschützt. So bleibt das Spiel fair. Such dir ein Ziel auf Augenhöhe, oder kämpfe gegen Piraten.'],
                 ['Kann ich den Kampf ansehen?', 'Ja. Öffne im Postfach die Kampfberichte und tippe auf Ansehen. Du kannst eine Schlacht dort auch mit anderen teilen.'],
+                ['Was sind Kommandanten?', 'Das sind Figuren mit eigenen Fähigkeiten. Einer macht deine Flotte schneller, ein anderer stärker. Den ersten bekommst du geschenkt.'],
+                ['Wie bekomme ich neue Kommandanten?', 'Du brauchst Spuren. Die findest du bei Missionen, Expeditionen, Piraten, Bossen und jedem täglichen Besuch. Hast du genug, kannst du jemanden anheuern.'],
+                ['Wie schicke ich einen Kommandanten mit?', 'Wähle beim Losschicken unter der Frage, wer die Flotte anführt, ein Gesicht aus. Nach jedem Kampf lernt der Kommandant dazu und wird stärker.'],
+                ['Muss ich meine Drohnen jedes Mal neu auswählen?', 'Nein. Stelle deine Flotte einmal zusammen und speichere sie. Beim nächsten Mal reicht ein Tipp.'],
             ],
         ],
         'defense' => [
@@ -181,6 +186,7 @@ return [
                 ['Was passiert, wenn jemand schummelt?', 'Das Spiel erkennt auffällige Spieler und sagt unserem Team Bescheid. Ein Mensch sieht sich jeden Fall an. Wer wirklich schummelt, wird gesperrt.'],
                 ['Wo bekomme ich Hilfe?', 'Im Forum helfen dir andere Spieler. Geht es um dein Konto oder eine Zahlung, schreibe dem Support. Den liest nur unser Team.'],
                 ['Wie lösche ich mein Konto?', 'In den Einstellungen unter Profil, ganz unten. Überlege es dir gut: Danach ist alles weg und kommt nicht wieder.'],
+                ['Etwas funktioniert nicht. Wie melde ich das?', 'Tippe auf den kleinen Käfer oben im Fenster. Ein Foto vom Bildschirm und dein Gerät schicken wir gleich mit, wenn du das möchtest.'],
             ],
         ],
     ],

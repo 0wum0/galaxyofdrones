@@ -14,6 +14,7 @@
 
     @include('partials.time')
     @include('partials.move-origin')
+    @includeWhen(config('game.commander.is_enabled'), 'partials.commander-picker', ['model' => 'commanderId'])
     @include('partials.presets')
     @include('partials.support')
 </div>

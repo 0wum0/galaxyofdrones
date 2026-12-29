@@ -365,7 +365,7 @@ class StationManager
     public function defenders(Planet $planet)
     {
         return $this->guards($planet)->each(
-            fn (Movement $fleet) => $this->technologyManager->tune($fleet->user, $fleet->units)
+            fn (Movement $fleet) => $this->technologyManager->tune($fleet->user, $fleet->units, movement: $fleet)
         );
     }
 

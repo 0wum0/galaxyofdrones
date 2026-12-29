@@ -265,6 +265,16 @@ class Unit extends Model implements ResearchableContract, TranslatableContract
     }
 
     /**
+     * Multiply the factors, for example ['attack' => 1.1].
+     */
+    public function strengthen(array $factors)
+    {
+        foreach ($factors as $name => $factor) {
+            $this->applyModifiers(["{$name}_factor" => $this->technologyFactor($name) * $factor]);
+        }
+    }
+
+    /**
      * Get the factor of the technologies of the owner.
      *
      * @return float|int

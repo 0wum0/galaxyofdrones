@@ -54,6 +54,7 @@
         @include('partials.fleet')
         @include('partials.fleets')
         @include('partials.empire')
+        @includeWhen(config('game.commander.is_enabled'), 'partials.commanders')
         @include('partials.forum')
         @include('partials.helpdesk')
         @include('partials.bug-report')

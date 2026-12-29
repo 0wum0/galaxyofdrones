@@ -1,0 +1,263 @@
+$commander-common: #7fb2e5;
+$commander-rare: #c58bff;
+$commander-legendary: #ffc14d;
+
+.commanders,
+.commander-choice {
+    .is-common {
+        --rarity: #{$commander-common};
+    }
+    .is-rare {
+        --rarity: #{$commander-rare};
+    }
+    .is-legendary {
+        --rarity: #{$commander-legendary};
+    }
+}
+
+.commander {
+    &-traces {
+        text-align: center;
+
+        strong,
+        small,
+        span {
+            display: block;
+        }
+        strong {
+            color: $white;
+            font-size: 1.125rem;
+        }
+    }
+
+    &-detail {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 260px 1fr;
+
+        h4 {
+            color: $white;
+            margin-bottom: 2px;
+        }
+
+        @include media-breakpoint-down(sm) {
+            gap: 12px;
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &-portrait {
+        align-self: start;
+        background: none;
+        border: 2px solid var(--rarity);
+        border-radius: 12px;
+        box-shadow: 0 0 22px -6px var(--rarity);
+        justify-self: center;
+        max-width: 260px;
+        overflow: hidden;
+        padding: 0;
+        position: relative;
+        width: 100%;
+
+        img {
+            animation: commander-appear .5s ease-out;
+            display: block;
+            width: 100%;
+
+            &.is-unknown {
+                filter: grayscale(.8) brightness(.65);
+            }
+        }
+        i {
+            background: rgba($black, .6);
+            border-radius: 50%;
+            bottom: 8px;
+            color: $white;
+            height: 36px;
+            line-height: 36px;
+            position: absolute;
+            right: 8px;
+            width: 36px;
+        }
+
+        @include media-breakpoint-down(sm) {
+            max-width: 200px;
+        }
+    }
+
+    &-title {
+        margin-bottom: 8px;
+    }
+
+    &-rarity {
+        color: var(--rarity);
+        font-weight: bold;
+    }
+
+    &-abilities {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+
+        > span {
+            background: $attribute-bg;
+            border-radius: 8px;
+            flex: 1 1 180px;
+            padding: 8px 10px;
+        }
+        strong {
+            color: $white;
+        }
+        small {
+            display: block;
+        }
+        .is-locked {
+            opacity: .65;
+        }
+    }
+
+    &-level {
+        margin-bottom: 8px;
+
+        small {
+            display: block;
+        }
+    }
+
+    &-state {
+        margin-bottom: 8px;
+
+        .btn {
+            margin: 0;
+        }
+    }
+
+    &-hint {
+        display: block;
+        margin-top: 4px;
+    }
+
+    &-list {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(8, 1fr);
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        button {
+            background: $attribute-bg;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            color: inherit;
+            font-size: .8125rem;
+            line-height: 1.25;
+            min-width: 0;
+            overflow: hidden;
+            padding: 0 0 6px;
+            position: relative;
+
+            &.active {
+                border-color: var(--rarity);
+            }
+            &.is-unknown img {
+                filter: grayscale(.8) brightness(.6);
+            }
+        }
+        img {
+            border-bottom: 2px solid var(--rarity);
+            display: block;
+            margin-bottom: 4px;
+            width: 100%;
+        }
+        strong,
+        small {
+            display: block;
+            overflow-wrap: anywhere;
+            padding: 0 4px;
+        }
+        strong {
+            color: $white;
+            font-weight: normal;
+        }
+    }
+
+    &-busy {
+        background: rgba($black, .7);
+        border-radius: 50%;
+        color: $white;
+        line-height: 24px;
+        position: absolute;
+        right: 4px;
+        top: 4px;
+        width: 24px;
+    }
+
+    &-choice {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        max-height: 178px;
+        overflow-y: auto;
+
+        button {
+            align-items: center;
+            background: $attribute-bg;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: inherit;
+            display: flex;
+            gap: 8px;
+            min-height: 54px;
+            padding: 5px;
+            text-align: left;
+
+            &.active {
+                border-color: $success;
+            }
+            &:disabled {
+                opacity: .5;
+            }
+        }
+        img,
+        > button > i {
+            border-radius: 6px;
+            flex: 0 0 42px;
+            font-size: 1.25rem;
+            text-align: center;
+            width: 42px;
+        }
+        strong,
+        small {
+            display: block;
+            line-height: 1.25;
+        }
+        strong {
+            color: $white;
+            font-size: .875rem;
+        }
+    }
+
+    // Inside of another block it needs no own space.
+    &-picker {
+        .modal-body & {
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
+}
+
+.fleet-commander img {
+    border-radius: 50%;
+    height: 22px;
+    width: 22px;
+}
+
+@keyframes commander-appear {
+    from {
+        opacity: 0;
+        transform: scale(1.06);
+    }
+}

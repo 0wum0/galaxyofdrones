@@ -127,6 +127,7 @@ class TaskManager
         }
 
         app(TournamentManager::class)->score($user, $type, $amount);
+        app(CommanderManager::class)->track($user, $type);
 
         event(new UserUpdated($user->id));
     }

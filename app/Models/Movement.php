@@ -198,6 +198,16 @@ class Movement extends Model
     }
 
     /**
+     * Get the commander who leads the fleet.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function commander()
+    {
+        return $this->hasOne(Commander::class);
+    }
+
+    /**
      * Get the megastructure of a siege or a guard.
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

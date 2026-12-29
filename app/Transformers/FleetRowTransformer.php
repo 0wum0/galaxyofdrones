@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\CommanderManager;
 use App\Game\FleetManager;
 use App\Models\Movement;
 use App\Models\Unit;
@@ -44,6 +45,7 @@ class FleetRowTransformer extends Transformer
             'units' => $isKnown ? $item->units->sortBy('sort_order')->map(fn (Unit $unit) => [
                 'id' => $unit->id, 'name' => $unit->translation('name'), 'quantity' => (int) $unit->pivot->quantity,
             ])->values() : [],
+            'commander' => $isKnown ? app(CommanderManager::class)->portrait($item->commander) : null,
             'remaining' => $item->is_joined ? 0 : $item->remaining,
             'duration' => max(1, (int) $item->created_at->diffInSeconds($item->ended_at, true)),
             'from' => $item->start->display_name,

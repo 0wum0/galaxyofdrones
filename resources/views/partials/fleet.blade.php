@@ -262,6 +262,7 @@
                                                :disabled="unit.seconds === null">
                                     </div>
                                 </div>
+                                @includeWhen(config('game.commander.is_enabled'), 'partials.commander-picker', ['model' => 'commanderId'])
                                 <p v-if="hasQuantity && ownSeconds !== null" class="fleet-summary">
                                     <i class="far fa-clock"></i> {{ __('messages.fleet.meets_in') }} <strong>@{{ groupSeconds | timer }}</strong>
                                     <template v-if="action !== 'escort'">· {{ __('messages.fleet.attack') }} <strong>@{{ attack | number }}</strong></template>

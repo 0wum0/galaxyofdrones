@@ -2,12 +2,14 @@
 
 namespace App\Battle;
 
+use App\Game\CommanderManager;
 use App\Game\DesignManager;
 use App\Game\DiscoveryManager;
 use App\Game\RepairManager;
 use App\Game\TechnologyManager;
 use App\Models\BattleLog;
 use App\Models\Building;
+use App\Models\Commander;
 use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\User;
@@ -85,7 +87,7 @@ class Forecast
             'attack' => (int) round($attack),
             'defense' => [(int) round($low), (int) round($high)],
             'result' => $attack ? $this->result($attack, $low, $high) : null,
-        ] + ($attack ? $this->outcome($units, $report, $this->rates($attack, $low), $this->rates($attack, $high)) : []);
+        ] + ($attack ? $this->outcome($units, $report, $this->rates($attack, $low), $this->rates($attack, $high), app(CommanderManager::class)->chosen($user)) : []);
     }
 
     /**
@@ -136,11 +138,14 @@ class Forecast
      *
      * @return array
      */
-    protected function outcome(Collection $units, BattleLog $report, array $good, array $bad)
+    protected function outcome(Collection $units, BattleLog $report, array $good, array $bad, ?Commander $commander)
     {
         $own = $units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity]);
         $other = $report->defenderUnits->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity - $unit->pivot->losses]);
-        $losses = array_map(fn ($rates) => $this->losses($own, $rates[0]), [$good, $bad]);
+        $rescue = $commander ? app(CommanderManager::class)->effects($commander)[CommanderManager::RESCUE] ?? 0 : 0;
+        $losses = array_map(
+            fn ($rates) => $this->losses($own, $rates[0] < 1 ? $rates[0] * (1 - $rescue / 100) : 1), [$good, $bad]
+        );
 
         $capacity = $units->sum(fn (Unit $unit) => $unit->capacity * ($unit->pivot->quantity - $losses[0][$unit->id]));
         $heavy = $units->where('type', Unit::TYPE_HEAVY_FIGHTER)

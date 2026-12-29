@@ -297,7 +297,8 @@ class EnemyManager
     {
         return DB::transaction(function () use ($movement, $enemy, $partners) {
             $fleets = collect($partners)->push($movement);
-            $attacks = $fleets->map(fn (Movement $fleet) => app(FleetManager::class)->strength($fleet, 'attack'));
+            $attacks = $fleets->map(fn (Movement $fleet) => app(FleetManager::class)->strength($fleet, 'attack')
+                * (1 + app(CommanderManager::class)->bonus($fleet, CommanderManager::HUNT)));
             $attack = (int) $attacks->sum();
             $total = min($attack, $enemy->health);
             $isDefeated = $total >= $enemy->health;
@@ -319,7 +320,7 @@ class EnemyManager
                 $damage = $i == $fleets->count() - 1 ? $rest : min($rest, (int) round($total * $attacks[$i] / max(1, $attack)));
                 $rest -= $damage;
                 $rate = $isDefeated ? app(RepairManager::class)->rate(
-                    $lossRate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
+                    $lossRate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity]), $fleet
                 ) : $lossRate;
 
                 foreach ($fleet->units as $unit) {
@@ -342,6 +343,10 @@ class EnemyManager
                     app(InvasionManager::class)->score($enemy, $fleet->user, $damage);
                 }
             }
+
+            $fleets->each(fn (Movement $fleet) => app(CommanderManager::class)->fought(
+                $fleet, $total / max(1, $enemy->max_health), $isDefeated, $lossRate >= 1
+            ));
 
             foreach ($units as $unitId => $values) {
                 $battleLog->attackerUnits()->attach($unitId, ['owner' => BattleLog::OWNER_ATTACKER] + $values);

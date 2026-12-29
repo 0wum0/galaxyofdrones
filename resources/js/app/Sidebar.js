@@ -402,6 +402,10 @@ export default {
             EventBus.$emit('empire-click');
         },
 
+        openCommanders() {
+            EventBus.$emit('commanders-click');
+        },
+
         openFleets() {
             EventBus.$emit('fleets-click');
         },

@@ -373,6 +373,12 @@ return [
         'gift_energy' => 100,
         'gift_limit' => 20,
     ],
+    'commander' => [
+        'is_enabled' => true,
+        'trace_factor' => 1.0,
+        // The time after the loss of the whole fleet.
+        'rest_hours' => 2,
+    ],
     'tournament' => [
         'is_enabled' => true,
         'reward_factor' => 1.0,

@@ -19,6 +19,7 @@ class CelebrationManager
     const CHAPTER = 'chapter';
     const WAR = 'war';
     const CUP = 'cup';
+    const COMMANDER_LEVEL = 'commander_level';
 
     /**
      * Who was away sees it on the next visit.
@@ -86,6 +87,19 @@ class CelebrationManager
     }
 
     /**
+     * A commander has a new level.
+     */
+    public function commander(User $user, $type, $level)
+    {
+        $figure = trans("messages.commander.figures.{$type}");
+
+        $this->celebrate($user, static::COMMANDER_LEVEL, ['name' => $figure['name'], 'number' => $level], [
+            'image' => NewsManager::image("commander-{$type}"),
+            'voice' => $figure['up'],
+        ]);
+    }
+
+    /**
      * Get the current moments, the oldest first.
      *
      * @return array
@@ -105,14 +119,14 @@ class CelebrationManager
             return;
         }
 
-        $item = [
+        $item = $values + [
             'type' => $type,
             'level' => $replace['level'] ?? null,
             'title' => trans("messages.celebration.{$type}.title", $replace),
             'text' => trans("messages.celebration.{$type}.text", $replace),
             'voice' => trans("messages.celebration.{$type}.voice", $replace),
             'clips' => app(VoiceManager::class)->clips($type),
-        ] + $values;
+        ];
 
         // A cancelled transaction has nothing to celebrate.
         DB::afterCommit(fn () => Cache::lock("{$this->key($user)}-lock", 5)->get(function () use ($user, $type, $item) {

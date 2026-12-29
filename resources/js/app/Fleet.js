@@ -1,5 +1,6 @@
 import Moment from 'moment';
 import { EventBus } from '../event-bus';
+import CommanderStore from './CommanderStore';
 import Modal from './Modal';
 
 const REFRESH_INTERVAL = 10000;
@@ -22,6 +23,7 @@ export default Modal.extend({
             hireForm: { quantity: '', reward: '' },
             planetId: undefined,
             quantity: {},
+            commanderId: undefined,
             notice: '',
             error: '',
             request: 0,
@@ -115,6 +117,7 @@ export default Modal.extend({
             this.isGone = false;
             this.planetId = undefined;
             this.quantity = {};
+            this.commanderId = undefined;
             this.notice = '';
             this.error = '';
 
@@ -197,12 +200,16 @@ export default Modal.extend({
             axios.post(this.storeUrl.replace('__fleet__', this.id), {
                 planet_id: this.planetId,
                 is_mercenary: this.isMercenary,
+                commander_id: this.commanderId,
                 quantity: _.pickBy(this.quantity)
             }).then(() => {
                 this.notice = this.translations.sent;
                 this.quantity = {};
+                CommanderStore.sent(this.commanderId);
+                this.commanderId = undefined;
             }).catch(error => {
-                this.error = _.get(error.response, 'data.errors.fleet.0', this.translations.failed);
+                this.error = _.first(_.flatten(_.values(_.get(error.response, 'data.errors'))))
+                    || this.translations.failed;
             }).then(() => {
                 this.isSubmitted = false;
                 this.fetchData();

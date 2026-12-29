@@ -9,6 +9,7 @@
     </div>
     @include('partials.time')
     @include('partials.move-origin')
+    @includeWhen(config('game.commander.is_enabled'), 'partials.commander-picker', ['model' => 'commanderId'])
     @include('partials.presets')
     <div v-if="selected.enemy" class="modal-body separator text-center">
         {{ __('messages.enemy.power') }}:

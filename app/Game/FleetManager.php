@@ -122,7 +122,7 @@ class FleetManager
     {
         $companions = $user->companions()->pluck('id')->all();
 
-        $query = fn () => Movement::with('start.user', 'end.user', 'user.alliance', 'units', 'resources', 'target.end.user', 'target.user', 'guarded.user', 'megastructure')
+        $query = fn () => Movement::with('start.user', 'end.user', 'user.alliance', 'commander', 'units', 'resources', 'target.end.user', 'target.user', 'guarded.user', 'megastructure')
             ->withCount('partners')
             ->where('movements.ended_at', '>', Carbon::now())
             ->orderBy('movements.ended_at')
@@ -667,6 +667,7 @@ class FleetManager
             $fleet->id => $this->losses($fleet, $defenderRate, $fleet->is($target) && $loot ? $loot['share'] : null),
         ]);
 
+        $this->command($attackers, $defenders, $ratio, $isWon);
         $this->report($attackers, $attackerLosses, $defenders, $defenderLosses, $target, $loot, $isWon);
 
         app(DiscoveryManager::class)->debris(
@@ -731,9 +732,22 @@ class FleetManager
         return $fleet->units->sum(fn (Unit $unit) => $losses[$fleet->id][$unit->id] * $unit->getRawOriginal('train_cost'));
     }
 
+    /**
+     * The commanders of both sides learn from the fight.
+     *
+     * @param float $ratio the attack compared with the defense
+     */
+    public function command(Collection $attackers, Collection $defenders, $ratio, $isWon)
+    {
+        $manager = app(CommanderManager::class);
+
+        $attackers->each(fn (Movement $fleet) => $manager->fought($fleet, 1 / max(0.01, $ratio), $isWon, ! $isWon));
+        $defenders->each(fn (Movement $fleet) => $manager->fought($fleet, min(100, $ratio), ! $isWon, $isWon));
+    }
+
     public function strength(Movement $fleet, $attribute)
     {
-        return $this->technologyManager->tune($fleet->user, $fleet->units)
+        return $this->technologyManager->tune($fleet->user, $fleet->units, movement: $fleet)
             ->sum(fn (Unit $unit) => $unit->{$attribute} * $unit->pivot->quantity);
     }
 
@@ -742,7 +756,7 @@ class FleetManager
      */
     public function losses(Movement $fleet, $rate, $transporterRate = null)
     {
-        $rate = app(RepairManager::class)->rate($rate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity]));
+        $rate = app(RepairManager::class)->rate($rate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity]), $fleet);
 
         return $fleet->units->mapWithKeys(fn (Unit $unit) => [
             $unit->id => (int) ($transporterRate !== null && $unit->type == Unit::TYPE_TRANSPORTER
@@ -915,7 +929,7 @@ class FleetManager
             [$x, $y] = $fleet->destination();
         }
 
-        $this->technologyManager->tune($fleet->user, $fleet->units);
+        $this->technologyManager->tune($fleet->user, $fleet->units, movement: $fleet);
 
         $distance = hypot($fleet->end->x - $x, $fleet->end->y - $y);
         $seconds = max(1, (int) round($distance * $this->secondsPerPixel() / max(0.01, $fleet->units->min('speed'))));
@@ -938,6 +952,7 @@ class FleetManager
             $return->resources()->attach($resourceId, ['quantity' => $quantity]);
         }
 
+        app(CommanderManager::class)->follow($fleet, $return);
         app(MovementManager::class)->launch($return);
     }
 

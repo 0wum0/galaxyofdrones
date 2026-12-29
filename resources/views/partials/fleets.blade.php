@@ -60,6 +60,7 @@
                                     <input :id="`guard-unit-${unit.id}`" v-model.number="guard.quantity[unit.id]" class="form-control" type="number" min="0" :max="unit.quantity" :placeholder="unit.quantity">
                                 </div>
                             </div>
+                            @includeWhen(config('game.commander.is_enabled'), 'partials.commander-picker', ['model' => 'guard.commanderId'])
                             <button class="btn btn-block btn-success" type="submit" :disabled="!canGuard">
                                 {{ __('messages.station.station') }} <template v-if="guardSeconds"><i class="far fa-clock"></i> @{{ guardSeconds | timer }}</template>
                             </button>
@@ -84,6 +85,7 @@
                                         @{{ fleet.from }} <i class="fas fa-arrow-right"></i> @{{ fleet.to }}
                                         <template v-if="fleet.to_user">(@{{ fleet.to_user }})</template>
                                     </small>
+                                    <small v-if="fleet.commander" class="fleet-commander"><img :src="fleet.commander.image" alt=""> @{{ fleet.commander.name }}</small>
                                     <small>
                                         <template v-if="fleet.units.length"><span v-for="(unit, index) in fleet.units" :key="unit.id"><template v-if="index">, </template>@{{ unit.quantity | number(0) }} @{{ unit.name }}</span></template>
                                         <template v-else>{{ __('messages.fleet.about') }} @{{ fleet.quantity | number(0) }} {{ __('messages.fleet.ships') }}</template>

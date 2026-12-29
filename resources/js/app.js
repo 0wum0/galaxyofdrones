@@ -57,6 +57,8 @@ import Task from './app/Task';
 import Tournament from './app/Tournament';
 import TournamentNote from './app/TournamentNote';
 import Trophy from './app/Trophy';
+import CommanderPicker from './app/CommanderPicker';
+import Commanders from './app/Commanders';
 import Empire from './app/Empire';
 import Fleets from './app/Fleets';
 import Friends from './app/Friends';
@@ -112,6 +114,9 @@ const router = new VueRouter({
     ]
 });
 
+// The windows which send a fleet all use it.
+Vue.component('commander-picker', CommanderPicker);
+
 const app = new Vue({
     router,
 
@@ -154,6 +159,7 @@ const app = new Vue({
         ProgressNotes,
         PushHint,
         BugReport,
+        Commanders,
         Empire,
         Fleets,
         Friends,

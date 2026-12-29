@@ -40,6 +40,7 @@ class VoiceTexts extends Command
                 array_map(fn ($text) => ['voice' => 'computer', 'text' => $text], $this->computer($manager)),
                 $this->campaign(),
                 $this->tutorial(),
+                $this->commanders(),
                 array_map(fn ($text) => ['voice' => 'funke', 'text' => $text], app(FaqManager::class)->voices())
             );
         }
@@ -92,6 +93,16 @@ class VoiceTexts extends Command
             fn ($key) => ['voice' => 'funke', 'text' => app(TaskManager::class)->tutorialVoice($key)],
             array_keys(TaskManager::TUTORIAL)
         );
+    }
+
+    /**
+     * Get the sentences of the commanders. Everybody has an own voice.
+     */
+    protected function commanders()
+    {
+        return collect(trans('messages.commander.figures'))->flatMap(fn ($figure, $voice) => array_map(
+            fn ($key) => ['voice' => $voice, 'text' => $figure[$key]], ['hello', 'go', 'up']
+        ))->all();
     }
 
     /**

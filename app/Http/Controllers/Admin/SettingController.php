@@ -473,6 +473,15 @@ class SettingController extends Controller
                         ->help('Die Belohnung bekommt jeder Kämpfer der Sieger zusätzlich zur Beute. 2 = doppelte Energie und Erfahrung'),
                 ],
             ],
+            'kommandanten' => [
+                'title' => 'Kommandanten',
+                'fields' => [
+                    Field::bool('game.commander.is_enabled', 'Spieler können Kommandanten sammeln und mitschicken'),
+                    Field::decimal('game.commander.trace_factor', 'Spuren-Faktor', 0, 1000)
+                        ->help('Spuren gibt es für Besuche, Missionen, Expeditionen, Piraten und Bosse. 2 = doppelt so viele'),
+                    Field::int('game.commander.rest_hours', 'Pause nach dem Verlust der ganzen Flotte in Stunden', 0, 168),
+                ],
+            ],
             'freunde' => [
                 'title' => 'Freundesliste',
                 'fields' => [

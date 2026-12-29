@@ -111,7 +111,7 @@ class EspionageManager
         }
 
         $units = $movement->units()->get();
-        $strength = app(TechnologyManager::class)->tune($movement->user, $units)
+        $strength = app(TechnologyManager::class)->tune($movement->user, $units, movement: $movement)
             ->sum(fn (Unit $unit) => $unit->detection * $unit->pivot->quantity);
 
         return ListeningPost::updateOrCreate(['user_id' => $movement->user_id, 'planet_id' => $planet->id], [

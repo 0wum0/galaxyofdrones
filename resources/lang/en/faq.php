@@ -83,6 +83,7 @@ return [
                 ['Why can I not occupy a planet?', 'Usually you need the settler, the research for the resource of the planet, or a shield protects it. The game tells you the reason when you tap on the planet.'],
                 ['Can somebody take a planet from me?', 'Yes, but never your capital. Your mothership guards it. You protect the others with drones, towers and shields.'],
                 ['How do I switch between my planets?', 'Open the menu on the left and choose the planet at the top. With the pencil next to it you give it a name of your own.'],
+                ['How do I see all my planets at once?', 'Tap on the tiles on the left. There you see all planets in one list, with free fields and full storages.'],
             ],
         ],
         'battle' => [
@@ -94,6 +95,10 @@ return [
                 ['What does a victory bring?', 'Your drones take resources with them, as many as they can carry. You also get experience.'],
                 ['Why can I not attack some players?', 'Newcomers and much weaker players are protected. That keeps the game fair. Look for a target of your own strength, or fight against pirates.'],
                 ['Can I watch the battle?', 'Yes. Open the battle reports in the mailbox and tap on Watch. There you can also share a battle with others.'],
+                ['What are commanders?', 'They are figures with their own abilities. One makes your fleet faster, another one makes it stronger. The first one is a present.'],
+                ['How do I get new commanders?', 'You need traces. You find them on missions, expeditions, with pirates, bosses and every daily visit. With enough of them you can recruit somebody.'],
+                ['How do I send a commander with a fleet?', 'When you send a fleet, choose a face below the question who leads it. The commander learns in every battle and becomes stronger.'],
+                ['Do I have to choose my drones again every time?', 'No. Put your fleet together once and save it. Next time one tap is enough.'],
             ],
         ],
         'defense' => [
@@ -181,6 +186,7 @@ return [
                 ['What happens if somebody cheats?', 'The game notices suspicious players and tells our team. A human looks at every case. Who really cheats gets blocked.'],
                 ['Where do I get help?', 'In the forum other players help you. If it is about your account or a payment, write to the support. Only our team reads it.'],
                 ['How do I delete my account?', 'In the settings under Profile, at the very bottom. Think about it carefully: afterwards everything is gone and does not come back.'],
+                ['Something does not work. How do I report it?', 'Tap on the little bug at the top of the window. We attach a picture of the screen and your device, if you like.'],
             ],
         ],
     ],

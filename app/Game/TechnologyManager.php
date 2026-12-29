@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Events\PlanetUpdated;
 use App\Events\UserUpdated;
 use App\Models\Megastructure;
+use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\User;
@@ -183,10 +184,11 @@ class TechnologyManager
      *
      * @param iterable|Unit $units
      * @param bool $hasDesign with the modules of the player
+     * @param Movement|null $movement the fleet of the units, its commander makes them stronger
      *
      * @return iterable|Unit
      */
-    public function tune(?User $user, $units, $hasDesign = true)
+    public function tune(?User $user, $units, $hasDesign = true, ?Movement $movement = null)
     {
         $values = $this->values($user);
         $shipyard = app(MegastructureManager::class)->bonus($user, Megastructure::SHIPYARD);
@@ -214,6 +216,12 @@ class TechnologyManager
 
             $unit->applyModifiers($modifiers);
         }
+
+        // Without a fleet these are the drones which the player is sending right now.
+        $commanderManager = app(CommanderManager::class);
+        $commanderManager->lead(
+            $movement ? $movement->commander : $commanderManager->chosen($user), $units instanceof Unit ? [$units] : $units
+        );
 
         return $units;
     }

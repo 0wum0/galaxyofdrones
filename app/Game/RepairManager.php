@@ -2,6 +2,7 @@
 
 namespace App\Game;
 
+use App\Models\Movement;
 use App\Models\Unit;
 
 /**
@@ -23,11 +24,16 @@ class RepairManager
      * Get the loss rate with the help of the repair drones. Nothing can be saved in a lost battle.
      *
      * @param iterable $units the units with their quantities as [unit, quantity]
+     * @param Movement|null $movement the fleet, its commander can save drones too
      *
      * @return float
      */
-    public function rate($rate, iterable $units)
+    public function rate($rate, iterable $units, ?Movement $movement = null)
     {
+        if ($movement && $rate < 1) {
+            $rate *= 1 - app(CommanderManager::class)->bonus($movement, CommanderManager::RESCUE);
+        }
+
         $helpers = 0;
         $others = 0;
 

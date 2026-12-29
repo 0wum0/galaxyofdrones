@@ -22,6 +22,9 @@ RATE = 24000
 # The deep echo of machines.
 HALL = 'aecho=0.8:0.7:60|110:0.25|0.15'
 
+# The metallic sound of a robot.
+ROBOT = 'flanger=delay=2:depth=1:speed=0.3,aecho=0.8:0.6:12:0.4'
+
 # locale: figure: (model, pitch, speed, effect)
 VOICES = {
     'de': {
@@ -31,6 +34,14 @@ VOICES = {
         'echo': ('de_DE-kerstin-low', 0.86, 0.95, 'flanger=delay=6:depth=3:speed=0.4,' + HALL),
         'rix': ('de_DE-kerstin-low', 1.13, 1.02, None),
         'architect': ('de_DE-thorsten-high', 0.76, 0.92, HALL),
+        'falk': ('de_DE-thorsten-high', 1.04, 1.06, None),
+        'zara': ('de_DE-kerstin-low', 0.93, 1, None),
+        'iris': ('de_DE-kerstin-low', 1.2, 1.02, None),
+        'nova': ('de_DE-kerstin-low', 1.04, 1.04, None),
+        'brom': ('de_DE-thorsten-high', 0.85, 0.94, None),
+        'kobalt': ('de_DE-thorsten-high', 0.98, 0.98, ROBOT),
+        'jade': ('de_DE-kerstin-low', 0.89, 0.97, None),
+        'orion': ('de_DE-thorsten-high', 0.92, 0.95, HALL),
     },
     'en': {
         'computer': ('en_US-norman-medium', 1, 1, None),
@@ -39,6 +50,14 @@ VOICES = {
         'echo': ('en_GB-cori-high', 0.86, 0.95, 'flanger=delay=6:depth=3:speed=0.4,' + HALL),
         'rix': ('en_US-kristin-medium', 1.02, 1, None),
         'architect': ('en_US-norman-medium', 0.78, 0.92, HALL),
+        'falk': ('en_US-bryce-medium', 0.98, 1.05, None),
+        'zara': ('en_US-kristin-medium', 0.94, 1, None),
+        'iris': ('en_US-kristin-medium', 1.12, 1.02, None),
+        'nova': ('en_GB-cori-high', 1.05, 1.03, None),
+        'brom': ('en_US-norman-medium', 0.86, 0.94, None),
+        'kobalt': ('en_US-bryce-medium', 0.95, 0.98, ROBOT),
+        'jade': ('en_GB-cori-high', 0.92, 0.97, None),
+        'orion': ('en_US-norman-medium', 0.93, 0.95, HALL),
     },
 }
 

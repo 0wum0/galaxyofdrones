@@ -33,6 +33,7 @@
                             <input :id="`station-unit-${unit.id}`" v-model.number="station.quantity[unit.id]" class="form-control" type="number" min="0" :max="unit.quantity" :placeholder="unit.quantity">
                         </div>
                     </div>
+                    @includeWhen(config('game.commander.is_enabled'), 'partials.commander-picker', ['model' => 'station.commanderId'])
                     <button class="btn btn-block btn-success" :disabled="isSubmitted || !canStation">
                         {{ __('messages.station.station') }} <template v-if="stationSeconds"><i class="far fa-clock"></i> @{{ stationSeconds | timer }}</template>
                     </button>

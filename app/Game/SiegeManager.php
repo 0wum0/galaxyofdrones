@@ -349,6 +349,7 @@ class SiegeManager
         $attackerLosses = $losses($attackers, $isWon ? $ratio ** -1.5 : 1);
         $guardLosses = $losses($guards, $isWon ? 1 : $ratio ** 1.5);
 
+        $this->fleetManager->command($attackers, $guards, $ratio, $isWon);
         $this->report($attackers, $attackerLosses, $guards, $guardLosses, $structure, $isWon);
 
         app(DiscoveryManager::class)->debris(

@@ -1,4 +1,5 @@
 import { EventBus } from '../event-bus';
+import CommanderStore from './CommanderStore';
 import Modal from './Modal';
 import ShowsPlanet from './ShowsPlanet';
 
@@ -137,7 +138,8 @@ export default Modal.extend({
                     username,
                     planets,
                     planetId: _.get(planets, '0.id'),
-                    quantity: {}
+                    quantity: {},
+                    commanderId: undefined
                 };
             }).catch(() => { this.failure = this.translations.failed; });
         },
@@ -154,9 +156,11 @@ export default Modal.extend({
 
             this.send(axios.post(this.guardUrl.replace('__id__', this.guard.id), {
                 planet_id: this.guard.planetId,
-                quantity: _.pickBy(this.guard.quantity)
+                quantity: _.pickBy(this.guard.quantity),
+                commander_id: this.guard.commanderId
             }), this.translations.sent).then(data => {
                 if (data) {
+                    CommanderStore.sent(this.guard.commanderId);
                     this.guard = undefined;
                     this.fetchData();
                 }

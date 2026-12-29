@@ -12,6 +12,10 @@ export default {
     },
 
     watch: {
+        commanderId() {
+            this.updateForecast();
+        },
+
         quantity: {
             deep: true,
             handler() {
@@ -33,12 +37,15 @@ export default {
             const { id } = this.selected;
             const numbers = _.mapValues(this.quantity, value => Math.floor(Number(value) || 0));
             const quantity = _.pickBy(numbers, value => value > 0);
-            const key = JSON.stringify([id, quantity]);
+            const key = JSON.stringify([id, quantity, this.commanderId]);
 
             this.forecastKey = key;
 
             axios.get(this.forecastUrl.replace('__planet__', id), {
-                params: _.mapKeys(quantity, (value, unitId) => `quantity[${unitId}]`)
+                params: {
+                    ..._.mapKeys(quantity, (value, unitId) => `quantity[${unitId}]`),
+                    commander_id: this.commanderId
+                }
             })
                 .then(({ data }) => {
                     // A slow answer must not replace a newer one.

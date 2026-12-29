@@ -863,6 +863,7 @@ class MovementManager
                 }
             }
 
+            app(CommanderManager::class)->follow($movement, $returnMovement);
             $this->dispatchJob($returnMovement);
         }
     }
@@ -933,6 +934,7 @@ class MovementManager
      */
     protected function dispatchJobAndEvents(Movement $movement)
     {
+        app(CommanderManager::class)->board($movement);
         $this->dispatchJob($movement);
         $this->dispatchEvents($movement);
     }

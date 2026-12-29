@@ -1,4 +1,5 @@
 import { EventBus } from '../event-bus';
+import CommanderStore from './CommanderStore';
 import Forecast from './Forecast';
 import Modal from './Modal';
 import Presets from './Presets';
@@ -31,6 +32,7 @@ export default Modal.extend({
             hasPost: false,
             error: '',
             isSubmitted: false,
+            commanderId: undefined,
             origins: [],
             originId: undefined,
             selected: {
@@ -57,7 +59,25 @@ export default Modal.extend({
          * The planet where the fleet starts.
          */
         planet() {
-            return (this.originId !== this.current.id && this.origin) || this.current;
+            const planet = (this.originId !== this.current.id && this.origin) || this.current;
+
+            if (!this.commanderId) {
+                return planet;
+            }
+
+            const factor = _.memoize(ability => CommanderStore.factor(this.commanderId, ability));
+
+            // The commander makes all drones of the fleet better.
+            return {
+                ...planet,
+                units: _.map(planet.units, unit => ({
+                    ...unit,
+                    ..._.mapValues(
+                        _.pick(unit, ['speed', 'attack', 'defense', 'capacity', 'detection']),
+                        (value, ability) => value && value * factor(ability)
+                    )
+                }))
+            };
         },
 
         origin() {
@@ -142,7 +162,7 @@ export default Modal.extend({
         attackPower() {
             return _.sumBy(
                 this.fighterUnits, unit => unit.attack * (Number(this.quantity[unit.id]) || 0)
-            );
+            ) * CommanderStore.factor(this.selected.enemy && this.commanderId, 'hunt');
         },
 
         travelTime() {
@@ -193,6 +213,8 @@ export default Modal.extend({
             this.originId = this.current.id;
             this.presetName = undefined;
             this.presetHint = '';
+            this.commanderId = undefined;
+            CommanderStore.load();
             this.fetchOrigins();
             this.$nextTick(() => this.$modal.modal());
         },
@@ -272,8 +294,12 @@ export default Modal.extend({
 
             axios.post(url.replace('__planet__', this.selected.id), {
                 ...parameters,
-                planet_id: this.planet.id
-            }).then(this.close)
+                planet_id: this.planet.id,
+                commander_id: this.commanderId
+            }).then(() => {
+                CommanderStore.sent(this.commanderId);
+                this.close();
+            })
                 .catch(error => { this.error = this.errorText(error); })
                 .finally(() => { this.isSubmitted = false; });
         },

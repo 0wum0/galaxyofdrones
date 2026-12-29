@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\CommanderManager;
 use App\Game\ContractManager;
 use App\Game\FairnessManager;
 use App\Game\FleetManager;
@@ -36,6 +37,7 @@ class FleetTransformer extends Transformer
             'type' => $item->type,
             'status' => $status,
             'is_convoy' => $item->isConvoy(),
+            'commander' => $isKnown ? app(CommanderManager::class)->portrait($item->commander) : null,
             'remaining' => $item->remaining,
             'arrives_at' => $item->ended_at->toDateTimeString(),
             'user' => [

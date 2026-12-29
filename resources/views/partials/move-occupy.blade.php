@@ -9,6 +9,7 @@
     </div>
     @include('partials.time')
     @include('partials.move-origin')
+    @includeWhen(config('game.commander.is_enabled'), 'partials.commander-picker', ['model' => 'commanderId'])
     <div class="modal-body separator">
         <div class="row info-row">
             <div class="col-lg-6 text-center">
