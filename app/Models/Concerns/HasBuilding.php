@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Models\Building;
+use App\Models\QueueItem;
 use Illuminate\Database\Eloquent\Collection;
 
 trait HasBuilding
@@ -128,6 +129,9 @@ trait HasBuilding
             $this->training->delete();
         }
 
+        // Otherwise the building would directly grow again.
+        QueueItem::where('grid_id', $this->id)->whereNull('unit_id')->delete();
+
         $minLevel = $this->planet->isCapital() && $this->building->type == Building::TYPE_CENTRAL
             ? 1
             : 0;
@@ -145,6 +149,8 @@ trait HasBuilding
             if (! $this->level) {
                 $this->level = null;
                 $this->building_id = null;
+
+                QueueItem::where('grid_id', $this->id)->delete();
             }
 
             $this->save();

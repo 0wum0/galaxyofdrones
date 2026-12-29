@@ -93,6 +93,8 @@ class TrainingManager
 
         $training->delete();
 
+        app(QueueManager::class)->start($training->grid_id);
+
         $this->event->dispatch(
             new PlanetUpdated($training->grid->planet_id)
         );
@@ -117,5 +119,7 @@ class TrainingManager
         $training->grid->planet->user->incrementEnergy($energy);
 
         $training->delete();
+
+        app(QueueManager::class)->start($training->grid_id);
     }
 }

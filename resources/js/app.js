@@ -44,6 +44,7 @@ import GalaxyEvent from './app/GalaxyEvent';
 import Task from './app/Task';
 import Trophy from './app/Trophy';
 import Tutorial from './app/Tutorial';
+import TutorialPopup from './app/TutorialPopup';
 import Upgrade from './app/Upgrade';
 import UpgradeAll from './app/UpgradeAll';
 
@@ -135,6 +136,7 @@ const app = new Vue({
         Task,
         Trophy,
         Tutorial,
+        TutorialPopup,
         Upgrade,
         UpgradeAll
     },

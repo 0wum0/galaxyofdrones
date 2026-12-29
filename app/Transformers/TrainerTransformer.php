@@ -2,6 +2,8 @@
 
 namespace App\Transformers;
 
+use App\Game\QueueManager;
+
 class TrainerTransformer extends Transformer
 {
     /**
@@ -35,9 +37,11 @@ class TrainerTransformer extends Transformer
             'quantity' => $training
                 ? $training->quantity
                 : null,
+            'unit_id' => $training?->unit_id,
+            'unit_name' => $training?->unit->translation('name'),
             'units' => $this->unitTransformer->transformCollection(
                 $item->trainingUnits()
             ),
-        ];
+        ] + app(QueueManager::class)->trainingState($item);
     }
 }

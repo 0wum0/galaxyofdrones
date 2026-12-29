@@ -65,7 +65,9 @@ class TaskTest extends AdminTestCase
         $this->post('/api/task/tutorial')->assertOk();
         $this->post('/api/task/tutorial')->assertStatus(400);
 
-        $this->put('/api/task/tutorial', ['is_hidden' => true])->assertOk()->assertJsonPath('is_tutorial_hidden', true);
+        // Nobody can hide it, and only the long steps do not remind again and again.
+        $this->put('/api/task/tutorial', ['is_hidden' => true])->assertStatus(405);
+        $this->assertSame(['mission', 'planet', 'alliance'], array_column(array_filter($state['tutorial'], fn ($step) => $step['is_long']), 'key'));
 
         config()->set('game.task.is_tutorial_enabled', false);
         $this->get('/api/task')->assertOk()->assertJsonPath('tutorial', []);

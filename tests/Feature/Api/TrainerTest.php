@@ -64,6 +64,9 @@ class TrainerTest extends TestCase
             'train_time' => 10,
         ]);
 
+        // The units stay visible, so the player can plan the next ones.
+        auth()->user()->units()->attach($unit->id, ['is_researched' => true, 'quantity' => 0]);
+
         $training = Training::factory()->create([
             'grid_id' => $grid->id,
             'unit_id' => $unit->id,

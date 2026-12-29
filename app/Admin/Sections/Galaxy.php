@@ -17,6 +17,7 @@ use App\Models\Grid;
 use App\Models\Invasion;
 use App\Models\News;
 use App\Models\Planet;
+use App\Models\QueueItem;
 use App\Models\Population;
 use App\Models\Sector;
 use App\Models\Shield;
@@ -486,6 +487,7 @@ class Galaxy
                 if ($changed) {
                     $grid->construction()->delete();
                     $grid->upgrade()->delete();
+                    QueueItem::where('grid_id', $grid->id)->delete();
                 }
 
                 if (in_array('building_id', $changed)) {

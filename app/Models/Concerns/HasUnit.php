@@ -26,15 +26,6 @@ trait HasUnit
             'level' => $this->level,
         ]);
 
-        if ($this->training) {
-            return $units->add(
-                app(TechnologyManager::class)->tune($this->planet->user, $this->training->unit)->applyModifiers([
-                    'train_time_bonus' => $this->building->train_time_bonus,
-                    'train_cost_penalty' => $this->planet->user->penalty_rate,
-                ])
-            );
-        }
-
         return app(TechnologyManager::class)->tune($this->planet->user, $this->planet->user->findUnitsOrderBySortOrder())
             ->transform(function (Unit $unit) {
                 return $unit->applyModifiers([

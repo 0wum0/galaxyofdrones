@@ -38,6 +38,7 @@ export default Modal.extend({
     created() {
         EventBus.$on('task-click', this.open);
         EventBus.$on('task-claim', this.claimTutorial);
+        EventBus.$on('task-show', this.visit);
         EventBus.$on('user-updated', this.fetchData);
     },
 
@@ -107,26 +108,22 @@ export default Modal.extend({
             });
         },
 
-        toggleTutorial() {
-            this.submit('put', this.tutorialUrl, {
-                is_hidden: !this.data.is_tutorial_hidden
-            });
-        },
-
         progress(item) {
             return `${(item.count / item.target) * 100}%`;
         },
 
         show(step) {
-            this.openAfterHidden(() => {
-                if (step.place === 'mothership') {
-                    EventBus.$emit('mothership-click', 'cargo');
-                } else if (step.place === 'alliance') {
-                    EventBus.$emit('alliance-click');
-                } else if (this.$route.name !== step.place) {
-                    this.$router.push({ name: step.place });
-                }
-            });
+            this.openAfterHidden(() => this.visit(step));
+        },
+
+        visit(step) {
+            if (step.place === 'mothership') {
+                EventBus.$emit('mothership-click', 'cargo');
+            } else if (step.place === 'alliance') {
+                EventBus.$emit('alliance-click');
+            } else if (this.$route.name !== step.place) {
+                this.$router.push({ name: step.place });
+            }
         }
     }
 });

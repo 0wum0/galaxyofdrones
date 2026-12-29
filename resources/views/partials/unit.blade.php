@@ -3,10 +3,7 @@
         <span class="item" :class="unit | item('unit')"></span>
     </div>
     <div class="col-lg-6">
-        <h5 v-if="!isResearch && remaining">
-            @{{ trainName }}
-        </h5>
-        <h5 v-else>
+        <h5>
             @{{ unit.name }}
         </h5>
         <p>
@@ -98,7 +95,7 @@
                 @{{ unit.train_time | timer }}
             </li>
         </ul>
-        <div v-if="remaining" class="attribute-row">
+        <div v-if="isResearch && remaining" class="attribute-row">
             <div class="col-lg-6">
                 <div class="form-group">
                     <button class="btn btn-warning btn-block" @click="destroy(unit)">
@@ -130,14 +127,15 @@
                         <input class="form-control"
                                type="number"
                                min="1"
-                               :max="trainableQuantity"
-                               :placeholder="trainableQuantity | bracket"
+                               :max="queueableQuantity"
+                               :placeholder="maxQuantity | bracket"
                                v-model.number="quantity">
                         <span class="input-group-append">
                             <button class="btn btn-success btn-block"
                                     @click="store()"
                                     :disabled="!isTrainable">
-                                {{ __('messages.training.train') }}
+                                <template v-if="isQueue">{{ __('messages.queue.add') }}</template>
+                                <template v-else>{{ __('messages.training.train') }}</template>
                             </button>
                         </span>
                     </div>

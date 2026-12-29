@@ -1,5 +1,6 @@
 import { EventBus } from '../event-bus';
 import Building from './Building';
+import HasQueue from './HasQueue';
 
 export default Building.extend({
     props: [
@@ -9,11 +10,16 @@ export default Building.extend({
         'destroyUrl'
     ],
 
+    mixins: [
+        HasQueue
+    ],
+
     data() {
         return {
             isResearch: false,
             energy: 0,
             supply: 0,
+            totalSupply: 0,
             quantity: '',
             selected: {
                 id: undefined,
@@ -23,7 +29,8 @@ export default Building.extend({
             },
             data: {
                 remaining: 0,
-                units: []
+                units: [],
+                queue: []
             }
         };
     },
@@ -31,22 +38,42 @@ export default Building.extend({
     created() {
         EventBus.$on('energy-updated', energy => { this.energy = energy; });
         EventBus.$on('planet-update', () => this.fetchData());
-        EventBus.$on('planet-updated', planet => { this.supply = planet.supply - planet.used_supply - planet.used_training_supply; });
+        EventBus.$on('planet-updated', planet => {
+            this.totalSupply = planet.supply;
+            this.supply = planet.supply - planet.used_supply - planet.used_training_supply;
+        });
     },
 
     computed: {
+        /**
+         * It only starts later if the building is busy or if something is
+         * still missing.
+         */
+        isQueue() {
+            return this.remaining > 0 || this.data.queue.length > 0
+                || (this.quantity > this.trainableQuantity);
+        },
+
         isTrainable() {
-            return this.quantity > 0 && this.quantity <= this.trainableQuantity;
+            return this.quantity > 0 && (this.isQueue
+                ? this.quantity <= this.queueableQuantity && !this.data.is_queue_full
+                : this.quantity <= this.trainableQuantity);
+        },
+
+        queueableQuantity() {
+            return Math.floor(this.totalSupply / this.selected.supply);
+        },
+
+        maxQuantity() {
+            return this.remaining > 0 || this.data.queue.length
+                ? this.queueableQuantity
+                : this.trainableQuantity;
         },
 
         trainableQuantity() {
             return Math.floor(
                 Math.min(this.energy / this.selected.train_cost, this.supply / this.selected.supply)
             );
-        },
-
-        trainName() {
-            return `${this.data.quantity} x ${this.selected.name}`;
         },
 
         trainTime() {
@@ -85,6 +112,12 @@ export default Building.extend({
         },
 
         store() {
+            if (this.isQueue) {
+                this.enqueue(this.selected.id, { quantity: this.quantity });
+
+                return;
+            }
+
             axios.post(
                 this.storeUrl.replace('__grid__', this.grid.id).replace('__unit__', this.selected.id), {
                     quantity: this.quantity

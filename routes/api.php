@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\PushController;
+use App\Http\Controllers\Api\QueueController;
 use App\Http\Controllers\Api\RankController;
 use App\Http\Controllers\Api\ReferralController;
 use App\Http\Controllers\Api\ReportController;
@@ -313,6 +314,23 @@ Route::group([
 });
 
 Route::group([
+    'prefix' => 'queue',
+], function () {
+    Route::post('{grid}', [QueueController::class, 'storeUpgrade'])
+        ->name('queue_upgrade_store')
+        ->where('grid', '\d+');
+
+    Route::post('{grid}/{unit}', [QueueController::class, 'storeTraining'])
+        ->name('queue_training_store')
+        ->where('grid', '\d+')
+        ->where('unit', '\d+');
+
+    Route::delete('{item}', [QueueController::class, 'destroy'])
+        ->name('queue_destroy')
+        ->where('item', '\d+');
+});
+
+Route::group([
     'prefix' => 'producer',
 ], function () {
     Route::get('{grid}', [ProducerController::class, 'index'])
@@ -397,9 +415,6 @@ Route::group([
 
     Route::post('tutorial', [TaskController::class, 'claimTutorial'])
         ->name('task_tutorial');
-
-    Route::put('tutorial', [TaskController::class, 'hideTutorial'])
-        ->name('task_tutorial_hide');
 
     Route::post('login', [TaskController::class, 'claimLogin'])
         ->name('task_login');

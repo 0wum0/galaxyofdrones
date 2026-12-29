@@ -1,0 +1,63 @@
+.queue {
+    p {
+        margin: 10px 0 0;
+    }
+    .btn-block {
+        margin-top: 10px;
+    }
+    &-head,
+    &-running,
+    &-list li {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+
+        > div {
+            flex: 1;
+            min-width: 0;
+        }
+        .item-sm {
+            flex: none;
+            margin: 0;
+        }
+        strong,
+        small {
+            display: block;
+        }
+    }
+    &-head {
+        .art {
+            flex: none;
+            height: 56px;
+            width: 56px;
+        }
+        h5 {
+            margin-bottom: 2px;
+        }
+    }
+    &-list {
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+
+        li {
+            background: $attribute-bg;
+            margin-top: 6px;
+            padding: 6px 10px;
+        }
+        small span {
+            margin-right: 8px;
+        }
+    }
+}
+
+.tutorial-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0 10px;
+
+    .btn {
+        flex: 1 1 auto;
+    }
+}

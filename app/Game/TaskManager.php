@@ -77,6 +77,12 @@ class TaskManager
     ];
 
     /**
+     * Nobody can finish these steps in a few minutes, so the game does not
+     * remind of them again and again.
+     */
+    const LONG_STEPS = ['mission', 'planet', 'alliance'];
+
+    /**
      * Count an activity of the player.
      */
     public function track(User $user, $type, $amount = 1)
@@ -139,6 +145,7 @@ class TaskManager
                 'title' => trans("messages.task.tutorial.{$key}.title", $names),
                 'description' => trans("messages.task.tutorial.{$key}.description", $names),
                 'place' => $place,
+                'is_long' => in_array($key, static::LONG_STEPS),
                 'count' => $isClaimed ? $target : min($count, $target),
                 'target' => $target,
                 'is_claimed' => $isClaimed,

@@ -4,6 +4,7 @@ namespace App\Game;
 
 use App\Jobs\Upgrade as UpgradeJob;
 use App\Models\Grid;
+use App\Models\QueueItem;
 use App\Models\Upgrade;
 use App\Models\User;
 use Carbon\Carbon;
@@ -119,6 +120,8 @@ class UpgradeManager
         ]), $upgrade->grid->planet->display_name);
 
         $upgrade->delete();
+
+        app(QueueManager::class)->start($upgrade->grid_id);
     }
 
     /**
@@ -137,5 +140,8 @@ class UpgradeManager
         $upgrade->grid->planet->user->incrementEnergy($energy);
 
         $upgrade->delete();
+
+        // The planned levels need this one.
+        QueueItem::where('grid_id', $upgrade->grid_id)->whereNull('unit_id')->delete();
     }
 }

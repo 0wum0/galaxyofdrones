@@ -64,20 +64,6 @@ class TaskController extends Controller
     }
 
     /**
-     * Show or hide the introduction.
-     *
-     * @return array
-     */
-    public function hideTutorial(Request $request)
-    {
-        auth()->user()->update([
-            'is_tutorial_hidden' => $request->boolean('is_hidden'),
-        ]);
-
-        return $this->index();
-    }
-
-    /**
      * Claim the reward of an achievement.
      *
      * @return array

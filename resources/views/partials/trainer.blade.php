@@ -3,8 +3,25 @@
           :grid="grid"
           url="{{ route('api_trainer', '__grid__') }}"
           store-url="{{ route('api_trainer_store', ['__grid__', '__unit__']) }}"
-          destroy-url="{{ route('api_trainer_destroy', '__grid__') }}" inline-template>
+          destroy-url="{{ route('api_trainer_destroy', '__grid__') }}"
+          queue-url="{{ str_replace('/0', '/__path__', route('api_queue_upgrade_store', 0)) }}" inline-template>
     <div v-if="isEnabled" class="trainer">
+        <div v-if="remaining" class="modal-body separator queue">
+            <div class="queue-running">
+                <span class="item item-sm" :class="{id: data.unit_id} | item('unit')"></span>
+                <div>
+                    <small>{{ __('messages.queue.running') }}</small>
+                    <strong>@{{ data.quantity | number }} x @{{ data.unit_name }}</strong>
+                    <span>@{{ remaining | timer }}</span>
+                </div>
+                <button class="btn btn-warning" @click="destroy()">
+                    {{ __('messages.cancel') }}
+                </button>
+            </div>
+        </div>
+        <div v-if="data.queue.length || queueError" class="modal-body separator queue">
+            @include('partials.queue')
+        </div>
         <div class="modal-body separator">
             <div class="tab-content" v-if="data.units.length">
                 <div v-for="unit in data.units" class="tab-pane" :class="{active: isSelected(unit)}">

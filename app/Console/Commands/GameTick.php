@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Console\Behaviors\PrependTimestamp;
 use App\Game\CompletionManager;
+use App\Game\QueueManager;
 use Illuminate\Console\Command;
 
 class GameTick extends Command
@@ -23,9 +24,10 @@ class GameTick extends Command
     /**
      * Execute the console command.
      */
-    public function handle(CompletionManager $manager)
+    public function handle(CompletionManager $manager, QueueManager $queueManager)
     {
         $count = $manager->finishExpired((int) $this->option('limit'));
+        $queueManager->run();
 
         $this->info(
             $this->prependTimestamp("Finished items: {$count}")

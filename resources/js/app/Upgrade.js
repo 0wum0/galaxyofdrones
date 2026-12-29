@@ -1,4 +1,5 @@
 import { EventBus } from '../event-bus';
+import HasQueue from './HasQueue';
 import Modal from './Modal';
 import Producer from './Producer';
 import Scout from './Scout';
@@ -12,6 +13,10 @@ export default Modal.extend({
         'url',
         'storeUrl',
         'destroyUrl'
+    ],
+
+    mixins: [
+        HasQueue
     ],
 
     components: {
@@ -33,7 +38,9 @@ export default Modal.extend({
                 has_training: false,
                 remaining: 0,
                 building: {},
-                upgrade: {}
+                upgrade: {},
+                queue: [],
+                queue_next: undefined
             }
         };
     },
@@ -54,6 +61,11 @@ export default Modal.extend({
             return !this.data.has_training
                 && !this.remaining
                 && (!this.isCapitalPlanet || this.data.building.type !== this.centralType);
+        },
+
+        canQueue() {
+            return !!this.data.queue_next
+                && (this.remaining > 0 || this.data.queue.length > 0 || !this.canConstruct);
         },
 
         // At some levels the building gets a new look.

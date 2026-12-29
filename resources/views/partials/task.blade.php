@@ -168,12 +168,6 @@
                             </button>
                         </template>
                     </div>
-                    <div v-if="currentStep" class="modal-body separator text-center">
-                        <button type="button" class="btn btn-sm btn-link" @click="toggleTutorial()">
-                            <template v-if="data.is_tutorial_hidden">{{ __('messages.task.unhide') }}</template>
-                            <template v-else>{{ __('messages.task.hide') }}</template>
-                        </button>
-                    </div>
                 </template>
             </div>
         </div>

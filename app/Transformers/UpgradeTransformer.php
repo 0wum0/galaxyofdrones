@@ -2,6 +2,8 @@
 
 namespace App\Transformers;
 
+use App\Game\QueueManager;
+
 class UpgradeTransformer extends Transformer
 {
     /**
@@ -40,6 +42,6 @@ class UpgradeTransformer extends Transformer
             'upgrade' => $upgrade
                 ? $this->buildingTransformer->transform($upgrade)
                 : null,
-        ];
+        ] + ($building ? app(QueueManager::class)->upgradeState($item) : []);
     }
 }

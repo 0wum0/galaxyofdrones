@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Events\PlanetUpdated;
 use App\Game\StateManager;
 use App\Models\Planet;
+use App\Models\QueueItem;
 use App\Models\User;
 use Illuminate\Contracts\Events\Dispatcher as Event;
 
@@ -57,6 +58,7 @@ class PlanetObserver
                 $planet->constructions()->delete();
                 $planet->upgrades()->delete();
                 $planet->trainings()->delete();
+                QueueItem::whereIn('grid_id', $planet->grids()->select('id'))->delete();
 
                 $planet->grids()->update([
                     'level' => null,
