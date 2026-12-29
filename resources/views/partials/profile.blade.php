@@ -29,6 +29,11 @@
                             <h5>
                                 @{{ data.username_with_level }}
                             </h5>
+                            @foreach (['admin', 'moderator'] as $role)
+                                <p v-if="data.role === '{{ $role }}'">
+                                    <span class="badge badge-team"><i class="fas fa-user-shield"></i> {{ __("messages.team.{$role}") }}</span>
+                                </p>
+                            @endforeach
                             <p v-if="data.title" class="highlight-warning">
                                 <i class="fas fa-medal"></i>
                                 @{{ data.title }}

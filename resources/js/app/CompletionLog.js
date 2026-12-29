@@ -14,6 +14,8 @@ export default Vue.extend({
     data() {
         return {
             page: 1,
+            // They stay marked until the list is left.
+            newIds: [],
             data: {
                 current_page: 1,
                 last_page: 1,
@@ -43,6 +45,7 @@ export default Vue.extend({
     watch: {
         isEnabled() {
             this.page = 1;
+            this.newIds = [];
             this.fetchData();
         }
     },
@@ -62,8 +65,15 @@ export default Vue.extend({
                     page: this.page
                 }
             }).then(
-                response => { this.data = response.data; }
+                response => {
+                    this.data = response.data;
+                    this.newIds = _.union(this.newIds, response.data.new_ids);
+                }
             );
+        },
+
+        isNew({ id }) {
+            return _.includes(this.newIds, id);
         },
 
         prevPage() {

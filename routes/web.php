@@ -147,6 +147,11 @@ Route::group([
     Route::post('meldungen/{user}', [Admin\ReportController::class, 'update'])->name('admin_reports_update');
     Route::post('meldungen/{user}/entsperren', [Admin\ReportController::class, 'release'])->name('admin_reports_release');
 
+    Route::get('team', [Admin\TeamController::class, 'index'])->name('admin_team');
+    Route::post('team', [Admin\TeamController::class, 'store'])->name('admin_team_store');
+    Route::post('team/willkommen', [Admin\TeamController::class, 'welcome'])->name('admin_team_welcome');
+    Route::delete('team/{user}', [Admin\TeamController::class, 'destroy'])->name('admin_team_destroy');
+
     Route::get('sicherung', [Admin\BackupController::class, 'index'])->name('admin_backups');
     Route::post('sicherung', [Admin\BackupController::class, 'store'])->name('admin_backups_store');
     Route::get('sicherung/{name}', [Admin\BackupController::class, 'show'])->name('admin_backups_show');

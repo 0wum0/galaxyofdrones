@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\MailboxManager;
 use App\Http\Controllers\Controller;
 use App\Notifications\BattleLogCreated;
 use App\Transformers\BattleLogTransformer;
+use Illuminate\Http\Request;
 
 class BattleLogController extends Controller
 {
@@ -19,19 +21,26 @@ class BattleLogController extends Controller
     }
 
     /**
-     * Get the battle logs in json format.
+     * Get the battle logs in json format. The type is scout or battle.
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function index(BattleLogTransformer $transformer)
+    public function index(Request $request, BattleLogTransformer $transformer, MailboxManager $manager)
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
 
-        $user->deleteNotificationsByType(BattleLogCreated::class);
+        $type = $request->query('type');
+        $newIds = [];
 
-        return $transformer->transformCollection(
-            $user->paginateBattleLogs()
-        );
+        foreach (['scout' => MailboxManager::ESPIONAGE, 'battle' => MailboxManager::BATTLES] as $name => $category) {
+            if (! $type || $type === $name) {
+                $newIds = array_merge($newIds, $manager->read($user, $category, BattleLogCreated::class));
+            }
+        }
+
+        $logs = $transformer->transformCollection($user->paginateBattleLogs($type ? $type === 'scout' : null));
+
+        return $logs->toArray() + ['new_ids' => $newIds];
     }
 }

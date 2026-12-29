@@ -44,6 +44,7 @@
     @endif
     <li>your progress, for example planets, fleets, battles, trade and alliance</li>
     <li>your messages to other players and in the alliance chat</li>
+    <li>your posts in the forum and your requests to the support</li>
 </ul>
 <p>
     The game does not work without this data, and we cannot give you an account (Art. 6(1)(b) GDPR). Other players see your username and your progress, but
@@ -173,6 +174,17 @@
     </p>
     <p>If you use the withdrawal form, we get your name, your email address and the number of the purchase by email.</p>
 @endif
+
+<h2>Forum and support</h2>
+<p>
+    All players can read what you write in the forum, together with your username. You can edit or delete your posts. If you
+    delete your account, the posts stay without your name, so that the conversations remain understandable.
+</p>
+<p>
+    Only our team reads requests to the support. Within the team, only the administrators see questions about your account or
+    payments. Closed requests are deleted after {{ App\Game\ModerationManager::KEEP_DAYS }} days (Art. 6(1)(b) and (f) GDPR,
+    our interest is an exchange between the players and quick help).
+</p>
 
 <h2>Reports and blocks</h2>
 <p>

@@ -55,7 +55,7 @@
     &-nav {
         border-bottom: 1px solid $blue-dark;
         height: 100%;
-        padding: 4px;
+        padding: 4px 1px;
         width: 150px;
 
         .nav-link {
@@ -87,8 +87,8 @@
                 line-height: 1;
                 padding: 0 4px 2px;
                 position: absolute;
-                right: 6px;
-                top: 6px;
+                right: 0;
+                top: 4px;
             }
         }
     }

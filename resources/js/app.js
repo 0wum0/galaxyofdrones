@@ -14,6 +14,9 @@ import Discovery from './app/Discovery';
 import Espionage from './app/Espionage';
 import Fleet from './app/Fleet';
 import Campaign from './app/Campaign';
+import Faq from './app/Faq';
+import Forum from './app/Forum';
+import Helpdesk from './app/Helpdesk';
 import Lexicon from './app/Lexicon';
 import Market from './app/Market';
 import Filters from './app/Filters';
@@ -113,6 +116,9 @@ const app = new Vue({
         Discovery,
         Enemy,
         Espionage,
+        Faq,
+        Forum,
+        Helpdesk,
         Contract,
         Fleet,
         Campaign,

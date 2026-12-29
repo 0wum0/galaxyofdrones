@@ -2,10 +2,12 @@
 
 namespace App\Game;
 
+use App\Models\ForumPost;
 use App\Models\Planet;
 use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Universe;
 use Carbon\Carbon;
 
 class StartManager
@@ -60,6 +62,13 @@ class StartManager
             $this->shieldManager->create(
                 $capital, config('game.shield.start_expiration_time')
             );
+        }
+
+        if (! Universe::isSeason() && ! $user->is_bot) {
+            // The old posts of the forum are not new for anybody.
+            $user->update(['forum_read_id' => (int) ForumPost::max('id')]);
+
+            app(MailboxManager::class)->welcome($user);
         }
     }
 }

@@ -493,7 +493,9 @@ class EspionageManager
         }
 
         $text = trans("messages.espionage.message_{$reason}", ['planet' => $post->planet->display_name]);
-        $message = Message::create(['recipient_id' => $post->user_id, 'message' => $text]);
+        $message = Message::create([
+            'recipient_id' => $post->user_id, 'type' => MailboxManager::TYPE_SPY, 'message' => $text,
+        ]);
 
         $post->user->notify(new MessageSended($message->id, false));
     }

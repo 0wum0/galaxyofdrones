@@ -25,6 +25,7 @@ class ReportController extends Controller
         'profile' => 'Profil',
         'message' => 'Private Nachricht',
         'chat' => 'Allianz-Chat',
+        'post' => 'Beitrag im Forum',
     ];
 
     const REASONS = [
@@ -44,7 +45,7 @@ class ReportController extends Controller
     {
         return view('admin.reports', [
             'open' => $manager->open(),
-            'closed' => Report::with(['user', 'reporter'])->whereNotNull('closed_at')->orderByDesc('closed_at')->limit(50)->get(),
+            'closed' => Report::with(['user', 'reporter', 'closer'])->whereNotNull('closed_at')->orderByDesc('closed_at')->limit(50)->get(),
             'measures' => Report::whereNotNull('closed_at')->where('action', '!=', 'dismiss')
                 ->selectRaw('user_id, count(distinct closed_at) as total')->groupBy('user_id')->pluck('total', 'user_id'),
             'blocked' => User::where('is_enabled', false)->orderBy('username')->limit(100)->get(),
@@ -67,7 +68,7 @@ class ReportController extends Controller
             return back()->with('admin_error', 'Dein eigenes Konto kann nicht gesperrt werden.');
         }
 
-        if (! $manager->close($user, $data['ids'], $data['action'], $data['note'] ?? null)) {
+        if (! $manager->close($user, $data['ids'], $data['action'], $data['note'] ?? null, $request->user())) {
             return back()->with('admin_error', 'Diese Meldungen sind schon erledigt.');
         }
 

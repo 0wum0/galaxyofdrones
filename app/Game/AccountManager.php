@@ -4,8 +4,10 @@ namespace App\Game;
 
 use App\Models\AllianceMessage;
 use App\Models\BattleStory;
+use App\Models\ForumPost;
 use App\Models\News;
 use App\Models\Season;
+use App\Models\TeamLog;
 use App\Models\User;
 use App\Support\Universe;
 use Carbon\Carbon;
@@ -106,6 +108,15 @@ class AccountManager
                 'data' => array_map(fn ($value) => $value === $user->username ? $name : $value, $news->data),
             ]);
         });
+
+        if (! Universe::isSeason()) {
+            // The names in the quotes and in the notes of the team.
+            foreach ([[ForumPost::class, 'body', "> {$user->username} ", '> – '], [TeamLog::class, 'text', $user->username, '–']] as [$model, $column, $from, $to]) {
+                $model::where($column, 'like', '%'.addcslashes($from, '%_\\').'%')->eachById(fn ($item) => $item->update([
+                    $column => str_replace($from, $to, $item->{$column}),
+                ]));
+            }
+        }
 
         BattleStory::whereNotNull('texts')
             ->whereIn('battle_log_id', fn ($query) => $query->select('id')->from('battle_logs')->where('defender_id', $user->id))

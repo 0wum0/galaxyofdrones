@@ -24,6 +24,11 @@
                                 </a>
                             </li>
                         @endforeach
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click.prevent="openFaq()">
+                                <i class="fas fa-question-circle"></i> {{ __('faq.title') }}
+                            </a>
+                        </li>
                     </ul>
                 </div>
                 <template v-if="isSelectedTab('battle')">

@@ -26,6 +26,8 @@ export default {
             hasCampaign: false,
             taskCount: 0,
             newsCount: 0,
+            supportCount: 0,
+            teamCount: 0,
             trainings: [],
             selected: undefined,
             name: '',
@@ -57,6 +59,10 @@ export default {
         this.loadSeenEnemy();
 
         EventBus.$on('sync', this.sync);
+        EventBus.$on('sync', ({ forum }) => {
+            this.supportCount = _.get(forum, 'support', 0);
+            this.teamCount = _.get(forum, 'team', 0);
+        });
         EventBus.$on('prev-planet', this.prevPlanet);
         EventBus.$on('next-planet', this.nextPlanet);
         EventBus.$on('planet-refresh', this.fetchData);
@@ -364,6 +370,14 @@ export default {
 
         openSeason() {
             EventBus.$emit('season-click');
+        },
+
+        openFaq() {
+            EventBus.$emit('faq-click');
+        },
+
+        openHelpdesk() {
+            EventBus.$emit('helpdesk-click', !this.supportCount && this.teamCount > 0);
         },
 
         openLexicon() {

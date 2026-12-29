@@ -5,6 +5,7 @@ namespace App\Transformers;
 use App\Game\AllianceManager;
 use App\Game\EnemyManager;
 use App\Game\EventManager;
+use App\Game\MailboxManager;
 use App\Game\ReferralManager;
 
 class UserTransformer extends Transformer
@@ -16,6 +17,8 @@ class UserTransformer extends Transformer
      */
     public function transform($item)
     {
+        $mailbox = app(MailboxManager::class)->counts($item);
+
         return [
             'id' => $item->id,
             'sync_version' => (int) $item->sync_version,
@@ -28,7 +31,8 @@ class UserTransformer extends Transformer
             'experience' => $item->experience,
             'level_experience' => $item->level_experience,
             'next_level_experience' => $item->next_level_experience,
-            'notification_count' => $item->notifications()->count(),
+            'notification_count' => array_sum($mailbox),
+            'mailbox' => $mailbox,
             'alliance_id' => $item->alliance_id,
             'alliance_notification_count' => app(AllianceManager::class)->notificationCount($item),
             'referral_count' => app(ReferralManager::class)->claimableCount($item),

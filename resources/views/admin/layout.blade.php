@@ -44,6 +44,7 @@
                     ['admin_statistics', 'fa-chart-line', 'Auswertung'],
                     ['admin_settings', 'fa-cog', 'Einstellungen'],
                     ['admin_reports', 'fa-flag', 'Meldungen', App\Support\Universe::inMain(fn () => App\Models\Report::whereNull('closed_at')->count())],
+                    ['admin_team', 'fa-user-shield', 'Team', App\Support\Universe::inMain(fn () => App\Models\Ticket::where('status', 'open')->count())],
                     ['admin_bots', 'fa-robot', 'Bots'],
                     ['admin_backups', 'fa-database', 'Datensicherung'],
                     ['admin_tools', 'fa-tools', 'Werkzeuge'],

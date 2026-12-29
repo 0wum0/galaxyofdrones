@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Game\FaqManager;
 use App\Game\TaskManager;
 use App\Game\VoiceManager;
 use App\Models\Building;
@@ -38,7 +39,8 @@ class VoiceTexts extends Command
             $texts[$locale] = array_merge(
                 array_map(fn ($text) => ['voice' => 'computer', 'text' => $text], $this->computer($manager)),
                 $this->campaign(),
-                $this->tutorial()
+                $this->tutorial(),
+                array_map(fn ($text) => ['voice' => 'funke', 'text' => $text], app(FaqManager::class)->voices())
             );
         }
 

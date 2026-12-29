@@ -149,6 +149,13 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     const ADMIN_ID = 1;
 
     /**
+     * The roles in the team.
+     */
+    const ROLE_ADMIN = 'admin';
+    const ROLE_MODERATOR = 'moderator';
+    const ROLES = [self::ROLE_ADMIN, self::ROLE_MODERATOR];
+
+    /**
      * {@inheritdoc}
      */
     protected $attributes = [
@@ -179,7 +186,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      * {@inheritdoc}
      */
     protected $guarded = [
-        'id', 'is_admin', 'is_bot', 'bot_skill', 'bot_behavior', 'bot_next_at', 'remember_token', 'created_at', 'updated_at',
+        'id', 'is_admin', 'role', 'muted_until', 'is_bot', 'bot_skill', 'bot_behavior', 'bot_next_at', 'remember_token', 'created_at', 'updated_at',
     ];
 
     /**
@@ -190,6 +197,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'seen_at' => 'datetime',
         'away_since' => 'datetime',
         'banned_until' => 'datetime',
+        'muted_until' => 'datetime',
         'pirate_spawned_at' => 'datetime',
         'wreck_spawned_at' => 'datetime',
         'swept_at' => 'datetime',
@@ -360,6 +368,51 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     public function isAdmin()
     {
         return $this->id === static::ADMIN_ID && $this->is_admin && $this->is_enabled;
+    }
+
+    /**
+     * Get the role in the team. It counts in the game only, the admin panel
+     * stays closed.
+     *
+     * @return string|null
+     */
+    public function teamRole()
+    {
+        if ($this->isAdmin()) {
+            return static::ROLE_ADMIN;
+        }
+
+        return $this->is_enabled && in_array($this->role, static::ROLES, true) ? $this->role : null;
+    }
+
+    /**
+     * Does the player belong to the team?
+     *
+     * @return bool
+     */
+    public function isTeam()
+    {
+        return $this->teamRole() !== null;
+    }
+
+    /**
+     * Can the player do everything the team can do?
+     *
+     * @return bool
+     */
+    public function isTeamAdmin()
+    {
+        return $this->teamRole() === static::ROLE_ADMIN;
+    }
+
+    /**
+     * Is the player not allowed to write in the forum at the moment?
+     *
+     * @return bool
+     */
+    public function isMuted()
+    {
+        return $this->muted_until !== null && $this->muted_until->isFuture();
     }
 
     /**

@@ -1,116 +1,59 @@
-<battle-log :is-enabled="isEnabled && isSelectedTab('battle-log')"
+<battle-log :is-enabled="isEnabled && {!! $tab !!}"
             :open-after-hidden="openAfterHidden"
-            url="{{ route('api_battle_log') }}"
+            url="{{ route('api_battle_log', ['type' => $type]) }}"
             share-url="{{ str_replace('/0/', '/__battle__/', route('api_battle_log_share', 0)) }}" inline-template>
     <div v-if="isEnabled" class="battle-log">
         <div v-if="isEmpty" class="modal-body separator">
             <p class="text-center">
-                {{ __('messages.battle_log.empty') }}
+                {{ __($empty) }}
             </p>
         </div>
         <template v-else>
             <template v-for="battle_log in data.data">
-                <div class="modal-body separator">
-                    <div class="row compact-row">
-                        <template v-if="battle_log.is_attack">
-                            <div class="col-lg-2 text-center text-lg-left">
-                                <span class="item item-sm"
-                                      :class="battle_log.start.resource_id | item('planet')">
-                                    @{{ battle_log.start.name }}
-                                </span>
-                            </div>
-                            <div class="col-lg-4 pt-lg-2 text-center">
-                                <h5 class="highlight-warning">
-                                    <i class="fas fa-arrow-right"></i>
-                                </h5>
-                                <h5>
-                                    @{{ battle_log.report.title }}
-                                </h5>
-                                <small>
-                                    @{{ battle_log.created_at | fromNow }}
-                                </small>
-                            </div>
-                            <div class="col-lg-2 text-center">
-                                <span class="item item-sm"
-                                      :class="battle_log.end.resource_id | item('planet')">
-                                    @{{ battle_log.end.name }}
-                                </span>
-                            </div>
-                            <div class="col-lg-2 pt-lg-2 text-center">
-                                <h5>
-                                    <i class="fas fa-user"></i>
-                                </h5>
-                                <h5 v-if="battle_log.defender.id">
-                                    <a href="#" @click.prevent="openUser(battle_log.defender.username)">
-                                        @{{ battle_log.defender.username }}
-                                    </a>
-                                </h5>
-                                <h5 v-else>
-                                    @{{ battle_log.defender.username }}
-                                </h5>
-                            </div>
-                        </template>
-                        <template v-if="battle_log.is_defense">
-                            <div class="col-lg-2 text-center text-lg-left">
-                                <span class="item item-sm"
-                                      :class="battle_log.end.resource_id | item('planet')">
-                                    @{{ battle_log.end.name }}
-                                </span>
-                            </div>
-                            <div class="col-lg-4 pt-lg-2 text-center">
-                                <h5 class="highlight-danger">
-                                    <i class="fas fa-arrow-left"></i>
-                                </h5>
-                                <h5>
-                                    @{{ battle_log.report.title }}
-                                </h5>
-                                <small>
-                                    @{{ battle_log.created_at | fromNow }}
-                                </small>
-                            </div>
-                            <div class="col-lg-2 text-center">
-                                <span class="item item-sm"
-                                      :class="battle_log.start.resource_id | item('planet')">
-                                    @{{ battle_log.start.name }}
-                                </span>
-                            </div>
-                            <div class="col-lg-2 pt-lg-2 text-center">
-                                <h5>
-                                    <i class="fas fa-user"></i>
-                                </h5>
-                                <h5>
-                                    <a href="#" @click.prevent="openUser(battle_log.attacker.username)">
-                                        @{{ battle_log.attacker.username }}
-                                    </a>
-                                </h5>
-                            </div>
-                        </template>
-                        <div class="col-lg-2 pt-lg-3">
-                            <button v-if="canView(battle_log)"
-                                    class="btn btn-success btn-block"
-                                    type="button"
-                                    @click.prevent="view(battle_log)">
-                                <i class="fas fa-play"></i>
-                                {{ __('messages.battle_view.watch') }}
-                            </button>
-                            <button v-if="battle_log.can_share"
-                                    class="btn btn-block"
-                                    :class="battle_log.share ? 'btn-warning' : 'btn-secondary'"
-                                    type="button"
-                                    :aria-expanded="shared === battle_log.id ? 'true' : 'false'"
-                                    @click.prevent="toggleShare(battle_log)">
-                                <i class="fas fa-share-alt"></i>
-                                {{ __('messages.referral.share') }}
-                            </button>
-                            <button class="btn btn-primary btn-block"
-                                    type="button"
-                                    title="{{ __('messages.battle_log.open') }}"
-                                    :aria-expanded="isCollapsed(battle_log) ? 'true' : 'false'"
-                                    @click.prevent="collapse(battle_log)">
-                                <i class="fas fa-book-open"></i>
-                                <span class="sr-only">{{ __('messages.battle_log.open') }}</span>
-                            </button>
-                        </div>
+                <div class="modal-body separator mail-item" :class="{new: isNew(battle_log)}">
+                    <img class="art art-sm" :src="battle_log.report.image" alt="">
+                    <div class="mail-main">
+                        <strong>
+                            @{{ battle_log.report.title }}
+                            <span v-if="isNew(battle_log)" class="badge badge-danger">{{ __('messages.mail.new') }}</span>
+                        </strong>
+                        <span>
+                            @{{ battle_log.start.name }}
+                            <i class="fas fa-arrow-right" :class="battle_log.is_attack ? 'highlight-warning' : 'highlight-danger'"></i>
+                            @{{ battle_log.end.name }}
+                        </span>
+                        <span>
+                            <i class="fas fa-user"></i>
+                            <a v-if="battle_log.is_defense" href="#" @click.prevent="openUser(battle_log.attacker.username)">@{{ battle_log.attacker.username }}</a>
+                            <a v-else-if="battle_log.defender.id" href="#" @click.prevent="openUser(battle_log.defender.username)">@{{ battle_log.defender.username }}</a>
+                            <template v-else>@{{ battle_log.defender.username }}</template>
+                        </span>
+                    </div>
+                    <small>@{{ battle_log.created_at | fromNow }}</small>
+                    <div class="mail-actions">
+                        <button class="btn btn-sm btn-primary"
+                                type="button"
+                                :aria-expanded="isCollapsed(battle_log) ? 'true' : 'false'"
+                                @click.prevent="collapse(battle_log)">
+                            <i class="fas fa-book-open"></i>
+                            {{ __('messages.mail.report') }}
+                        </button>
+                        <button v-if="canView(battle_log)"
+                                class="btn btn-sm btn-success"
+                                type="button"
+                                @click.prevent="view(battle_log)">
+                            <i class="fas fa-play"></i>
+                            {{ __('messages.battle_view.watch') }}
+                        </button>
+                        <button v-if="battle_log.can_share"
+                                class="btn btn-sm"
+                                :class="battle_log.share ? 'btn-warning' : 'btn-secondary'"
+                                type="button"
+                                :aria-expanded="shared === battle_log.id ? 'true' : 'false'"
+                                @click.prevent="toggleShare(battle_log)">
+                            <i class="fas fa-share-alt"></i>
+                            {{ __('messages.referral.share') }}
+                        </button>
                     </div>
                 </div>
                 <div v-if="shared === battle_log.id" class="modal-body separator battle-log-share">

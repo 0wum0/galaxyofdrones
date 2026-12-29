@@ -42,6 +42,10 @@ export default Modal.extend({
             });
         },
 
+        openFaq() {
+            this.openAfterHidden(() => EventBus.$emit('faq-click'));
+        },
+
         show(id) {
             this.$set(this.ids, this.selectedTab, id);
 

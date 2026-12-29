@@ -6,6 +6,7 @@ export default {
     data() {
         return {
             isLoading: false,
+            forumCount: 0,
             energy: 0,
             energyInterval: undefined,
             data: {
@@ -86,7 +87,9 @@ export default {
             this.energyInterval = clearInterval(this.energyInterval);
         },
 
-        sync({ user }) {
+        sync({ user, forum }) {
+            this.forumCount = _.get(forum, 'unread', 0);
+
             if (!this.isLoading && user.version !== this.data.sync_version) {
                 this.fetchData();
             }
@@ -98,6 +101,10 @@ export default {
 
         openMailbox() {
             EventBus.$emit('mailbox-click');
+        },
+
+        openForum() {
+            EventBus.$emit('forum-click');
         },
 
         openShop() {

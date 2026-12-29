@@ -3,8 +3,11 @@
 namespace App\Game;
 
 use App\Models\AllianceMessage;
+use App\Models\ForumPost;
 use App\Models\Message;
 use App\Models\Report;
+use App\Models\TeamLog;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Support\Universe;
@@ -59,7 +62,8 @@ class ModerationManager
             'reporter_id' => $reporter->id,
             'type' => $type,
             'content_id' => $contentId,
-            'is_season' => Universe::isSeason(),
+            // The forum belongs to the main game.
+            'is_season' => $type !== 'post' && Universe::isSeason(),
         ];
 
         return Universe::inMain(function () use ($values, $reason, $text, $content, $user) {
@@ -96,9 +100,21 @@ class ModerationManager
     }
 
     /**
-     * Close the reports about a player.
+     * Count the open reports.
+     *
+     * @return int
      */
-    public function close(User $user, array $ids, $action, $note = null)
+    public function openCount()
+    {
+        return Report::whereNull('closed_at')->count();
+    }
+
+    /**
+     * Close the reports about a player.
+     *
+     * @param User|null $member who has decided it
+     */
+    public function close(User $user, array $ids, $action, $note = null, ?User $member = null)
     {
         $reports = Report::with('reporter')
             ->where('user_id', $user->id)
@@ -110,9 +126,9 @@ class ModerationManager
             return false;
         }
 
-        DB::transaction(function () use ($user, $reports, $action, $note) {
+        DB::transaction(function () use ($user, $reports, $action, $note, $member) {
             Report::whereKey($reports->modelKeys())->update([
-                'action' => $action, 'note' => $note, 'closed_at' => Carbon::now(),
+                'action' => $action, 'note' => $note, 'closed_at' => Carbon::now(), 'closed_by' => $member?->id,
             ]);
 
             $reason = $note ?: $reports->pluck('reason')->unique()
@@ -162,7 +178,11 @@ class ModerationManager
                 'is_enabled' => true, 'banned_until' => null, 'ban_reason' => null,
             ]));
 
-        Report::where('closed_at', '<', Carbon::now()->subDays(static::KEEP_DAYS))->delete();
+        $limit = Carbon::now()->subDays(static::KEEP_DAYS);
+
+        Report::where('closed_at', '<', $limit)->delete();
+        TeamLog::where('created_at', '<', $limit)->delete();
+        Ticket::where('status', Ticket::STATUS_CLOSED)->where('updated_at', '<', $limit)->delete();
     }
 
     /**
@@ -190,6 +210,16 @@ class ModerationManager
                 ->findOrFail($target);
 
             return [$message->user, $message->message, $message->id];
+        }
+
+        if ($type === 'post') {
+            return Universe::inMain(function () use ($reporter, $target) {
+                $post = ForumPost::with(['user', 'topic.category'])->whereNotNull('user_id')->findOrFail($target);
+
+                abort_unless($post->topic->category->allows(User::findOrFail($reporter->id), 'read'), 404);
+
+                return [$post->user, $post->body, $post->id];
+            });
         }
 
         return [User::where('username', $target)->firstOrFail(), null, null];

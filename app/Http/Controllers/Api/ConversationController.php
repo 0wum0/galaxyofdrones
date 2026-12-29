@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\MailboxManager;
 use App\Http\Controllers\Controller;
 use App\Models\Message;
 use App\Models\User;
-use App\Notifications\MessageSended;
 use App\Transformers\ConversationTransformer;
 use Illuminate\Http\Request;
 
@@ -21,6 +21,16 @@ class ConversationController extends Controller
         $this->middleware('auth:api');
         $this->middleware('verified');
         $this->middleware('player');
+    }
+
+    /**
+     * Get the last message of every conversation.
+     *
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
+    public function index(Request $request, MailboxManager $manager)
+    {
+        return $manager->conversations($request->user());
     }
 
     /**
@@ -55,15 +65,13 @@ class ConversationController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function show(Request $request, User $user, ConversationTransformer $transformer)
+    public function show(Request $request, User $user, ConversationTransformer $transformer, MailboxManager $manager)
     {
         $messages = Message::between($request->user(), $user)
             ->orderByDesc('id')
             ->paginate(20);
 
-        $request->user()->deleteNotificationsByType(
-            MessageSended::class, 'message_id', $messages->getCollection()->modelKeys()
-        );
+        $manager->readFrom($request->user(), $user);
 
         return $transformer->transformCollection($messages);
     }

@@ -53,6 +53,7 @@ class UserShowTransformer extends Transformer
                 'level' => $item->level,
             ]),
             'title' => AchievementManager::title($item->title),
+            'role' => $item->teamRole(),
             'is_bot' => $item->isVisibleBot(),
             'alliance' => $item->alliance?->only(['id', 'name', 'tag']),
             'bounty' => $item->bounty,

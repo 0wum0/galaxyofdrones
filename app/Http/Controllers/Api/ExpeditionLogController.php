@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\MailboxManager;
 use App\Http\Controllers\Controller;
-use App\Notifications\ExpeditionLogCreated;
 use App\Transformers\ExpeditionLogTransformer;
 
 class ExpeditionLogController extends Controller
@@ -23,15 +23,13 @@ class ExpeditionLogController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function index(ExpeditionLogTransformer $transformer)
+    public function index(ExpeditionLogTransformer $transformer, MailboxManager $manager)
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
 
-        $user->deleteNotificationsByType(ExpeditionLogCreated::class);
+        $newIds = $manager->read($user, MailboxManager::EXPEDITIONS);
 
-        return $transformer->transformCollection(
-            $user->paginateExpeditionLogs()
-        );
+        return $transformer->transformCollection($user->paginateExpeditionLogs())->toArray() + ['new_ids' => $newIds];
     }
 }

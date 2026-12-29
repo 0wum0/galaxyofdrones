@@ -14,7 +14,7 @@
 
     <div class="panel intro">
         <img src="{{ App\Game\NewsManager::image('report') }}" alt="">
-        <p>Spieler können ein Profil, eine private Nachricht oder eine Nachricht im Allianz-Chat melden. Hier siehst du die Meldung mit einer Kopie des Textes und entscheidest, was passiert. Der gemeldete Spieler erfährt nie, wer ihn gemeldet hat.</p>
+        <p>Spieler können ein Profil, eine private Nachricht, eine Nachricht im Allianz-Chat oder einen Beitrag im Forum melden. Hier siehst du die Meldung mit einer Kopie des Textes und entscheidest, was passiert. Der gemeldete Spieler erfährt nie, wer ihn gemeldet hat.</p>
     </div>
 
     @forelse ($open as $reports)
@@ -94,7 +94,7 @@
         @else
             <div class="scroll">
                 <table class="list">
-                    <tr><th>Zeit</th><th>Spieler</th><th>Grund</th><th>Text</th><th>Entscheidung</th></tr>
+                    <tr><th>Zeit</th><th>Spieler</th><th>Grund</th><th>Text</th><th>Entscheidung</th><th>Von</th></tr>
                     @foreach ($closed as $report)
                         <tr>
                             <td class="nowrap">{{ $time($report->closed_at) }}</td>
@@ -102,6 +102,7 @@
                             <td>{{ $reasons[$report->reason] ?? $report->reason }}</td>
                             <td>{{ mb_strimwidth((string) $report->content, 0, 80, '…') }}</td>
                             <td>{{ $actions[$report->action] ?? $report->action }}</td>
+                            <td>{{ $report->closer?->username }}</td>
                         </tr>
                     @endforeach
                 </table>

@@ -5,6 +5,9 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
+                    <button type="button" class="btn btn-sm btn-outline-primary forum-back" title="{{ __('messages.mail.back') }}" @click="openMailbox()">
+                        <i class="fas fa-arrow-left"></i><span class="sr-only">{{ __('messages.mail.back') }}</span>
+                    </button>
                     <h5 class="modal-title">
                         <template v-if="form.recipient">@{{ form.recipient }}</template>
                         <template v-else>{{ __('messages.message.new') }}</template>

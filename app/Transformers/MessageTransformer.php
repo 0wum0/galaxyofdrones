@@ -38,6 +38,7 @@ class MessageTransformer extends Transformer
 
         return [
             'id' => $item->id,
+            'type' => $item->type,
             'message' => nl2br(e($item->message)),
             'created_at' => $item->created_at->toDateTimeString(),
             'sender' => $item->sender ? [

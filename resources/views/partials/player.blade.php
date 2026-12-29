@@ -22,6 +22,18 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link"
+                               :class="{unread: forumCount > 0}"
+                               href="#"
+                               title="{{ __('messages.forum.title') }}"
+                               data-guide="forum" @click.prevent="openForum()">
+                                <i class="fas fa-comments"></i>
+                                <span class="notification">
+                                    @{{ forumCount }}
+                                </span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
                                href="#"
                                @click.prevent="openSetting()">
                                 <i class="fas fa-cog"></i>

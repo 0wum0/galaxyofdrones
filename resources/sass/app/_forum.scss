@@ -1,0 +1,642 @@
+// The forum, the support, the help and the mailbox share their lists.
+.forum,
+.helpdesk,
+.faq,
+.mailbox {
+    button.modal-body {
+        background: none;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        color: inherit;
+        text-align: left;
+        width: 100%;
+
+        &:hover,
+        &:focus {
+            background: rgba($primary, .12);
+        }
+    }
+}
+
+.forum-back {
+    flex: none;
+    margin-right: 12px;
+}
+
+.forum-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    .input-group {
+        flex: 1 1 260px;
+        width: auto;
+    }
+}
+
+.forum-category {
+    align-items: center;
+    background: rgba($blue-dark, .35);
+    border: 1px solid $blue-dark;
+    color: inherit;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 8px;
+    text-align: left;
+    transition: $base-transition;
+    width: 100%;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+    &:hover,
+    &:focus {
+        border-color: $primary;
+    }
+    &.new {
+        border-left: 3px solid $danger;
+    }
+}
+
+.forum-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    line-height: 1.35;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    small {
+        opacity: .75;
+    }
+}
+
+.forum-count {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    text-align: right;
+
+    b {
+        font-size: 1.125rem;
+        line-height: 1;
+    }
+}
+
+.forum-intro,
+.faq-intro {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+
+    p {
+        flex: 1;
+        margin: 0;
+    }
+}
+
+.forum-topic {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+
+    &.new {
+        background: rgba($primary, .1);
+    }
+}
+
+.forum-head {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+
+    h4 {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.forum-manage {
+    align-items: end;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+
+    label {
+        margin: 0;
+    }
+    .forum-check {
+        display: block;
+    }
+}
+
+.forum-post {
+    scroll-margin-top: 10px;
+
+    &.new {
+        background: rgba($primary, .1);
+    }
+    &.team {
+        border-left: 3px solid $primary;
+    }
+    header {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+}
+
+.forum-text {
+    overflow-wrap: anywhere;
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+    blockquote {
+        border-left: 3px solid $blue;
+        margin: 0 0 10px;
+        opacity: .8;
+        padding-left: 10px;
+    }
+}
+
+.forum-actions,
+.mail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.badge {
+    border-radius: 3px;
+    display: inline-block;
+    font-size: .6875rem;
+    font-weight: 500;
+    line-height: 1;
+    padding: 4px 6px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.badge-danger {
+    background: $danger;
+    color: $white;
+}
+
+.badge-team {
+    background: $primary;
+    color: $white;
+}
+
+.badge-status {
+    background: $blue-dark;
+    color: $white;
+
+    &.is-planned,
+    &.is-answered {
+        background: $primary;
+    }
+    &.is-working {
+        background: $orange;
+        color: $black;
+    }
+    &.is-done,
+    &.is-closed {
+        background: darken($success, 12%);
+    }
+    &.is-rejected {
+        background: darken($danger, 10%);
+    }
+}
+
+.helpdesk {
+    &-bar {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+    }
+    &-report {
+        margin-bottom: 10px;
+
+        blockquote {
+            background: rgba($black, .25);
+            margin: 6px 0;
+            overflow-wrap: anywhere;
+            padding: 8px 10px;
+            white-space: pre-wrap;
+        }
+    }
+    &-decide {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+}
+
+.faq {
+    &-grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+
+        button {
+            background: rgba($blue-dark, .35);
+            border: 1px solid $blue-dark;
+            color: inherit;
+            padding: 0;
+            transition: $base-transition;
+
+            &:hover,
+            &:focus {
+                border-color: $primary;
+            }
+        }
+        img {
+            aspect-ratio: 4 / 3;
+            display: block;
+            object-fit: cover;
+            width: 100%;
+        }
+        strong {
+            display: block;
+            font-size: .875rem;
+            hyphens: auto;
+            line-height: 1.25;
+            padding: 8px 6px;
+        }
+    }
+    &-intro {
+        .art {
+            height: 110px;
+            width: 110px;
+        }
+        p {
+            font-size: 1.125rem;
+            margin-bottom: 10px;
+        }
+        .btn {
+            margin: 0 4px 4px 0;
+        }
+    }
+    &-item {
+        border-left: 3px solid transparent;
+        transition: $base-transition;
+
+        h5 i {
+            color: $primary;
+        }
+        p {
+            margin: 0;
+        }
+    }
+    &-item.active,
+    &-intro.active {
+        background: rgba($primary, .18);
+        border-left: 3px solid $warning;
+    }
+    &-more {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+.mail {
+    border-top: 1px solid $blue-dark;
+    display: flex;
+
+    &-nav {
+        border-right: 1px solid $blue-dark;
+        flex: none;
+        padding: 8px;
+        width: 210px;
+
+        button {
+            align-items: center;
+            background: none;
+            border: 0;
+            border-left: 3px solid transparent;
+            color: $primary;
+            display: flex;
+            gap: 10px;
+            padding: 11px 8px;
+            text-align: left;
+            width: 100%;
+
+            span {
+                flex: 1;
+            }
+            &:hover,
+            &:focus {
+                color: $white;
+            }
+            &.active {
+                background: $blue-dark;
+                border-color: $primary;
+                color: $white;
+            }
+        }
+    }
+    &-content {
+        flex: 1;
+        min-height: 320px;
+        min-width: 0;
+    }
+    &-help {
+        margin: 0;
+        opacity: .8;
+        padding-bottom: 10px;
+    }
+    &-item {
+        align-items: flex-start;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        padding-bottom: 12px;
+        padding-top: 12px;
+
+        &.new {
+            background: rgba($primary, .1);
+        }
+        > .fas {
+            color: $primary;
+            flex: none;
+            font-size: 1.25rem;
+            line-height: 1.5;
+        }
+        > small {
+            flex: none;
+            opacity: .75;
+        }
+        > .mail-actions,
+        > .mail-full {
+            flex: 0 0 100%;
+            margin-top: 4px;
+            min-width: 0;
+        }
+    }
+    &-main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        line-height: 1.4;
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        .btn {
+            align-self: flex-start;
+            margin-top: 6px;
+        }
+        .message-text > :last-child {
+            margin-bottom: 0;
+        }
+        .message-goals {
+            margin-bottom: 6px;
+        }
+        p {
+            margin-bottom: 0;
+        }
+    }
+    &-row {
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .item {
+            margin: 0;
+        }
+    }
+    &-values {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+    }
+    &-short {
+        max-height: 4.2em;
+        overflow: hidden;
+        mask-image: linear-gradient($black 50%, transparent);
+    }
+}
+
+.welcome {
+    h5 {
+        margin: 18px 0 8px;
+    }
+    img {
+        display: block;
+    }
+    &-banner {
+        background: center / cover no-repeat;
+        border: 1px solid $blue-dark;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-height: 210px;
+        padding: 14px;
+        position: relative;
+
+        &::before {
+            background: linear-gradient(transparent 30%, rgba($black, .85));
+            bottom: 0;
+            content: '';
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        h3,
+        small {
+            color: $white;
+            position: relative;
+        }
+        h3 {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+    &-hello {
+        align-items: center;
+        display: flex;
+        gap: 14px;
+        margin-top: 14px;
+
+        .art {
+            border-radius: 50%;
+        }
+        p {
+            background: rgba($blue-dark, .5);
+            border-radius: 12px;
+            margin: 0;
+            padding: 10px 14px;
+        }
+    }
+    &-steps {
+        counter-reset: step;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+            background: rgba($blue-dark, .35);
+            border: 1px solid $blue-dark;
+            counter-increment: step;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+            padding-bottom: 8px;
+            position: relative;
+
+            &::before {
+                background: $success;
+                border-radius: 50%;
+                color: $black;
+                content: counter(step);
+                font-weight: bold;
+                height: 26px;
+                left: 6px;
+                line-height: 26px;
+                position: absolute;
+                text-align: center;
+                top: 6px;
+                width: 26px;
+            }
+        }
+        img {
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            width: 100%;
+        }
+        strong,
+        span {
+            font-size: .875rem;
+            padding: 4px 8px 0;
+        }
+    }
+    &-links {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+
+        button {
+            align-items: center;
+            background: rgba($blue-dark, .35);
+            border: 1px solid $blue-dark;
+            color: inherit;
+            display: flex;
+            gap: 10px;
+            line-height: 1.3;
+            padding: 0;
+            text-align: left;
+
+            &:hover,
+            &:focus {
+                border-color: $primary;
+            }
+        }
+        img {
+            flex: none;
+            height: 60px;
+            object-fit: cover;
+            width: 60px;
+        }
+        small {
+            display: block;
+            opacity: .8;
+        }
+    }
+    &-tips {
+        list-style: none;
+        padding: 0;
+
+        i {
+            color: $warning;
+        }
+        li {
+            padding: 3px 0;
+        }
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    .mail {
+        display: block;
+
+        &-nav {
+            border-bottom: 1px solid $blue-dark;
+            border-right: 0;
+            display: grid;
+            gap: 6px;
+            grid-template-columns: repeat(3, 1fr);
+            width: auto;
+
+            button {
+                border: 1px solid $blue-dark;
+                flex-direction: column;
+                font-size: .75rem;
+                gap: 3px;
+                line-height: 1.2;
+                padding: 8px 2px;
+                position: relative;
+                text-align: center;
+
+                i {
+                    font-size: 1.125rem;
+                }
+                .badge {
+                    position: absolute;
+                    right: 4px;
+                    top: 4px;
+                }
+            }
+        }
+    }
+    .forum-category {
+        align-items: flex-start;
+
+        .art {
+            height: 48px;
+            width: 48px;
+        }
+        .forum-count {
+            display: none;
+        }
+    }
+    .mail-item > small {
+        flex: 0 0 100%;
+        text-align: right;
+    }
+    .faq-intro .btn {
+        font-size: .875rem;
+        padding: .375rem .5rem;
+    }
+    .forum-actions span:not(.sr-only) {
+        display: none;
+    }
+    .forum-intro {
+        flex-wrap: wrap;
+
+        .btn {
+            width: 100%;
+        }
+    }
+    .faq-intro .art {
+        height: 84px;
+        width: 84px;
+    }
+    .faq-grid {
+        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    }
+}

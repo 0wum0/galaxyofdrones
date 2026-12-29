@@ -60,8 +60,8 @@ export default Modal.extend({
             return moment.duration(seconds, 'seconds').humanize();
         },
 
-        openMailbox() {
-            this.openAfterHidden(() => EventBus.$emit('mailbox-click'));
+        openMailbox(category) {
+            this.openAfterHidden(() => EventBus.$emit('mailbox-click', category));
         }
     }
 });

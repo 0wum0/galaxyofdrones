@@ -63,7 +63,7 @@ class UserTest extends TestCase
                 'experience' => $user->experience,
                 'level_experience' => $user->level_experience,
                 'next_level_experience' => $user->next_level_experience,
-                'notification_count' => $user->notifications()->count(),
+                'notification_count' => 0,
                 'avatar' => $user->avatar(),
             ]);
     }

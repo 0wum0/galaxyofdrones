@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\MailboxManager;
 use App\Http\Controllers\Controller;
 use App\Notifications\MissionLogCreated;
 use App\Transformers\MissionLogTransformer;
@@ -23,15 +24,13 @@ class MissionLogController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function index(MissionLogTransformer $transformer)
+    public function index(MissionLogTransformer $transformer, MailboxManager $manager)
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
 
-        $user->deleteNotificationsByType(MissionLogCreated::class);
+        $newIds = $manager->read($user, MailboxManager::MISSIONS, MissionLogCreated::class);
 
-        return $transformer->transformCollection(
-            $user->paginateMissionLogs()
-        );
+        return $transformer->transformCollection($user->paginateMissionLogs())->toArray() + ['new_ids' => $newIds];
     }
 }

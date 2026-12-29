@@ -120,6 +120,10 @@ export default Form.extend({
             }
         },
 
+        openMailbox() {
+            this.openAfterHidden(() => EventBus.$emit('mailbox-click', 'players'));
+        },
+
         report(item) {
             const { recipient } = this.form;
 

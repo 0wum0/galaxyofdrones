@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\FairnessController;
 use App\Http\Controllers\Api\FleetController;
 use App\Http\Controllers\Api\ForecastController;
+use App\Http\Controllers\Api\ForumController;
 use App\Http\Controllers\Api\LexiconController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
@@ -47,7 +48,9 @@ use App\Http\Controllers\Api\StarmapController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\TechnologyController;
+use App\Http\Controllers\Api\TicketController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
 use App\Http\Controllers\Api\UserController;
@@ -155,8 +158,96 @@ Route::post('report', [ReportController::class, 'store'])
     ->name('report');
 
 Route::group([
+    'prefix' => 'forum',
+], function () {
+    Route::get('/', [ForumController::class, 'index'])
+        ->name('forum');
+
+    Route::get('topic', [ForumController::class, 'topics'])
+        ->name('forum_topics');
+
+    Route::post('topic', [ForumController::class, 'store'])
+        ->middleware('throttle:5,10,forum-topic')
+        ->name('forum_store');
+
+    Route::get('topic/{topic}', [ForumController::class, 'show'])
+        ->name('forum_show')
+        ->whereNumber('topic');
+
+    Route::put('topic/{topic}', [ForumController::class, 'update'])
+        ->name('forum_update')
+        ->whereNumber('topic');
+
+    Route::post('topic/{topic}', [ForumController::class, 'reply'])
+        ->middleware('throttle:15,5,forum-post')
+        ->name('forum_reply')
+        ->whereNumber('topic');
+
+    Route::put('post/{post}', [ForumController::class, 'edit'])
+        ->name('forum_edit')
+        ->whereNumber('post');
+
+    Route::delete('post/{post}', [ForumController::class, 'destroy'])
+        ->name('forum_destroy')
+        ->whereNumber('post');
+
+    Route::post('post/{post}/like', [ForumController::class, 'like'])
+        ->name('forum_like')
+        ->whereNumber('post');
+
+    Route::post('read', [ForumController::class, 'read'])
+        ->name('forum_read');
+
+    Route::put('mute/{username}', [ForumController::class, 'mute'])
+        ->name('forum_mute');
+});
+
+Route::group([
+    'prefix' => 'ticket',
+], function () {
+    Route::get('/', [TicketController::class, 'index'])
+        ->name('ticket');
+
+    Route::post('/', [TicketController::class, 'store'])
+        ->middleware('throttle:5,60,ticket')
+        ->name('ticket_store');
+
+    Route::get('team', [TicketController::class, 'team'])
+        ->name('ticket_team');
+
+    Route::get('{ticket}', [TicketController::class, 'show'])
+        ->name('ticket_show')
+        ->whereNumber('ticket');
+
+    Route::post('{ticket}', [TicketController::class, 'reply'])
+        ->middleware('throttle:20,10,ticket-reply')
+        ->name('ticket_reply')
+        ->whereNumber('ticket');
+
+    Route::put('{ticket}', [TicketController::class, 'update'])
+        ->name('ticket_update')
+        ->whereNumber('ticket');
+});
+
+Route::group([
+    'prefix' => 'team',
+], function () {
+    Route::get('report', [TeamController::class, 'index'])
+        ->name('team_report');
+
+    Route::put('report/{username}', [TeamController::class, 'update'])
+        ->name('team_report_update');
+});
+
+Route::group([
     'prefix' => 'message',
 ], function () {
+    Route::get('conversation', [ConversationController::class, 'index'])
+        ->name('message_conversations');
+
+    Route::post('read', [MessageController::class, 'read'])
+        ->name('message_read');
+
     Route::get('/', [MessageController::class, 'index'])
         ->name('message');
 

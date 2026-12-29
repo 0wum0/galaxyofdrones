@@ -1,87 +1,74 @@
-<message-log :is-enabled="isEnabled && isSelectedTab('message-log')"
+<message-log :is-enabled="isEnabled && {!! $tab !!}"
              :open-after-hidden="openAfterHidden"
-             url="{{ route('api_message') }}" inline-template>
+             url="{{ route('api_message', ['type' => $type]) }}" inline-template>
     <div v-if="isEnabled" class="message-log">
-        <div class="modal-body separator message-bar">
-            <div class="btn-group" role="group">
-                @foreach (['' => 'all', 'player' => 'players', 'mission' => 'missions'] as $type => $label)
-                    <button type="button" class="btn btn-sm"
-                            :class="type === '{{ $type }}' ? 'btn-primary' : 'btn-outline-primary'"
-                            @click="selectType('{{ $type }}')">
-                        {{ __("messages.message.{$label}") }}
-                    </button>
-                @endforeach
-            </div>
-            <button type="button" class="btn btn-sm btn-success" @click="sendMessage('')">
-                <i class="fas fa-pen"></i>
-                {{ __('messages.message.write') }}
-            </button>
-        </div>
-        <div v-if="isEmpty" class="modal-body separator">
-            <p class="text-center">
-                {{ __('messages.message.empty') }}
-            </p>
-        </div>
+        <p v-if="isEmpty" class="modal-body separator text-center mb-0">{{ __($empty) }}</p>
         <template v-else>
             <template v-for="message in data.data">
-                <div v-if="message.sender" :key="message.id" class="modal-body separator">
-                    <div class="message-head">
-                        <strong>
-                            <i class="fas fa-user"></i>
-                            <a href="#" @click.prevent="openUser(message.sender.username)">@{{ message.sender.username }}</a>
-                        </strong>
+                @if ($type !== 'mission')
+                    <div v-if="message.type === 'welcome'" :key="message.id" class="modal-body separator mail-item" :class="{new: isNew(message)}">
+                        <img class="art art-sm" src="{{ App\Game\NewsManager::image('faq-start') }}" alt="">
+                        <div class="mail-main">
+                            <strong>
+                                {{ __('messages.welcome.title', ['name' => auth()->user()->username]) }}
+                                <span v-if="isNew(message)" class="badge badge-danger">{{ __('messages.mail.new') }}</span>
+                            </strong>
+                            <span>{{ __('messages.welcome.from') }}</span>
+                            <button v-if="!isOpen(message)" type="button" class="btn btn-sm btn-success" @click="toggle(message)">
+                                <i class="fas fa-envelope-open-text"></i> {{ __('messages.welcome.open') }}
+                            </button>
+                        </div>
+                        <small>@{{ message.created_at | fromNow }}</small>
+                        <div v-if="isOpen(message)" class="mail-full">@include('partials.welcome')</div>
+                    </div>
+                    <div v-else :key="message.id" class="modal-body separator mail-item" :class="{new: isNew(message)}">
+                        <i class="fas fa-fw {{ $type === 'spy' ? 'fa-broadcast-tower' : 'fa-satellite-dish' }}"></i>
+                        <div class="mail-main">
+                            <div class="message-text" :class="{'mail-short': isLong(message) && !isOpen(message)}" v-html="message.message"></div>
+                            <button v-if="isLong(message)" type="button" class="btn btn-sm btn-link" :aria-expanded="isOpen(message) ? 'true' : 'false'" @click="toggle(message)">
+                                <template v-if="isOpen(message)">{{ __('messages.mail.less') }}</template>
+                                <template v-else>{{ __('messages.mail.more') }}</template>
+                            </button>
+                        </div>
+                        <small><span v-if="isNew(message)" class="badge badge-danger">{{ __('messages.mail.new') }}</span> @{{ message.created_at | fromNow }}</small>
+                    </div>
+                @else
+                    <div :key="message.id" class="modal-body separator mail-item" :class="{new: isNew(message)}">
+                        <i class="fas fa-fw fa-clipboard-list"></i>
+                        <div class="mail-main">
+                            <strong>
+                                {{ __('messages.mission.new') }}
+                                <span v-if="isNew(message)" class="badge badge-danger">{{ __('messages.mail.new') }}</span>
+                            </strong>
+                            <template v-if="message.mission">
+                                <ul class="message-goals">
+                                    <li v-for="resource in message.mission.resources" :class="{'highlight-success': resource.is_complete}">
+                                        <i class="fas" :class="resource.is_complete ? 'fa-check' : 'fa-angle-right'"></i>
+                                        @{{ resource.name }}:
+                                        @{{ resource.delivered | number }} / @{{ resource.quantity | number }}
+                                        {{ __('messages.mission.delivered') }}
+                                    </li>
+                                </ul>
+                                <p class="mail-values">
+                                    <span><i class="fas fa-flask"></i> +@{{ message.mission.experience | number }}</span>
+                                    <span class="highlight-warning"><i class="fas fa-bolt"></i> +@{{ message.mission.energy | number }}</span>
+                                    <span><i class="far fa-clock"></i> @{{ message.mission.ended_at | fromNow }}</span>
+                                </p>
+                                <p v-if="message.mission.is_completable" class="highlight-success">{{ __('messages.mission.ready') }}</p>
+                            </template>
+                            <div v-if="!message.mission || (!message.mission.is_completable && isOpen(message))" class="message-text" v-html="message.message"></div>
+                            <div v-if="message.mission">
+                                <button type="button" class="btn btn-sm btn-success" @click="openMission()">
+                                    <i class="fas fa-rocket"></i> {{ __('messages.mission.open') }}
+                                </button>
+                                <button v-if="!message.mission.is_completable" type="button" class="btn btn-sm btn-link" :aria-expanded="isOpen(message) ? 'true' : 'false'" @click="toggle(message)">
+                                    <i class="fas fa-question-circle"></i> {{ __('messages.task.guide.explain') }}
+                                </button>
+                            </div>
+                        </div>
                         <small>@{{ message.created_at | fromNow }}</small>
                     </div>
-                    <p class="message-text" v-html="message.message"></p>
-                    <button v-if="!message.sender.is_own"
-                            class="btn btn-sm btn-success"
-                            :disabled="message.sender.is_blocked || message.sender.is_blocked_by"
-                            @click="sendMessage(message.sender.username)">
-                        <i class="fas fa-reply"></i>
-                        {{ __('messages.message.reply') }}
-                    </button>
-                    <button v-if="!message.sender.is_own"
-                            type="button"
-                            class="btn btn-sm btn-link"
-                            @click="report(message)">
-                        <i class="fas fa-flag"></i>
-                        {{ __('messages.report.title') }}
-                    </button>
-                </div>
-                <div v-else :key="message.id" class="modal-body separator">
-                    <div class="message-head">
-                        <strong>
-                            <i class="fas fa-satellite-dish"></i>
-                            <template v-if="message.mission">{{ __('messages.mission.center') }}</template>
-                            <template v-else>{{ __('messages.message.system') }}</template>
-                        </strong>
-                        <small>@{{ message.created_at | fromNow }}</small>
-                    </div>
-                    <template v-if="message.mission">
-                        <h5>{{ __('messages.mission.new') }}</h5>
-                        <ul class="message-goals">
-                            <li v-for="resource in message.mission.resources" :class="{'highlight-success': resource.is_complete}">
-                                <i class="fas" :class="resource.is_complete ? 'fa-check' : 'fa-angle-right'"></i>
-                                @{{ resource.name }}:
-                                @{{ resource.delivered | number }} / @{{ resource.quantity | number }}
-                                {{ __('messages.mission.delivered') }}
-                            </li>
-                        </ul>
-                        <p>
-                            <i class="fas fa-flask"></i> +@{{ message.mission.experience | number }}
-                            <span class="highlight-warning"><i class="fas fa-bolt"></i> +@{{ message.mission.energy | number }}</span>
-                            <span><i class="far fa-clock"></i> @{{ message.mission.ended_at | fromNow }}</span>
-                        </p>
-                        <p v-if="message.mission.is_completable" class="highlight-success">
-                            {{ __('messages.mission.ready') }}
-                        </p>
-                    </template>
-                    <p v-if="!message.mission || !message.mission.is_completable" class="message-text" v-html="message.message"></p>
-                    <button v-if="message.mission" class="btn btn-sm btn-success" @click="openMission()">
-                        <i class="fas fa-rocket"></i>
-                        {{ __('messages.mission.open') }}
-                    </button>
-                </div>
+                @endif
             </template>
 
             @include('partials.pager')

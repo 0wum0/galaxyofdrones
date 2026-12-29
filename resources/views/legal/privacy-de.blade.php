@@ -44,6 +44,7 @@
     @endif
     <li>deinen Spielstand, zum Beispiel Planeten, Flotten, Kämpfe, Handel und Allianz</li>
     <li>deine Nachrichten an andere Spieler und im Allianz-Chat</li>
+    <li>deine Beiträge im Forum und deine Anfragen an den Support</li>
 </ul>
 <p>
     Ohne diese Daten kann das Spiel nicht funktionieren, und wir können dir kein Konto geben (Art. 6 Abs. 1 Buchst. b
@@ -177,6 +178,17 @@
         Widerrufst du über das Formular, bekommen wir deinen Namen, deine E-Mail-Adresse und die Nummer des Kaufs per E-Mail.
     </p>
 @endif
+
+<h2>Forum und Support</h2>
+<p>
+    Was du im Forum schreibst, können alle Spieler zusammen mit deinem Benutzernamen lesen. Du kannst deine Beiträge ändern oder
+    löschen. Löschst du dein Konto, bleiben die Beiträge ohne deinen Namen stehen, damit die Gespräche verständlich bleiben.
+</p>
+<p>
+    Anfragen an den Support liest nur unser Team. Fragen zu deinem Konto oder zu Zahlungen sehen darin nur die Administratoren.
+    Geschlossene Anfragen löschen wir nach {{ App\Game\ModerationManager::KEEP_DAYS }} Tagen (Art. 6 Abs. 1 Buchst. b und f
+    DSGVO, unser Interesse ist ein Austausch unter den Spielern und schnelle Hilfe).
+</p>
 
 <h2>Meldungen und Sperren</h2>
 <p>

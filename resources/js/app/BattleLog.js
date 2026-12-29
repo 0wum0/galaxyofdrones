@@ -18,7 +18,12 @@ export default CompletionLog.extend({
     },
 
     created() {
-        EventBus.$on('battle-share', this.share);
+        // There is one list for the battles and one for the scouts.
+        EventBus.$on('battle-share', battleLog => {
+            if (this.isEnabled) {
+                this.share(battleLog);
+            }
+        });
     },
 
     methods: {

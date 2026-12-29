@@ -16,7 +16,13 @@ class SelectUniverse
     /**
      * These pages of the admin panel always belong to the main game.
      */
-    const MAIN_ADMIN = ['admin/einstellungen*', 'admin/saison*', 'admin/meldungen*', 'admin/sicherung*', 'admin/einladungen*', 'admin/kaeufe*', 'admin/geteilte-schlachten*', 'admin/auswertung', 'admin/galaxie'];
+    const MAIN_ADMIN = ['admin/team*', 'admin/forum*', 'admin/einstellungen*', 'admin/saison*', 'admin/meldungen*', 'admin/sicherung*', 'admin/einladungen*', 'admin/kaeufe*', 'admin/geteilte-schlachten*', 'admin/auswertung', 'admin/galaxie'];
+
+    /**
+     * The forum and the team belong to the main game, also for the players of
+     * the season.
+     */
+    const MAIN_API = ['api/forum', 'api/forum/*', 'api/ticket', 'api/ticket/*', 'api/team', 'api/team/*'];
 
     /**
      * Handle an incoming request.
@@ -53,6 +59,10 @@ class SelectUniverse
 
     protected function wantsSeason(Request $request)
     {
+        if ($request->is(static::MAIN_API)) {
+            return false;
+        }
+
         if ($request->is('api/*')) {
             return $request->header(Universe::HEADER) === Universe::SEASON;
         }

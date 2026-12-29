@@ -288,9 +288,26 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
+                       title="{{ __('faq.title') }}"
+                       data-guide="faq" @click.prevent="openFaq()">
+                        <i class="fas fa-question-circle"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
                        title="{{ __('messages.lexicon.title') }}"
                        data-guide="lexicon" @click.prevent="openLexicon()">
-                        <i class="fas fa-question-circle"></i>
+                        <i class="fas fa-atlas"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.ticket.title') }}"
+                       data-guide="support" @click.prevent="openHelpdesk()">
+                        <i class="fas fa-life-ring"></i>
+                        <span v-if="supportCount + teamCount" class="notification" v-cloak>@{{ supportCount + teamCount }}</span>
                     </a>
                 </li>
                 @if (config('game.referral.is_enabled') && ! App\Support\Universe::isSeason())

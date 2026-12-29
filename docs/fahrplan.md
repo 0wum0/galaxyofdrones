@@ -45,6 +45,11 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Bau- und Forschungsschleife (`App\Game\ProgressManager`, `ProgressNotes.js`, `api/progress`): rechts in der einklappbaren Leiste, für alle Planeten. Ein Tipp öffnet das Gebäude oder das Labor.
 - Drohnen im Bau (`UnitProgress.js`): eine Uhr an der Einheit im linken Menü öffnet Bestand, Anzahl im Bau, Ende und Restzeit.
 - Tippen auf dem Planeten (`Surface.vue`, `ModalPatch.js`): Während der Finger unten ist, wird nicht neu gezeichnet. Bis 12 Pixel gilt es als Tippen. Fenster, die noch auf- oder zugehen, merken sich den nächsten Aufruf.
+- Forum (`App\Game\ForumManager`, `Forum.js`, Tabellen `forum_*`): Bereiche mit Leserechten, Schildern und Bildern stehen im Admin-Panel. Gelesen ist, was in `forum_reads` oder vor `users.forum_read_id` steht. Nur im Hauptspiel.
+- Team (`users.role`, `/admin/team`): Admins und Moderatoren im Spiel. Sie kommen nicht ins Admin-Panel. Entscheidungen stehen in `team_logs`.
+- Support (`App\Game\TicketManager`, `Helpdesk.js`, Tabellen `tickets` und `ticket_messages`): Konto und Zahlung sehen nur Admins.
+- Hilfe (`App\Game\FaqManager`, Texte in `resources/lang/*/faq.php`): erklärt das ganze Spiel und liest vor. Nach Änderungen neu aufnehmen. Keine Zahlen nennen, die im Admin-Panel geändert werden können.
+- Postfach (`App\Game\MailboxManager`): sechs Kategorien. `messages.type` unterscheidet die Willkommensnachricht und die Horchposten.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

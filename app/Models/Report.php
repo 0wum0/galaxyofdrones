@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool                            $is_season
  * @property string|null                     $action
  * @property string|null                     $note
+ * @property int|null                        $closed_by
  * @property \Illuminate\Support\Carbon|null $closed_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Report extends Model
 {
-    const TYPES = ['profile', 'message', 'chat'];
+    const TYPES = ['profile', 'message', 'chat', 'post'];
     const REASONS = ['insult', 'hate', 'threat', 'spam', 'cheating', 'name', 'other'];
 
     /**
@@ -64,5 +65,15 @@ class Report extends Model
     public function reporter()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the member of the team who has decided it.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function closer()
+    {
+        return $this->belongsTo(User::class, 'closed_by');
     }
 }

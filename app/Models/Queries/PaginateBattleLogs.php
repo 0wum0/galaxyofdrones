@@ -31,13 +31,15 @@ trait PaginateBattleLogs
     /**
      * Paginate the battle logs.
      *
+     * @param bool|null $isScout only the reports of the scouts or only the others
      * @param int $perPage
      *
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator|BattleLog[]
      */
-    public function paginateBattleLogs($perPage = 5)
+    public function paginateBattleLogs($isScout = null, $perPage = 10)
     {
         return $this->battleLogs()
+            ->when($isScout !== null, fn ($query) => $query->where('type', $isScout ? '=' : '!=', BattleLog::TYPE_SCOUT))
             ->with('start', 'end', 'attacker', 'defender', 'resources', 'buildings', 'attackerUnits', 'defenderUnits', 'stories')
             ->with(['shares' => fn ($query) => $query->where('user_id', $this->id)])
             ->orderBy('created_at', 'desc')
