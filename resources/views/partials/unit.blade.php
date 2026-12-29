@@ -95,20 +95,12 @@
                 @{{ unit.train_time | timer }}
             </li>
         </ul>
-        <div v-if="isResearch && remaining" class="attribute-row">
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <button class="btn btn-warning btn-block" @click="destroy(unit)">
-                        {{ __('messages.cancel') }}
-                    </button>
-                </div>
-            </div>
-            <div class="col-lg-6 text-center">
-                <h5>
-                    @{{ remaining | timer }}
-                </h5>
-                @include('partials.speedup', ['type' => "'unit'", 'id' => 'unit.id'])
-            </div>
+        <div v-if="isResearch && remaining" class="running-row">
+            <button class="btn btn-warning" @click="destroy(unit)">
+                {{ __('messages.cancel') }}
+            </button>
+            <h5>@{{ remaining | timer }}</h5>
+            @include('partials.speedup', ['type' => "'unit'", 'id' => 'unit.id'])
         </div>
         <div v-else-if="isResearch" class="attribute-row">
             <div class="col-lg-6">

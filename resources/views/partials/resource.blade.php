@@ -52,20 +52,12 @@
                 {{ __('messages.instant') }}
             </li>
         </ul>
-        <div v-if="remaining" class="attribute-row">
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <button class="btn btn-warning btn-block" @click="destroy()">
-                        {{ __('messages.cancel') }}
-                    </button>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <h5>
-                    @{{ remaining | timer }}
-                </h5>
-                @include('partials.speedup', ['type' => "'resource'", 'id' => 'resource.id'])
-            </div>
+        <div v-if="remaining" class="running-row">
+            <button class="btn btn-warning" @click="destroy()">
+                {{ __('messages.cancel') }}
+            </button>
+            <h5>@{{ remaining | timer }}</h5>
+            @include('partials.speedup', ['type' => "'resource'", 'id' => 'resource.id'])
         </div>
         <div v-else-if="isResearch" class="attribute-row">
             <div class="col-lg-6">

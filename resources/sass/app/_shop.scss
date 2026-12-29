@@ -5,6 +5,40 @@
     gap: .15rem .4rem;
     justify-content: center;
     padding: .3rem .5rem;
+    width: 100%;
+}
+
+// The buttons stand beside the time, skipping it is always below.
+.running-row {
+    align-items: center;
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 6px;
+    margin-bottom: 1rem;
+
+    > .btn {
+        flex: 1 1 0;
+        padding-left: .25rem;
+        padding-right: .25rem;
+    }
+    > h5 {
+        flex: 1 1 0;
+        font-variant-numeric: tabular-nums;
+        margin: 0;
+        text-align: center;
+    }
+    > .btn-speedup {
+        flex: 0 0 100%;
+    }
+}
+
+.queue-running {
+    flex-wrap: wrap;
+}
+
+.queue-running > .btn-speedup {
+    flex: 0 0 100%;
 }
 
 .speedup-cost {

@@ -156,23 +156,18 @@
                 @{{ (data.upgrade ? data.upgrade.construction_time : building.construction_time) | timer }}
             </li>
         </ul>
-        <div class="attribute-row">
-            <template v-if="remaining">
-                <div class="col-lg-6">
-                    <div class="form-group">
-                        <button class="btn btn-warning btn-block" @click="destroy()">
-                            {{ __('messages.cancel') }}
-                        </button>
-                    </div>
-                </div>
-                <div class="col-lg-6 text-center">
-                    <h5>
-                        @{{ remaining | timer }}
-                    </h5>
-                    @include('partials.speedup', ['type' => "grid.building_id ? 'upgrade' : 'construction'", 'id' => 'grid.id'])
-                </div>
-            </template>
-            <div v-else-if="!grid.building_id || building.has_lower_level" class="col-lg-6">
+        <div v-if="remaining" class="running-row">
+            <button class="btn btn-warning" @click="destroy()">
+                {{ __('messages.cancel') }}
+            </button>
+            <h5>@{{ remaining | timer }}</h5>
+            <button v-if="grid.building_id" class="btn btn-danger" disabled>
+                {{ __('messages.demolish') }}
+            </button>
+            @include('partials.speedup', ['type' => "grid.building_id ? 'upgrade' : 'construction'", 'id' => 'grid.id'])
+        </div>
+        <div v-else class="attribute-row">
+            <div v-if="!grid.building_id || building.has_lower_level" class="col-lg-6">
                 <div class="form-group">
                     <button class="btn btn-success btn-block"
                             data-guide-build
