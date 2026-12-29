@@ -11,7 +11,7 @@
         <template v-else>
             <template v-for="battle_log in data.data">
                 <div class="modal-body separator">
-                    <div class="row">
+                    <div class="row compact-row">
                         <template v-if="battle_log.is_attack">
                             <div class="col-lg-2 text-center text-lg-left">
                                 <span class="item item-sm"

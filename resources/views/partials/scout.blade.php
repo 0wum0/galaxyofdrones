@@ -28,7 +28,7 @@
                       :key="movement.id"
                       :movement="movement" inline-template>
                 <div class="modal-body separator">
-                    <div class="row">
+                    <div class="row compact-row">
                         <div class="col-lg-6 text-center text-lg-left">
                             <span v-for="unit in movement.units"
                                   class="item item-sm"
@@ -63,7 +63,7 @@
                       :key="movement.id"
                       :movement="movement" inline-template>
                 <div class="modal-body separator">
-                    <div class="row">
+                    <div class="row compact-row">
                         <div class="col-lg-6 text-center text-lg-left">
                             <span v-for="unit in movement.units"
                                   class="item item-sm"

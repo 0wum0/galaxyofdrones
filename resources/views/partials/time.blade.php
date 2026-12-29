@@ -1,5 +1,5 @@
 <div class="modal-body">
-    <div class="row text-center">
+    <div class="row compact-row text-center">
         <div class="col-md-4">
             <span class="item item-sm" :class="planet.resource_id | item('planet')">
                 @{{ planet.display_name }}

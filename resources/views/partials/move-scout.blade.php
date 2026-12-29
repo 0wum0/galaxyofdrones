@@ -9,7 +9,7 @@
     </div>
     @include('partials.time')
     <div class="modal-body separator">
-        <div class="row">
+        <div class="row info-row">
             <div class="col-md-6 text-center">
                 <span class="item" :class="scoutUnit | item('unit')"></span>
             </div>

@@ -20,7 +20,7 @@
                     <div v-for="(bookmark, index) in data.data"
                          class="modal-body"
                          :class="{separator: index > 0}">
-                        <div class="row">
+                        <div class="row compact-row">
                             <div class="col-lg-5 text-center text-lg-left">
                                 <span class="item item-sm star">
                                     @{{ bookmark.name }}
@@ -34,14 +34,14 @@
                                     @{{ bookmark.created_at | fromNow }}
                                 </h5>
                             </div>
-                            <div class="col-lg-2 pt-lg-3">
+                            <div class="col-lg-2 pt-lg-3 compact-half">
                                 <button class="btn btn-primary btn-block"
                                         type="button"
                                         @click="move(bookmark)">
                                     {{ __('messages.move') }}
                                 </button>
                             </div>
-                            <div class="col-lg-2 pt-2 pt-lg-3">
+                            <div class="col-lg-2 pt-lg-3 compact-half">
                                 <button class="btn btn-danger btn-block"
                                         type="button"
                                         @click="destroy(bookmark)">

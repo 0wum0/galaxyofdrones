@@ -1,4 +1,4 @@
-<div class="row">
+<div class="row info-row">
     <div class="col-lg-6 text-center">
         <span class="item" :class="resource | item('resource')"></span>
     </div>

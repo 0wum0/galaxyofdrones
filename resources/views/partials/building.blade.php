@@ -1,4 +1,4 @@
-<div class="row">
+<div class="row info-row">
     <div class="col-lg-6 text-center">
         <span class="item" :class="building | item('building')"></span>
     </div>
@@ -156,44 +156,32 @@
                 @{{ (data.upgrade ? data.upgrade.construction_time : building.construction_time) | timer }}
             </li>
         </ul>
-        <div v-if="remaining" class="attribute-row">
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <button class="btn btn-warning btn-block" @click="destroy()">
-                        {{ __('messages.cancel') }}
-                    </button>
+        <div class="attribute-row">
+            <template v-if="remaining">
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <button class="btn btn-warning btn-block" @click="destroy()">
+                            {{ __('messages.cancel') }}
+                        </button>
+                    </div>
                 </div>
-            </div>
-            <div class="col-lg-6 text-center">
-                <h5>
-                    @{{ remaining | timer }}
-                </h5>
-            </div>
-        </div>
-        <div v-else-if="grid.building_id && building.has_lower_level" class="attribute-row">
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <button class="btn btn-success btn-block"
-                            @click="store()"
-                            :disabled="!canConstruct">
-                        {{ __('messages.upgrade.singular') }}
-                    </button>
+                <div class="col-lg-6 text-center">
+                    <h5>
+                        @{{ remaining | timer }}
+                    </h5>
                 </div>
-            </div>
-        </div>
-        <div v-else-if="!grid.building_id" class="attribute-row">
-            <div class="col-lg-6">
+            </template>
+            <div v-else-if="!grid.building_id || building.has_lower_level" class="col-lg-6">
                 <div class="form-group">
                     <button class="btn btn-success btn-block"
                             @click="store()"
                             :disabled="!canConstruct">
-                        {{ __('messages.construction.construct') }}
+                        <template v-if="grid.building_id">{{ __('messages.upgrade.singular') }}</template>
+                        <template v-else>{{ __('messages.construction.construct') }}</template>
                     </button>
                 </div>
             </div>
-        </div>
-        <div v-if="grid.building_id" class="attribute-row">
-            <div class="col-lg-6">
+            <div v-if="grid.building_id" class="col-lg-6">
                 <div class="form-group">
                     <button class="btn btn-danger btn-block"
                             @click="openDemolish()"

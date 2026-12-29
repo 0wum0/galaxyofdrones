@@ -11,7 +11,7 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
+                    <div class="row info-row info-row-plain">
                         <div class="col-lg-6 text-center">
                             <span class="item" :class="data.resource_id | item('planet')"></span>
                         </div>

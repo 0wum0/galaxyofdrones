@@ -13,7 +13,7 @@
                   :move="move"
                   :open="open" inline-template>
             <div  class="modal-body separator">
-                <div class="row">
+                <div class="row compact-row">
                     <div class="col-lg-2 text-center text-lg-left">
                         <span class="item item-sm" :class="movement.end.resource_id | item('planet')">
                             @{{ movement.end.display_name }}
@@ -56,7 +56,7 @@
                   :move="move"
                   :open="open" inline-template>
             <div class="modal-body separator fleet">
-                <div class="row">
+                <div class="row compact-row">
                     <div class="col-lg-9">
                         <h6>
                             @foreach (__('messages.movement.types') as $type => $name)

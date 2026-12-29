@@ -12,7 +12,7 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
+                    <div class="row info-row">
                         <div class="col-lg-6 text-center">
                             <span class="item mothership"></span>
                         </div>

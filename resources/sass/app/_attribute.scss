@@ -30,3 +30,113 @@
         }
     }
 }
+
+// On small screens everything stands side by side as far as the text allows it.
+@include media-breakpoint-down(md) {
+    .modal {
+        .attribute-row > [class*="col-lg-"]:not(.col-lg-12) {
+            flex: 1 1 auto;
+            max-width: 100%;
+            min-width: 20%;
+            padding-left: 4px;
+            padding-right: 4px;
+            width: auto;
+        }
+        .attribute {
+            padding: 0 3px;
+
+            h6 {
+                font-size: .8125rem;
+                margin-bottom: 4px;
+                margin-top: 8px;
+            }
+            h5 {
+                margin-bottom: 8px;
+            }
+        }
+        .info-row {
+            display: block;
+
+            > [class*="col-"] {
+                max-width: none;
+                width: auto;
+
+                &:first-child {
+                    float: left;
+                    margin-right: 10px;
+                    padding-right: 0;
+                }
+            }
+            > [class*="col-"]:first-child > .item {
+                height: 120px;
+                min-width: 0;
+                padding: 0;
+                width: 120px;
+
+                // The pictures come from a sheet with fixed sizes.
+                &:before {
+                    transform: scale(.5);
+                    transform-origin: 0 0;
+                    left: 0;
+                }
+            }
+            .attribute-row,
+            .list-inline,
+            .unit-choice,
+            .fairness-notice {
+                clear: both;
+            }
+            &:after {
+                clear: both;
+                content: '';
+                display: block;
+            }
+        }
+        .info-row-plain {
+            > [class*="col-"]:first-child > .item {
+                height: 100px;
+                width: 100px;
+
+                &:before {
+                    transform: scale(.42);
+                }
+            }
+            .attribute-row.separator {
+                clear: none;
+                margin-bottom: 15px;
+            }
+            .attribute {
+                padding: 0 2px;
+            }
+        }
+        .compact-row {
+            align-items: center;
+            justify-content: space-between;
+            margin-left: -10px;
+            margin-right: -10px;
+
+            > [class*="col-"] {
+                flex: 1 1 auto;
+                max-width: 100%;
+                padding-left: 10px;
+                padding-right: 10px;
+                width: auto;
+
+                &.compact-half {
+                    flex-basis: 50%;
+                }
+            }
+            h5 {
+                font-size: 1rem;
+                margin-bottom: 4px;
+            }
+        }
+        .item-input-row > [class*="col-"] {
+            flex: 1 1 10rem;
+            max-width: 100%;
+            padding-left: 8px;
+            padding-right: 8px;
+            width: auto;
+        }
+    }
+}

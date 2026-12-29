@@ -21,7 +21,7 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
+                    <div class="row info-row">
                         <div class="col-lg-6 text-center">
                             <span class="item mothership"></span>
                         </div>
@@ -166,7 +166,7 @@
                              :close="close" inline-template>
                     <div v-if="isEnabled" class="planet-list">
                         <div class="modal-body separator" v-for="planet in data.data">
-                            <div class="row">
+                            <div class="row compact-row">
                                 <div class="col-lg-3 text-center text-lg-left">
                                     <span class="item item-sm" :class="planet.resource_id | item('planet')">
                                         @{{ planet.name }}

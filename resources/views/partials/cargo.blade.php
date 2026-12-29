@@ -37,7 +37,7 @@
                     :is-completable="isCompletable"
                     :store="store" inline-template>
             <div class="modal-body separator">
-                <div class="row">
+                <div class="row compact-row">
                     <div class="col-lg-6 text-center text-lg-left">
                         <span v-for="resource in completion.resources"
                               class="item item-sm"
