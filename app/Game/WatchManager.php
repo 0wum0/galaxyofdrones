@@ -575,7 +575,7 @@ class WatchManager
     {
         $user = $case->user;
 
-        abort_if($user->isAdmin() || $user->is($member), 403);
+        abort_unless($member->canModerate($user), 403);
 
         DB::transaction(function () use ($case, $member, $action, $note, $user) {
             $values = ['decided_at' => Carbon::now(), 'decided_by' => $member->id, 'note' => $note, 'action' => $action];
@@ -589,12 +589,7 @@ class WatchManager
 
             $reason = $note ?: trans('messages.watch.reason');
 
-            if ($action === 'warn') {
-                $message = Message::create(['recipient_id' => $user->id, 'message' => trans('messages.report.message.warning', ['reason' => $reason])]);
-                $user->notify(new MessageSended($message->id));
-            } elseif ((ModerationManager::ACTIONS[$action] ?? null) !== null) {
-                app(ModerationManager::class)->ban($user, ModerationManager::ACTIONS[$action], $reason);
-            }
+            app(ModerationManager::class)->punish($user, $action, $reason);
 
             TeamLog::write($member, 'watch', "{$user->username}: {$action}");
         });

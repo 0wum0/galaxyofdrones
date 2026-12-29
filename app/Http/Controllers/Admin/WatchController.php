@@ -48,7 +48,10 @@ class WatchController extends Controller
         // The panel is German, also if the game is not.
         app()->setLocale('de');
 
-        $cases = $manager->cases();
+        // Nobody in the team reads the case about the own account.
+        $user = auth()->user();
+        $isVisible = fn ($item) => $user->isAdmin() || $item->user_id !== $user->id;
+        $cases = $manager->cases()->filter($isVisible)->values();
         $counts = CheatSignal::selectRaw('rule, count(*) as total')->groupBy('rule')->pluck('total', 'rule');
         $rules = collect(static::RULES)->mapWithKeys(fn ($rule, $key) => [$rule[1] => (int) ($counts[$key] ?? 0)])->sortDesc();
 
@@ -57,9 +60,9 @@ class WatchController extends Controller
             'cases' => $cases,
             'days' => PlayerDay::whereIn('user_id', $cases->pluck('user_id'))->orderByDesc('day')->get()->groupBy('user_id'),
             'rulesFound' => $rules->filter()->all(),
-            'signals' => CheatSignal::with('user', 'other')->orderByDesc('updated_at')->limit(30)->get(),
+            'signals' => CheatSignal::with('user', 'other')->orderByDesc('updated_at')->limit(30)->get()->filter($isVisible),
             'closed' => CheatCase::with('user')->whereIn('status', [CheatCase::CLEAN, CheatCase::PUNISHED])
-                ->orderByDesc('decided_at')->limit(30)->get(),
+                ->orderByDesc('decided_at')->limit(30)->get()->filter($isVisible),
             'members' => User::whereKey(CheatCase::whereNotNull('decided_by')->pluck('decided_by'))->pluck('username', 'id'),
             'stats' => [
                 ['Verdächtig', $manager->openCount(), 'fa-exclamation-triangle', 'warten auf deine Entscheidung'],

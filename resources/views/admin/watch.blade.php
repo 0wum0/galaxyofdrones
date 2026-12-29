@@ -13,7 +13,7 @@
     @include('admin.hero', ['title' => 'Anti-Cheat', 'image' => 'banner-watch', 'text' => 'Das System beobachtet jeden Spieler und sammelt Hinweise. Bei einem Verdacht bekommst du sofort eine Nachricht im Spiel. Gesperrt wird nie von selbst, das entscheidest du.'])
 
     @if (! config('game.watch.is_enabled'))
-        <p class="notice notice-danger"><i class="fas fa-exclamation-triangle"></i> Der Anti-Cheat ist ausgeschaltet. Einschalten kannst du ihn unter <a href="{{ route('admin_settings') }}#anticheat">Einstellungen</a>.</p>
+        <p class="notice notice-danger"><i class="fas fa-exclamation-triangle"></i> Der Anti-Cheat ist ausgeschaltet. @if (App\Admin\Menu::isOwner()) Einschalten kannst du ihn unter <a href="{{ route('admin_settings') }}#anticheat">Einstellungen</a>. @endif</p>
     @endif
 
     <div class="tiles">
@@ -45,7 +45,7 @@
             <div class="case-head">
                 <img src="{{ $user->avatar() }}" alt="">
                 <div>
-                    <h2><a href="{{ route('admin_edit', ['spieler', $user->id]) }}">{{ $user->username }}</a></h2>
+                    <h2><a href="{{ App\Admin\Menu::player($user->id, $user->username) }}">{{ $user->username }}</a></h2>
                     <p class="muted">
                         Stufe {{ $user->level }}, dabei seit {{ $time($user->created_at) }}@if (! $user->is_enabled), <strong>schon gesperrt</strong>@endif<br>
                         Heute {{ App\Game\PresenceManager::text($played->first()?->day === app(App\Game\StatisticManager::class)->today()->toDateString() ? $played->first()->seconds : 0) }} gespielt,
@@ -68,8 +68,8 @@
                     </li>
                 @endforeach
             </ul>
-            @if ($user->isAdmin())
-                <p class="muted">Das bist du selbst.</p>
+            @if (! auth()->user()->canModerate($user))
+                <p class="muted">{{ $user->is(auth()->user()) ? 'Das bist du selbst.' : 'Über das Team entscheidet nur der Betreiber.' }}</p>
             @else
                 <div class="fields">
                     <div class="field">
@@ -120,7 +120,7 @@
             <h2>Letzte Hinweise</h2>
             @forelse ($signals as $signal)
                 <p class="sign">
-                    <a href="{{ route('admin_edit', ['spieler', $signal->user_id]) }}">{{ $signal->user?->username }}</a>: {{ $manager->describe($signal) }}
+                    <a href="{{ App\Admin\Menu::player($signal->user_id, $signal->user?->username) }}">{{ $signal->user?->username }}</a>: {{ $manager->describe($signal) }}
                     <small>{{ $time($signal->updated_at) }}{{ $signal->closed_at ? ', erledigt' : '' }}</small>
                 </p>
             @empty
@@ -131,7 +131,7 @@
             <h2>Entschieden</h2>
             @forelse ($closed as $case)
                 <p class="sign">
-                    <a href="{{ route('admin_edit', ['spieler', $case->user_id]) }}">{{ $case->user?->username }}</a>: {{ $actions[$case->action] ?? $case->action }}
+                    <a href="{{ App\Admin\Menu::player($case->user_id, $case->user?->username) }}">{{ $case->user?->username }}</a>: {{ $actions[$case->action] ?? $case->action }}
                     @if ($case->note) – {{ $case->note }} @endif
                     <small>{{ $time($case->decided_at) }}{{ isset($members[$case->decided_by]) ? ", von {$members[$case->decided_by]}" : '' }}</small>
                 </p>

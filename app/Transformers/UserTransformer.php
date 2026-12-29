@@ -38,6 +38,7 @@ class UserTransformer extends Transformer
             'referral_count' => app(ReferralManager::class)->claimableCount($item),
             'enemy_ids' => app(EnemyManager::class)->findByUser($item)->reject->isCampaign()->modelKeys(),
             'is_notification_enabled' => $item->is_notification_enabled,
+            'is_online_visible' => $item->is_online_visible,
             'avatar' => $item->avatar(),
             'picture' => $item->avatar,
         ];

@@ -1,9 +1,10 @@
 import { EventBus } from '../event-bus';
+import InviteVideo from './InviteVideo';
 import Modal from './Modal';
 import ShareLink from './ShareLink';
 
 export default Modal.extend({
-    components: { ShareLink },
+    components: { InviteVideo, ShareLink },
 
     props: [
         'url',

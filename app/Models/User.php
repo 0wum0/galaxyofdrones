@@ -170,6 +170,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'bounty' => 0,
         'penalty_rate' => 0,
         'is_notification_enabled' => true,
+        'is_online_visible' => true,
         'tutorial_step' => 0,
         'login_streak' => 0,
         'alliance_role' => 0,
@@ -225,6 +226,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'discord_webhook' => 'encrypted',
         'discord_types' => 'array',
         'is_notification_enabled' => 'bool',
+        'is_online_visible' => 'bool',
         'tutorial_step' => 'int',
         'campaign_step' => 'int',
         'campaign_base' => 'int',
@@ -372,8 +374,8 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     }
 
     /**
-     * Get the role in the team. It counts in the game only, the admin panel
-     * stays closed.
+     * Get the role in the team. The game admins can open a small part of
+     * the admin panel, everything else belongs to the first player.
      *
      * @return string|null
      */
@@ -404,6 +406,20 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     public function isTeamAdmin()
     {
         return $this->teamRole() === static::ROLE_ADMIN;
+    }
+
+    /**
+     * Can the player decide about the account of somebody else? Only the
+     * administrator decides about the team, also if a member is blocked.
+     *
+     * @return bool
+     */
+    public function canModerate(self $user)
+    {
+        return $this->isTeam()
+            && ! $user->is($this)
+            && $user->id !== static::ADMIN_ID
+            && (! $user->role || $this->isAdmin());
     }
 
     /**

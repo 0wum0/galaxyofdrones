@@ -1,8 +1,9 @@
 import { EventBus } from '../event-bus';
+import Animated from './Animated';
+import HasTab from './HasTab';
 import PlanetList from './PlanetList';
 import Filters from './Filters';
 import Modal from './Modal';
-import Routing from './Routing';
 
 export default Modal.extend({
     props: [
@@ -11,7 +12,6 @@ export default Modal.extend({
         'inviteUrl',
         'resetUrl',
         'resetLogoUrl',
-        'canMove',
         'translations'
     ],
 
@@ -20,7 +20,8 @@ export default Modal.extend({
     },
 
     mixins: [
-        Routing
+        Animated,
+        HasTab
     ],
 
     data() {
@@ -28,6 +29,10 @@ export default Modal.extend({
             isBlocked: false,
             isInvited: false,
             username: '',
+            selectedTab: 'overview',
+            // The day which is touched in a chart.
+            day: null,
+            battleDay: null,
             data: {
                 is_blocked: false,
                 created_at: ''
@@ -42,12 +47,64 @@ export default Modal.extend({
     computed: {
         joined() {
             return this.translations.joined.replace('__datetime__', Filters.fromNow(this.data.created_at));
+        },
+
+        level() {
+            const { experience, level_experience: from, next_level_experience: to } = this.data;
+
+            return to > from ? Math.min(1, Math.max(0, (experience - from) / (to - from))) : 0;
+        },
+
+        winRate() {
+            const { winning_battle_count: won, losing_battle_count: lost } = this.data;
+
+            return won + lost ? won / (won + lost) : 0;
+        },
+
+        // The corners of the net with the names of the strengths.
+        axes() {
+            const names = Object.keys(this.data.strengths || {});
+
+            return names.map((name, i) => {
+                const [x, y] = this.corner(i, names.length, 100);
+                const [labelX, labelY] = this.corner(i, names.length, 122);
+
+                return {
+                    name, x, y, labelX, labelY, value: this.data.strengths[name]
+                };
+            });
+        },
+
+        history() {
+            const days = this.data.history || [];
+            const values = _.map(days, 'experience');
+            const min = Math.min(...values);
+            const span = Math.max(...values) - min;
+
+            return days.map((day, i) => ({
+                ...day,
+                x: days.length > 1 ? 8 + (i / (days.length - 1)) * 284 : 150,
+                y: 92 - (span ? (day.experience - min) / span : 0.5) * 78
+            }));
+        },
+
+        historyLine() {
+            return this.history.map(({ x, y }) => `${x},${92 - (92 - y) * this.t}`).join(' ');
+        },
+
+        battleTop() {
+            return Math.max(1, ..._.flatMap(this.data.battles, ({ won, lost }) => [won, lost]));
+        },
+
+        hasBattles() {
+            return _.some(this.data.battles, ({ won, lost }) => won || lost);
         }
     },
 
     methods: {
         open(username) {
             this.username = username;
+            this.selectedTab = 'overview';
             this.fetchData();
         },
 
@@ -56,13 +113,47 @@ export default Modal.extend({
                 this.url.replace('__user__', this.username)
             ).then(response => {
                 this.data = response.data;
+                this.day = null;
+                this.battleDay = null;
                 this.isBlocked = this.data.is_blocked;
                 this.isInvited = false;
 
                 this.$nextTick(
-                    () => this.$modal.modal()
+                    () => {
+                        this.$modal.modal();
+                        this.animate(1200);
+                    }
                 );
             });
+        },
+
+        corner(i, count, radius) {
+            const angle = (i / count) * 2 * Math.PI - Math.PI / 2;
+
+            return [150 + Math.cos(angle) * radius, 130 + Math.sin(angle) * radius];
+        },
+
+        // The shape of a player in the net.
+        shape(strengths) {
+            const values = Object.values(strengths || {});
+
+            return values.map((value, i) => this.corner(i, values.length, value * this.t).join()).join(' ');
+        },
+
+        count(value) {
+            return Filters.number(Math.round((value || 0) * this.t));
+        },
+
+        // Choose the nearest day in a chart.
+        point(event, name, count) {
+            const { left, width } = event.currentTarget.getBoundingClientRect();
+            const part = (event.clientX - left) / width;
+
+            this[name] = _.clamp(name === 'day' ? Math.round(part * (count - 1)) : Math.floor(part * count), 0, count - 1);
+        },
+
+        visit() {
+            this.selectTab('planets');
         },
 
         sendMessage() {

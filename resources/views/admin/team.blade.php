@@ -13,7 +13,7 @@
 
     <div class="panel intro">
         <img src="{{ App\Game\NewsManager::image('forum-team') }}" alt="">
-        <p>Hier bestimmst du, wer dir im Spiel hilft. Das Team arbeitet im Forum und im Support-Fenster des Spiels. Dieses Admin-Panel kannst weiterhin nur du öffnen.</p>
+        <p>Hier bestimmst du, wer dir im Spiel hilft. Das Team arbeitet im Forum und im Support-Fenster des Spiels. Ein Spiel-Admin sieht zusätzlich einen kleinen Teil dieses Admin-Panels. Alles andere kannst nur du ändern.</p>
     </div>
 
     <form class="panel" method="post" action="{{ route('admin_team_store') }}">
@@ -76,8 +76,9 @@
                     'Fragen im Support beantworten' => [true, true],
                     'Fragen zu Konto und Zahlung lesen und beantworten' => [false, true],
                     'Spieler länger oder dauerhaft sperren' => [false, true],
+                    'Im Admin-Panel: Übersicht, Konten, Meldungen und Anti-Cheat' => [false, true],
                     'Andere Teammitglieder sperren' => [false, false],
-                    'Admin-Panel öffnen' => [false, false],
+                    'E-Mail-Adressen sehen, Spieler, Planeten, Shop, Einstellungen und Team ändern' => [false, false],
                 ] as $text => $allowed)
                     <tr>
                         <td>{{ $text }}</td>

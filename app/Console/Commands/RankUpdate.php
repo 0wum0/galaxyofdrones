@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Console\Behaviors\PrependTimestamp;
+use App\Game\RankManager;
 use App\Models\Rank;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -65,6 +66,8 @@ class RankUpdate extends Command
                 ])->save();
             });
         }
+
+        app(RankManager::class)->remember();
 
         $this->info(
             $this->prependTimestamp('Update complete!')

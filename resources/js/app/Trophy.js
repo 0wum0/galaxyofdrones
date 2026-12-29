@@ -14,7 +14,8 @@ export default Modal.extend({
 
     data() {
         return {
-            selectedTab: 'pve'
+            selectedTab: 'pve',
+            onlineCount: 0
         };
     },
 

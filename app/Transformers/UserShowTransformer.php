@@ -4,6 +4,8 @@ namespace App\Transformers;
 
 use App\Game\AchievementManager;
 use App\Game\FairnessManager;
+use App\Game\ProfileManager;
+use App\Game\RankManager;
 use App\Models\Alliance;
 use App\Models\Planet;
 use App\Models\User;
@@ -68,6 +70,10 @@ class UserShowTransformer extends Transformer
             'can_invite' => $user->alliance_id
                 && $user->alliance_role >= Alliance::ROLE_OFFICER
                 && ! $item->alliance_id,
+            'is_online' => RankManager::isOnline($item),
+            'level' => $item->level,
+            'level_experience' => $item->level_experience,
+            'next_level_experience' => $item->next_level_experience,
             'experience' => $item->experience,
             'mission_count' => $item->missionLogs()->count(),
             'expedition_count' => $item->expeditionLogs()->count(),
@@ -79,7 +85,7 @@ class UserShowTransformer extends Transformer
             'is_blocked' => ! empty($user->findByBlocked($item)),
             'is_blocked_by' => ! empty($item->findByBlocked($user)),
             'planets' => $this->planets($item),
-        ];
+        ] + app(ProfileManager::class)->state($item, $user);
     }
 
     /**

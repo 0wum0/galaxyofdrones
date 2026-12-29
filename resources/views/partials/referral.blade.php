@@ -10,11 +10,26 @@
                     <h5 class="modal-title">{{ __('messages.referral.title') }}</h5>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
-                <div class="art-banner" style="background-image: url('{{ NewsManager::image('banner-invite') }}')">
-                    <p>{{ __('messages.referral.banner') }}</p>
-                </div>
                 <div class="modal-body separator">
-                    <p>{{ __('messages.referral.help') }}</p>
+                    @php $language = app()->getLocale() === 'de' ? 'de' : 'en'; @endphp
+                    <invite-video url="{{ mix("videos/invite-{$language}.mp4") }}" :share="data.share" inline-template>
+                        <div class="invite-video">
+                            <video src="{{ mix("videos/invite-{$language}.mp4") }}" poster="{{ NewsManager::image("invite-poster-{$language}") }}" aria-label="{{ __('messages.referral.banner') }}" autoplay loop muted playsinline></video>
+                            <div>
+                                <h5>{{ __('messages.referral.banner') }}</h5>
+                                <p>{{ __('messages.referral.help') }}</p>
+                                <p>{{ __('messages.referral.video_help') }}</p>
+                                <button v-if="canShare" type="button" class="btn btn-success btn-block" :disabled="!file && !isFailed" @click="isFailed ? load() : send()">
+                                    <i class="fab fa-whatsapp"></i>
+                                    <template v-if="file || isFailed">{{ __('messages.referral.video') }}</template>
+                                    <template v-else>{{ __('messages.referral.video_loading') }}</template>
+                                </button>
+                                <a v-else class="btn btn-success btn-block" :href="url" download="galaxy-of-drones.mp4"><i class="fas fa-download"></i> {{ __('messages.referral.video_save') }}</a>
+                                <small v-if="isCopied" class="highlight-success" role="status">{{ __('messages.referral.video_copied') }}</small>
+                                <small v-if="isFailed" class="highlight-danger" role="alert">{{ __('messages.referral.video_failed') }}</small>
+                            </div>
+                        </div>
+                    </invite-video>
                     @include('partials.share-link', ['data' => 'data.share', 'label' => __('messages.referral.link')])
                 </div>
                 <div class="modal-body separator task-item">

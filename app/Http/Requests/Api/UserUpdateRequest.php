@@ -30,6 +30,7 @@ class UserUpdateRequest extends Request
             'email' => 'required|string|max:255|email|unique:users,email,:id',
             'password' => 'nullable|string|min:8|confirmed',
             'is_notification_enabled' => 'required|boolean',
+            'is_online_visible' => 'sometimes|boolean',
         ]);
     }
 

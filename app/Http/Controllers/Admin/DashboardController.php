@@ -34,6 +34,10 @@ class DashboardController extends Controller
      */
     public function index(StatisticManager $statistics, InsightManager $insights, PresenceManager $presence)
     {
+        if (! Menu::isOwner()) {
+            return view('admin.team-dashboard', ['todos' => Menu::counts(), 'online' => $presence->online()]);
+        }
+
         $now = Carbon::now();
         $day = $now->copy()->subDay();
         $count = fn ($value) => number_format($value, 0, ',', '.');

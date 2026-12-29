@@ -1,5 +1,6 @@
 <?php
 
+use App\Game\RankManager;
 use App\Http\Controllers\Api\AllianceController;
 use App\Http\Controllers\Api\AllianceHelpController;
 use App\Http\Controllers\Api\AwayController;
@@ -512,11 +513,9 @@ Route::group([
 Route::group([
     'prefix' => 'rank',
 ], function () {
-    Route::get('pve', [RankController::class, 'pve'])
-        ->name('rank_pve');
-
-    Route::get('pvp', [RankController::class, 'pvp'])
-        ->name('rank_pvp');
+    Route::get('{board}', [RankController::class, 'index'])
+        ->name('rank')
+        ->whereIn('board', array_keys(RankManager::BOARDS));
 });
 
 Route::group([

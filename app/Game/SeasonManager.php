@@ -55,7 +55,7 @@ class SeasonManager
      */
     const ACCOUNT = [
         'username', 'email', 'password', 'remember_token', 'is_enabled', 'email_verified_at',
-        'is_notification_enabled', 'discord_webhook', 'discord_types', 'avatar',
+        'is_notification_enabled', 'discord_webhook', 'discord_types', 'avatar', 'is_online_visible',
     ];
 
     /**

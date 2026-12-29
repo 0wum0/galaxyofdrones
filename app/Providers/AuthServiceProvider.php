@@ -67,6 +67,11 @@ class AuthServiceProvider extends ServiceProvider
             return $user->isAdmin() && ! Universe::isSeason();
         });
 
+        // The game admins see a small part of the admin panel.
+        Gate::define('panel', function (User $user) {
+            return $user->isTeamAdmin();
+        });
+
         Gate::define('admin', function (User $user) {
             return $user->isAdmin();
         });

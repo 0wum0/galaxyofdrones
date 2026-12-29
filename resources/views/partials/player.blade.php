@@ -39,7 +39,7 @@
                                 <i class="fas fa-cog"></i>
                             </a>
                         </li>
-                        @can('admin')
+                        @can('panel')
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ route('admin') }}" title="{{ __('Administration') }}">
                                     <i class="fas fa-tools"></i>

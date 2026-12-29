@@ -1487,3 +1487,66 @@ $chart-colors: #338ced, #e76624, #00a888, #d28e05, #e24d8b;
         flex: 1 1 140px;
     }
 }
+
+// The accounts for the game admins.
+.account {
+    summary {
+        align-items: center;
+        cursor: pointer;
+        display: flex;
+        gap: 12px;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        > span:first-of-type {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    small {
+        display: block;
+        opacity: .8;
+    }
+
+    img {
+        border-radius: 8px;
+        flex: none;
+        height: 44px;
+        width: 44px;
+    }
+
+    &[open] summary {
+        margin-bottom: 14px;
+    }
+
+    &-state {
+        flex: none;
+        font-size: .85rem;
+
+        &.is-blocked {
+            color: #ff8a8a;
+        }
+    }
+
+    &-check {
+        align-items: center;
+        display: flex;
+        gap: 6px;
+        margin: 0;
+    }
+}
+
+.filters.panel > .form-control {
+    flex: 1 1 220px;
+    width: auto;
+}
+
+.filters.panel > .account-check {
+    align-self: center;
+    flex: 0 0 auto;
+}

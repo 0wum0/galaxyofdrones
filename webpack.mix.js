@@ -20,6 +20,8 @@ mix.copyDirectory('resources/images/art', 'public/images/art');
 
 mix.copyDirectory('resources/fonts', 'public/fonts');
 
+mix.copyDirectory('resources/video', 'public/videos');
+
 mix.options({ processCssUrls: false })
     .js('resources/js/app.js', 'public/js')
     .sass('resources/sass/app.scss', 'public/css')

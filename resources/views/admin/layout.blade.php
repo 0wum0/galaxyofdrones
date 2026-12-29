@@ -25,7 +25,7 @@
                 <span class="sr-only">Menü</span>
             </button>
             <a class="admin-brand" href="{{ route('admin') }}">{{ setting('title') }}</a>
-            @if (App\Support\Universe::isSeason() || App\Models\Season::running())
+            @if (App\Admin\Menu::isOwner() && (App\Support\Universe::isSeason() || App\Models\Season::running()))
                 <form class="admin-universe" method="POST" action="{{ route('admin_universe') }}">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-outline-primary">

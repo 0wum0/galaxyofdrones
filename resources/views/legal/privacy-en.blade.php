@@ -49,6 +49,10 @@
     The game does not work without this data, and we cannot give you an account (Art. 6(1)(b) GDPR). Other players see your username, your
     profile picture and your progress, but never your email address. Members of your alliance also see if you are online, when you
     were here for the last time and what you have given to the alliance.
+    In the ranking and on your player card all players see your place, your achievements, your planets, the number of your battles
+    in the last {{ App\Game\ProfileManager::DAYS }} days and the history of your experience. We store this history for {{ App\Game\RankManager::KEEP_DAYS }} days. It also shows if you
+    are online. You can turn that off at any time in the settings under “Profile” (Art. 6(1)(f) GDPR, our interest is that
+    players find each other).
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Usernames can also be part of the news on the start page.
     @endif
@@ -276,6 +280,8 @@
     If a player is reported, we store the report with the reason, both players and a copy of the reported text. The other
     player does not learn who has sent it. Closed reports are deleted after
     {{ App\Game\ModerationManager::KEEP_DAYS }} days (Art. 6(1)(c) and (f) GDPR, our interest is a fair community).
+    Our team decides about the reports. For this the game admins see usernames, levels, the last login and the playing time, but no
+    email addresses. Their decisions are recorded with their name.
 </p>
 
 <h2>Who receives data, and does it go to the USA?</h2>

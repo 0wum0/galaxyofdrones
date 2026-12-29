@@ -60,6 +60,16 @@
                 {{ __('validation.attributes.is_notification_enabled') }}
             </label>
         </div>
+        <div class="form-check">
+            <label class="form-check-label">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="is_online_visible"
+                       v-model="form.is_online_visible">
+                {{ __('messages.rank.visible') }}
+            </label>
+            <small class="d-block">{{ __('messages.rank.visible_help') }}</small>
+        </div>
     </div>
     <div class="modal-footer">
         <button class="btn btn-primary btn-lg btn-block"

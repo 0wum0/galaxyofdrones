@@ -1,7 +1,7 @@
 {{-- Who is playing now. --}}
 <h2><i class="online-dot {{ $online->isEmpty() ? 'is-empty' : '' }}"></i> {{ $online->count() }} gerade online</h2>
 @forelse ($online as $item)
-    <a class="online" href="{{ route('admin_edit', ['spieler', $item['id']]) }}">
+    <a class="online" href="{{ App\Admin\Menu::player($item['id'], $item['username']) }}">
         <img src="{{ $item['avatar'] }}" alt="">
         <span>
             <strong>{{ $item['username'] }}</strong>

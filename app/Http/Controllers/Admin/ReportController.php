@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Game\ModerationManager;
 use App\Http\Controllers\Controller;
 use App\Models\Report;
+use App\Models\TeamLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -64,6 +65,8 @@ class ReportController extends Controller
             'note' => 'nullable|string|max:255',
         ], [], ['action' => 'Entscheidung', 'note' => 'Begründung']);
 
+        abort_unless($request->user()->isAdmin() || $request->user()->canModerate($user), 403);
+
         if ($user->id === User::ADMIN_ID && str_starts_with($data['action'], 'ban')) {
             return back()->with('admin_error', 'Dein eigenes Konto kann nicht gesperrt werden.');
         }
@@ -72,15 +75,20 @@ class ReportController extends Controller
             return back()->with('admin_error', 'Diese Meldungen sind schon erledigt.');
         }
 
+        TeamLog::write($request->user(), 'report', "{$user->username}: {$data['action']}");
+
         return back()->with('admin_success', "{$user->username}: ".static::ACTIONS[$data['action']].'. Wer gemeldet hat, bekommt eine Nachricht.');
     }
 
     /**
      * End the block of a player.
      */
-    public function release(User $user)
+    public function release(Request $request, ModerationManager $manager, User $user)
     {
-        $user->update(['is_enabled' => true, 'banned_until' => null, 'ban_reason' => null]);
+        abort_unless($request->user()->canModerate($user), 403);
+
+        $manager->release($user);
+        TeamLog::write($request->user(), 'account', "{$user->username}: entsperrt");
 
         return back()->with('admin_success', "{$user->username} kann sich wieder anmelden.");
     }

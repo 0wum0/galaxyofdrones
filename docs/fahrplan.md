@@ -59,6 +59,11 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Admin-Panel: Menü, Bilder und Zähler stehen in `App\Admin\Menu`, Diagramme sind eigenes SVG (`admin/chart`, `admin/donut`), ohne fremde Dienste.
 - Datenschutz: Der Abschnitt zur Google-Werbung ist immer sichtbar. `Ads.withdrawConsent()` nimmt die Zustimmung zurück (Datenschutzseite, Einstellungen, Shop). Neue Daten immer in beiden Sprachen in `resources/views/legal` ergänzen.
 
+- Rangliste (`App\Game\RankManager`): vier Listen, Treppchen, eigener Platz und Online-Punkt. `rank:update` merkt sich jeden Tag die Plätze (`rank_days`, 90 Tage) für Pfeile und Verlauf. Wer nicht online gesehen werden will, schaltet es im Profil ab (`users.is_online_visible`).
+- Spielerkarte (`App\Game\ProfileManager`, `Profile.js`): Stärken im Netz, Verlauf, Kämpfe und Erfolge. Sie zeigt nur, was ohnehin alle sehen dürfen. `Animated.js` lässt Zahlen und Diagramme wachsen.
+- Spiel-Admins im Admin-Panel: nur die Seiten in `EnsureAdmin::TEAM_ROUTES`, jede neue Seite ist für sie zu. Über das Team entscheidet nur Spieler 1 (`User::canModerate()`).
+- Einladungsvideo (`resources/video`, `InviteVideo.js`): Messenger bewegen kein Linkbild, deshalb wird ein kurzes Video mit dem Link geteilt.
+
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 
 ## Technik der Saisons

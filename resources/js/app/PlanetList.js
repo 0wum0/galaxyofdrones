@@ -4,7 +4,6 @@ import CompletionLog from './CompletionLog';
 export default CompletionLog.extend({
     props: [
         'username',
-        'canMove',
         'close'
     ],
 
@@ -16,11 +15,13 @@ export default CompletionLog.extend({
 
     methods: {
         move(planet) {
-            EventBus.$emit(
-                'starmap-move', planet.x, planet.y
-            );
-
             this.close();
+
+            if (this.$route.name === 'starmap') {
+                EventBus.$emit('starmap-move', planet.x, planet.y);
+            } else {
+                this.$router.push({ name: 'starmap', params: { x: planet.x, y: planet.y } });
+            }
         }
     }
 });

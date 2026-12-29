@@ -11,9 +11,14 @@
         <meta property="og:title" content="{{ __('messages.referral.og_title', ['name' => $recruiter->username, 'title' => setting('title')]) }}">
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ route('invite', $recruiter->username) }}">
-        <meta property="og:image" content="{{ url(App\Game\NewsManager::image('banner-invite')) }}">
-        <meta property="og:image:width" content="960">
-        <meta property="og:image:height" content="384">
+        <meta property="og:image" content="{{ url(App\Game\NewsManager::image('invite-preview')) }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        @php $video = url(mix('videos/invite-'.(app()->getLocale() === 'de' ? 'de' : 'en').'.mp4')); @endphp
+        <meta property="og:video" content="{{ $video }}">
+        <meta property="og:video:type" content="video/mp4">
+        <meta property="og:video:width" content="864">
+        <meta property="og:video:height" content="864">
         <meta property="og:description" content="{{ __('messages.auth.tagline') }}. {{ __('messages.auth.tagline_text') }}">
         <meta name="twitter:card" content="summary_large_image">
     @endsection

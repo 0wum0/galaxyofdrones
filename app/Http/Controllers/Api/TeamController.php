@@ -142,6 +142,6 @@ class TeamController extends Controller
      */
     protected function canDecide(User $member, User $user)
     {
-        return ! $user->is($member) && ! $user->isAdmin() && (! $user->isTeam() || $member->isAdmin());
+        return $member->canModerate($user);
     }
 }

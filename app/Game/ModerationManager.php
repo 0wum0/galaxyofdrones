@@ -135,11 +135,7 @@ class ModerationManager
                 ->map(fn ($reason) => trans("messages.report.reasons.{$reason}"))
                 ->implode(', ');
 
-            if ($action === 'warn') {
-                $this->write($user, trans('messages.report.message.warning', ['reason' => $reason]));
-            } elseif (static::ACTIONS[$action] !== null) {
-                $this->ban($user, static::ACTIONS[$action], $reason);
-            }
+            $this->punish($user, $action, $reason);
         });
 
         // The answer does not tell what has been done.
@@ -150,6 +146,26 @@ class ModerationManager
         $reports->pluck('reporter')->filter()->unique('id')->each(fn (User $reporter) => $this->write($reporter, $answer));
 
         return true;
+    }
+
+    /**
+     * Warn or block a player. Other actions do nothing.
+     */
+    public function punish(User $user, $action, $reason)
+    {
+        if ($action === 'warn') {
+            $this->write($user, trans('messages.report.message.warning', ['reason' => $reason]));
+        } elseif ((static::ACTIONS[$action] ?? null) !== null) {
+            $this->ban($user, static::ACTIONS[$action], $reason);
+        }
+    }
+
+    /**
+     * End the block of a player.
+     */
+    public function release(User $user)
+    {
+        $user->update(['is_enabled' => true, 'banned_until' => null, 'ban_reason' => null]);
     }
 
     /**

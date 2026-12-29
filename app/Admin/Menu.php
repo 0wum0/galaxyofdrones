@@ -37,7 +37,15 @@ class Menu
         'Betrieb' => ['fa-cogs', 'banner-support', ['admin_settings', 'admin_bots', 'admin_backups', 'admin_tools']],
     ];
 
+    /**
+     * What the game admins see.
+     */
+    const TEAM_GROUPS = [
+        'Dein Bereich' => ['fa-user-shield', 'banner-admin', ['admin', 'admin_accounts', 'admin_reports', 'admin_watch']],
+    ];
+
     const PAGES = [
+        'admin_accounts' => ['fa-users', 'Konten'],
         'admin' => ['fa-tachometer-alt', 'Übersicht'],
         'admin_statistics' => ['fa-chart-line', 'Auswertung'],
         'admin_watch' => ['fa-user-secret', 'Anti-Cheat'],
@@ -61,7 +69,7 @@ class Menu
         $current = request()->route('section');
         $groups = [];
 
-        foreach (static::GROUPS as $title => [$icon, $image, $names]) {
+        foreach (static::isOwner() ? static::GROUPS : static::TEAM_GROUPS as $title => [$icon, $image, $names]) {
             $links = [];
 
             foreach ($names as $name) {
@@ -88,6 +96,29 @@ class Menu
         }
 
         return $groups;
+    }
+
+    /**
+     * Can the user do everything here?
+     *
+     * @return bool
+     */
+    public static function isOwner()
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
+    /**
+     * Get the address of the page of a player. The game admins only see what
+     * they need.
+     *
+     * @return string
+     */
+    public static function player($id, $username)
+    {
+        return static::isOwner()
+            ? route('admin_edit', ['spieler', $id])
+            : route('admin_accounts', ['q' => $username]);
     }
 
     /**

@@ -149,6 +149,9 @@ Route::group([
     Route::post('werkzeuge/geschenk', [Admin\ToolController::class, 'gift'])->name('admin_tools_gift');
     Route::post('werkzeuge/{tool}', [Admin\ToolController::class, 'run'])->name('admin_tools_run');
 
+    Route::get('konten', [Admin\AccountController::class, 'index'])->name('admin_accounts');
+    Route::post('konten/{user}', [Admin\AccountController::class, 'update'])->name('admin_accounts_update');
+
     Route::get('meldungen', [Admin\ReportController::class, 'index'])->name('admin_reports');
     Route::post('meldungen/{user}', [Admin\ReportController::class, 'update'])->name('admin_reports_update');
     Route::post('meldungen/{user}/entsperren', [Admin\ReportController::class, 'release'])->name('admin_reports_release');

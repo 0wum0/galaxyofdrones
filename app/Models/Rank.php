@@ -36,8 +36,6 @@ use Illuminate\Database\Eloquent\Model;
 class Rank extends Model
 {
     use HasFactory,
-        Queries\PaginatePveUsers,
-        Queries\PaginatePvpUsers,
         Relations\BelongsToUser;
 
     /**

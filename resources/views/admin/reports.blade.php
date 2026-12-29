@@ -22,7 +22,7 @@
         <form class="panel" method="post" action="{{ route('admin_reports_update', $user) }}">
             @csrf
             <h2>
-                <a href="{{ route('admin_edit', ['spieler', $user->id]) }}">{{ $user->username }}</a>
+                <a href="{{ App\Admin\Menu::player($user->id, $user->username) }}">{{ $user->username }}</a>
                 @unless ($user->is_enabled) <span class="muted">(schon gesperrt)</span> @endunless
             </h2>
             <p class="muted">
@@ -38,6 +38,7 @@
                     @if ($report->text) <p>Anmerkung: {!! nl2br(e($report->text)) !!}</p> @endif
                 </div>
             @endforeach
+            @if (App\Admin\Menu::isOwner() || auth()->user()->canModerate($user))
             <div class="fields">
                 <div class="field">
                     <label for="action-{{ $user->id }}" class="required">Entscheidung</label>
@@ -55,6 +56,9 @@
                 </div>
             </div>
             <div class="buttons"><button class="btn btn-primary"><i class="fas fa-gavel"></i> Entscheiden</button></div>
+            @else
+                <p class="muted">{{ $user->is(auth()->user()) ? 'Die Meldung betrifft dich selbst.' : 'Die Meldung betrifft das Team.' }} Darüber entscheidet nur der Betreiber.</p>
+            @endif
         </form>
     @empty
         <section class="panel"><p class="empty">Gerade ist nichts gemeldet.</p></section>
@@ -70,14 +74,16 @@
                     <tr><th>Spieler</th><th>Bis</th><th>Grund</th><th></th></tr>
                     @foreach ($blocked as $user)
                         <tr>
-                            <td><a href="{{ route('admin_edit', ['spieler', $user->id]) }}">{{ $user->username }}</a></td>
+                            <td><a href="{{ App\Admin\Menu::player($user->id, $user->username) }}">{{ $user->username }}</a></td>
                             <td class="nowrap">{{ $time($user->banned_until) ?? 'dauerhaft' }}</td>
                             <td>{{ $user->ban_reason }}</td>
                             <td>
+                                @if (auth()->user()->canModerate($user))
                                 <form method="post" action="{{ route('admin_reports_release', $user) }}" data-confirm="{{ $user->username }} wieder entsperren?">
                                     @csrf
                                     <button class="btn btn-sm btn-outline-primary">Entsperren</button>
                                 </form>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
@@ -98,7 +104,7 @@
                     @foreach ($closed as $report)
                         <tr>
                             <td class="nowrap">{{ $time($report->closed_at) }}</td>
-                            <td><a href="{{ route('admin_edit', ['spieler', $report->user_id]) }}">{{ $report->user->username }}</a></td>
+                            <td><a href="{{ App\Admin\Menu::player($report->user_id, $report->user->username) }}">{{ $report->user->username }}</a></td>
                             <td>{{ $reasons[$report->reason] ?? $report->reason }}</td>
                             <td>{{ mb_strimwidth((string) $report->content, 0, 80, '…') }}</td>
                             <td>{{ $actions[$report->action] ?? $report->action }}</td>

@@ -32,6 +32,7 @@ class TeamController extends Controller
         'ticket_closed' => 'Anfrage geschlossen',
         'role' => 'Rolle geändert',
         'picture' => 'Bild entfernt',
+        'account' => 'Konto geändert',
         'watch' => 'Anti-Cheat entschieden',
     ];
 

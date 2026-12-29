@@ -31,3 +31,36 @@
         margin: 0;
     }
 }
+
+.invite-video {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 260px 1fr;
+    margin-bottom: 1rem;
+
+    video {
+        aspect-ratio: 1;
+        background: #050a16;
+        border: 1px solid rgba($primary, .5);
+        border-radius: 10px;
+        width: 100%;
+    }
+
+    p {
+        margin-bottom: .6rem;
+    }
+
+    small {
+        display: block;
+        margin-top: .5rem;
+    }
+
+    @media (max-width: 575px) {
+        grid-template-columns: 1fr;
+
+        video {
+            justify-self: center;
+            max-width: 300px;
+        }
+    }
+}

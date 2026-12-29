@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\RankManager;
 use App\Http\Controllers\Controller;
-use App\Models\Rank;
-use App\Transformers\RankTransformer;
+use Illuminate\Http\Request;
 
 class RankController extends Controller
 {
@@ -19,26 +19,12 @@ class RankController extends Controller
     }
 
     /**
-     * Show the PvE in json format.
+     * Show a ranking in json format.
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function pve(RankTransformer $transformer)
+    public function index(Request $request, RankManager $manager, $board)
     {
-        return $transformer->transformCollection(
-            Rank::paginatePveUsers()
-        );
-    }
-
-    /**
-     * Show the PvP in json format.
-     *
-     * @return mixed|\Illuminate\Http\JsonResponse
-     */
-    public function pvp(RankTransformer $transformer)
-    {
-        return $transformer->transformCollection(
-            Rank::paginatePvpUsers()
-        );
+        return $manager->page($board, $request->user());
     }
 }

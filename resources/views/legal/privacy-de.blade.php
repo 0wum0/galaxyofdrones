@@ -50,6 +50,10 @@
     DSGVO). Andere Spieler sehen deinen
     Benutzernamen, dein Profilbild und deinen Spielstand, aber nie deine E-Mail-Adresse. Mitglieder deiner Allianz sehen
     auch, ob du gerade online bist, wann du zuletzt da warst und was du für die Allianz gegeben hast.
+    In der Rangliste und auf deiner Spielerkarte sehen alle Spieler deinen Platz, deine Erfolge, deine Planeten, die Zahl deiner
+    Kämpfe an den letzten {{ App\Game\ProfileManager::DAYS }} Tagen und den Verlauf deiner Erfahrung. Diesen Verlauf speichern wir {{ App\Game\RankManager::KEEP_DAYS }} Tage. Dort steht auch, ob du
+    gerade online bist. Das kannst du jederzeit in den Einstellungen unter „Profil“ abschalten (Art. 6 Abs. 1 Buchst. f DSGVO,
+    unser Interesse ist, dass Spieler zueinander finden).
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Benutzernamen können auch in den Neuigkeiten auf der Startseite stehen.
     @endif
@@ -283,7 +287,8 @@
     Wird ein Spieler gemeldet, speichern wir die Meldung mit Grund, beiden Spielern und einer Kopie des gemeldeten Textes.
     Wer gemeldet hat, erfährt der andere nicht. Erledigte Meldungen löschen wir nach
     {{ App\Game\ModerationManager::KEEP_DAYS }} Tagen (Art. 6 Abs. 1 Buchst. c und f DSGVO, unser Interesse ist ein faires
-    Miteinander).
+    Miteinander). Meldungen bearbeitet unser Team. Spiel-Admins sehen dafür Benutzernamen, Stufe, letzte Anmeldung und Spielzeit,
+    aber keine E-Mail-Adressen. Was sie entscheiden, wird mit ihrem Namen festgehalten.
 </p>
 
 <h2>Wer bekommt Daten, und gehen sie in die USA?</h2>
