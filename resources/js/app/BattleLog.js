@@ -53,6 +53,12 @@ export default CompletionLog.extend({
             EventBus.$emit('battle-view', battleLog);
         },
 
+        sendToChat({ id, attacker, defender }) {
+            EventBus.$emit('chat-attach', {
+                type: 'battle', id, title: `${attacker.username} – ${defender.username}`
+            });
+        },
+
         // A second click closes the link again.
         toggleShare(battleLog) {
             if (this.shared === battleLog.id) {

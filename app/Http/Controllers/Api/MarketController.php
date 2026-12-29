@@ -32,6 +32,7 @@ class MarketController extends Controller
             'sort' => 'nullable|in:new,price',
             'page' => 'nullable|integer|min:1',
             'own' => 'nullable|boolean',
+            'offer' => 'nullable|integer|min:1',
         ]);
 
         $user = $request->user()->fresh();
@@ -40,7 +41,10 @@ class MarketController extends Controller
 
         $offers = MarketOffer::with('user.technologies', 'resource', 'unit')
             ->when($isOwn, fn ($query) => $query->where('user_id', $user->id))
-            ->when(! $isOwn, fn ($query) => $query->open()->where('user_id', '!=', $user->id))
+            ->when(! $isOwn, fn ($query) => $query->open())
+            ->when(! $isOwn && empty($data['offer']), fn ($query) => $query->where('user_id', '!=', $user->id))
+            // Somebody has shown it in the chat.
+            ->when($data['offer'] ?? null, fn ($query, $offer) => $query->whereKey($offer))
             ->when(! $isOwn && $kind, fn ($query) => $query->whereNotNull("{$kind}_id"))
             ->when(! $isOwn && $id, fn ($query) => $query->where("{$kind}_id", $id))
             ->when(($data['sort'] ?? '') === 'price', fn ($query) => $query->orderByRaw('price / quantity'))

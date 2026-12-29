@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\BattleShareManager;
+use App\Game\ChatLinks;
 use App\Game\ChatManager;
 use App\Http\Controllers\Controller;
+use App\Support\Universe;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ChatController extends Controller
 {
@@ -33,9 +37,9 @@ class ChatController extends Controller
      */
     public function store(Request $request, $channel)
     {
-        $data = $request->validate(['message' => 'required|string|max:'.ChatManager::MAX_LENGTH]);
+        $data = $request->validate(['message' => 'required_without:link|nullable|string|max:'.ChatManager::MAX_LENGTH] + ChatLinks::rules());
 
-        $this->manager->write($request->user(), $channel, $data['message']);
+        $this->manager->write($request->user(), $channel, $data['message'] ?? '', $data['link'] ?? null);
     }
 
     /**
@@ -46,6 +50,32 @@ class ChatController extends Controller
         abort_unless(ChatManager::isEnabled(), 404);
 
         $this->manager->delete($request->user(), $id);
+    }
+
+    /**
+     * Add or remove the reaction of the player.
+     *
+     * @return array
+     */
+    public function react(Request $request, $channel, $id)
+    {
+        $data = $request->validate(['emoji' => ['required', Rule::in(ChatManager::REACTIONS)]]);
+
+        return ['reactions' => $this->manager->react($request->user(), $channel, $id, $data['emoji'])];
+    }
+
+    /**
+     * Show a battle from the chat.
+     *
+     * @return array
+     */
+    public function battle(BattleShareManager $shares, $token)
+    {
+        $share = Universe::inMain(fn () => $shares->find($token));
+
+        abort_unless($share, 404);
+
+        return Universe::inMain(fn () => $shares->battle($share, false));
     }
 
     /**

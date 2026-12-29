@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api;
 
+use App\Game\ChatLinks;
 use App\Http\Requests\Request;
 use App\Models\Message;
 use App\Models\User;
@@ -34,8 +35,8 @@ class MessageStoreRequest extends Request
                 'required',
                 $this->container->make(Recipient::class),
             ],
-            'message' => 'required|string|max:5000',
-        ];
+            'message' => 'required_without:link|nullable|string|max:5000',
+        ] + ChatLinks::rules();
     }
 
     /**
@@ -47,10 +48,15 @@ class MessageStoreRequest extends Request
             $this->get('recipient')
         );
 
+        $links = $this->container->make(ChatLinks::class);
+        $link = $links->make($this->user(), $this->input('link'));
+
         $message = Message::create([
             'sender_id' => $this->user()->id,
             'recipient_id' => $recipient->id,
-            'message' => $this->get('message'),
+            // The mailbox only shows the text.
+            'message' => $this->get('message') ?: $links->title($link),
+            'link' => $link,
         ]);
 
         $recipient->notify(

@@ -206,13 +206,14 @@ class AllianceManager
      *
      * @return AllianceMessage
      */
-    public function write(User $user, $message)
+    public function write(User $user, $message, ?array $link = null)
     {
         $alliance = $user->alliance;
 
         $created = $alliance->messages()->create([
             'user_id' => $user->id,
             'message' => $message,
+            'link' => $link,
         ]);
 
         User::whereKey($user->id)->toBase()->update(['alliance_read_id' => $created->id]);

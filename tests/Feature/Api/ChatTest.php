@@ -5,8 +5,11 @@ namespace Tests\Feature\Api;
 use App\Game\ChatManager;
 use App\Models\Alliance;
 use App\Models\AllianceMessage;
+use App\Models\BattleLog;
 use App\Models\Block;
 use App\Models\ChatMessage;
+use App\Models\MarketOffer;
+use App\Models\PushMessage;
 use App\Models\Report;
 use App\Models\User;
 use Carbon\Carbon;
@@ -168,6 +171,91 @@ class ChatTest extends FleetTestCase
         $id = $this->say('Something else');
         $this->by($this->player);
         $this->postJson("/api/chat/global/{$id}/translate")->assertStatus(503);
+    }
+
+    public function testLinks()
+    {
+        $this->by($this->player);
+        $planet = $this->player->capital;
+
+        $this->postJson('/api/chat/global', ['link' => ['type' => 'planet', 'id' => $planet->id]])->assertOk();
+        $this->getJson('/api/chat/global')
+            ->assertJsonPath('messages.0.message', '')
+            ->assertJsonPath('messages.0.link.title', $planet->display_name)
+            ->assertJsonPath('messages.0.link.x', (int) $planet->x)
+            ->assertJsonPath('messages.0.link.is_here', true);
+        $this->assertSame($planet->display_name, ChatMessage::first()->message);
+
+        $offer = MarketOffer::create([
+            'user_id' => $this->other->id, 'resource_id' => 1, 'quantity' => 1500, 'price' => 20, 'expires_at' => now()->addDay(),
+        ]);
+        $this->postJson('/api/chat/global', ['message' => 'Schau', 'link' => ['type' => 'offer', 'id' => $offer->id]])->assertOk();
+        $this->assertStringStartsWith('1,500 ', $this->getJson('/api/chat/global')->json('messages.1.link.title'));
+        $this->assertCount(1, $this->getJson("/api/market?offer={$offer->id}")->assertOk()->json('offers.data'));
+
+        // Only an own battle can be shown.
+        $battle = BattleLog::create([
+            'start_id' => $planet->id, 'end_id' => $this->enemy->capital_id, 'attacker_id' => $this->player->id, 'defender_id' => $this->enemy->id,
+            'start_name' => 'A', 'end_name' => 'B', 'type' => BattleLog::TYPE_ATTACK, 'winner' => BattleLog::WINNER_ATTACKER,
+        ]);
+        $battle->attackerUnits()->attach($this->fighter->id, ['owner' => BattleLog::OWNER_ATTACKER, 'quantity' => 5, 'losses' => 1]);
+        $link = ['type' => 'battle', 'id' => $battle->id];
+        $this->by($this->other)->postJson('/api/chat/global', ['link' => $link])->assertStatus(422);
+        $this->by($this->player)->postJson('/api/chat/global', ['link' => $link])->assertOk();
+        $token = $this->getJson('/api/chat/global')->assertJsonPath('messages.2.link.type', 'battle')->json('messages.2.link.id');
+        $this->by($this->other)->getJson("/api/chat/battle/{$token}")->assertOk()->assertJsonPath('defender.username', 'boese');
+        $this->getJson('/api/chat/battle/nichts')->assertNotFound();
+
+        foreach ([['type' => 'planet', 'id' => 999999999], ['type' => 'user', 'id' => 1], ['type' => 'planet']] as $link) {
+            $this->postJson('/api/chat/global', ['link' => $link])->assertStatus(422);
+        }
+
+        // The private messages know them too.
+        $this->postJson('/api/message', ['recipient' => $this->player->username, 'link' => ['type' => 'planet', 'id' => $planet->id]])->assertOk();
+        $this->getJson('/api/message/conversation/'.$this->player->username)->assertOk()
+            ->assertJsonPath('data.0.message', $planet->display_name)
+            ->assertJsonPath('data.0.link.type', 'planet')
+            ->assertJsonPath('partner.username', $this->player->username);
+        $this->postJson('/api/message', ['recipient' => $this->player->username])->assertStatus(422);
+    }
+
+    public function testReactions()
+    {
+        $id = $this->say('Hallo');
+        $url = "/api/chat/global/{$id}/react";
+
+        $this->by($this->player);
+        $last = $this->getJson('/api/sync')->json('chat.global.last');
+        $this->travel(5)->seconds();
+        $this->postJson($url, ['emoji' => '👍'])->assertOk()->assertJsonPath('reactions.0', ['emoji' => '👍', 'count' => 1, 'is_own' => true]);
+        $this->assertNotSame($last, $this->getJson('/api/sync')->json('chat.global.last'));
+
+        $this->by($this->other)->postJson($url, ['emoji' => '👍'])->assertOk()->assertJsonPath('reactions.0.count', 2);
+        // The new one replaces the old one, and the same one again removes it.
+        $this->postJson($url, ['emoji' => '🔥'])->assertOk()->assertJsonPath('reactions.1.emoji', '🔥')->assertJsonPath('reactions.0.count', 1);
+        $this->postJson($url, ['emoji' => '🔥'])->assertOk()->assertJsonCount(1, 'reactions');
+        $this->getJson('/api/chat/global')->assertJsonPath('messages.0.reactions.0.is_own', false);
+        $this->postJson($url, ['emoji' => 'x'])->assertStatus(422);
+        $this->postJson('/api/chat/alliance/1/react', ['emoji' => '👍'])->assertNotFound();
+    }
+
+    public function testCall()
+    {
+        config(['game.push.is_enabled' => true]);
+        PushMessage::query()->delete();
+        $name = $this->player->username;
+        User::whereKey($this->player->id)->toBase()->update(['seen_at' => now()->subHour()]);
+
+        $this->say("mail@{$name} ist keiner");
+        $this->assertSame(0, PushMessage::where('type', 'message')->count());
+
+        $this->say("Hallo @{$name}. Kommst du?");
+        $this->say("Hallo @{$name}, noch einmal");
+        $this->assertSame([$this->player->id], PushMessage::where('type', 'message')->pluck('user_id')->all());
+
+        $this->by($this->player)->getJson('/api/sync')->assertJsonPath('chat.global.is_called', true);
+        $this->getJson('/api/chat/global');
+        $this->getJson('/api/sync')->assertJsonPath('chat.global.is_called', false);
     }
 
     public function testClear()

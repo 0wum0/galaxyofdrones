@@ -803,8 +803,11 @@ Route::group([
 
 Route::prefix('chat')->group(function () {
     Route::delete('global/{id}', [ChatController::class, 'destroy'])->name('chat_destroy')->whereNumber('id');
+    Route::get('battle/{token}', [ChatController::class, 'battle'])->name('chat_battle')->whereAlphaNumeric('token');
     Route::get('{channel}', [ChatController::class, 'index'])->name('chat')->whereAlpha('channel');
     Route::post('{channel}', [ChatController::class, 'store'])->name('chat_store')->whereAlpha('channel')->middleware('throttle:12,1,chat');
+    Route::post('{channel}/{id}/react', [ChatController::class, 'react'])->name('chat_react')
+        ->whereAlpha('channel')->whereNumber('id')->middleware('throttle:40,1,chat-react');
     Route::post('{channel}/{id}/translate', [ChatController::class, 'translate'])->name('chat_translate')
         ->whereAlpha('channel')->whereNumber('id')->middleware('throttle:15,1,chat-translate');
 });

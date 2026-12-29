@@ -47,7 +47,7 @@
     <li>was sich Mitglieder deiner Allianz schicken: Absender, Empfänger, Art und Wert, 60 Tage lang</li>
     <li>deine Nachrichten an andere Spieler und im Allianz-Chat</li>
     @if (App\Game\ChatManager::isEnabled())
-        <li>deine Nachrichten im globalen Chat, {{ config('game.chat.keep_days') }} Tage lang. Alle Spieler können sie lesen.</li>
+        <li>deine Nachrichten und Reaktionen im globalen Chat, {{ config('game.chat.keep_days') }} Tage lang. Alle Spieler können sie lesen.</li>
     @endif
     <li>deine Beiträge im Forum und deine Anfragen an den Support</li>
 </ul>

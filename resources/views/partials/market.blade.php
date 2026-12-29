@@ -121,8 +121,12 @@
                             </div>
                         </div>
                         <div v-if="!offers.length" class="modal-body separator text-center">
-                            <template v-if="isSelectedTab('buy')">{{ __('messages.market.empty') }}</template>
+                            <template v-if="isSelectedTab('buy') && offerId">{{ __('messages.market.gone') }}</template>
+                            <template v-else-if="isSelectedTab('buy')">{{ __('messages.market.empty') }}</template>
                             <template v-else>{{ __('messages.market.own_empty') }}</template>
+                        </div>
+                        <div v-if="offerId && isSelectedTab('buy')" class="modal-body separator text-center">
+                            <button type="button" class="btn btn-sm btn-primary" @click="showAll()">{{ __('messages.market.show_all') }}</button>
                         </div>
                         <div v-for="item in offers" :key="item.id" class="modal-body separator">
                             <div class="market-offer">
@@ -137,6 +141,11 @@
                                     <small v-else><i class="fas fa-user"></i> @{{ item.username }}</small>
                                     <small>{{ __('messages.market.expires') }} @{{ item.expires_at | fromNow }}</small>
                                 </div>
+                                @if (App\Game\ChatManager::isEnabled())
+                                    <button type="button" class="btn btn-sm btn-secondary" title="{{ __('messages.chat.link.share') }}" aria-label="{{ __('messages.chat.link.share') }}" @click="share(item)">
+                                        <i class="fas fa-satellite-dish"></i>
+                                    </button>
+                                @endif
                                 <button v-if="item.is_own" type="button" class="btn btn-sm btn-primary" :disabled="isSubmitted" @click="withdraw(item)">
                                     {{ __('messages.market.withdraw') }}
                                 </button>

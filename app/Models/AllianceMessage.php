@@ -16,6 +16,14 @@ class AllianceMessage extends Model
     ];
 
     /**
+     * {@inheritdoc}
+     */
+    protected $casts = [
+        'link' => 'array',
+        'reactions' => 'array',
+    ];
+
+    /**
      * Get the alliance.
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

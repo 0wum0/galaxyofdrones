@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int                             $id
  * @property int                             $user_id
  * @property string                          $message
+ * @property array|null                      $link
+ * @property array|null                      $reactions the numbers of the players of every emoji
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property User                            $user
  *
@@ -25,5 +27,13 @@ class ChatMessage extends Model
      */
     protected $guarded = [
         'id', 'created_at', 'updated_at',
+    ];
+
+    /**
+     * {@inheritdoc}
+     */
+    protected $casts = [
+        'link' => 'array',
+        'reactions' => 'array',
     ];
 }

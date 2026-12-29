@@ -24,6 +24,8 @@ export default Modal.extend({
             sort: 'new',
             page: 1,
             request: 0,
+            // Only this one, somebody has shown it in the chat.
+            offerId: undefined,
             notice: '',
             errors: {},
             form: {
@@ -92,7 +94,7 @@ export default Modal.extend({
             this.reload();
         },
 
-        item: 'reload',
+        item: 'showAll',
         sort: 'reload'
     },
 
@@ -102,7 +104,9 @@ export default Modal.extend({
             return Number(value || 0).toLocaleString(document.documentElement.lang);
         },
 
-        open() {
+        open(options) {
+            this.offerId = _.get(options, 'offer');
+            this.selectedTab = this.offerId ? 'buy' : this.selectedTab;
             this.reset();
             this.isLoaded = false;
             this.reload();
@@ -113,6 +117,17 @@ export default Modal.extend({
         reset() {
             this.notice = '';
             this.errors = {};
+        },
+
+        showAll() {
+            this.offerId = undefined;
+            this.reload();
+        },
+
+        share({ id, item, quantity }) {
+            EventBus.$emit('chat-attach', {
+                type: 'offer', id, title: `${this.format(quantity)} ${item.name}`
+            });
         },
 
         reload() {
@@ -136,6 +151,7 @@ export default Modal.extend({
             return axios.get(this.url, {
                 params: {
                     page: this.page,
+                    offer: isOwn ? undefined : this.offerId,
                     item: isOwn ? undefined : this.item || undefined,
                     sort: isOwn ? undefined : this.sort,
                     own: isOwn ? 1 : undefined

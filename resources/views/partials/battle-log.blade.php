@@ -54,6 +54,12 @@
                             <i class="fas fa-share-alt"></i>
                             {{ __('messages.referral.share') }}
                         </button>
+                        @if (App\Game\ChatManager::isEnabled())
+                            <button v-if="battle_log.can_share" class="btn btn-sm btn-secondary" type="button" @click.prevent="sendToChat(battle_log)">
+                                <i class="fas fa-satellite-dish"></i>
+                                {{ __('messages.chat.link.share') }}
+                            </button>
+                        @endif
                     </div>
                 </div>
                 <div v-if="shared === battle_log.id" class="modal-body separator battle-log-share">

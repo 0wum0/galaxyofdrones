@@ -73,6 +73,8 @@ class ConversationController extends Controller
 
         $manager->readFrom($request->user(), $user);
 
-        return $transformer->transformCollection($messages);
+        return $transformer->transformCollection($messages)->toArray() + [
+            'partner' => ['username' => $user->username, 'avatar' => $user->avatar()],
+        ];
     }
 }

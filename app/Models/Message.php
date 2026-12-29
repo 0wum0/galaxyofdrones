@@ -45,6 +45,13 @@ class Message extends Model
     /**
      * {@inheritdoc}
      */
+    protected $casts = [
+        'link' => 'array',
+    ];
+
+    /**
+     * {@inheritdoc}
+     */
     protected static function booted()
     {
         static::created(function (self $message) {

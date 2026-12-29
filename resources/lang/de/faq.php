@@ -154,6 +154,8 @@ return [
                 ['Was ist ein Allianzkrieg?', 'Zwei Allianzen kämpfen eine Zeit lang um Punkte. Die Führung erklärt den Krieg. Am Ende gewinnt die Seite mit den meisten Punkten.'],
                 ['Wo ist der Chat?', 'Ganz unten in der Mitte ist ein kleiner Pfeil. Tippe darauf, und die Funkkonsole öffnet sich. Unter „Global“ schreibst du mit allen Spielern, unter „Allianz“ nur mit deiner Allianz. Leuchtet eine Zahl am Pfeil, gibt es neue Nachrichten.'],
                 ['Was mache ich, wenn jemand eine andere Sprache schreibt?', 'Tippe neben der Nachricht auf das Zeichen zum Übersetzen. Dann steht der Text auf Deutsch da. Das kostet nichts.'],
+                ['Wie zeige ich anderen einen Planeten oder eine Schlacht?', 'Tippe im Fenster des Planeten, am Kampfbericht oder am Angebot auf „In den Chat“. Schreib etwas dazu, wenn du magst, und schick es ab. Wer darauf tippt, landet direkt dort.'],
+                ['Wie rufe ich jemanden im Chat?', 'Schreib ein At-Zeichen vor den Namen. Dann sieht die Person deinen Ruf am Pfeil und bekommt auf Wunsch eine Nachricht aufs Handy. Unter „Privat“ schreibt ihr euch allein.'],
             ],
         ],
         'trade' => [

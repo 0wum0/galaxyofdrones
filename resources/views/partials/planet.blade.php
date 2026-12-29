@@ -14,6 +14,13 @@
                     <div class="row info-row info-row-plain">
                         <div class="col-lg-6 text-center">
                             <span class="item" :class="data.resource_id | item('planet')"></span>
+                            @if (App\Game\ChatManager::isEnabled())
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-sm btn-secondary" @click="share()">
+                                        <i class="fas fa-satellite-dish"></i> {{ __('messages.chat.link.share') }}
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                         <div class="col-lg-6">
                             <div class="attribute-row separator">

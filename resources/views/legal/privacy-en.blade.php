@@ -47,7 +47,7 @@
     <li>what the members of your alliance send each other: sender, recipient, kind and value, for 60 days</li>
     <li>your messages to other players and in the alliance chat</li>
     @if (App\Game\ChatManager::isEnabled())
-        <li>your messages in the global chat for {{ config('game.chat.keep_days') }} days. All players can read them.</li>
+        <li>your messages and reactions in the global chat for {{ config('game.chat.keep_days') }} days. All players can read them.</li>
     @endif
     <li>your posts in the forum and your requests to the support</li>
 </ul>

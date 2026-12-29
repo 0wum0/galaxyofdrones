@@ -154,6 +154,8 @@ return [
                 ['What is an alliance war?', 'Two alliances fight for points for some time. The leaders declare the war. At the end the side with the most points wins.'],
                 ['Where is the chat?', 'There is a small arrow at the very bottom in the middle. Tap on it and the radio console opens. Under “Global” you write with all players, under “Alliance” only with your alliance. If a number glows at the arrow, there are new messages.'],
                 ['What do I do if somebody writes in another language?', 'Tap on the sign for translating next to the message. Then you see the text in English. It does not cost anything.'],
+                ['How do I show others a planet or a battle?', 'Tap “To the chat” in the window of the planet, at the battle report or at the offer. Add some words if you like and send it. Whoever taps on it gets there at once.'],
+                ['How do I call somebody in the chat?', 'Write an at sign in front of the name. The player sees your call at the arrow and gets a message on the phone if wanted. In the private channel you two are alone.'],
             ],
         ],
         'trade' => [

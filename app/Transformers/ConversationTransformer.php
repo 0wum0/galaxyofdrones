@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\ChatLinks;
 use App\Models\Message;
 use Illuminate\Contracts\Auth\Factory as Auth;
 
@@ -32,6 +33,7 @@ class ConversationTransformer extends Transformer
         return [
             'id' => $item->id,
             'message' => $item->message,
+            'link' => app(ChatLinks::class)->show($item->link, ChatLinks::galaxy()),
             'created_at' => $item->created_at->toDateTimeString(),
             'is_own' => $item->sender_id == $this->auth->guard()->id(),
         ];

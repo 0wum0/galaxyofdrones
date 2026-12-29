@@ -67,6 +67,12 @@ export default Modal.extend({
             );
         },
 
+        share() {
+            const { id, name: title } = this.properties;
+
+            EventBus.$emit('chat-attach', { type: 'planet', id, title });
+        },
+
         openLaboratory() {
             this.openAfterHidden(
                 () => EventBus.$emit('mothership-click', 'laboratory')
