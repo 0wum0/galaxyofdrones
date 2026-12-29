@@ -1,7 +1,11 @@
-import { EventBus } from '../event-bus';
 import CompletionLog from './CompletionLog';
+import ShowsPlanet from './ShowsPlanet';
 
 export default CompletionLog.extend({
+    mixins: [
+        ShowsPlanet
+    ],
+
     props: [
         'username',
         'close'
@@ -15,13 +19,7 @@ export default CompletionLog.extend({
 
     methods: {
         move(planet) {
-            this.close();
-
-            if (this.$route.name === 'starmap') {
-                EventBus.$emit('starmap-move', planet.x, planet.y);
-            } else {
-                this.$router.push({ name: 'starmap', params: { x: planet.x, y: planet.y } });
-            }
+            this.showPlanet(planet);
         }
     }
 });

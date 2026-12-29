@@ -168,7 +168,7 @@ class ContractManager
      */
     public function checkTarget(User $user, ?User $target, $field)
     {
-        if (! $target || $user->is($target) || $user->isAlliedWith($target)) {
+        if (! $target || $user->is($target) || $user->isCompanionOf($target)) {
             $this->fail($field, trans('messages.contract.wrong_target'));
         }
 

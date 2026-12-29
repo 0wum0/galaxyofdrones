@@ -244,6 +244,16 @@
                         <span v-if="allianceCount" class="notification" v-cloak>@{{ allianceCount }}</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.fleets.title') }}"
+                       @click.prevent="openFleets()">
+                        <i class="fas fa-space-shuttle"></i>
+                        <span v-if="threatCount" key="threats" class="notification" title="{{ __('messages.fleets.threats') }}" v-cloak>@{{ threatCount }}</span>
+                        <span v-else-if="fleetCount" key="own" class="notification is-online" title="{{ __('messages.fleets.own') }}" v-cloak>@{{ fleetCount }}</span>
+                    </a>
+                </li>
                 @if (config('game.friend.is_enabled'))
                     <li class="nav-item">
                         <a class="nav-link"
@@ -252,6 +262,7 @@
                            @click.prevent="openFriends()">
                             <i class="fas fa-user-friends"></i>
                             <span v-if="friendRequestCount" key="requests" class="notification" v-cloak>@{{ friendRequestCount }}</span>
+                            <span v-else-if="friendGiftCount" key="gifts" class="notification" title="{{ __('messages.friend.gift_waiting') }}" v-cloak>@{{ friendGiftCount }}</span>
                             <span v-else-if="friendOnlineCount" key="online" class="notification is-online" title="{{ __('messages.friend.online_count') }}" v-cloak>@{{ friendOnlineCount }}</span>
                         </a>
                     </li>

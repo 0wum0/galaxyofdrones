@@ -142,6 +142,7 @@ return [
                 ['Wie beschütze ich einen Freund?', 'Öffne deine Allianz und tippe auf Verteidigung. Suche seinen Planeten aus und schicke eine Flotte hin. Deine Drohnen bleiben dort und kämpfen mit, wenn jemand angreift. Du kannst auch einen Schild schenken.'],
                 ['Gehören mir die Drohnen dann noch?', 'Ja. Du kannst sie jederzeit zurückrufen. Verlierst du im Kampf Drohnen, sind diese aber weg. Verlässt einer von euch die Allianz, fliegt die Flotte von selbst nach Hause.'],
                 ['Ich werde angegriffen! Wer hilft mir?', 'Tippe in deiner Allianz unter Verteidigung auf Um Hilfe rufen. Alle Mitglieder bekommen sofort eine Nachricht und sehen, wann der Angriff ankommt.'],
+                ['Wie greife ich mit Freunden zusammen an?', 'Tippe links im Menü auf Flotten. Greift ein Freund oder ein Mitglied deiner Allianz gerade etwas an, tippe dort auf Mit angreifen und wähle deine Drohnen. Alle Flotten kommen gleichzeitig an und kämpfen gemeinsam. Die Beute wird geteilt.'],
                 ['Was ist der rote Alarm?', 'Anführer und Offiziere lösen ihn aus, wenn es ernst wird. Dann verteidigen sich alle Planeten der Allianz eine Zeit lang besser. Bezahlt wird aus der Kasse.'],
                 ['Wie ändern wir das Logo der Allianz?', 'Der Anführer öffnet die Allianz und tippt auf Bearbeiten. Dort sucht er ein Wappen aus oder lädt ein eigenes Bild hoch.'],
                 ['Was sind Großbauten?', 'Gewaltige Anlagen, für die alle Mitglieder spenden. Ist eine Stufe fertig, wirkt sie für die ganze Allianz.'],

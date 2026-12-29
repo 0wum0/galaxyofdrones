@@ -16,6 +16,7 @@ use App\Game\DesignManager;
 use App\Game\DiscoveryManager;
 use App\Game\EspionageManager;
 use App\Game\EventManager;
+use App\Game\FriendManager;
 use App\Game\InvasionManager;
 use App\Game\MegastructureManager;
 use App\Game\ExpeditionManager;
@@ -102,6 +103,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(EventManager::class);
         $this->app->singleton(ExpeditionManager::class);
         $this->app->singleton(FlashManager::class);
+        $this->app->singleton(FriendManager::class);
         $this->app->singleton(MissionManager::class);
         $this->app->singleton(MovementManager::class);
         $this->app->singleton(ResearchManager::class);

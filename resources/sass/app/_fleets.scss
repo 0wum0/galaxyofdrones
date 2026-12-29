@@ -1,0 +1,81 @@
+.fleets {
+    &-empty {
+        font-size: .9rem;
+        margin: 0;
+        opacity: .85;
+    }
+
+    &-row {
+        align-items: center;
+        background: $attribute-bg;
+        border-left: 3px solid currentColor;
+        border-radius: 10px;
+        display: grid;
+        gap: 6px 10px;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        margin-top: 8px;
+        padding: 8px 10px;
+
+        @each $status, $color in $fleet-colors {
+            &.#{$status} {
+                border-color: $color;
+
+                .fleets-ship {
+                    color: $color;
+                }
+                .fleets-progress span {
+                    background: $color;
+                }
+            }
+        }
+    }
+
+    &-ship {
+        height: 48px;
+        transform: rotate(90deg);
+        width: 48px;
+    }
+
+    &-text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        > strong {
+            color: $white;
+        }
+        > small {
+            display: block;
+        }
+    }
+
+    &-time {
+        color: $white;
+        white-space: nowrap;
+    }
+
+    &-progress {
+        background: rgba($white, .12);
+        border-radius: 2px;
+        grid-column: 1 / -1;
+        height: 4px;
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            transition: width 1s linear;
+        }
+    }
+
+    &-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        grid-column: 1 / -1;
+
+        .btn {
+            flex: 1 1 auto;
+            margin: 0;
+        }
+    }
+}

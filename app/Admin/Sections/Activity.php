@@ -38,6 +38,7 @@ class Activity
         Movement::TYPE_SIEGE => 'Belagerung',
         Movement::TYPE_GUARD => 'Wache am Großbau',
         Movement::TYPE_STATION => 'Schutzflotte bei Verbündeten',
+        Movement::TYPE_JOIN => 'Angriff im Verband',
         Movement::TYPE_DELIVERY => 'Lieferung vom Marktplatz',
     ];
 
@@ -94,7 +95,7 @@ class Activity
                 $errors = [];
                 $user = User::find($values['user_id']);
 
-                if (in_array($values['type'], [Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT, Movement::TYPE_SALVAGE, Movement::TYPE_DELIVERY, Movement::TYPE_SIEGE, Movement::TYPE_GUARD, Movement::TYPE_STATION])) {
+                if (in_array($values['type'], [Movement::TYPE_INTERCEPT, Movement::TYPE_ESCORT, Movement::TYPE_SALVAGE, Movement::TYPE_DELIVERY, Movement::TYPE_SIEGE, Movement::TYPE_GUARD, Movement::TYPE_STATION, Movement::TYPE_JOIN])) {
                     return ['type' => 'Diese Flotten starten nur im Spiel.'];
                 }
 

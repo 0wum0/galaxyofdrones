@@ -1,6 +1,7 @@
 <leaderboard :is-enabled="isEnabled && isSelectedTab('{{ $board }}')"
              :open-after-hidden="openAfterHidden"
              board="{{ $board }}"
+             :only-friends="onlyFriends"
              url="{{ route('api_rank', $board) }}"
              @online="onlineCount = $event" inline-template>
     <div v-if="isEnabled" class="leaderboard">

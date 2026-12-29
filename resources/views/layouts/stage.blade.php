@@ -52,6 +52,7 @@
         @include('partials.espionage')
         @include('partials.faq')
         @include('partials.fleet')
+        @include('partials.fleets')
         @include('partials.forum')
         @include('partials.helpdesk')
         @include('partials.watch-alert')

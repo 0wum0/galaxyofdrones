@@ -26,6 +26,23 @@ class RankManager
     const KEEP_DAYS = 90;
 
     /**
+     * Only these players are compared, null for all.
+     *
+     * @var int[]|null
+     */
+    protected $ids;
+
+    /**
+     * Compare only the player and the friends.
+     */
+    public function onlyFriends(User $user)
+    {
+        $this->ids = [...app(FriendManager::class)->ids($user->id), $user->id];
+
+        return $this;
+    }
+
+    /**
      * Get one page of a ranking with the own place.
      *
      * @return array
@@ -115,6 +132,7 @@ class RankManager
             ->join('users', 'ranks.user_id', '=', 'users.id')
             ->select('ranks.*')
             ->with('user.alliance')
+            ->when($this->ids !== null, fn ($query) => $query->whereIn('ranks.user_id', $this->ids))
             ->when($board === 'online', fn ($query) => $query
                 ->where('users.is_bot', false)
                 ->where('users.is_online_visible', true)
@@ -133,7 +151,8 @@ class RankManager
     {
         $day = RankDay::where('day', '<', app(StatisticManager::class)->today()->toDateString())->max('day');
 
-        return $day && $board !== 'online' && $ids
+        // The places of the last days are the ones among all players.
+        return $day && $board !== 'online' && $ids && $this->ids === null
             ? RankDay::where('day', $day)->whereIn('user_id', $ids)->pluck($board, 'user_id')
             : collect();
     }

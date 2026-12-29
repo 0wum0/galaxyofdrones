@@ -30,7 +30,7 @@ trait CanOccupy
             return 'own';
         }
 
-        if ($this->isAlliedWith($planet->user)) {
+        if ($this->isCompanionOf($planet->user)) {
             return 'ally';
         }
 

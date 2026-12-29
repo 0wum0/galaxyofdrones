@@ -320,9 +320,9 @@ class AidManager
      */
     public function track(User $user, ?User $recipient, $kind, $value)
     {
-        if ($user->isAlliedWith($recipient)) {
+        if ($user->isCompanionOf($recipient)) {
             AllianceTransfer::create([
-                'alliance_id' => $user->alliance_id, 'sender_id' => $user->id, 'recipient_id' => $recipient->id,
+                'alliance_id' => $user->isAlliedWith($recipient) ? $user->alliance_id : null, 'sender_id' => $user->id, 'recipient_id' => $recipient->id,
                 'kind' => $kind, 'value' => max(0, (int) round($value)),
             ]);
         }

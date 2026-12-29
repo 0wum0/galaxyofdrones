@@ -53,7 +53,7 @@
     in the last {{ App\Game\ProfileManager::DAYS }} days and the history of your experience. We store this history for {{ App\Game\RankManager::KEEP_DAYS }} days. It also shows if you
     are online. You can turn that off at any time in the settings under “Profile” (Art. 6(1)(f) GDPR, our interest is that
     players find each other).
-    Only you can see your list of friends. Friends see if you are online and when you were here for the last time, as long as you have not turned that off.
+    Only you can see your list of friends. Friends also see the names and places of your planets and your flying fleets, so that you can help each other. We remember on which day you have given each other the last present. Friends see if you are online and when you were here for the last time, as long as you have not turned that off.
     In the weekly tournament everyone sees your points and your place. The results and cups are stored until you delete your account.
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Usernames can also be part of the news on the start page.

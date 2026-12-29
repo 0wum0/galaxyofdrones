@@ -25,6 +25,10 @@ class RankController extends Controller
      */
     public function index(Request $request, RankManager $manager, $board)
     {
+        if ($request->boolean('friends')) {
+            $manager->onlyFriends($request->user());
+        }
+
         return $manager->page($board, $request->user());
     }
 }

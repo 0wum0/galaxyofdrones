@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Events\UserUpdated;
+use App\Game\FriendManager;
 use App\Game\NewsManager;
 use App\Game\PictureManager;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -569,5 +570,24 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
             && $this->alliance_id
             && $this->id != $user->id
             && $this->alliance_id == $user->alliance_id;
+    }
+
+    /**
+     * Do they help each other? The friends count like the members of the alliance.
+     */
+    public function isCompanionOf(?self $user)
+    {
+        return $this->isAlliedWith($user)
+            || ($user && $this->id != $user->id && in_array($user->id, app(FriendManager::class)->helperIds($this->id)));
+    }
+
+    /**
+     * Get the query for the players who help this one.
+     */
+    public function companions()
+    {
+        return static::query()->whereKeyNot($this->id)->where(fn ($query) => $query
+            ->whereKey(app(FriendManager::class)->helperIds($this->id))
+            ->when($this->alliance_id, fn ($query) => $query->orWhere('alliance_id', $this->alliance_id)));
     }
 }

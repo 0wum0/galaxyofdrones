@@ -205,7 +205,7 @@ class DiscoveryTransformer extends Transformer
             'reason' => $reason,
             'guards' => $isOwn ? $manager->guards($structure, false)->map($fleet) : [],
             'sieges' => $manager->sieges($structure)
-                ->filter(fn (Movement $movement) => $isOwn || $movement->user_id == $user->id || $user->isAlliedWith($movement->user))
+                ->filter(fn (Movement $movement) => $isOwn || $movement->user_id == $user->id || $user->isCompanionOf($movement->user))
                 ->map(fn (Movement $movement) => Arr::except($fleet($movement), 'units'))
                 ->values(),
             'hangars' => $action ? $manager->hangars($user, $structure) : [],

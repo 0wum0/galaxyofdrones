@@ -90,6 +90,10 @@ class StarmapController extends Controller
                     $user->findNotExpiredExpeditions()
                 )
             );
+        } elseif (auth()->check()) {
+            $features = $features->merge(app(FleetFeatureTransformer::class)->transformCollection(
+                app(FleetManager::class)->inBounds(auth()->user(), Bounds::fromString($bounds)->scale(1.5), true)
+            ));
         }
 
         return response()->json([

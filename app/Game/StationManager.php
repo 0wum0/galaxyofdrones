@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Support\Universe;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +62,7 @@ class StationManager
             ->when($isJoined, fn ($query) => $query->where('is_joined', true))
             ->orderBy('id')
             ->get()
-            ->filter(fn (Movement $fleet) => $fleet->user->isAlliedWith($planet->user))
+            ->filter(fn (Movement $fleet) => $fleet->user->isCompanionOf($planet->user))
             ->values();
     }
 
@@ -72,8 +73,23 @@ class StationManager
      */
     public function state(User $user)
     {
-        $alliance = $user->alliance;
-        $members = $alliance->members()->where('is_bot', false)->orderBy('username')->with(['planets' => fn ($query) => $query->orderBy('id')])->get();
+        return $this->overview($user, User::where('alliance_id', $user->alliance_id));
+    }
+
+    /**
+     * Get the planets of the friends with their guards and the attacks on them.
+     *
+     * @return array
+     */
+    public function friends(User $user)
+    {
+        // Who has not joined the season has no planets there.
+        return $this->overview($user, User::whereKey(app(FriendManager::class)->ids($user->id))->whereNotNull('started_at'));
+    }
+
+    protected function overview(User $user, Builder $query)
+    {
+        $members = $query->where('is_bot', false)->orderBy('username')->with(['planets' => fn ($query) => $query->orderBy('id')])->get();
         $planets = $members->flatMap->planets->keyBy('id');
 
         $fleets = Movement::with('user', 'units')
@@ -82,7 +98,7 @@ class StationManager
             ->orderBy('ended_at')
             ->get();
 
-        $threats = $this->threats($alliance);
+        $threats = $this->threats($members->modelKeys());
         $shielded = Shield::whereIn('planet_id', $planets->keys())->where('ended_at', '>', Carbon::now())->pluck('planet_id')->flip();
 
         $fleet = fn (Movement $movement) => [
@@ -121,6 +137,8 @@ class StationManager
                 'planets' => $member->planets->reject(fn (Planet $planet) => Universe::isArtifact($planet))->map(fn (Planet $planet) => [
                     'id' => $planet->id,
                     'name' => $planet->display_name,
+                    'x' => $planet->x,
+                    'y' => $planet->y,
                     'resource_id' => $planet->resource_id,
                     'is_capital' => $planet->id == $member->capital_id,
                     'is_shielded' => $shielded->has($planet->id),
@@ -141,7 +159,7 @@ class StationManager
     {
         $planet = Planet::with('user')->whereKey($id)->first();
 
-        abort_unless($planet && $user->isAlliedWith($planet->user) && ! Universe::isArtifact($planet), 404);
+        abort_unless($planet && $user->isCompanionOf($planet->user) && ! Universe::isArtifact($planet), 404);
 
         return $planet;
     }
@@ -243,7 +261,7 @@ class StationManager
     {
         $planet = Planet::with('user')->find($movement->guarded_id);
 
-        if (! $planet || $movement->is_joined || ! config('game.alliance.can_station') || ! $movement->user->isAlliedWith($planet->user)) {
+        if (! $planet || $movement->is_joined || ! config('game.alliance.can_station') || ! $movement->user->isCompanionOf($planet->user)) {
             $this->sendHome($movement);
 
             return true;
@@ -288,7 +306,7 @@ class StationManager
             ->where('type', Movement::TYPE_STATION)
             ->where('is_joined', true)
             ->get()
-            ->reject(fn (Movement $movement) => config('game.alliance.can_station') && $movement->user->isAlliedWith($movement->guarded?->user))
+            ->reject(fn (Movement $movement) => config('game.alliance.can_station') && $movement->user->isCompanionOf($movement->guarded?->user))
             ->each(fn (Movement $movement) => DB::transaction(function () use ($movement) {
                 // Somebody could have called it back at the same time.
                 if (Movement::whereKey($movement->id)->where('is_joined', true)->lockForUpdate()->exists()) {
@@ -378,15 +396,15 @@ class StationManager
     }
 
     /**
-     * Get the attacks on the members.
+     * Get the attacks on the players.
      *
      * @return Collection
      */
-    public function threats(Alliance $alliance)
+    public function threats(array $userIds)
     {
         return Movement::with('user.alliance', 'end.user')
             ->whereIn('type', [Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY])
-            ->whereIn('end_id', Planet::whereIn('user_id', User::where('alliance_id', $alliance->id)->select('id'))->select('id'))
+            ->whereIn('end_id', Planet::whereIn('user_id', $userIds)->select('id'))
             ->where('ended_at', '>', Carbon::now())
             ->orderBy('ended_at')
             ->limit(50)
@@ -407,13 +425,13 @@ class StationManager
     }
 
     /**
-     * Ask all members for help against an attack.
+     * Ask all friends and members for help against an attack.
      */
     public function call(User $user, $movementId)
     {
-        $movement = $this->threats($user->alliance)->firstWhere('id', $movementId);
+        $movement = $this->threats([$user->id])->firstWhere('id', $movementId);
 
-        abort_unless($movement && $movement->end->user_id == $user->id, 404);
+        abort_unless((bool) $movement, 404);
 
         if (! Cache::add("alliance-call-{$this->key($movement->end)}", 1, 3600)) {
             $this->fail('called');
@@ -425,10 +443,13 @@ class StationManager
             'time' => $movement->ended_at->copy()->setTimezone(config('game.admin_timezone'))->format('d.m.Y H:i'),
         ];
 
-        $this->log($user->alliance, $user, 'help_call', "{$user->username} ({$movement->end->display_name})");
+        if ($user->alliance) {
+            $this->log($user->alliance, $user, 'help_call', "{$user->username} ({$movement->end->display_name})");
+        }
 
-        foreach ($user->alliance->members()->whereKeyNot($user->id)->get() as $member) {
+        foreach ($user->companions()->where('is_enabled', true)->where('is_bot', false)->whereNotNull('started_at')->get() as $member) {
             $this->tell($member, trans('messages.station.message_call', $values));
+            app(PushManager::class)->notify($member, 'attack', trans('messages.station.call_title', $values), trans('messages.station.message_call', $values));
             app(DiscordManager::class)->notify($member, 'attack', trans('messages.station.call_title', $values), trans('messages.station.message_call', $values));
         }
     }
@@ -459,7 +480,7 @@ class StationManager
             app(ShieldManager::class)->create($planet);
 
             AllianceTransfer::create([
-                'alliance_id' => $user->alliance_id, 'sender_id' => $user->id, 'recipient_id' => $planet->user_id, 'kind' => AllianceTransfer::SHIELD,
+                'alliance_id' => $user->isAlliedWith($planet->user) ? $user->alliance_id : null, 'sender_id' => $user->id, 'recipient_id' => $planet->user_id, 'kind' => AllianceTransfer::SHIELD,
             ]);
 
             $this->tell($planet->user, trans('messages.station.message_shield', ['user' => $user->username, 'planet' => $planet->display_name]));

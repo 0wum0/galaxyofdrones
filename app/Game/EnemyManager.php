@@ -293,44 +293,58 @@ class EnemyManager
      *
      * @return BattleLog
      */
-    public function attack(Movement $movement, Enemy $enemy)
+    public function attack(Movement $movement, Enemy $enemy, ?Collection $partners = null)
     {
-        return DB::transaction(function () use ($movement, $enemy) {
-            $attack = (int) app(TechnologyManager::class)->tune($movement->user, $movement->units)->sum(fn (Unit $unit) => $unit->attack * $unit->pivot->quantity);
-            $damage = min($attack, $enemy->health);
-            $isDefeated = $damage >= $enemy->health;
+        return DB::transaction(function () use ($movement, $enemy, $partners) {
+            $fleets = collect($partners)->push($movement);
+            $attacks = $fleets->map(fn (Movement $fleet) => app(FleetManager::class)->strength($fleet, 'attack'));
+            $attack = (int) $attacks->sum();
+            $total = min($attack, $enemy->health);
+            $isDefeated = $total >= $enemy->health;
 
             // Like in the other battles a superior fleet loses less units.
             $lossRate = static::LOSS_RATE[$enemy->type]
                 * min(1, ($enemy->health / max(1, $attack)) ** 1.5);
 
-            $lossRate = $isDefeated ? app(RepairManager::class)->rate(
-                $lossRate, $movement->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
-            ) : $lossRate;
-
-            $enemy->update(['health' => $enemy->health - $damage]);
+            $enemy->update(['health' => $enemy->health - $total]);
 
             $battleLog = $this->battleManager->createLog(
-                $movement, $isDefeated ? BattleLog::WINNER_ATTACKER : BattleLog::WINNER_DEFENDER, $enemy, $damage
+                $movement, $isDefeated ? BattleLog::WINNER_ATTACKER : BattleLog::WINNER_DEFENDER, $enemy, $total
             );
+            $units = [];
+            $rest = $total;
 
-            foreach ($movement->units as $unit) {
-                $losses = $unit->pivot->quantity * $lossRate;
+            // Everybody gets the reward for the own part of the damage.
+            foreach ($fleets as $i => $fleet) {
+                $damage = $i == $fleets->count() - 1 ? $rest : min($rest, (int) round($total * $attacks[$i] / max(1, $attack)));
+                $rest -= $damage;
+                $rate = $isDefeated ? app(RepairManager::class)->rate(
+                    $lossRate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
+                ) : $lossRate;
 
-                $battleLog->attackerUnits()->attach($unit->id, [
-                    'owner' => BattleLog::OWNER_ATTACKER,
-                    'quantity' => $unit->pivot->quantity,
+                foreach ($fleet->units as $unit) {
+                    $losses = $unit->pivot->quantity * $rate;
                     // Many tiny attacks should not be free.
-                    'losses' => $isDefeated ? round($losses) : ceil($losses),
-                ]);
+                    $unit->pivot->losses = $isDefeated ? round($losses) : ceil($losses);
+                    $units[$unit->id]['quantity'] = ($units[$unit->id]['quantity'] ?? 0) + $unit->pivot->quantity;
+                    $units[$unit->id]['losses'] = ($units[$unit->id]['losses'] ?? 0) + $unit->pivot->losses;
+                }
+
+                if (! $damage) {
+                    continue;
+                }
+
+                $record = $enemy->damages()->firstOrNew(['user_id' => $fleet->user_id]);
+                $record->damage = (int) $record->damage + $damage;
+                $record->save();
+
+                if ($enemy->isSwarm()) {
+                    app(InvasionManager::class)->score($enemy, $fleet->user, $damage);
+                }
             }
 
-            $record = $enemy->damages()->firstOrNew(['user_id' => $movement->user_id]);
-            $record->damage = (int) $record->damage + $damage;
-            $record->save();
-
-            if ($enemy->isSwarm()) {
-                app(InvasionManager::class)->score($enemy, $movement->user, $damage);
+            foreach ($units as $unitId => $values) {
+                $battleLog->attackerUnits()->attach($unitId, ['owner' => BattleLog::OWNER_ATTACKER] + $values);
             }
 
             if ($isDefeated) {

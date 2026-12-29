@@ -18,6 +18,7 @@ use App\Models\Movement;
 use App\Models\Population;
 use App\Models\Stock;
 use App\Models\Unit;
+use Illuminate\Support\Collection;
 
 class Simulator implements SimulatorContract
 {
@@ -62,6 +63,13 @@ class Simulator implements SimulatorContract
      * @var \Illuminate\Support\Collection|Movement[]
      */
     protected $guards;
+
+    /**
+     * The other fleets of a group.
+     *
+     * @var \Illuminate\Support\Collection|Movement[]
+     */
+    protected $partners;
 
     /**
      * The attacker loss rate.
@@ -120,6 +128,7 @@ class Simulator implements SimulatorContract
     protected function setup(Movement $movement)
     {
         $this->movement = $movement;
+        $this->partners = collect();
         $this->movement->start->load('user');
         $this->movement->end->load('user');
 
@@ -187,9 +196,12 @@ class Simulator implements SimulatorContract
     /**
      * {@inheritdoc}
      */
-    public function attack(Movement $movement)
+    public function attack(Movement $movement, ?Collection $partners = null)
     {
         $this->setup($movement);
+        $this->partners = collect($partners)->each(
+            fn (Movement $fleet) => app(TechnologyManager::class)->tune($fleet->user, $fleet->units)
+        );
         $this->battle();
 
         return $this->battleLog;
@@ -246,15 +258,25 @@ class Simulator implements SimulatorContract
     }
 
     /**
+     * Get all fleets of the attack.
+     *
+     * @return \Illuminate\Support\Collection|Movement[]
+     */
+    protected function fleets()
+    {
+        return collect([$this->movement])->concat($this->partners);
+    }
+
+    /**
      * Get the attacker attack.
      *
      * @return int
      */
     protected function attackerAttack()
     {
-        return $this->movement->units->reduce(function ($carry, Unit $unit) {
-            return $carry + $unit->attack * $unit->pivot->quantity;
-        }, 0);
+        return $this->fleets()->sum(
+            fn (Movement $fleet) => $fleet->units->sum(fn (Unit $unit) => $unit->attack * $unit->pivot->quantity)
+        );
     }
 
     /**
@@ -354,25 +376,35 @@ class Simulator implements SimulatorContract
      */
     protected function calculateAttackerUnits()
     {
-        $lossRate = app(RepairManager::class)->rate(
-            $this->attackerLossRate, $this->movement->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
-        );
+        // The report shows the ships of all attackers together.
+        $total = [];
 
-        foreach ($this->movement->units as $unit) {
-            $losses = round($unit->pivot->quantity * $lossRate);
+        foreach ($this->fleets() as $fleet) {
+            $lossRate = app(RepairManager::class)->rate(
+                $this->attackerLossRate, $fleet->units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity])
+            );
 
-            $this->battleLog->attackerUnits()->attach($unit->id, [
+            foreach ($fleet->units as $unit) {
+                $losses = round($unit->pivot->quantity * $lossRate);
+                $unit->pivot->losses = $losses;
+
+                $total[$unit->id] = [($total[$unit->id][0] ?? 0) + $unit->pivot->quantity, ($total[$unit->id][1] ?? 0) + $losses];
+
+                $survivor = $unit->pivot->quantity - $losses;
+                $this->capacity += $unit->capacity * $survivor;
+
+                if ($unit->type == Unit::TYPE_HEAVY_FIGHTER) {
+                    $this->heavyFighterCount += $survivor;
+                }
+            }
+        }
+
+        foreach ($total as $unitId => [$quantity, $losses]) {
+            $this->battleLog->attackerUnits()->attach($unitId, [
                 'owner' => BattleLog::OWNER_ATTACKER,
-                'quantity' => $unit->pivot->quantity,
+                'quantity' => $quantity,
                 'losses' => $losses,
             ]);
-
-            $survivor = $unit->pivot->quantity - $losses;
-            $this->capacity += $unit->capacity * $survivor;
-
-            if ($unit->type == Unit::TYPE_HEAVY_FIGHTER) {
-                $this->heavyFighterCount += $survivor;
-            }
         }
     }
 

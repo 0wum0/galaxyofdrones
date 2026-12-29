@@ -5,9 +5,13 @@ import CompletionLog from './CompletionLog';
 export default CompletionLog.extend({
     mixins: [Animated],
 
-    props: ['openAfterHidden', 'board'],
+    props: ['openAfterHidden', 'board', 'onlyFriends'],
 
     computed: {
+        dataUrl() {
+            return this.onlyFriends ? `${this.url}?friends=1` : this.url;
+        },
+
         // The places 2, 1 and 3 from the left to the right.
         podium() {
             const users = _.filter(this.data.data, user => user.place <= 3);
@@ -25,6 +29,11 @@ export default CompletionLog.extend({
     },
 
     watch: {
+        onlyFriends() {
+            this.page = 1;
+            this.fetchData();
+        },
+
         data(data, before) {
             const ids = ({ data: users }) => _.map(users, 'user_id').join();
 

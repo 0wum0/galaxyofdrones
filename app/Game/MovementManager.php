@@ -489,6 +489,9 @@ class MovementManager
                 }
 
                 break;
+            case Movement::TYPE_JOIN:
+                app(GroupManager::class)->arrive($movement);
+                break;
             case Movement::TYPE_INTERCEPT:
             case Movement::TYPE_ESCORT:
                 if (! app(FleetManager::class)->arrive($movement)) {
@@ -533,7 +536,10 @@ class MovementManager
      */
     protected function finishAttack(Movement $movement)
     {
+        $groupManager = app(GroupManager::class);
+
         if ($movement->end->hasShield() || $this->isFriendly($movement) || $this->isProtected($movement)) {
+            $groupManager->sendHome($groupManager->partners($movement));
             $this->returnMovement($movement);
         } else {
             /** @var BattleLog $battleLog */
@@ -541,21 +547,28 @@ class MovementManager
 
             // The fleet does not attack others if its enemy is gone.
             if ($movement->enemy_id != $enemy?->id || ($enemy && ! $enemy->isAttackableBy($movement->user))) {
+                $groupManager->sendHome($groupManager->partners($movement));
                 $this->returnMovement($movement);
 
                 return;
             }
 
-            $battleLog = $enemy
-                ? $this->enemyManager->attack($movement, $enemy)
-                : $this->simulator->attack($movement);
+            $partners = $groupManager->fighters($movement);
 
-            $this->taskManager->track($movement->user, TaskManager::ATTACK);
+            $battleLog = $enemy
+                ? $this->enemyManager->attack($movement, $enemy, $partners)
+                : $this->simulator->attack($movement, $partners);
+
+            foreach (collect([$movement])->concat($partners)->unique('user_id') as $fleet) {
+                $this->taskManager->track($fleet->user, TaskManager::ATTACK);
+            }
 
             // Empty planets are no victory.
             if (! $enemy && $battleLog->winner == BattleLog::WINNER_ATTACKER
                 && $battleLog->defenderUnits()->get()->sum('pivot.losses') > 0) {
-                app(TournamentManager::class)->score($movement->user, TournamentManager::BATTLE);
+                foreach ($groupManager->winners($movement, $partners) as $user) {
+                    app(TournamentManager::class)->score($user, TournamentManager::BATTLE);
+                }
             }
 
             app(NewsManager::class)->battle($battleLog);
@@ -563,9 +576,10 @@ class MovementManager
             app(FairnessManager::class)->claim($battleLog);
             app(DiscoveryManager::class)->battle($battleLog, $movement->end->x, $movement->end->y);
 
-            $this->returnMovement(
-                $movement, $battleLog->attackerUnits, $battleLog->resources
-            );
+            // The report shows the ships of all, but everybody only gets the own ones back.
+            $resources = $groupManager->divide($movement, $partners, $battleLog);
+
+            $this->returnMovement($movement, $partners->isEmpty() ? $battleLog->attackerUnits : $movement->units, $resources);
         }
     }
 
@@ -810,7 +824,7 @@ class MovementManager
         $units = $units ?: $movement->units;
 
         if ($units->sum('pivot.quantity') > $units->sum('pivot.losses')) {
-            $travelTime = (int) $movement->ended_at->diffInSeconds($movement->created_at, true);
+            $travelTime = max(1, (int) $movement->ended_at->diffInSeconds($movement->created_at, true) - $movement->waited);
 
             [$viaX, $viaY, $outX, $outY] = $movement->passage() ?: [null, null, null, null];
 
@@ -962,7 +976,7 @@ class MovementManager
     protected function isFriendly(Movement $movement)
     {
         return $movement->user_id == $movement->end->user_id
-            || $movement->user->isAlliedWith($movement->end->user);
+            || $movement->user->isCompanionOf($movement->end->user);
     }
 
     /**

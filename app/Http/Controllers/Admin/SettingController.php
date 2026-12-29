@@ -479,6 +479,11 @@ class SettingController extends Controller
                     Field::bool('game.friend.is_enabled', 'Spieler können Freunde hinzufügen'),
                     Field::int('game.friend.limit', 'Freunde je Spieler', 1, 500)
                         ->help('Offene Anfragen, die jemand gestellt hat, zählen mit.'),
+                    Field::bool('game.friend.can_help', 'Freunde helfen sich wie eine Allianz')
+                        ->help('Sie sehen ihre Flotten, können sich beschützen, beliefern und gemeinsam angreifen, aber nicht bekämpfen.'),
+                    Field::bool('game.friend.has_gifts', 'Freunde können sich täglich etwas schenken'),
+                    Field::int('game.friend.gift_energy', 'Energie je Geschenk und Stufe des Spielers', 0, 100000),
+                    Field::int('game.friend.gift_limit', 'Geschenke, die ein Spieler am Tag auspacken kann', 0, 500),
                 ],
             ],
             'einladungen' => [
@@ -668,6 +673,10 @@ class SettingController extends Controller
                         ->help('Ausgeschaltet bleiben die Flotten auf der Karte sichtbar. Wer schon unterwegs ist, kehrt am Treffpunkt um.'),
                     Field::int('game.convoy.loot_share', 'Höchste Beute je Überfall in Prozent der Ladung', 0, 100)
                         ->help('Der Rest entkommt mit den übrigen Transportern.'),
+                    Field::bool('game.group.is_enabled', 'Spieler können Planeten im Verband angreifen'),
+                    Field::int('game.group.limit', 'Flotten, die sich einem Angriff anschließen können', 1, 50),
+                    Field::int('game.group.wait', 'So lange wartet ein Angriff auf langsamere Flotten (Sekunden)', 0, 86400)
+                        ->help('Gilt je Angriff für alle zusammen. 0 = nur wer rechtzeitig ankommt, kann mitmachen.'),
                 ],
             ],
             'sensoren' => [

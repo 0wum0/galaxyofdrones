@@ -57,7 +57,7 @@ class PlanetShowTransformer extends Transformer
                 ? $item->user->username
                 : $this->translator->get('messages.free'),
             'alliance' => $item->user?->alliance?->tag,
-            'is_ally' => (bool) $this->user()?->isAlliedWith($item->user),
+            'is_ally' => (bool) $this->user()?->isCompanionOf($item->user),
             'is_war' => $this->user() && app(WarManager::class)->isEnemy($this->user(), $item->user),
             'can_help' => (bool) $this->user()?->can('support', $item),
             'enemy' => $this->user() && ! $item->user_id && $item->enemy

@@ -54,6 +54,39 @@
         text-align: center;
     }
 
+    &-gift {
+        align-items: center;
+        background: $attribute-bg;
+        border: 1px solid $blue-dark;
+        border-radius: 10px;
+        display: flex;
+        gap: 12px;
+        padding: 8px;
+
+        &.is-waiting {
+            border-color: $warning;
+            box-shadow: 0 0 12px rgba($warning, .35);
+        }
+        img {
+            align-self: flex-start;
+            border-radius: 8px;
+            flex: none;
+            height: 72px;
+            width: 72px;
+        }
+        strong,
+        small {
+            display: block;
+        }
+        strong {
+            color: $white;
+        }
+        .friend-actions {
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+    }
+
     &-invite {
         align-items: center;
         background: $attribute-bg;
@@ -179,6 +212,40 @@
     display: flex;
     flex: none;
     gap: 6px;
+}
+
+// Three buttons leave no space for the name on a phone.
+.friend-label {
+    @media (max-width: 479px) {
+        clip: rect(0, 0, 0, 0);
+        height: 1px;
+        overflow: hidden;
+        position: absolute;
+        width: 1px;
+    }
+}
+
+.friend-planets {
+    background: $attribute-bg;
+    border-radius: 10px;
+    margin-top: 8px;
+    padding: 8px 10px;
+
+    .friend-player {
+        margin-bottom: 6px;
+        width: 100%;
+    }
+}
+
+.rank-filter {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+
+    .btn {
+        flex: 1;
+        margin: 0;
+    }
 }
 
 // The friends who are online, in the menu.

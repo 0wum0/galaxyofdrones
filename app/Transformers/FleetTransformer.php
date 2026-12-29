@@ -5,6 +5,7 @@ namespace App\Transformers;
 use App\Game\ContractManager;
 use App\Game\FairnessManager;
 use App\Game\FleetManager;
+use App\Game\GroupManager;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Unit;
@@ -62,7 +63,10 @@ class FleetTransformer extends Transformer
             ])->values(),
             'action' => $action,
             'reason' => $reason,
-            'ends_protection' => $action === 'raid' && $this->fairnessEnds($user, $item),
+            'ends_protection' => ($action === 'raid' && $this->fairnessEnds($user, $item->user)) || ($action === 'join' && $this->fairnessEnds($user, $item->end->user)),
+            'partner_count' => $item->isAttack() ? $item->partners()->count() : 0,
+            'wait' => $action === 'join' ? app(GroupManager::class)->wait($item) : 0,
+            'partners' => $isKnown && $item->isAttack() ? $this->fleets($item, Movement::TYPE_JOIN) : [],
             'interceptors' => $this->fleets($item, Movement::TYPE_INTERCEPT),
             // Strangers have to find out themselves who protects the convoy.
             'escorts' => $isKnown ? $this->fleets($item, Movement::TYPE_ESCORT) : [],
@@ -77,9 +81,9 @@ class FleetTransformer extends Transformer
         ];
     }
 
-    protected function fairnessEnds($user, Movement $item)
+    protected function fairnessEnds($user, $other)
     {
-        return app(FairnessManager::class)->endsProtection($user, $item->user);
+        return app(FairnessManager::class)->endsProtection($user, $other);
     }
 
     protected function hasEscort(Movement $item)

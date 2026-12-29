@@ -308,6 +308,15 @@ return [
         'escort_max' => 50000,
     ],
 
+    // Several players attack a planet together.
+    'group' => [
+        'is_enabled' => true,
+        // The fleets which can join an attack.
+        'limit' => 10,
+        // The seconds an attack waits for slower fleets.
+        'wait' => 900,
+    ],
+
     'convoy' => [
         'is_enabled' => true,
         'loot_share' => 50,
@@ -357,6 +366,12 @@ return [
     'friend' => [
         'is_enabled' => true,
         'limit' => 50,
+        // The friends can help each other like the members of an alliance.
+        'can_help' => true,
+        'has_gifts' => true,
+        // The energy for every level of the player.
+        'gift_energy' => 100,
+        'gift_limit' => 20,
     ],
     'tournament' => [
         'is_enabled' => true,

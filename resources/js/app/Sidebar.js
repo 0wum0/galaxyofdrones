@@ -30,6 +30,9 @@ export default {
             teamCount: 0,
             friendRequestCount: 0,
             friendOnlineCount: 0,
+            friendGiftCount: 0,
+            fleetCount: 0,
+            threatCount: 0,
             trainings: [],
             selected: undefined,
             name: '',
@@ -61,7 +64,10 @@ export default {
         this.loadSeenEnemy();
 
         EventBus.$on('sync', this.sync);
-        EventBus.$on('sync', ({ forum }) => {
+        EventBus.$on('sync', ({ forum, fleets }) => {
+            this.friendGiftCount = _.get(forum, 'friends.gifts', 0);
+            this.fleetCount = _.get(fleets, 'own', 0);
+            this.threatCount = _.get(fleets, 'threats', 0);
             this.supportCount = _.get(forum, 'support', 0);
             this.teamCount = _.get(forum, 'team', 0);
             this.friendRequestCount = _.get(forum, 'friends.requests', 0);
@@ -386,6 +392,10 @@ export default {
 
         openLexicon() {
             EventBus.$emit('lexicon-click');
+        },
+
+        openFleets() {
+            EventBus.$emit('fleets-click');
         },
 
         openFriends() {

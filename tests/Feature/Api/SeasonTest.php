@@ -173,6 +173,18 @@ class SeasonTest extends AdminTestCase
         Passport::actingAs($this->player);
         $this->season('GET', '/api/friend')->assertJsonPath('friends.0.can_write', true);
         $this->getJson('/api/friend')->assertJsonPath('friends.0.is_online', true)->assertJsonPath('friends.0.is_in_season', true);
+
+        // They help each other in the season, a present always belongs to the main game.
+        $this->season('GET', '/api/fleet')->assertOk()->assertJsonCount(0, 'friends');
+        $this->season('GET', '/api/friend/planets')->assertOk()->assertJsonPath('members.0.username', 'kumpel')->assertJsonCount(1, 'members.0.planets');
+        $this->assertTrue($this->inSeason(fn () => User::find($this->player->id)->isCompanionOf(User::find($friend->id))));
+        Friendship::sole()->update(['user_gift_open' => true, 'friend_gift_open' => true]);
+        $before = $this->inSeason(fn () => User::find($this->player->id)->energy);
+        $main = $this->player->fresh()->energy;
+        $energy = $this->season('PUT', '/api/friend/gift')->assertOk()->json('energy');
+        $this->assertGreaterThan(0, $energy);
+        $this->assertGreaterThanOrEqual($main + $energy, $this->player->fresh()->energy);
+        $this->assertEqualsWithDelta($before, $this->inSeason(fn () => User::find($this->player->id)->energy), 50);
     }
 
     public function testConfigIsRestored()

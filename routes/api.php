@@ -517,6 +517,9 @@ Route::group([
 ], function () {
     Route::get('/', [FriendController::class, 'index'])->name('friend');
     Route::get('search', [FriendController::class, 'search'])->name('friend_search');
+    Route::get('planets', [FriendController::class, 'planets'])->name('friend_planets');
+    Route::post('gift/{id?}', [FriendController::class, 'gift'])->name('friend_gift')->whereNumber('id');
+    Route::put('gift', [FriendController::class, 'open'])->name('friend_gift_open');
     Route::post('/', [FriendController::class, 'store'])->name('friend_store');
     Route::put('{id}', [FriendController::class, 'update'])->name('friend_update')->whereNumber('id');
     Route::delete('{id}', [FriendController::class, 'destroy'])->name('friend_destroy')->whereNumber('id');
@@ -848,6 +851,27 @@ Route::prefix('news')->group(function () {
 });
 
 Route::prefix('fleet')->group(function () {
+    Route::get('/', [FleetController::class, 'index'])
+        ->name('fleet');
+
+    Route::get('guard/{planet}', [FleetController::class, 'hangars'])
+        ->name('fleet_hangars')
+        ->whereNumber('planet');
+
+    Route::middleware('throttle:30,1,fleet')->group(function () {
+        Route::post('guard/{planet}', [FleetController::class, 'guard'])
+            ->name('fleet_guard')
+            ->whereNumber('planet');
+
+        Route::delete('guard/{fleet}', [FleetController::class, 'recall'])
+            ->name('fleet_recall')
+            ->whereNumber('fleet');
+
+        Route::post('{fleet}/call', [FleetController::class, 'call'])
+            ->name('fleet_call')
+            ->whereNumber('fleet');
+    });
+
     Route::get('{fleet}', [FleetController::class, 'show'])
         ->name('fleet_show')
         ->where('fleet', '\d+');

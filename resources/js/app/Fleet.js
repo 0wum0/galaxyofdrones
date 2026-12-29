@@ -78,6 +78,10 @@ export default Modal.extend({
 
         // The allies wait for each other.
         groupSeconds() {
+            if (this.action === 'join') {
+                return Math.max(this.ownSeconds, this.remaining);
+            }
+
             const others = this.action === 'escort'
                 ? []
                 : _.map(this.data.interceptors, fleet => this.fleetSeconds(fleet));
@@ -163,9 +167,12 @@ export default Modal.extend({
         },
 
         unitSeconds(unit) {
-            return unit.seconds === null
-                ? null
-                : Math.max(1, unit.seconds - this.elapsed);
+            // Who joins an attack always needs the same time.
+            if (unit.seconds === null || this.action === 'join') {
+                return unit.seconds;
+            }
+
+            return Math.max(1, unit.seconds - this.elapsed);
         },
 
         fleetSeconds(fleet) {

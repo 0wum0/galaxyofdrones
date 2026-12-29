@@ -142,6 +142,7 @@ return [
                 ['How do I protect a friend?', 'Open your alliance and tap on Defense. Pick their planet and send a fleet there. Your drones stay there and fight along when somebody attacks. You can also give a shield as a gift.'],
                 ['Do the drones still belong to me then?', 'Yes. You can call them back at any time. But drones which you lose in a battle are gone. If one of you leaves the alliance, the fleet flies home by itself.'],
                 ['I am under attack! Who helps me?', 'In your alliance under Defense, tap on Call for help. All members get a message at once and see when the attack arrives.'],
+                ['How do I attack together with friends?', 'Tap on Fleets in the menu on the left. If a friend or a member of your alliance is attacking something, tap on Join the attack there and choose your drones. All fleets arrive at the same time and fight together. The loot is shared.'],
                 ['What is the red alert?', 'Leaders and officers start it when it gets serious. Then all planets of the alliance defend themselves better for some time. It is paid from the bank.'],
                 ['How do we change the logo of the alliance?', 'The leader opens the alliance and taps on Edit. There they pick an emblem or upload a picture of their own.'],
                 ['What are megastructures?', 'Gigantic constructions for which all members donate. When a level is finished, it works for the whole alliance.'],

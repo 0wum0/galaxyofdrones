@@ -41,6 +41,11 @@ class FleetManager
     const SEARCH_LIMIT = 1000;
 
     /**
+     * The maximum count in one part of the list.
+     */
+    const LIST_LIMIT = 100;
+
+    /**
      * An escort goes home on its own if its convoy did not take care of it.
      */
     const RELEASE_AFTER = 120;
@@ -70,9 +75,10 @@ class FleetManager
     }
 
     /**
-     * Get the fleets which the user can see on this part of the starmap.
+     * Get the fleets which the user can see on this part of the starmap. From
+     * far away only the ones which matter to the user are shown.
      */
-    public function inBounds(User $user, Bounds $bounds)
+    public function inBounds(User $user, Bounds $bounds, $isFar = false)
     {
         $x = ['coalesce(movements.start_x, start_planets.x)', 'coalesce(movements.end_x, end_planets.x)', 'movements.via_x', 'movements.out_x'];
         $y = ['coalesce(movements.start_y, start_planets.y)', 'coalesce(movements.end_y, end_planets.y)', 'movements.via_y', 'movements.out_y'];
@@ -101,9 +107,65 @@ class FleetManager
             ->orderBy('movements.ended_at')
             ->limit(static::SEARCH_LIMIT)
             ->get()
+            ->filter(fn (Movement $movement) => ! $isFar || $this->isFriend($user, $movement->user) || $this->isThreat($user, $movement))
             ->filter(fn (Movement $movement) => $this->isInRange($user, $movement) && ! $this->isHidden($user, $movement))
             ->take(static::MAP_LIMIT)
             ->values();
+    }
+
+    /**
+     * Get the own fleets, the ones of the friends and the attacks on all of them.
+     *
+     * @return Collection[]
+     */
+    public function overview(User $user)
+    {
+        $companions = $user->companions()->pluck('id')->all();
+
+        $query = fn () => Movement::with('start.user', 'end.user', 'user.alliance', 'units', 'resources', 'target.end.user', 'target.user', 'guarded.user', 'megastructure')
+            ->withCount('partners')
+            ->where('movements.ended_at', '>', Carbon::now())
+            ->orderBy('movements.ended_at')
+            ->orderBy('movements.id')
+            ->limit(static::LIST_LIMIT);
+
+        $threats = $query()->whereKey($user->findIncomingUserAttackMovements()->modelKeys())->get()
+            ->merge($this->attacks($query(), $user, $companions)->get())
+            ->sortBy('ended_at')
+            ->values();
+
+        return [
+            'threats' => $threats,
+            'own' => $query()->where('user_id', $user->id)->get(),
+            'friends' => $companions ? $query()->whereIn('user_id', $companions)->where('is_joined', false)->get() : collect(),
+        ];
+    }
+
+    /**
+     * Count the fleets for the menu.
+     *
+     * @return array
+     */
+    public function note(User $user)
+    {
+        return [
+            'own' => Movement::where('user_id', $user->id)->where('is_joined', false)->where('ended_at', '>', Carbon::now())->count(),
+            'threats' => $this->attacks(
+                Movement::where('ended_at', '>', Carbon::now()), $user, $user->companions()->pluck('id')->all()
+            )->count(),
+        ];
+    }
+
+    /**
+     * Only the attacks of strangers on the planets of the player and the friends.
+     */
+    protected function attacks(Builder $query, User $user, array $companions)
+    {
+        $ids = [$user->id, ...$companions];
+
+        return $query->whereIn('type', [Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY])
+            ->whereNotIn('user_id', $ids)
+            ->whereIn('end_id', Planet::whereIn('user_id', $ids)->select('id'));
     }
 
     /**
@@ -137,15 +199,16 @@ class FleetManager
     }
 
     /**
-     * Do the sensors reach the fleet? The own fleets and their targets always report their position.
+     * Do the sensors reach the fleet? The own fleets, the ones of the friends and all
+     * attacks on them always report their position.
      *
      * @return bool
      */
     protected function isInRange(User $user, Movement $movement)
     {
-        return $movement->user_id == $user->id
+        return $this->isFriend($user, $movement->user)
+            || $this->isThreat($user, $movement)
             || $this->sensorManager->canSee($user, ...$movement->position())
-            || ($movement->type == Movement::TYPE_SIEGE && $this->isThreat($user, $movement))
             || in_array($movement->id, $this->targets($user));
     }
 
@@ -178,11 +241,8 @@ class FleetManager
     {
         return $query->where(function (Builder $query) use ($user) {
             $query->where('movements.type', '!=', Movement::TYPE_SCOUT)
-                ->orWhere('movements.user_id', $user->id);
-
-            if ($user->alliance_id) {
-                $query->orWhereIn('movements.user_id', User::where('alliance_id', $user->alliance_id)->select('id'));
-            }
+                ->orWhere('movements.user_id', $user->id)
+                ->orWhereIn('movements.user_id', $user->companions()->select('id'));
         });
     }
 
@@ -197,7 +257,7 @@ class FleetManager
             return 'own';
         }
 
-        if ($user->isAlliedWith($movement->user)) {
+        if ($user->isCompanionOf($movement->user)) {
             return 'ally';
         }
 
@@ -219,13 +279,17 @@ class FleetManager
             return app(SiegeManager::class)->isThreat($user, $movement);
         }
 
+        if ($movement->type == Movement::TYPE_JOIN) {
+            return $this->isFriend($user, $movement->target?->end->user);
+        }
+
         return $movement->type == Movement::TYPE_INTERCEPT
             && $this->isFriend($user, $movement->target?->user);
     }
 
     public function isFriend(User $user, ?User $other)
     {
-        return $other && ($user->id == $other->id || $user->isAlliedWith($other));
+        return $other && ($user->id == $other->id || $user->isCompanionOf($other));
     }
 
     protected function enemies(User $user)
@@ -265,6 +329,10 @@ class FleetManager
     {
         $status = $this->status($user, $movement);
 
+        if (in_array($status, ['own', 'ally']) && $action = app(GroupManager::class)->action($user, $movement)) {
+            return $action;
+        }
+
         if (! config('game.convoy.is_enabled')) {
             return [null, 'disabled'];
         }
@@ -273,7 +341,7 @@ class FleetManager
             return $movement->isConvoy() ? ['escort', null] : [null, null];
         }
 
-        if ($movement->isAttack() || $movement->type == Movement::TYPE_SIEGE) {
+        if ($movement->isHostile()) {
             return $this->isThreat($user, $movement) ? ['defend', null] : [null, 'foreign'];
         }
 
@@ -369,8 +437,9 @@ class FleetManager
     public function hangars(User $user, Movement $movement)
     {
         $user->loadMissing('units');
+        $isJoin = $this->action($user, $movement)[0] === 'join';
 
-        return $user->planets()->with('populations.unit')->get()->map(function (Planet $planet) use ($user, $movement) {
+        return $user->planets()->with('populations.unit')->get()->map(function (Planet $planet) use ($user, $movement, $isJoin) {
             $units = $this->storageManager->hangar($planet, $user, static::COMBAT_TYPES);
 
             return [
@@ -385,7 +454,9 @@ class FleetManager
                     'attack' => (int) $unit->attack,
                     'defense' => (int) $unit->defense,
                     'capacity' => (int) $unit->capacity,
-                    'seconds' => $this->secondsToMeet($movement, $planet->x, $planet->y, $unit->speed),
+                    'seconds' => $isJoin
+                        ? app(GroupManager::class)->seconds($movement, $planet, $unit->speed)
+                        : $this->secondsToMeet($movement, $planet->x, $planet->y, $unit->speed),
                 ])->values(),
             ];
         })
@@ -446,6 +517,10 @@ class FleetManager
             }
 
             $this->technologyManager->tune($user, $units);
+
+            if ($action === 'join') {
+                return app(GroupManager::class)->join($user, $target, $planet, $units, $quantities);
+            }
 
             $seconds = $this->secondsToMeet($target, $planet->x, $planet->y, $units->min('speed'));
 
@@ -587,7 +662,7 @@ class FleetManager
         $defenderRate = $isWon ? 1 : $ratio ** 1.5;
 
         $attackerLosses = $attackers->mapWithKeys(fn (Movement $fleet) => [$fleet->id => $this->losses($fleet, $attackerRate)]);
-        $loot = $isWon && ! $target->isAttack() ? $this->loot($attackers, $attackerLosses, $target) : null;
+        $loot = $isWon && ! $target->isHostile() ? $this->loot($attackers, $attackerLosses, $target) : null;
         $defenderLosses = $defenders->mapWithKeys(fn (Movement $fleet) => [
             $fleet->id => $this->losses($fleet, $defenderRate, $fleet->is($target) && $loot ? $loot['share'] : null),
         ]);

@@ -39,6 +39,42 @@ class FriendManager
     const MESSAGE_PAUSE = 86400;
 
     /**
+     * The friends of the players who were already asked for.
+     *
+     * @var array
+     */
+    protected $friends = [];
+
+    /**
+     * Get the ids of the friends.
+     *
+     * @return int[]
+     */
+    public function ids($userId)
+    {
+        return ! config('game.friend.is_enabled') ? [] : $this->friends[$userId] ??= Universe::inMain(
+            fn () => Friendship::of($userId)->whereNotNull('accepted_at')->get()
+                ->map(fn (Friendship $friendship) => $friendship->otherId($userId))
+                ->all()
+        );
+    }
+
+    /**
+     * Get the ids of the friends who help each other like an alliance.
+     *
+     * @return int[]
+     */
+    public function helperIds($userId)
+    {
+        return config('game.friend.can_help') ? $this->ids($userId) : [];
+    }
+
+    public function forget()
+    {
+        $this->friends = [];
+    }
+
+    /**
      * Get everything the player sees.
      *
      * @return array
@@ -61,7 +97,7 @@ class FriendManager
 
             return [
                 'friends' => $friends
-                    ->map(fn ($item) => $this->player($item[1]) + $seen[$item[1]->id] + ['id' => $item[0]->id])
+                    ->map(fn ($item) => $this->player($item[1]) + $seen[$item[1]->id] + $this->gifts($user, $item[0]) + ['id' => $item[0]->id])
                     ->sortBy([['is_online', 'desc'], ['seen_at', 'desc'], ['username', 'asc']])
                     ->values()->all(),
                 'requests' => $open->filter(fn ($item) => $item[0]->friend_id === $user->id)
@@ -70,6 +106,8 @@ class FriendManager
                     ->map(fn ($item) => $this->player($item[1]) + ['id' => $item[0]->id])->values()->all(),
                 'suggestions' => $this->suggestions($user),
                 'limit' => (int) config('game.friend.limit'),
+                'gift_energy' => $this->giftEnergy(User::find($user->id)),
+                'gifts_left' => $this->giftsLeft($user),
             ];
         });
 
@@ -121,7 +159,7 @@ class FriendManager
     public function note(User $user)
     {
         if (! config('game.friend.is_enabled')) {
-            return ['requests' => 0, 'online' => 0];
+            return ['requests' => 0, 'online' => 0, 'gifts' => 0];
         }
 
         return Universe::inMain(fn () => [
@@ -129,6 +167,7 @@ class FriendManager
                 ->whereNull('accepted_at')
                 ->whereHas('user', fn ($query) => $query->where('is_enabled', true))
                 ->count(),
+            'gifts' => $this->giftsLeft($user) ? $this->unopened($user)->count() : 0,
             'online' => Cache::remember("friends-online-{$user->id}", static::NOTE_TIME, function () use ($user) {
                 $ids = Friendship::of($user->id)->whereNotNull('accepted_at')->get()
                     ->map(fn (Friendship $friendship) => $friendship->otherId($user->id));
@@ -257,6 +296,113 @@ class FriendManager
             $friendship->delete();
             $this->refresh($friendship->user_id, $friendship->friend_id);
         });
+    }
+
+    /**
+     * Send a present to one friend or to all of them. It costs nothing, but
+     * everybody only gets one every day.
+     *
+     * @return int
+     */
+    public function gift(User $user, $id = null)
+    {
+        abort_unless((bool) config('game.friend.has_gifts'), 404);
+
+        return Universe::inMain(function () use ($user, $id) {
+            $today = $this->today();
+            $friendships = Friendship::of($user->id)->whereNotNull('accepted_at')->when($id, fn ($query) => $query->whereKey($id))->get();
+
+            abort_if($id && $friendships->isEmpty(), 404);
+
+            return $friendships->filter(function (Friendship $friendship) use ($user, $today) {
+                $side = $friendship->side($user->id);
+                $otherId = $friendship->otherId($user->id);
+
+                // A new friendship with the same player does not bring another one.
+                if ($friendship->{"{$side}_gift_on"} === $today
+                    || ! Cache::add("friend-gift-{$user->id}-{$otherId}-{$today}", 1, static::MESSAGE_PAUSE)) {
+                    return false;
+                }
+
+                $friendship->update(["{$side}_gift_on" => $today, "{$side}_gift_open" => true]);
+                event(new UserUpdated($otherId));
+
+                return true;
+            })->count();
+        });
+    }
+
+    /**
+     * Open the presents of the friends. The energy always belongs to the main game.
+     *
+     * @return int the energy
+     */
+    public function open(User $user)
+    {
+        abort_unless((bool) config('game.friend.has_gifts'), 404);
+
+        return Universe::inMain(fn () => DB::transaction(function () use ($user) {
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $friendships = $this->unopened($user)->orderBy('id')->limit($this->giftsLeft($user))->get();
+
+            foreach ($friendships as $friendship) {
+                $friendship->update([($friendship->side($user->id) === 'user' ? 'friend' : 'user').'_gift_open' => false]);
+            }
+
+            if ($friendships->isEmpty()) {
+                return 0;
+            }
+
+            $key = $this->giftKey($user);
+            Cache::put($key, (int) Cache::get($key) + $friendships->count(), static::MESSAGE_PAUSE);
+
+            $energy = $friendships->count() * $this->giftEnergy($user);
+            $user->incrementEnergy($energy);
+
+            return $energy;
+        }));
+    }
+
+    /**
+     * Get the presents which wait for the player.
+     */
+    protected function unopened(User $user)
+    {
+        return Friendship::whereNotNull('accepted_at')->where(fn ($query) => $query
+            ->where(fn ($query) => $query->where('user_id', $user->id)->where('friend_gift_open', true))
+            ->orWhere(fn ($query) => $query->where('friend_id', $user->id)->where('user_gift_open', true)));
+    }
+
+    protected function gifts(User $user, Friendship $friendship)
+    {
+        $side = $friendship->side($user->id);
+
+        return [
+            'can_gift' => config('game.friend.has_gifts') && $friendship->{"{$side}_gift_on"} !== $this->today(),
+            'has_gift' => config('game.friend.has_gifts') && $friendship->{($side === 'user' ? 'friend' : 'user').'_gift_open'},
+        ];
+    }
+
+    protected function giftEnergy(User $user)
+    {
+        return (int) config('game.friend.gift_energy') * max(1, $user->level);
+    }
+
+    protected function giftsLeft(User $user)
+    {
+        return config('game.friend.has_gifts')
+            ? max(0, (int) config('game.friend.gift_limit') - (int) Cache::get($this->giftKey($user)))
+            : 0;
+    }
+
+    protected function giftKey(User $user)
+    {
+        return "friend-gifts-{$user->id}-{$this->today()}";
+    }
+
+    protected function today()
+    {
+        return app(StatisticManager::class)->today()->toDateString();
     }
 
     /**

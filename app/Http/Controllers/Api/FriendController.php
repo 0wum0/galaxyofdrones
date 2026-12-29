@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\FriendManager;
+use App\Game\StationManager;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -42,6 +43,38 @@ class FriendController extends Controller
     public function search(Request $request)
     {
         return $this->manager->search(auth()->user(), (string) $request->string('q'));
+    }
+
+    /**
+     * Show the planets of the friends, their guards and the attacks on them.
+     *
+     * @return array
+     */
+    public function planets(StationManager $stationManager)
+    {
+        return $stationManager->friends(auth()->user()->fresh());
+    }
+
+    /**
+     * Send a present to one friend or to all of them.
+     *
+     * @return array
+     */
+    public function gift($id = null)
+    {
+        $this->manager->gift(auth()->user(), $id === null ? null : (int) $id);
+
+        return $this->index();
+    }
+
+    /**
+     * Open all presents.
+     *
+     * @return array
+     */
+    public function open()
+    {
+        return ['energy' => $this->manager->open(auth()->user())] + $this->index();
     }
 
     /**

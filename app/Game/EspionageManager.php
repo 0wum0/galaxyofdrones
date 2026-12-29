@@ -53,7 +53,7 @@ class EspionageManager
      */
     public function obstacle(User $user, Planet $planet)
     {
-        if (! $this->isEnabled() || ! $planet->user_id || $planet->user_id == $user->id || $user->isAlliedWith($planet->user)) {
+        if (! $this->isEnabled() || ! $planet->user_id || $planet->user_id == $user->id || $user->isCompanionOf($planet->user)) {
             return 'disabled';
         }
 
@@ -146,7 +146,7 @@ class EspionageManager
                     return;
                 }
 
-                if ($post->planet->user_id != $post->target_id || $post->user->isAlliedWith($post->planet->user)) {
+                if ($post->planet->user_id != $post->target_id || $post->user->isCompanionOf($post->planet->user)) {
                     $this->remove($post, 'lost');
 
                     return;

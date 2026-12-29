@@ -4,6 +4,7 @@ namespace App\Contracts\Battle;
 
 use App\Models\BattleLog;
 use App\Models\Movement;
+use Illuminate\Support\Collection;
 
 interface Simulator
 {
@@ -15,11 +16,13 @@ interface Simulator
     public function scout(Movement $movement);
 
     /**
-     * Attack.
+     * Attack. The other fleets fight together with the first one.
+     *
+     * @param Collection|Movement[]|null $partners
      *
      * @return BattleLog
      */
-    public function attack(Movement $movement);
+    public function attack(Movement $movement, ?Collection $partners = null);
 
     /**
      * Occupy.

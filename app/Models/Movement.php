@@ -146,6 +146,13 @@ class Movement extends Model
     const TYPE_STATION = 13;
 
     /**
+     * A fleet which attacks a planet together with the fleet it follows.
+     *
+     * @var int
+     */
+    const TYPE_JOIN = 14;
+
+    /**
      * These fleets fly between two planets and can use a wormhole.
      *
      * @var int[]
@@ -218,9 +225,27 @@ class Movement extends Model
         return $this->belongsTo(self::class, 'target_id');
     }
 
+    /**
+     * Get the fleets which attack together with this one.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function partners()
+    {
+        return $this->hasMany(self::class, 'target_id')->where('type', static::TYPE_JOIN);
+    }
+
     public function isAttack()
     {
         return in_array($this->type, [static::TYPE_ATTACK, static::TYPE_OCCUPY]);
+    }
+
+    /**
+     * Is the fleet on the way to fight at its destination?
+     */
+    public function isHostile()
+    {
+        return $this->isAttack() || in_array($this->type, [static::TYPE_SIEGE, static::TYPE_JOIN]);
     }
 
     /**

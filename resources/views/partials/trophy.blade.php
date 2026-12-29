@@ -21,6 +21,16 @@
                             <i class="fas fa-chevron-right"></i>
                         </button>
                     @endunless
+                    @if (config('game.friend.is_enabled'))
+                        <div class="rank-filter" role="group">
+                            <button type="button" class="btn btn-sm" :class="onlyFriends ? 'btn-outline-primary' : 'btn-primary'" :aria-pressed="`${!onlyFriends}`" @click="onlyFriends = false">
+                                <i class="fas fa-globe"></i> {{ __('messages.rank.everyone') }}
+                            </button>
+                            <button type="button" class="btn btn-sm" :class="onlyFriends ? 'btn-primary' : 'btn-outline-primary'" :aria-pressed="`${onlyFriends}`" @click="onlyFriends = true">
+                                <i class="fas fa-user-friends"></i> {{ __('messages.rank.only_friends') }}
+                            </button>
+                        </div>
+                    @endif
                     <ul class="nav nav-tabs nav-fill">
                         @foreach (['pve' => 'fa-star', 'pvp' => 'fa-crosshairs', 'planet' => 'fa-globe-americas', 'online' => 'fa-signal'] as $board => $icon)
                             <li class="nav-item">

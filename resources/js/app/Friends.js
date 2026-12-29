@@ -1,16 +1,18 @@
 import { EventBus } from '../event-bus';
 import HasTab from './HasTab';
 import Modal from './Modal';
+import ShowsPlanet from './ShowsPlanet';
 
 /**
  * The friends of the player with the requests and the search for new ones.
  */
 export default Modal.extend({
     mixins: [
-        HasTab
+        HasTab,
+        ShowsPlanet
     ],
 
-    props: ['url', 'itemUrl', 'searchUrl', 'translations'],
+    props: ['url', 'itemUrl', 'searchUrl', 'planetsUrl', 'giftUrl', 'translations'],
 
     data() {
         return {
@@ -18,6 +20,8 @@ export default Modal.extend({
             isSubmitted: false,
             isLoaded: false,
             failure: '',
+            success: '',
+            planets: undefined,
             query: '',
             results: [],
             hasSearched: false,
@@ -26,7 +30,9 @@ export default Modal.extend({
                 requests: [],
                 sent: [],
                 suggestions: [],
-                limit: 0
+                limit: 0,
+                gift_energy: 0,
+                gifts_left: 0
             }
         };
     },
@@ -39,6 +45,14 @@ export default Modal.extend({
     },
 
     computed: {
+        giftCount() {
+            return _.filter(this.data.friends, 'has_gift').length;
+        },
+
+        canGiftAll() {
+            return _.some(this.data.friends, 'can_gift');
+        },
+
         onlineCount() {
             return _.filter(this.data.friends, 'is_online').length;
         },
@@ -59,6 +73,8 @@ export default Modal.extend({
         open(tab) {
             this.selectedTab = tab || 'friends';
             this.failure = '';
+            this.success = '';
+            this.planets = undefined;
             this.query = '';
             this.results = [];
             this.hasSearched = false;
@@ -71,9 +87,47 @@ export default Modal.extend({
         },
 
         fetchData() {
+            if (this.isSelectedTab('planets')) {
+                this.fetchPlanets();
+            }
+
             return axios.get(this.url)
                 .then(({ data }) => this.show(data))
                 .catch(() => { this.failure = this.translations.failed; });
+        },
+
+        fetchPlanets() {
+            return axios.get(this.planetsUrl)
+                .then(({ data }) => { this.planets = data; })
+                .catch(() => { this.failure = this.translations.failed; });
+        },
+
+        openPlanets() {
+            this.selectTab('planets');
+            this.fetchPlanets();
+        },
+
+        guard(planet, { username }) {
+            this.openAfterHidden(
+                () => EventBus.$emit('fleets-click', { ...planet, username })
+            );
+        },
+
+        gift(friend) {
+            this.send(axios.post(friend ? `${this.giftUrl}/${friend.id}` : this.giftUrl));
+        },
+
+        openGifts() {
+            this.isSubmitted = true;
+            this.failure = '';
+
+            axios.put(this.giftUrl).then(({ data }) => {
+                this.show(data);
+                this.success = this.translations.opened.replace(':energy', data.energy.toLocaleString(document.documentElement.lang));
+                EventBus.$emit('user-update');
+            }).catch(() => {
+                this.failure = this.translations.failed;
+            }).finally(() => { this.isSubmitted = false; });
         },
 
         show(data) {
@@ -84,6 +138,7 @@ export default Modal.extend({
         send(request) {
             this.isSubmitted = true;
             this.failure = '';
+            this.success = '';
 
             return request
                 .then(({ data }) => this.show(data))

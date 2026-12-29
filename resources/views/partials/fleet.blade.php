@@ -106,6 +106,7 @@
                                         @{{ data.quantity | number(0) }}
                                         <small v-if="data.is_convoy && data.has_escort">· {{ __('messages.fleet.has_escort') }}</small>
                                         <small v-else-if="data.is_convoy">· {{ __('messages.fleet.no_escort') }}</small>
+                                        <small v-if="data.partner_count" class="highlight-warning">· +@{{ data.partner_count }} {{ __('messages.fleet.partner_count') }}</small>
                                     </dd>
                                 </dl>
                                 <div class="fleet-items">
@@ -129,12 +130,15 @@
                             </div>
                         </div>
                     </div>
-                    @foreach (['interceptors' => 'group', 'escorts' => 'escorts'] as $key => $title)
+                    @foreach (['partners' => 'partners', 'interceptors' => 'group', 'escorts' => 'escorts'] as $key => $title)
                         <div v-if="data.{{ $key }}.length" class="modal-body separator">
                             <div class="fairness-notice mb-0">
-                                <img class="art" src="{{ NewsManager::image($key === 'escorts' ? 'fleet-escort' : 'fleet-group') }}" alt="">
+                                <img class="art" src="{{ NewsManager::image(['escorts' => 'fleet-escort', 'partners' => 'fleet-join'][$key] ?? 'fleet-group') }}" alt="">
                                 <div class="fleet-group">
                                     <h6>{{ __("messages.fleet.{$title}") }}</h6>
+                                    @if ($key === 'partners')
+                                        <p>{{ __('messages.fleet.partners_help') }}</p>
+                                    @endif
                                     @if ($key === 'interceptors')
                                         <p>{{ __('messages.fleet.group_help') }}</p>
                                     @endif
@@ -153,7 +157,7 @@
                         <p v-if="error" class="highlight-danger mb-0" role="alert">@{{ error }}</p>
                     </div>
                     <div v-if="data.reason && !data.contract" class="modal-body separator">
-                        @foreach (['disabled', 'foreign', 'no_cargo', 'newcomer', 'weaker', 'vacation', 'truce'] as $reason)
+                        @foreach (['disabled', 'foreign', 'no_cargo', 'newcomer', 'weaker', 'vacation', 'truce', 'friend', 'enemy'] as $reason)
                             <p v-if="data.reason === '{{ $reason }}'" class="mb-0">{{ __("messages.fleet.reason_{$reason}") }}</p>
                         @endforeach
                     </div>
@@ -196,7 +200,7 @@
                         <button class="btn btn-block btn-success" type="submit" :disabled="isSubmitted">{{ __('messages.fleet.hire_button') }}</button>
                     </form>
                     <div v-if="action" class="modal-body separator">
-                        @foreach (['defend' => 'fleet-group', 'raid' => 'fleet-raid', 'escort' => 'fleet-escort'] as $action => $image)
+                        @foreach (['join' => 'fleet-join', 'defend' => 'fleet-group', 'raid' => 'fleet-raid', 'escort' => 'fleet-escort'] as $action => $image)
                             <div v-if="action === '{{ $action }}' && canReach" class="fairness-notice">
                                 <img class="art" src="{{ NewsManager::image($image) }}" alt="">
                                 <div>
@@ -210,7 +214,7 @@
                         <div v-else-if="!canReach" class="fairness-notice mb-0 fleet-too-late">
                             <img class="art" src="{{ NewsManager::image('fleet-late') }}" alt="">
                             <div>
-                                @foreach (['defend', 'raid', 'escort'] as $action)
+                                @foreach (['join', 'defend', 'raid', 'escort'] as $action)
                                     <h5 v-if="action === '{{ $action }}'" class="highlight-danger">{{ __("messages.fleet.late_{$action}") }}</h5>
                                 @endforeach
                                 <p>{{ __('messages.fleet.late_help') }}</p>
@@ -230,7 +234,7 @@
                                     <span>
                                         <strong>@{{ item.name }}</strong>
                                         <small v-if="planetSeconds(item) === null">{{ __('messages.fleet.late_short') }}</small>
-                                        <small v-else>{{ __('messages.fleet.meets_in') }} @{{ planetSeconds(item) | timer }}</small>
+                                        <small v-else><template v-if="action === 'join'">{{ __('messages.fleet.arrives_in') }}</template><template v-else>{{ __('messages.fleet.meets_in') }}</template> @{{ planetSeconds(item) | timer }}</small>
                                     </span>
                                 </button>
                             </div>
@@ -261,11 +265,12 @@
                                 <p v-if="hasQuantity && ownSeconds !== null" class="fleet-summary">
                                     <i class="far fa-clock"></i> {{ __('messages.fleet.meets_in') }} <strong>@{{ groupSeconds | timer }}</strong>
                                     <template v-if="action !== 'escort'">· {{ __('messages.fleet.attack') }} <strong>@{{ attack | number }}</strong></template>
-                                    <template v-if="action === 'raid'">· {{ __('messages.fleet.capacity') }} <strong>@{{ capacity | number }}</strong></template>
-                                    <br v-if="groupSeconds > ownSeconds">
-                                    <small v-if="groupSeconds > ownSeconds">{{ __('messages.fleet.waits') }}</small>
+                                    <template v-if="action === 'raid' || action === 'join'">· {{ __('messages.fleet.capacity') }} <strong>@{{ capacity | number }}</strong></template>
+                                    <br v-if="action !== 'join' && groupSeconds > ownSeconds">
+                                    <small v-if="action === 'join' && ownSeconds > remaining" class="highlight-warning"><br>{{ __('messages.fleet.join_wait') }} @{{ ownSeconds - remaining | timer }}.</small>
+                                    <small v-else-if="action !== 'join' && groupSeconds > ownSeconds">{{ __('messages.fleet.waits') }}</small>
                                 </p>
-                                @foreach (['defend' => 'success', 'raid' => 'danger', 'escort' => 'success'] as $action => $color)
+                                @foreach (['join' => 'danger', 'defend' => 'success', 'raid' => 'danger', 'escort' => 'success'] as $action => $color)
                                     <button v-if="action === '{{ $action }}'" class="btn btn-block btn-{{ $color }}" type="submit" :disabled="!canSend">{{ __("messages.fleet.{$action}_button") }}</button>
                                 @endforeach
                             </form>

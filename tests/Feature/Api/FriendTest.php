@@ -6,6 +6,7 @@ use App\Game\FriendManager;
 use App\Models\Friendship;
 use App\Models\Message;
 use App\Models\PushMessage;
+use App\Models\Rank;
 use App\Models\Referral;
 use App\Models\User;
 use Carbon\Carbon;
@@ -134,6 +135,61 @@ class FriendTest extends AdminTestCase
         $this->assertNotNull($friends[1]['seen_at']);
         $this->assertNull($friends[2]['seen_at']);
         $this->assertSame(1, app(FriendManager::class)->note($this->player)['online']);
+    }
+
+    public function testGifts()
+    {
+        config(['game.friend.gift_energy' => 100, 'game.friend.gift_limit' => 1]);
+        $third = $this->user('dritter');
+        $friendship = $this->befriend($this->other);
+        $this->befriend($third);
+        User::whereKey($this->player->id)->update(['energy' => 0, 'production_rate' => 0, 'last_energy_changed' => Carbon::now(), 'experience' => 0]);
+        $level = $this->player->fresh()->level;
+
+        foreach ([$this->other, $third] as $user) {
+            Passport::actingAs($user);
+            $this->postJson(route('api_friend_gift'))->assertOk()->assertJsonPath('friends.0.can_gift', false);
+        }
+
+        Passport::actingAs($this->player->fresh());
+        $this->assertSame(2, app(FriendManager::class)->note($this->player)['gifts']);
+        $this->getJson(route('api_friend'))->assertJsonPath('friends.0.has_gift', true)->assertJsonPath('gifts_left', 1);
+        $this->putJson(route('api_friend_gift_open'))->assertOk()->assertJsonPath('energy', 100 * $level)->assertJsonPath('gifts_left', 0);
+        $this->putJson(route('api_friend_gift_open'))->assertOk()->assertJsonPath('energy', 0);
+        $this->assertEquals(100 * $level, $this->player->fresh()->energy);
+
+        // The other one is still there on the next day.
+        $this->travel(1)->days();
+        $this->putJson(route('api_friend_gift_open'))->assertOk()->assertJsonPath('energy', 100 * $level);
+        $this->travelBack();
+
+        // A new friendship does not bring a second present on the same day.
+        $friendship->delete();
+        $friendship = $this->befriend($this->other);
+        Passport::actingAs($this->other);
+        $this->postJson(route('api_friend_gift', $friendship->id))->assertOk();
+        $this->assertFalse($friendship->fresh()->user_gift_open);
+
+        // Nobody can use the friendship of others.
+        Passport::actingAs($third);
+        $this->postJson(route('api_friend_gift', $friendship->id))->assertNotFound();
+        config(['game.friend.has_gifts' => false]);
+        $this->postJson(route('api_friend_gift'))->assertNotFound();
+    }
+
+    public function testRankingOfTheFriends()
+    {
+        $this->user('fremder')->update(['experience' => 9000]);
+        $this->other->update(['experience' => 5000]);
+        $this->befriend($this->other);
+
+        foreach (User::all() as $user) {
+            Rank::factory()->create(['user_id' => $user->id]);
+        }
+
+        $names = $this->getJson(route('api_rank', 'pve').'?friends=1')->assertOk()->assertJsonPath('me.place', 2)->json('data');
+        $this->assertSame(['kumpel', $this->player->username], array_column($names, 'username'));
+        $this->assertGreaterThan(2, count($this->getJson(route('api_rank', 'pve'))->json('data')));
     }
 
     public function testSuggestions()

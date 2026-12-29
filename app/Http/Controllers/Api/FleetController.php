@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\FleetManager;
+use App\Game\StationManager;
 use App\Http\Controllers\Controller;
+use App\Models\Movement;
+use App\Transformers\FleetRowTransformer;
 use App\Transformers\FleetTransformer;
 use Illuminate\Http\Request;
 
@@ -17,6 +20,65 @@ class FleetController extends Controller
         $this->middleware('auth:api');
         $this->middleware('verified');
         $this->middleware('player');
+    }
+
+    /**
+     * Show the own fleets, the ones of the friends and the attacks on them.
+     *
+     * @return array
+     */
+    public function index(Request $request, FleetRowTransformer $transformer)
+    {
+        return array_map(
+            fn ($fleets) => $fleets->map(fn (Movement $movement) => $transformer->transform($movement))->values(),
+            $this->manager->overview($request->user()->fresh())
+        );
+    }
+
+    /**
+     * Show the own ships which can protect the planet of a friend.
+     */
+    public function hangars(Request $request, StationManager $stationManager, $planet)
+    {
+        $user = $request->user()->fresh();
+
+        return ['planets' => $stationManager->hangars($user, $stationManager->planet($user, $planet))];
+    }
+
+    /**
+     * Send ships which protect the planet of a friend.
+     */
+    public function guard(Request $request, StationManager $stationManager, $planet)
+    {
+        $data = $request->validate([
+            'planet_id' => 'required|integer',
+            'quantity' => 'required|array',
+            'quantity.*' => 'nullable|integer|min:0|max:4000000000',
+        ]);
+
+        $movement = $stationManager->send(
+            $request->user(), $planet, $data['planet_id'], collect($data['quantity'])->map(fn ($quantity) => (int) $quantity)->filter()
+        );
+
+        return ['id' => $movement->id, 'remaining' => $movement->remaining];
+    }
+
+    /**
+     * Call a fleet back which protects a planet.
+     */
+    public function recall(Request $request, StationManager $stationManager, FleetRowTransformer $transformer, $fleet)
+    {
+        $stationManager->recall($request->user(), $fleet);
+
+        return $this->index($request, $transformer);
+    }
+
+    /**
+     * Ask the friends and the alliance for help against an attack.
+     */
+    public function call(Request $request, StationManager $stationManager, $fleet)
+    {
+        $stationManager->call($request->user()->fresh(), $fleet);
     }
 
     /**
