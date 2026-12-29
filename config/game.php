@@ -387,6 +387,14 @@ return [
         'is_enabled' => true,
         'price_factor' => 1.0,
     ],
+    'return' => [
+        'is_enabled' => true,
+        // The days of absence before the messages.
+        'first_days' => 4,
+        'second_days' => 14,
+        // For the first message, the second one brings the double.
+        'solarion' => 2,
+    ],
     'titan' => [
         'is_enabled' => true,
         // 0 is Sunday, 6 is Saturday. The hour belongs to the timezone of the admin.

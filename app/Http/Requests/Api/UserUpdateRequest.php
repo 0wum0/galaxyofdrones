@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Http\Requests\Request;
+use App\Game\ReturnManager;
 use Illuminate\Support\Facades\Hash;
 
 class UserUpdateRequest extends Request
@@ -31,6 +32,7 @@ class UserUpdateRequest extends Request
             'password' => 'nullable|string|min:8|confirmed',
             'is_notification_enabled' => 'required|boolean',
             'is_online_visible' => 'sometimes|boolean',
+            'is_return_enabled' => 'sometimes|boolean',
         ]);
     }
 
@@ -40,6 +42,13 @@ class UserUpdateRequest extends Request
     public function persist()
     {
         $attributes = $this->onlyRulesExcept('password');
+
+        unset($attributes['is_return_enabled']);
+
+        if ($this->has('is_return_enabled') && ReturnManager::isEnabled()
+            && $this->boolean('is_return_enabled') !== (bool) $this->user()->return_consent_at) {
+            app(ReturnManager::class)->answer($this->user(), $this->boolean('is_return_enabled'));
+        }
 
         if ($this->filled('password')) {
             $attributes['password'] = Hash::make($this->get('password'));

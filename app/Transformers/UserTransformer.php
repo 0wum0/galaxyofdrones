@@ -40,6 +40,7 @@ class UserTransformer extends Transformer
             'enemy_ids' => app(EnemyManager::class)->findByUser($item)->reject->isCampaign()->modelKeys(),
             'is_notification_enabled' => $item->is_notification_enabled,
             'is_online_visible' => $item->is_online_visible,
+            'is_return_enabled' => (bool) $item->return_consent_at,
             'avatar' => $item->avatar(),
             'frame' => SkinManager::chosen($item, SkinManager::FRAME),
             'picture' => $item->avatar,

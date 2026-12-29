@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\TechnologyController;
 use App\Http\Controllers\Api\TicketController;
+use App\Http\Controllers\Api\ReturnController;
 use App\Http\Controllers\Api\TerritoryController;
 use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\TrainerController;
@@ -121,6 +122,9 @@ Route::group([
     Route::put('{user}', [BlockController::class, 'update'])
         ->name('block_update');
 });
+
+Route::put('return', [ReturnController::class, 'update'])
+    ->name('return');
 
 Route::get('away', [AwayController::class, 'index'])
     ->name('away');

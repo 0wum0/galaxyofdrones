@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\AwayManager;
+use App\Game\ReturnManager;
 use App\Http\Controllers\Controller;
 
 class AwayController extends Controller
@@ -28,7 +29,13 @@ class AwayController extends Controller
 
         $this->manager->touch($user);
 
-        return ['away' => $this->manager->summary($user)];
+        $gift = app(ReturnManager::class)->claim($user);
+        $away = $this->manager->summary($user->refresh());
+
+        return ['away' => $away ? $away + [
+            'gift' => $gift,
+            'can_ask' => app(ReturnManager::class)->canAsk($user),
+        ] : null];
     }
 
     /**

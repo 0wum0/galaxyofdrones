@@ -70,6 +70,18 @@
             </label>
             <small class="d-block">{{ __('messages.rank.visible_help') }}</small>
         </div>
+        @if (App\Game\ReturnManager::isEnabled())
+            <div class="form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="is_return_enabled"
+                           v-model="form.is_return_enabled">
+                    {{ __('messages.return.setting') }}
+                </label>
+                <small class="d-block">{{ __('messages.return.setting_help') }}</small>
+            </div>
+        @endif
     </div>
     <div class="modal-footer">
         <button class="btn btn-primary btn-lg btn-block"

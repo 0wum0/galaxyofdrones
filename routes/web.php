@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\LegalController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\RegisterController;
 use App\Http\Controllers\Web\ResetPasswordController;
+use App\Http\Controllers\Web\ReturnController;
 use App\Http\Controllers\Web\ShopController;
 use App\Http\Controllers\Web\StartController;
 use App\Http\Controllers\Web\VacationController;
@@ -103,6 +104,11 @@ Route::post('urlaub', [VacationController::class, 'store'])
 
 Route::delete('urlaub', [VacationController::class, 'destroy'])
     ->name('vacation_end');
+
+Route::get('erinnerung/{user}', [ReturnController::class, 'show'])
+    ->name('return_stop');
+
+Route::post('erinnerung/{user}', [ReturnController::class, 'store']);
 
 Route::get('impressum', [LegalController::class, 'imprint'])
     ->name('imprint');

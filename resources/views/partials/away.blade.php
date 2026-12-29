@@ -1,7 +1,7 @@
 @php
     use App\Game\NewsManager;
 @endphp
-<away url="{{ route('api_away') }}" inline-template>
+<away url="{{ route('api_away') }}" return-url="{{ route('api_return') }}" inline-template>
     <div class="away modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div v-if="data" class="modal-content">
@@ -11,6 +11,14 @@
                 </div>
                 <div class="art-banner" style="background-image: url('{{ NewsManager::image('banner-away') }}')">
                     <p>{{ __('messages.away.banner') }}</p>
+                </div>
+                <div v-if="data.gift" class="modal-body separator away-gift">
+                    <img class="art" src="{{ NewsManager::image('invite-gift') }}" alt="">
+                    <div>
+                        <h5>{{ __('messages.return.welcome') }}</h5>
+                        <span class="highlight-warning"><i class="fas fa-bolt"></i> +@{{ data.gift.energy | number }}</span>
+                        <span v-if="data.gift.solarion" class="highlight-success"><i class="fas fa-sun"></i> +@{{ data.gift.solarion | number }}</span>
+                    </div>
                 </div>
                 <div class="modal-body separator">
                     <p>{{ __('messages.away.duration') }}: <strong>@{{ duration(data.seconds) }}</strong></p>
@@ -67,6 +75,16 @@
                         </li>
                     </ul>
                 </div>
+                <div v-if="data.can_ask" class="modal-body separator away-gift">
+                    <img class="art" src="{{ NewsManager::image('push-message') }}" alt="">
+                    <div>
+                        <h5>{{ __('messages.return.ask') }}</h5>
+                        <p class="mb-2">{{ __('messages.return.ask_text') }}</p>
+                        <button type="button" class="btn btn-sm btn-primary" @click="answer(true)">{{ __('messages.return.yes') }}</button>
+                        <button type="button" class="btn btn-sm btn-secondary" @click="answer(false)">{{ __('messages.return.no') }}</button>
+                    </div>
+                </div>
+                <p v-if="isThanked" class="modal-body separator highlight-success mb-0">{{ __('messages.return.thanks') }}</p>
                 <div class="modal-body text-center">
                     <button type="button" class="btn btn-success" data-dismiss="modal">{{ __('messages.away.go') }}</button>
                 </div>

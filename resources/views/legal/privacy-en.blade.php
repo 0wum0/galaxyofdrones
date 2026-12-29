@@ -109,6 +109,16 @@
     influence on this. We do not record any sound.
 </p>
 
+@if (config('game.return.is_enabled'))
+    <h2>Reminders by email</h2>
+    <p>
+        Only if you have agreed in the game, we write to you after you have been away for several days: two emails at most, each with
+        a gift. For this we use your email address, your player name and the time of your last visit, and we remember when you
+        agreed. This is based on your consent (Art. 6(1)(a) GDPR, section 7(2) of the German UWG). You can withdraw it at any time:
+        with the link in every email or in the settings on “Profile”.
+    </p>
+@endif
+
 @if (config('game.push.is_enabled'))
     <h2>Push messages</h2>
     <p>

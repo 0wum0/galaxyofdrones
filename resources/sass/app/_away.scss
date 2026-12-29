@@ -1,0 +1,17 @@
+.away-gift {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+
+    .art {
+        flex: none;
+    }
+    h5 {
+        margin-bottom: 4px;
+    }
+    .highlight-success,
+    .highlight-warning {
+        font-size: 1.1rem;
+        margin-right: 12px;
+    }
+}

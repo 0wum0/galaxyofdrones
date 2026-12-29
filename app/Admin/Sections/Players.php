@@ -122,6 +122,8 @@ class Players
                     ->read(fn ($user) => $user->email_verified_at !== null)
                     ->write(fn () => null),
                 Field::bool('is_notification_enabled', 'E-Mail-Benachrichtigungen')->default('1'),
+                Field::datetime('return_consent_at', 'Rückhol-E-Mails erlaubt seit')->readonly()
+                    ->help('Das kann nur der Spieler selbst einschalten.'),
                 Field::int('energy', 'Energie', 0, 9000000000000000)->default(fn () => config('game.user.start_energy'))
                     ->read(fn ($user) => (int) $user->energy)
                     ->write(fn ($user, $value) => $user->fill(['energy' => $value, 'last_energy_changed' => Carbon::now()])),

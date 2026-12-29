@@ -30,6 +30,7 @@ class PushManager
         'offer' => ['contract-delivery', false],
         'daily' => ['daily-shield', true],
         'event' => ['titan', true],
+        'return' => ['invite-gift', false],
     ];
 
     const MAX_ATTEMPTS = 3;

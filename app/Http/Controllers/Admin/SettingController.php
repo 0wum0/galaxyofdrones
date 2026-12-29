@@ -507,6 +507,17 @@ class SettingController extends Controller
                         ->help('Die Preise liegen bei 5 bis 15 Solarion. 2 = doppelt so teuer'),
                 ],
             ],
+            'rueckkehr' => [
+                'title' => 'Rückhol-Nachrichten',
+                'fields' => [
+                    Field::bool('game.return.is_enabled', 'Abwesende Spieler einladen, zurückzukommen')
+                        ->help('E-Mails gehen nur an Spieler, die zugestimmt haben. Das Spiel fragt sie einmal, ändern können sie es in ihren Einstellungen und über den Abmeldelink. Push-Nachrichten bekommt, wer sie dafür eingeschaltet hat.'),
+                    Field::int('game.return.first_days', 'Erste Nachricht nach (Tage)', 2, 365),
+                    Field::int('game.return.second_days', 'Zweite und letzte Nachricht nach (Tage)', 4, 730),
+                    Field::int('game.return.solarion', 'Solarion im Geschenk', 0, 1000)
+                        ->help('Bei der zweiten Nachricht doppelt so viel. Dazu gibt es Energie, je nach Level.'),
+                ],
+            ],
             'titan' => [
                 'title' => 'Event-Abend mit dem Titan',
                 'fields' => [

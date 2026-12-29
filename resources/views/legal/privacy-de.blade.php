@@ -110,6 +110,16 @@
     Google oder Microsoft. Darauf haben wir keinen Einfluss. Wir selbst nehmen keinen Ton auf.
 </p>
 
+@if (config('game.return.is_enabled'))
+    <h2>Erinnerungen per E-Mail</h2>
+    <p>
+        Nur wenn du im Spiel zugestimmt hast, schreiben wir dir, wenn du mehrere Tage nicht da warst: höchstens zwei E-Mails, jede
+        mit einem Geschenk. Dafür nutzen wir deine E-Mail-Adresse, deinen Spielernamen und den Zeitpunkt deines letzten Besuchs, und
+        wir merken uns, wann du zugestimmt hast. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 7 Abs. 2 UWG).
+        Du kannst sie jederzeit widerrufen: über den Link in jeder E-Mail oder in den Einstellungen unter „Profil“.
+    </p>
+@endif
+
 @if (config('game.push.is_enabled'))
     <h2>Push-Nachrichten</h2>
     <p>

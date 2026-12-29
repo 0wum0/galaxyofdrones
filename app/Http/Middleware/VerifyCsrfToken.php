@@ -14,5 +14,7 @@ class VerifyCsrfToken extends Middleware
     protected $except = [
         // The messages of the providers are signed.
         'shop/meldung/*',
+        // The link in the email is signed, and mail programs use it directly.
+        'erinnerung/*',
     ];
 }

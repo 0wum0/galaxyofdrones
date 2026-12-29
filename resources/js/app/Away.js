@@ -7,12 +7,13 @@ const RETRY = 4000;
  * Shows what has happened while the player was away.
  */
 export default Modal.extend({
-    props: ['url'],
+    props: ['url', 'returnUrl'],
 
     data() {
         return {
             data: undefined,
-            isDone: false
+            isDone: false,
+            isThanked: false
         };
     },
 
@@ -54,6 +55,16 @@ export default Modal.extend({
             }
 
             this.$modal.modal();
+        },
+
+        /**
+         * May the game write an email after some days?
+         */
+        answer(isAccepted) {
+            axios.put(this.returnUrl, { is_accepted: isAccepted }).then(() => {
+                this.data.can_ask = false;
+                this.isThanked = isAccepted;
+            }).catch(() => {});
         },
 
         duration(seconds) {

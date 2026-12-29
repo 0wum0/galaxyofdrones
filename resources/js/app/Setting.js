@@ -34,7 +34,8 @@ export default Form.extend({
                 email: '',
                 avatar: '',
                 is_notification_enabled: true,
-                is_online_visible: true
+                is_online_visible: true,
+                is_return_enabled: false
             }
         };
     },
@@ -67,7 +68,8 @@ export default Form.extend({
                 password: '',
                 password_confirmation: '',
                 is_notification_enabled: this.user.is_notification_enabled,
-                is_online_visible: this.user.is_online_visible
+                is_online_visible: this.user.is_online_visible,
+                is_return_enabled: this.user.is_return_enabled
             };
         }
     }
