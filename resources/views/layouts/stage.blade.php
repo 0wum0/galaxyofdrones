@@ -53,6 +53,7 @@
         @include('partials.fleet')
         @include('partials.forum')
         @include('partials.helpdesk')
+        @include('partials.watch-alert')
         @include('partials.lexicon')
         @include('partials.market')
         @include('partials.mailbox')

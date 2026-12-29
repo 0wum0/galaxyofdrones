@@ -10,8 +10,8 @@
 
 @section('content')
     <p class="breadcrumb"><a href="{{ route('admin_index', $section->key) }}"><i class="fas fa-arrow-left"></i> {{ $section->title }}</a></p>
+    @include('admin.hero', ['title' => $name, 'image' => App\Admin\Menu::image($section->key)])
     <div class="title">
-        <h1>{{ $name }}</h1>
         @if (! $isNew && $section->canFinish)
             <form method="post" action="{{ route('admin_finish', [$section->key, $model->getKey()]) }}">
                 @csrf

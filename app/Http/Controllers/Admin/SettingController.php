@@ -24,6 +24,20 @@ class SettingController extends Controller
         'array' => 'Aus – keine E-Mails senden',
     ];
 
+    /**
+     * The icons of the groups.
+     */
+    const ICONS = [
+        'rechtliches' => 'fa-balance-scale', 'ueberspringen' => 'fa-forward', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
+        'sicherung' => 'fa-database', 'server' => 'fa-server', 'mail' => 'fa-envelope', 'bots' => 'fa-robot', 'aufgaben' => 'fa-tasks',
+        'teilen' => 'fa-chart-line', 'vorschau' => 'fa-crosshairs', 'geschichte' => 'fa-book-open', 'urlaub' => 'fa-umbrella-beach',
+        'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
+        'schlachtberichte' => 'fa-microphone', 'fairness' => 'fa-balance-scale', 'technologien' => 'fa-sitemap', 'ereignisse' => 'fa-calendar-alt',
+        'allianzen' => 'fa-handshake', 'bilder' => 'fa-image', 'anticheat' => 'fa-user-secret', 'gegner' => 'fa-skull-crossbones',
+        'markt' => 'fa-store', 'auftraege' => 'fa-file-signature', 'konvois' => 'fa-truck', 'sensoren' => 'fa-satellite-dish',
+        'spionage' => 'fa-eye', 'saisons' => 'fa-hourglass-half', 'grossprojekte' => 'fa-dungeon', 'entdecken' => 'fa-compass', 'regeln' => 'fa-gem',
+    ];
+
     const SETTINGS = [
         'title' => 'Name des Spiels',
         'description' => 'Beschreibung für Suchmaschinen',
@@ -394,12 +408,12 @@ class SettingController extends Controller
                 ],
             ],
             'teilen' => [
-                'title' => 'Schlachten teilen und Auswertung',
+                'title' => 'Auswertung und geteilte Schlachten',
                 'fields' => [
                     Field::bool('game.share.is_enabled', 'Spieler können Schlachten mit einem Link teilen')
                         ->help('Ausgeschaltet funktionieren auch die alten Links nicht mehr.'),
-                    Field::bool('game.statistic.is_enabled', 'Speichern, an welchen Tagen ein Spieler da war')
-                        ->help('Das braucht die „Auswertung“. Gespeichert wird nur der Tag, und nach 100 Tagen wird er gelöscht.'),
+                    Field::bool('game.statistic.is_enabled', 'Spieltage und Spielzeit speichern')
+                        ->help('Das brauchen die Übersicht, die Auswertung und der Anti-Cheat. Gespeichert werden je Tag Spielzeit, Stunden, Zahl der Aktionen und Art des Geräts, nach 100 Tagen wird das gelöscht.'),
                 ],
             ],
             'vorschau' => [
@@ -552,7 +566,33 @@ class SettingController extends Controller
                     Field::int('game.alliance.cost', 'Energie für die Gründung', 0, 4000000000),
                     Field::int('game.alliance.member_limit', 'Höchstzahl der Mitglieder', 1, 1000),
                     Field::bool('game.alliance.can_help', 'Mitglieder dürfen sich Einheiten und Rohstoffe schicken'),
+                    Field::bool('game.alliance.can_send_energy', 'Mitglieder dürfen sich Energie schicken und die Allianz-Kasse benutzen'),
+                    Field::int('game.alliance.energy_per_level', 'So viel Energie darf ein Spieler am Tag bekommen (je Stufe)', 0, 1000000000),
+                    Field::int('game.alliance.trust_hours', 'Neue Mitglieder warten mit Energie (Stunden)', 0, 8760)->help('Schützt vor Zweitkonten.'),
+                    Field::bool('game.alliance.can_station', 'Mitglieder dürfen Schutzflotten bei Verbündeten stationieren'),
+                    Field::int('game.alliance.station_limit', 'Höchstens so viele Schutzflotten je Spieler', 1, 1000),
+                    Field::bool('game.alliance.can_shield', 'Mitglieder dürfen Verbündeten einen Schild schenken'),
+                    Field::int('game.alliance.alert_cost', 'Kosten für den Allianz-Alarm (Energie je Mitglied)', 0, 4000000000),
+                    Field::int('game.alliance.alert_bonus', 'Mehr Verteidigung beim Allianz-Alarm (Prozent)', 0, 500),
+                    Field::int('game.alliance.alert_hours', 'Dauer des Allianz-Alarms (Stunden)', 1, 720),
                     Field::bool('game.bot.can_join_alliance', 'Bots nehmen Einladungen an'),
+                ],
+            ],
+            'bilder' => [
+                'title' => 'Profilbilder und Logos',
+                'fields' => [
+                    Field::bool('game.picture.can_upload', 'Spieler dürfen eigene Bilder hochladen')
+                        ->help('Ist es aus, gibt es nur die Bilder des Spiels. Schon hochgeladene Bilder bleiben. Unpassende Bilder entfernst du im Profil des Spielers im Spiel.'),
+                ],
+            ],
+            'anticheat' => [
+                'title' => 'Anti-Cheat',
+                'fields' => [
+                    Field::bool('game.watch.is_enabled', 'Auffällige Spieler erkennen')->help('Sammelt Hinweise und benachrichtigt dich. Gesperrt wird nie von selbst.'),
+                    Field::int('game.watch.limit', 'Ab so vielen Punkten bekommst du eine Nachricht', 30, 500)->help('60 ist ein guter Wert. Kleiner = mehr Nachrichten, auch falsche.'),
+                    Field::int('game.watch.max_actions', 'So viele Aktionen in 20 Sekunden sind zu schnell', 10, 1000),
+                    Field::int('game.watch.max_hours', 'In so vielen Stunden eines Tages darf jemand spielen', 12, 24),
+                    Field::int('game.watch.gift_limit', 'Ab diesem Wert fällt einseitige Hilfe in 7 Tagen auf (Energie)', 1, 4000000000),
                 ],
             ],
             'gegner' => [

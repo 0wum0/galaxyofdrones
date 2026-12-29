@@ -4,6 +4,7 @@ namespace App\Admin\Sections;
 
 use App\Admin\Field;
 use App\Admin\Section;
+use App\Game\PresenceManager;
 use App\Game\AchievementManager;
 use App\Game\ContractManager;
 use App\Game\DesignManager;
@@ -97,6 +98,7 @@ class Players
                 'Allianz' => fn ($user) => $user->alliance?->tag,
                 'Stufe' => fn ($user) => $user->level,
                 'Planeten' => fn ($user) => $user->planets()->count(),
+                'Spielzeit' => fn ($user) => PresenceManager::text($user->play_seconds),
                 'Zuletzt da' => 'last_login',
                 'Aktiv' => 'is_enabled',
                 'Bot' => 'is_bot',

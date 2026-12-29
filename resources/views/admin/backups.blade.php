@@ -8,7 +8,7 @@
 @endphp
 
 @section('content')
-    <h1>Datensicherung</h1>
+    @include('admin.hero', ['title' => 'Datensicherung', 'image' => 'banner-works', 'text' => 'Damit nie etwas verloren geht.'])
 
     @if ($job)
         <p class="notice"><i class="fas fa-hourglass-half"></i> Eine Wiederherstellung ist angefordert und beginnt innerhalb einer Minute.</p>

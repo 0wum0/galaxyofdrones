@@ -9,7 +9,7 @@
 @endphp
 
 @section('content')
-    <h1>Team</h1>
+    @include('admin.hero', ['title' => 'Team', 'image' => 'banner-support', 'text' => 'Wer dir hilft und was das Team gemacht hat.'])
 
     <div class="panel intro">
         <img src="{{ App\Game\NewsManager::image('forum-team') }}" alt="">

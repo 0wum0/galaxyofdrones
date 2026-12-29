@@ -1,3 +1,9 @@
+<div v-if="isSelectedTab('profile')" class="modal-body separator">
+    @include('partials.picture', [
+        'url' => route('api_picture'), 'names' => App\Game\PictureManager::AVATARS, 'value' => 'user.avatar', 'changed' => 'user.avatar = $event',
+        'title' => __('messages.picture.title'), 'help' => __('messages.picture.help'),
+    ])
+</div>
 <form v-if="isSelectedTab('profile')" method="post" @submit.prevent="submit()">
     <div class="modal-body separator">
         <div class="form-group">
@@ -63,3 +69,9 @@
         </button>
     </div>
 </form>
+@if (App\Game\AdManager::isEnabled())
+    <div v-if="isSelectedTab('profile')" class="modal-body separator">
+        <h5>{{ __('messages.ad.consent_title') }}</h5>
+        @include('partials.ad-consent')
+    </div>
+@endif

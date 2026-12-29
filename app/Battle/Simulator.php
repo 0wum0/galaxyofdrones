@@ -3,10 +3,12 @@
 namespace App\Battle;
 
 use App\Contracts\Battle\Simulator as SimulatorContract;
+use App\Game\AidManager;
 use App\Game\BattleManager;
 use App\Game\DesignManager;
 use App\Game\DiscoveryManager;
 use App\Game\RepairManager;
+use App\Game\StationManager;
 use App\Game\StorageManager;
 use App\Game\TechnologyManager;
 use App\Models\BattleLog;
@@ -53,6 +55,13 @@ class Simulator implements SimulatorContract
      * @var BattleLog
      */
     protected $battleLog;
+
+    /**
+     * The fleets of the allies which protect the planet.
+     *
+     * @var \Illuminate\Support\Collection|Movement[]
+     */
+    protected $guards;
 
     /**
      * The attacker loss rate.
@@ -155,6 +164,8 @@ class Simulator implements SimulatorContract
             });
 
         $technologyManager->tune($this->movement->end->user, $this->movement->end->load('populations.unit')->populations->pluck('unit'));
+
+        $this->guards = app(StationManager::class)->defenders($this->movement->end);
     }
 
     /**
@@ -228,6 +239,8 @@ class Simulator implements SimulatorContract
             return $carry + $grid->building->detection;
         }, $detection);
 
+        $detection += $this->guards->sum(fn (Movement $fleet) => $fleet->units->sum(fn (Unit $unit) => $unit->detection * $unit->pivot->quantity));
+
         // Hidden scouts are harder to find.
         return $detection * (1 - app(DesignManager::class)->average($this->movement->user, $this->movement->units, 'stealth'));
     }
@@ -261,12 +274,16 @@ class Simulator implements SimulatorContract
             }, $defense);
         }
 
+        $defense += $this->guards->sum(fn (Movement $fleet) => $fleet->units->sum(fn (Unit $unit) => $unit->defense * $unit->pivot->quantity));
+
         // The shield breakers weaken the defense of the buildings.
         $breaker = app(DesignManager::class)->average($this->movement->user, $this->movement->units, 'breaker', 'attack');
 
-        return $defense + (1 - $breaker) * $this->grids->reduce(function ($carry, Grid $grid) {
+        $defense += (1 - $breaker) * $this->grids->reduce(function ($carry, Grid $grid) {
             return $carry + $grid->building->defense;
         }, 0);
+
+        return $defense * app(AidManager::class)->defenseFactor($this->movement->end->user);
     }
 
     /**
@@ -368,17 +385,15 @@ class Simulator implements SimulatorContract
             $this->defenderLossRate, $this->populations->map(fn (Population $population) => [$population->unit, $this->quantity($population)])
         );
 
+        // The report shows the ships of all defenders together.
+        $total = [];
+
         foreach ($this->populations as $population) {
             $quantity = $this->quantity($population);
 
             if ($quantity) {
                 $losses = round($quantity * $lossRate);
-
-                $this->battleLog->defenderUnits()->attach($population->unit_id, [
-                    'owner' => BattleLog::OWNER_DEFENDER,
-                    'quantity' => $quantity,
-                    'losses' => $losses,
-                ]);
+                $total[$population->unit_id] = [$quantity, $losses];
 
                 if (! empty($losses)) {
                     $this->storageManager->decrementPopulation(
@@ -386,6 +401,23 @@ class Simulator implements SimulatorContract
                     );
                 }
             }
+        }
+
+        foreach ($this->guards as $fleet) {
+            $quantities = $fleet->units->mapWithKeys(fn (Unit $unit) => [$unit->id => (int) $unit->pivot->quantity]);
+            $losses = app(StationManager::class)->lose($fleet, $this->movement->end, $lossRate);
+
+            foreach ($quantities as $unitId => $quantity) {
+                $total[$unitId] = [($total[$unitId][0] ?? 0) + $quantity, ($total[$unitId][1] ?? 0) + $losses[$unitId]];
+            }
+        }
+
+        foreach ($total as $unitId => [$quantity, $losses]) {
+            $this->battleLog->defenderUnits()->attach($unitId, [
+                'owner' => BattleLog::OWNER_DEFENDER,
+                'quantity' => $quantity,
+                'losses' => $losses,
+            ]);
         }
     }
 

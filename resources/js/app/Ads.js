@@ -40,11 +40,41 @@ const load = (client, isTest) => {
 
 export default {
     hasConsent() {
-        return localStorage.getItem(CONSENT_KEY) === '1';
+        return Boolean(localStorage.getItem(CONSENT_KEY));
     },
 
     giveConsent() {
-        localStorage.setItem(CONSENT_KEY, '1');
+        localStorage.setItem(CONSENT_KEY, new Date().toISOString());
+        window.dispatchEvent(new Event('ad-consent'));
+    },
+
+    /**
+     * Forget the consent and everything Google has stored on this website.
+     */
+    withdrawConsent() {
+        const host = window.location.hostname.split('.');
+
+        localStorage.removeItem(CONSENT_KEY);
+        Object.keys(localStorage).filter(key => /^(google_|goog_|__g)/.test(key))
+            .forEach(key => localStorage.removeItem(key));
+
+        document.cookie.split(';').map(cookie => cookie.split('=')[0].trim())
+            .filter(name => /^(__g|__eoi|_gcl_|FCNEC|FCCDCF|GoogleAdServingTest)/.test(name))
+            .forEach(name => {
+                host.forEach((part, index) => {
+                    const domain = host.slice(index).join('.');
+
+                    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
+                });
+                document.cookie = `${name}=; Max-Age=0; path=/`;
+            });
+
+        window.dispatchEvent(new Event('ad-consent'));
+
+        // The script of Google only leaves the page with a new one.
+        if (loading) {
+            setTimeout(() => window.location.reload(), 1500);
+        }
     },
 
     /**

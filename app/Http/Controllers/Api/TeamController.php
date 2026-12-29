@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\ModerationManager;
+use App\Game\WatchManager;
 use App\Http\Controllers\Controller;
+use App\Models\CheatCase;
 use App\Models\Report;
 use App\Models\TeamLog;
 use App\Models\User;
@@ -81,6 +83,53 @@ class TeamController extends Controller
         }
 
         return $this->index($request);
+    }
+
+    /**
+     * Show the players who could cheat.
+     */
+    public function watch(Request $request, WatchManager $watchManager)
+    {
+        $member = $request->user();
+
+        abort_unless($member->isTeamAdmin(), 403);
+
+        return [
+            'cases' => $watchManager->cases()->map(fn (CheatCase $case) => [
+                'id' => $case->id,
+                'username' => $case->user->username,
+                'avatar' => $case->user->avatar(),
+                'score' => $case->score,
+                'level' => WatchManager::level($case->score),
+                'is_watched' => $case->status === CheatCase::WATCHED,
+                'can_decide' => $this->canDecide($member, $case->user),
+                'signals' => $case->signals->sortByDesc(fn ($signal) => $watchManager->points($signal))->map(fn ($signal) => [
+                    'id' => $signal->id,
+                    'text' => $watchManager->describe($signal),
+                    'points' => (int) round($watchManager->points($signal)),
+                    'updated_at' => $signal->updated_at->toDateTimeString(),
+                ])->values(),
+            ]),
+        ];
+    }
+
+    /**
+     * Decide about a player who could cheat.
+     */
+    public function decide(Request $request, WatchManager $watchManager, CheatCase $case)
+    {
+        $member = $request->user();
+
+        abort_unless($member->isTeamAdmin() && $this->canDecide($member, $case->user), 403);
+
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['watch', ...array_keys(ModerationManager::ACTIONS)])],
+            'note' => 'nullable|string|max:255',
+        ]);
+
+        $watchManager->decide($case, $member, $data['action'], $data['note'] ?? null);
+
+        return $this->watch($request, $watchManager);
     }
 
     protected function actions(User $member)

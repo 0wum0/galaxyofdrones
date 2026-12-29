@@ -39,6 +39,7 @@ class UserTransformer extends Transformer
             'enemy_ids' => app(EnemyManager::class)->findByUser($item)->reject->isCampaign()->modelKeys(),
             'is_notification_enabled' => $item->is_notification_enabled,
             'avatar' => $item->avatar(),
+            'picture' => $item->avatar,
         ];
     }
 }

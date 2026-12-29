@@ -7,19 +7,23 @@
 <section class="panel">
     <h2>{{ $title }}</h2>
     <p class="muted">
+        @isset($subtitle)
+            {{ $subtitle }}
+        @else
         Letzte {{ count($days) }} Tage,
         @if (isset($average))
             im Schnitt {{ number_format($average, 1, ',', '.') }}
         @else
             zusammen {{ number_format($total, 0, ',', '.') }}
         @endif
+        @endisset
     </p>
     @if ($total)
-        <div class="chart" role="img" aria-label="{{ $title }}: höchstens {{ $max }} an einem Tag">
-            <span class="chart-max">{{ number_format($max, 0, ',', '.') }}</span>
+        <div class="chart" role="img" aria-label="{{ $title }}: höchstens {{ $max }} {{ $unit ?? 'an einem Tag' }}">
+            <span class="chart-max">{{ number_format($max, $decimals ?? 0, ',', '.') }}</span>
             <div class="chart-bars">
                 @foreach ($days as $day => $count)
-                    <div class="chart-bar" data-tip="{{ $day }} {{ number_format($count, 0, ',', '.') }}">
+                    <div class="chart-bar" data-tip="{{ $day }} {{ number_format($count, $decimals ?? 0, ',', '.') }}">
                         <span style="height: {{ round($count / $max * 100, 1) }}%"></span>
                     </div>
                 @endforeach
@@ -29,9 +33,9 @@
         <details>
             <summary>Als Tabelle</summary>
             <table class="list">
-                <tr><th>Tag</th><th class="number">Anzahl</th></tr>
+                <tr><th>{{ $head ?? 'Tag' }}</th><th class="number">Anzahl</th></tr>
                 @foreach (array_filter($days) as $day => $count)
-                    <tr><td>{{ $day }}</td><td class="number">{{ number_format($count, 0, ',', '.') }}</td></tr>
+                    <tr><td>{{ $day }}</td><td class="number">{{ number_format($count, $decimals ?? 0, ',', '.') }}</td></tr>
                 @endforeach
             </table>
         </details>

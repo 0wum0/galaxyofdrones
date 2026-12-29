@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AllianceController;
+use App\Http\Controllers\Api\AllianceHelpController;
 use App\Http\Controllers\Api\AwayController;
 use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BattleShareController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\MissionLogController;
 use App\Http\Controllers\Api\MonitorController;
 use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\NewsController;
+use App\Http\Controllers\Api\PictureController;
 use App\Http\Controllers\Api\PlanetController;
 use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\ProgressController;
@@ -237,7 +239,25 @@ Route::group([
 
     Route::put('report/{username}', [TeamController::class, 'update'])
         ->name('team_report_update');
+
+    Route::get('watch', [TeamController::class, 'watch'])
+        ->name('team_watch');
+
+    Route::put('watch/{case}', [TeamController::class, 'decide'])
+        ->name('team_watch_update')
+        ->whereNumber('case');
 });
+
+Route::post('picture', [PictureController::class, 'avatar'])
+    ->name('picture')
+    ->middleware('throttle:10,10,picture');
+
+Route::delete('picture/user/{username}', [PictureController::class, 'resetAvatar'])
+    ->name('picture_reset_avatar');
+
+Route::delete('picture/alliance/{alliance}', [PictureController::class, 'resetLogo'])
+    ->name('picture_reset_logo')
+    ->whereNumber('alliance');
 
 Route::group([
     'prefix' => 'message',
@@ -608,6 +628,20 @@ Route::group([
     Route::get('war', [AllianceController::class, 'war'])
         ->name('alliance_war');
 
+    Route::get('aid', [AllianceHelpController::class, 'aid'])
+        ->name('alliance_aid');
+
+    Route::get('defense', [AllianceHelpController::class, 'defense'])
+        ->name('alliance_defense');
+
+    Route::get('defense/{planet}', [AllianceHelpController::class, 'hangars'])
+        ->name('alliance_defense_hangars')
+        ->whereNumber('planet');
+
+    Route::post('logo', [PictureController::class, 'logo'])
+        ->name('alliance_logo')
+        ->middleware('throttle:10,10,picture');
+
     Route::group([
         'middleware' => 'throttle:60,1,alliance',
     ], function () {
@@ -616,6 +650,46 @@ Route::group([
 
         Route::post('council', [AllianceController::class, 'vote'])
             ->name('alliance_vote');
+
+        Route::post('aid/energy', [AllianceHelpController::class, 'send'])
+            ->name('alliance_aid_send');
+
+        Route::post('aid/bank', [AllianceHelpController::class, 'deposit'])
+            ->name('alliance_aid_deposit');
+
+        Route::post('aid/payout', [AllianceHelpController::class, 'payout'])
+            ->name('alliance_aid_payout');
+
+        Route::post('aid/alert', [AllianceHelpController::class, 'alert'])
+            ->name('alliance_aid_alert');
+
+        Route::post('aid/wish', [AllianceHelpController::class, 'wish'])
+            ->name('alliance_aid_wish');
+
+        Route::delete('aid/wish', [AllianceHelpController::class, 'unwish'])
+            ->name('alliance_aid_unwish');
+
+        Route::put('aid/notice', [AllianceHelpController::class, 'notice'])
+            ->name('alliance_aid_notice');
+
+        Route::post('aid/circular', [AllianceHelpController::class, 'circular'])
+            ->name('alliance_aid_circular');
+
+        Route::post('defense/{planet}', [AllianceHelpController::class, 'station'])
+            ->name('alliance_defense_station')
+            ->whereNumber('planet');
+
+        Route::delete('defense/{fleet}', [AllianceHelpController::class, 'recall'])
+            ->name('alliance_defense_recall')
+            ->whereNumber('fleet');
+
+        Route::post('defense/{planet}/shield', [AllianceHelpController::class, 'shield'])
+            ->name('alliance_defense_shield')
+            ->whereNumber('planet');
+
+        Route::post('defense/{movement}/call', [AllianceHelpController::class, 'call'])
+            ->name('alliance_defense_call')
+            ->whereNumber('movement');
 
         Route::post('{alliance}/war', [AllianceController::class, 'declareWar'])
             ->name('alliance_war_store')

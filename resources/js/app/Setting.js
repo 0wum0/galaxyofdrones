@@ -5,6 +5,7 @@ import DiscordSetting from './DiscordSetting';
 import EffectSetting from './EffectSetting';
 import Form from './Form';
 import HasTab from './HasTab';
+import PictureChooser from './Picture';
 import PushSetting from './PushSetting';
 import SoundSetting from './SoundSetting';
 import VacationSetting from './VacationSetting';
@@ -15,6 +16,7 @@ export default Form.extend({
         DeveloperSetting,
         DiscordSetting,
         EffectSetting,
+        PictureChooser,
         PushSetting,
         SoundSetting,
         VacationSetting
@@ -30,6 +32,7 @@ export default Form.extend({
             selectedTab: window.STORAGE_SUFFIX ? 'sound' : 'profile',
             user: {
                 email: '',
+                avatar: '',
                 is_notification_enabled: true
             }
         };

@@ -12,11 +12,7 @@
 <h2>In short</h2>
 <p>
     We only store what the game needs. There are no statistics services of others.
-    @if ($hasAds)
-        You only see ads if you start them yourself.
-    @else
-        There are no ads and no tracking.
-    @endif
+    You only see ads of Google if you start them yourself and agree before.
     Fonts, icons and images
     come from our own server. You can delete your account at any time.
 </p>
@@ -40,15 +36,19 @@
     <li>username, email address and your password (only as a hash)</li>
     <li>the time of your registration and last login and your settings</li>
     @if (config('game.statistic.is_enabled'))
-        <li>the days on which you played, without the time and for 100 days at most (see “Statistics”)</li>
+        <li>your play time, and for every day the play time, the hours, the number of actions and the kind of device, for 100 days at most (see “Statistics”)</li>
+        <li>when you were here for the last time</li>
     @endif
     <li>your progress, for example planets, fleets, battles, trade and alliance</li>
+    <li>your profile picture and the logo of your alliance if you choose one</li>
+    <li>what the members of your alliance send each other: sender, recipient, kind and value, for 60 days</li>
     <li>your messages to other players and in the alliance chat</li>
     <li>your posts in the forum and your requests to the support</li>
 </ul>
 <p>
-    The game does not work without this data, and we cannot give you an account (Art. 6(1)(b) GDPR). Other players see your username and your progress, but
-    never your email address.
+    The game does not work without this data, and we cannot give you an account (Art. 6(1)(b) GDPR). Other players see your username, your
+    profile picture and your progress, but never your email address. Members of your alliance also see if you are online, when you
+    were here for the last time and what you have given to the alliance.
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Usernames can also be part of the news on the start page.
     @endif
@@ -61,6 +61,11 @@
     The game management can read messages and the alliance chat. We only do this if there is a reason, for example a report or
     a technical error (Art. 6(1)(f) GDPR, our interest is a safe community). So do not write anything confidential in the
     messages.
+</p>
+<p>
+    If you upload a picture of your own, your browser already makes it small. We only store the small picture without the place and other
+    hidden details. Everybody with the address of the picture can see it. If you choose another one or delete your account, we delete the
+    file. Only upload pictures which you are allowed to use. Our team can remove unsuitable pictures.
 </p>
 <p>
     Are you under 16? Then please talk to your parents before you create an account.
@@ -77,7 +82,8 @@
 <p>
     We only use cookies that are technically necessary: for the session, the protection against forged requests, staying
     logged in and the selected galaxy. Settings like sound and effects and the images of the app are stored in your
-    browser. No consent is needed for this (§ 25(2) TDDDG).
+    browser. No consent is needed for this (§ 25(2) TDDDG). Only if you agree to ads, cookies and similar identifiers of Google
+    are added (see <a href="#werbung">“Voluntary ads of Google”</a>).
 </p>
 <p>
     The session cookie expires when you are inactive for a while. The cookie for staying logged in is valid for 400 days at
@@ -103,9 +109,11 @@
 @if (config('game.statistic.is_enabled'))
     <h2>Statistics</h2>
     <p>
-        We count how many players were here on a day, whether new players come back and which parts of the game are used. For
-        this we remember the day with your account and evaluate the progress. This only happens on our server, and we only see
-        totals (Art. 6(1)(f) GDPR, our interest is to improve the game). You can object to this.
+        We measure how long and in which hours of a day people play, how many actions there are and whether on a phone, a tablet or a computer. We
+        also count whether new players come back and which parts of the game are used. The game management sees totals, who is online and a
+        ranking of the players with the most play time. This only happens on our server, no other service gets anything of it. The basis is
+        our legitimate interest to improve the game, to plan the operation and to keep it fair (Art. 6(1)(f) GDPR). We delete the details of the days after 100 days
+        and the total play time with your account. You can object to this.
     </p>
 @endif
 
@@ -150,17 +158,65 @@
     </p>
 @endif
 
-@if ($hasAds)
-    <h2>Voluntary ads</h2>
-    <p>
-        You can watch ads and get Solarion for it. Only if you tap on it and agree, your browser loads the ad from Google
-        (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland). Google then gets your IP address and details of
-        your device and can set cookies, also in the USA (Art. 6(1)(a) GDPR, section 25(1) TDDDG). We ask Google for ads which are
-        not tailored to you. We remember for {{ App\Game\AdManager::KEEP_DAYS }} days when you have seen ads. You can play just as
-        well without them. You withdraw your consent by not starting ads anymore and deleting the data of the website in your
-        browser. More: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google</a>.
-    </p>
-@endif
+<h2 id="werbung">Voluntary ads of Google</h2>
+@unless ($hasAds)
+    <p><strong>At the moment the ads are turned off, and your browser loads nothing from Google.</strong> This section applies as soon as we turn them on.</p>
+@endunless
+<p>
+    <strong>What happens?</strong> You can voluntarily watch an ad and get Solarion for it. For this we use Google AdSense with the
+    “H5 Games Ads”. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Apart from these
+    voluntary ads we do not show any.
+</p>
+<p>
+    <strong>When is data transferred?</strong> Only when you tap on “Watch ad” and agree in the window after it. Before that there is no
+    connection to Google. After your consent your browser loads the program of Google (from googlesyndication.com, doubleclick.net and other
+    addresses of Google) and the ad.
+</p>
+<p><strong>Which data does Google get?</strong></p>
+<ul>
+    <li>your IP address and from it your approximate location, for example the country or the region</li>
+    <li>details of your device, operating system, browser, language and screen</li>
+    <li>the address of our website, the date and the time</li>
+    <li>which ad you have seen, tapped, watched to the end or closed</li>
+    <li>cookies and similar identifiers which Google stores or reads in your browser</li>
+</ul>
+<p>
+    We do not give your username, your email address or your progress to Google. If you are logged in to Google in the same browser, Google may be
+    able to connect the request with your Google account.
+</p>
+<p>
+    <strong>What for?</strong> To deliver the ad, to limit how often it is shown, to measure if it was seen, for the billing and to prevent
+    fraud. For every ad we ask Google for <strong>non-personalized ads</strong>. They depend on the content of the page and your approximate location, not on
+    your past behavior. Google uses cookies or similar identifiers for them, too: for the frequency, for aggregated reports and against fraud.
+</p>
+<p>
+    <strong>The legal basis</strong> is your consent (Art. 6(1)(a) GDPR and, for cookies and similar techniques, § 25(1) TDDDG). It is voluntary.
+    Without it you can use the whole game just as well, you only do not get the Solarion for the ads. If you are under 16, your parents have to agree.
+</p>
+<p>
+    <strong>Who is responsible?</strong> We are responsible for including the ads. Google itself decides what it does with the data afterwards and is a
+    controller of its own for this. Google can pass data on to Google LLC in the USA and to advertising partners involved. Google states that it is certified under the
+    EU-US Data Privacy Framework (Art. 45 GDPR) and also uses standard contractual clauses (Art. 46 GDPR).
+</p>
+<p>
+    <strong>How long?</strong> According to its own information, Google anonymizes advertising logs by removing parts of the IP address after 9 months and cookie
+    information after 18 months. Some cookies can be valid for more than a year. We have no influence on this. We ourselves store with your account for
+    {{ App\Game\AdManager::KEEP_DAYS }} days when you have started an ad and watched it to the end, so that the reward only comes once and the limit per day is right
+    (Art. 6(1)(b) and (f) GDPR, our interest is the protection against abuse). Your consent with its date is only in the storage of your browser.
+</p>
+<p>
+    <strong>How to withdraw your consent:</strong> with the button here, or in the game in the settings under “Profile” and in the shop. It works at once for this
+    device. We then delete the identifiers which Google has stored on our website. You delete cookies on the addresses of Google itself in your
+    browser. Everything before that remains lawful.
+</p>
+@include('partials.ad-consent')
+<p>
+    More from Google:
+    <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses data from partner websites</a>,
+    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>,
+    <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">ads and cookies</a>,
+    <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">ad settings</a>.
+</p>
 
 @if (config('game.shop.is_enabled'))
     <h2>Purchases in the shop</h2>
@@ -185,6 +241,24 @@
     payments. Closed requests are deleted after {{ App\Game\ModerationManager::KEEP_DAYS }} days (Art. 6(1)(b) and (f) GDPR,
     our interest is an exchange between the players and quick help).
 </p>
+
+@if (config('game.watch.is_enabled'))
+    <h2 id="anticheat">Protection against cheating</h2>
+    <p>
+        To keep the game fair for everybody, the server looks for signs of cheating: for example clicks with exactly the same pause, more actions
+        than a human can do, many forbidden requests, one-sided gifts or several accounts of one person.
+    </p>
+    <p>
+        To recognize several accounts, we make a checksum with a secret key out of your IP address and the details of your browser. We do not store
+        the IP address itself for this. We delete the checksums and signs after {{ App\Game\WatchManager::KEEP_DAYS }} days and closed cases after {{ App\Game\WatchManager::KEEP_CASES }} days. Only the
+        administrators see the signs.
+    </p>
+    <p>
+        The system only gives points and informs the administrators. It does not block anybody. A human always checks and decides whether
+        somebody has cheated, and you can write us your point of view. The basis is our legitimate interest in a fair and secure game (Art. 6(1)(f) GDPR).
+        You can object to this.
+    </p>
+@endif
 
 <h2>Reports and blocks</h2>
 <p>

@@ -8,6 +8,8 @@
         'leave' => route('api_alliance_leave'),
         'invite' => route('api_alliance_invite'),
         'works' => route('api_alliance_works'),
+        'aid' => route('api_alliance_aid'),
+        'defense' => route('api_alliance_defense'),
         'council' => route('api_alliance_council'),
         'war' => route('api_alliance_war'),
         'declare' => $id('api_alliance_war_store'),
@@ -24,6 +26,13 @@
         'leader' => __('messages.alliance.leader_confirm'),
         'declare' => __('messages.war.declare_confirm', ['name' => '__name__']),
         'surrender' => __('messages.war.surrender_confirm'),
+        'noticeEmpty' => __('messages.aid.notice_empty'),
+        'aidSent' => __('messages.aid.sent'),
+        'circularSent' => __('messages.aid.circular_sent'),
+        'stationSent' => __('messages.station.sent'),
+        'called' => __('messages.station.called'),
+        'shield' => __('messages.station.shield_confirm', ['cost' => config('game.shield.solarion_count')]),
+        'shieldSent' => __('messages.station.shield_sent'),
         'yes' => __('messages.alliance.yes'),
         'cancel' => __('messages.cancel'),
     ];
@@ -33,8 +42,8 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">
-                        <template v-if="alliance">[@{{ alliance.tag }}] @{{ alliance.name }}</template>
+                    <h5 class="modal-title alliance-title">
+                        <template v-if="alliance"><img :src="alliance.logo" alt=""> <span>[@{{ alliance.tag }}] @{{ alliance.name }}</span></template>
                         <template v-else>{{ __('messages.alliance.plural') }}</template>
                     </h5>
                     <button type="button" class="close" data-dismiss="modal">
@@ -43,7 +52,7 @@
                 </div>
 
                 <template v-if="isLoaded">
-                    <div v-if="!isSelectedTab('works') && !isSelectedTab('council') && !isSelectedTab('war')" class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-alliance') }}')">
+                    <div v-if="!isSelectedTab('aid') && !isSelectedTab('defense') && !isSelectedTab('works') && !isSelectedTab('council') && !isSelectedTab('war')" class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-alliance') }}')">
                         <p>{{ __('messages.alliance.banner') }}</p>
                     </div>
                     <div v-if="alliance" class="modal-body">
@@ -57,6 +66,16 @@
                             <li class="nav-item">
                                 <a class="nav-link" :class="{active: isSelectedTab('members')}" href="#" @click.prevent="select('members')">
                                     {{ __('messages.alliance.members') }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" :class="{active: isSelectedTab('aid')}" href="#" @click.prevent="select('aid')">
+                                    {{ __('messages.aid.title') }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" :class="{active: isSelectedTab('defense')}" href="#" @click.prevent="select('defense')">
+                                    {{ __('messages.station.title') }}
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -108,7 +127,7 @@
                         <div v-if="data.invitations.length" class="modal-body separator">
                             <h5>{{ __('messages.alliance.invitations') }}</h5>
                             <div v-for="invitation in data.invitations" :key="invitation.id" class="alliance-item">
-                                <strong>[@{{ invitation.tag }}] @{{ invitation.name }}</strong>
+                                <span class="alliance-member"><img :src="invitation.logo" alt=""><strong>[@{{ invitation.tag }}] @{{ invitation.name }}</strong></span>
                                 <div class="alliance-actions">
                                     <button type="button" class="btn btn-sm btn-success" :disabled="isSubmitted" @click="join({id: invitation.id, is_invited: true})">
                                         {{ __('messages.alliance.accept') }}
@@ -160,6 +179,8 @@
                         </form>
                     </div>
 
+                    @include('partials.alliance-aid')
+                    @include('partials.alliance-defense')
                     @include('partials.alliance-works')
                     @include('partials.alliance-council')
                     @include('partials.alliance-war')
@@ -201,7 +222,8 @@
                             </div>
                         </div>
                         <div v-for="member in alliance.members" :key="member.username" class="modal-body separator alliance-item">
-                            <span>
+                            <div class="alliance-member"><img :src="member.avatar" alt=""><span>
+                                <span v-if="member.is_online" class="is-online" title="online"></span>
                                 <a href="#" @click.prevent="openUser(member.username)">@{{ member.username }}</a>
                                 <i v-if="member.is_bot" class="fas fa-robot" title="{{ __('messages.bot.singular') }}"></i>
                                 <br>
@@ -213,7 +235,7 @@
                                     · {{ __('validation.attributes.planet') }}: @{{ member.planet_count }}
                                     <template v-if="member.last_login">· {{ __('messages.alliance.last_login') }} @{{ member.last_login | fromNow }}</template>
                                 </small>
-                            </span>
+                            </span></div>
                             <div v-if="!member.is_own && data.role > member.role" class="alliance-actions">
                                 <template v-if="isLeader && member.can_promote">
                                     <button v-if="member.role === 0" type="button" class="btn btn-sm btn-outline-primary" :disabled="isSubmitted" @click="changeRole(member, 1)">
@@ -238,6 +260,12 @@
                         </div>
                     </template>
 
+                    <div v-if="alliance && isLeader && isSelectedTab('edit')" class="modal-body separator">
+                        @include('partials.picture', [
+                            'url' => route('api_alliance_logo'), 'names' => App\Game\PictureManager::LOGOS, 'value' => 'alliance.logo', 'changed' => 'logoChanged()',
+                            'title' => __('messages.picture.logo'), 'help' => __('messages.picture.logo_help'),
+                        ])
+                    </div>
                     <form v-if="alliance && isLeader && isSelectedTab('edit')" method="post" class="modal-body separator" @submit.prevent="edit()">
                         @include('partials.alliance-form')
                         <button type="submit" class="btn btn-primary" :disabled="isSubmitted">
@@ -260,7 +288,7 @@
                             <p v-if="!list.total" class="text-center mt-3 mb-0">{{ __('messages.alliance.empty') }}</p>
                         </div>
                         <div v-for="(item, index) in list.data" :key="item.id" class="modal-body separator alliance-item">
-                            <span>
+                            <div class="alliance-member"><img :src="item.logo" alt="" loading="lazy"><span>
                                 <strong>@{{ (page - 1) * 10 + index + 1 }}. [@{{ item.tag }}] @{{ item.name }}</strong>
                                 <br>
                                 <small>
@@ -268,7 +296,7 @@
                                     · {{ __('messages.alliance.power') }}: @{{ item.experience | number }}
                                 </small>
                                 <span v-if="item.description" class="message-text d-block">@{{ item.description }}</span>
-                            </span>
+                            </span></div>
                             <div v-if="!alliance" class="alliance-actions">
                                 <button v-if="item.is_requested" type="button" class="btn btn-sm btn-outline-primary" :disabled="isSubmitted" @click="decline(item)">
                                     {{ __('messages.alliance.requested') }}

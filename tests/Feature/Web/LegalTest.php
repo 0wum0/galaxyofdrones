@@ -35,7 +35,7 @@ class LegalTest extends TestCase
         config(['game.legal' => [
             'name' => 'Erika <b>Muster</b>', 'street' => 'Weg 1', 'city' => '12345 Ort', 'country' => 'Deutschland',
             'email' => 'post@example.com', 'phone' => null, 'imprint_text' => "Zeile\nzwei", 'privacy_text' => null,
-        ], 'game.story.is_enabled' => true, 'game.story.groq_key' => 'geheim']);
+        ], 'game.story.is_enabled' => true, 'game.story.groq_key' => 'gsk-test-key']);
 
         foreach (['de', 'en'] as $locale) {
             app()->setLocale($locale);
@@ -44,10 +44,11 @@ class LegalTest extends TestCase
                 $this->get(route($name))->assertOk()
                     ->assertSee('Erika <b>Muster</b>')
                     ->assertSee('post@example.com')
-                    ->assertDontSee('geheim');
+                    ->assertDontSee('gsk-test-key');
             }
 
-            $this->get(route('privacy'))->assertSee('Groq')->assertDontSee('Cloudflare');
+            $this->get(route('privacy'))->assertSee('Groq')->assertDontSee('Cloudflare')
+                ->assertSee('Google Ireland')->assertSee('id="werbung"', false)->assertSee('<ad-consent', false)->assertSee('id="anticheat"', false);
         }
 
         $this->get(route('register'))->assertSee(route('privacy'));

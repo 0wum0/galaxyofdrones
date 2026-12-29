@@ -93,7 +93,9 @@ class SeasonTest extends AdminTestCase
 
     public function testMainGameIsNotTouched()
     {
-        $before = $this->snapshot(['news', 'messages', 'notifications']);
+        // The day counts as played, whatever galaxy it was.
+        $changing = ['news', 'messages', 'notifications', 'player_days'];
+        $before = $this->snapshot($changing);
 
         $season = $this->startSeason();
 
@@ -111,7 +113,7 @@ class SeasonTest extends AdminTestCase
         });
 
         $this->assertNull(Cache::get('test'));
-        $this->assertEquals($before, $this->snapshot(['news', 'messages', 'notifications']));
+        $this->assertEquals($before, $this->snapshot($changing));
 
         $this->inSeason(function () {
             $this->assertSame('season', Cache::get('test'));
@@ -126,6 +128,25 @@ class SeasonTest extends AdminTestCase
             $this->assertTrue($player->isStarted());
             $this->assertEquals(7, $player->energy);
         });
+    }
+
+    public function testMigrationOfRunningSeason()
+    {
+        $this->startSeason();
+        $tables = [Universe::PREFIX.'alliance_transfers', Universe::PREFIX.'alliance_wishes'];
+        array_map([Schema::class, 'dropIfExists'], $tables);
+
+        // It can be repeated.
+        foreach ([1, 2] as $time) {
+            (require database_path('migrations/2026_12_29_000077_add_alliance_help_and_watch.php'))->up();
+        }
+
+        foreach ($tables as $table) {
+            $this->assertTrue(Schema::hasTable($table));
+        }
+
+        $this->assertTrue(Schema::hasColumns(Universe::PREFIX.'alliances', ['logo', 'energy']));
+        $this->assertSame('', DB::getTablePrefix());
     }
 
     public function testConfigIsRestored()

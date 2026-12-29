@@ -43,6 +43,7 @@ class Kernel extends ConsoleKernel
             $this->scheduleCommand($schedule, 'referral:run')->everyMinute();
             $this->scheduleCommand($schedule, 'vacation:run')->everyMinute();
             $this->scheduleCommand($schedule, 'war:run')->everyMinute();
+            $this->scheduleCommand($schedule, 'watch:run')->everyFiveMinutes();
             $this->scheduleCommand($schedule, 'statistic:clear')->daily();
             $this->scheduleCommand($schedule, 'season:run')->everyMinute();
         }
@@ -56,6 +57,7 @@ class Kernel extends ConsoleKernel
         $this->scheduleCommand($schedule, 'invasion:run')->everyMinute();
         $this->scheduleCommand($schedule, 'galaxy:run')->everyMinute();
         $this->scheduleCommand($schedule, 'council:run')->everyMinute();
+        $this->scheduleCommand($schedule, 'alliance:run')->everyMinute();
         $this->scheduleCommand($schedule, 'espionage:run')->everyMinute();
         $this->scheduleCommand($schedule, 'market:run')->everyMinute();
         $this->scheduleCommand($schedule, 'contract:run')->everyMinute();

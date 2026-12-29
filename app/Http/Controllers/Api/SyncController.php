@@ -7,10 +7,13 @@ use App\Game\CelebrationManager;
 use App\Game\CompletionManager;
 use App\Game\ForumManager;
 use App\Game\ModerationManager;
+use App\Game\PresenceManager;
 use App\Game\StatisticManager;
 use App\Game\TicketManager;
 use App\Game\VoiceManager;
+use App\Game\WatchManager;
 use App\Http\Controllers\Controller;
+use App\Models\CheatCase;
 use App\Models\News;
 use App\Models\User;
 use App\Support\Universe;
@@ -40,6 +43,8 @@ class SyncController extends Controller
 
         $statisticManager->visit($user);
         $awayManager->touch($user);
+        app(PresenceManager::class)->touch($user, (string) request()->userAgent());
+        app(WatchManager::class)->trace($user, request()->ip(), (string) request()->userAgent());
 
         return [
             'user' => [
@@ -75,8 +80,15 @@ class SyncController extends Controller
                 'support' => app(TicketManager::class)->unreadCount($user),
                 'team' => $user->isTeam()
                     ? app(TicketManager::class)->openCount($user) + app(ModerationManager::class)->openCount()
+                        + ($user->isTeamAdmin() ? app(WatchManager::class)->openCount() : 0)
                     : 0,
-            ] : ['unread' => 0, 'support' => 0, 'team' => 0];
+                // The team sees at once who is suspicious.
+                'watch' => $user->isTeamAdmin() ? app(WatchManager::class)->cases((int) config('game.watch.limit'))
+                    ->where('status', CheatCase::OPEN)
+                    ->take(3)
+                    ->map(fn (CheatCase $case) => ['key' => "{$case->id}-{$case->told_at?->timestamp}", 'username' => $case->user->username, 'score' => $case->score])
+                    ->values() : [],
+            ] : ['unread' => 0, 'support' => 0, 'team' => 0, 'watch' => []];
         });
     }
 }

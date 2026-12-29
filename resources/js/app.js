@@ -1,6 +1,9 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
+import AdConsent from './app/AdConsent';
 import Alliance from './app/Alliance';
+import PictureChooser from './app/Picture';
+import WatchAlert from './app/WatchAlert';
 import Away from './app/Away';
 import BattleShare from './app/BattleShare';
 import BattleView from './app/BattleView';
@@ -105,7 +108,10 @@ const app = new Vue({
     router,
 
     components: {
+        AdConsent,
         Alliance,
+        PictureChooser,
+        WatchAlert,
         Away,
         BattleShare,
         BattleView,

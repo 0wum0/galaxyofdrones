@@ -226,10 +226,48 @@ return [
         'bonus' => 50,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pictures and watch
+    |--------------------------------------------------------------------------
+    |
+    | Players can have an own picture and alliances an own logo. The watch
+    | collects signs of cheating and tells the team, it never blocks anybody.
+    |
+    */
+
+    'picture' => [
+        'can_upload' => true,
+    ],
+
+    'watch' => [
+        'is_enabled' => true,
+        // The points after which the team gets a message.
+        'limit' => 60,
+        // So many actions in 20 seconds are too fast for a human.
+        'max_actions' => 40,
+        // So many hours with actions in one day are not possible without help.
+        'max_hours' => 21,
+        // The energy one member can give another one in a week without a sign.
+        'gift_limit' => 100000,
+    ],
+
     'alliance' => [
         'cost' => 2500,
         'member_limit' => 30,
         'can_help' => true,
+        // Energy as a gift. The limits stop players with a second account.
+        'can_send_energy' => true,
+        'trust_hours' => 24,
+        'energy_per_level' => 1000,
+        // Fleets which protect the planets of other members.
+        'can_station' => true,
+        'station_limit' => 10,
+        'can_shield' => true,
+        // The whole alliance defends itself better for some hours.
+        'alert_cost' => 1000,
+        'alert_bonus' => 15,
+        'alert_hours' => 12,
     ],
 
     'enemy' => [

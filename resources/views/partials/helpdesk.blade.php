@@ -12,8 +12,9 @@
             '<template v-if="'.$value.' === \''.$key.'\'">'.e($text).'</template>')->implode('');
     };
     $isTeam = auth()->user()?->isTeam();
+    $isTeamAdmin = auth()->user()?->isTeamAdmin();
 @endphp
-<helpdesk url="{{ route('api_ticket') }}" report-url="{{ route('api_team_report') }}" :texts="{{ json_encode($texts) }}" inline-template>
+<helpdesk url="{{ route('api_ticket') }}" report-url="{{ route('api_team_report') }}" watch-url="{{ route('api_team_watch') }}" :texts="{{ json_encode($texts) }}" inline-template>
     <div class="helpdesk modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div v-if="data" class="modal-content">
@@ -43,9 +44,16 @@
                                     {{ __('messages.team.reports') }} <span v-if="data.report_count" class="badge badge-danger">@{{ data.report_count }}</span>
                                 </a>
                             </li>
+                            @if ($isTeamAdmin)
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{active: isSelectedTab('watch')}" href="#" @click.prevent="select('watch')">
+                                        {{ __('messages.watch.tab') }} <span v-if="data.watch_count" class="badge badge-danger">@{{ data.watch_count }}</span>
+                                    </a>
+                                </li>
+                            @endif
                         </ul>
                     </div>
-                    <template v-if="selectedTab !== 'reports'">
+                    <template v-if="selectedTab !== 'reports' && selectedTab !== 'watch'">
                         <div v-if="isSelectedTab('mine')" class="modal-body separator helpdesk-bar">
                             <span>{{ __('messages.ticket.faq_hint') }}
                                 <a href="#" @click.prevent="openFaq()">{{ __('messages.ticket.faq_open') }}</a>
@@ -68,6 +76,40 @@
                         </button>
                         @include('partials.pager')
                     </template>
+                    @if ($isTeamAdmin)
+                        <template v-if="isSelectedTab('watch') && cases">
+                            <p class="modal-body separator mb-0">{{ __('messages.watch.help') }}</p>
+                            <p v-if="!cases.length" class="modal-body separator text-center mb-0">{{ __('messages.watch.empty') }}</p>
+                            <form v-for="item in cases" :key="item.id" class="modal-body separator" @submit.prevent="decideCase(item)">
+                                <div class="alliance-row">
+                                    <img class="art" :src="item.avatar" alt="">
+                                    <div class="alliance-text">
+                                        <strong><a href="#" @click.prevent="openUser(item.username)">@{{ item.username }}</a></strong>
+                                        <small v-if="item.is_watched"><i class="fas fa-eye"></i> {{ __('messages.watch.watching') }}</small>
+                                    </div>
+                                    <span class="watch-score" :class="`is-${item.level}`">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        @foreach (trans('messages.watch.levels') as $key => $text)<template v-if="item.level === '{{ $key }}'">{{ $text }}</template>@endforeach · @{{ item.score }}
+                                    </span>
+                                </div>
+                                <p v-for="signal in item.signals" :key="signal.id" class="alliance-log">
+                                    @{{ signal.text }} <small>+@{{ signal.points }}, @{{ signal.updated_at | fromNow }}</small>
+                                </p>
+                                <p v-if="!item.can_decide">{{ __('messages.team.not_you') }}</p>
+                                <div v-else class="helpdesk-decide">
+                                    <select class="form-control" required v-model="decisions[`case-${item.id}`].action" aria-label="{{ __('messages.team.decide') }}">
+                                        <option value="" disabled>{{ __('messages.ticket.choose') }}</option>
+                                        @foreach (trans('messages.watch.actions') + trans('messages.team.actions') as $key => $text)
+                                            <option value="{{ $key }}">{{ $text }}</option>
+                                        @endforeach
+                                    </select>
+                                    <input class="form-control" maxlength="255" v-model="decisions[`case-${item.id}`].note"
+                                           placeholder="{{ __('messages.team.note') }}" aria-label="{{ __('messages.team.note') }}">
+                                    <button class="btn btn-primary" :disabled="isSubmitted">{{ __('messages.team.decide') }}</button>
+                                </div>
+                            </form>
+                        </template>
+                    @endif
                     @if ($isTeam)
                         <template v-if="isSelectedTab('reports') && reports">
                             <p v-if="!reports.reports.length" class="modal-body separator text-center mb-0">{{ __('messages.team.no_reports') }}</p>

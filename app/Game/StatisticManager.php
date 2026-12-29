@@ -322,7 +322,7 @@ class StatisticManager
         return User::where('is_bot', false);
     }
 
-    protected function today()
+    public function today()
     {
         return CarbonImmutable::now(config('game.admin_timezone'))->startOfDay();
     }

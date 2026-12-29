@@ -10,7 +10,7 @@
 @endphp
 
 @section('content')
-    <h1>Meldungen</h1>
+    @include('admin.hero', ['title' => 'Meldungen', 'image' => 'banner-council', 'text' => 'Was Spieler dir melden. Du entscheidest, was passiert.'])
 
     <div class="panel intro">
         <img src="{{ App\Game\NewsManager::image('report') }}" alt="">

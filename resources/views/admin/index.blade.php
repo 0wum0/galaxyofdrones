@@ -16,17 +16,14 @@
 @endphp
 
 @section('content')
+    @include('admin.hero', ['title' => $section->title, 'image' => App\Admin\Menu::image($section->key), 'text' => $section->help])
     <div class="title">
-        <h1>{{ $section->title }}</h1>
         @if ($section->canCreate)
             <a class="btn btn-success" href="{{ route('admin_create', [$section->key] + array_filter(request()->only($section->filters), 'is_string')) }}">
                 <i class="fas fa-plus"></i> Neu anlegen
             </a>
         @endif
     </div>
-    @if ($section->help)
-        <p class="muted">{{ $section->help }}</p>
-    @endif
 
     <form class="filters" method="get">
         @if ($section->search || $section->isSmall)

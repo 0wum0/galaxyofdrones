@@ -23,6 +23,7 @@
           'failed' => __('messages.speedup.failed'),
           'watch' => __('messages.ad.watch'),
           'consent' => __('messages.ad.consent'),
+          'consentLinks' => '<a href="'.route('privacy').'#werbung" target="_blank">'.e(__('messages.ad.more')).'</a>',
           'accept' => __('messages.ad.accept'),
           'loading' => __('messages.ad.loading'),
           'rewarded' => __('messages.ad.rewarded'),
@@ -65,6 +66,10 @@
                             <i class="fas fa-play"></i> {{ __('messages.ad.watch') }}
                         </button>
                         <small>{{ __('messages.ad.left') }}: @{{ data.ads.left }} / @{{ data.ads.limit }}</small>
+                        <details class="mt-2">
+                            <summary>{{ __('messages.ad.consent_title') }}</summary>
+                            @include('partials.ad-consent')
+                        </details>
                     </div>
                 </div>
                 <div class="modal-body separator">

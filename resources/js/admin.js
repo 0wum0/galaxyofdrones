@@ -172,3 +172,167 @@ document.querySelectorAll('[data-picker]').forEach(picker => {
         }
     });
 });
+
+/**
+ * The groups of the navigation: search in all of them.
+ */
+document.querySelectorAll('[data-nav-search]').forEach(input => {
+    const groups = [...input.parentElement.querySelectorAll('details')];
+    const isOpen = groups.map(group => group.open);
+
+    input.addEventListener('input', () => {
+        const query = input.value.trim().toLowerCase();
+
+        groups.forEach((group, index) => {
+            let count = 0;
+
+            group.querySelectorAll('li').forEach(item => {
+                item.hidden = !item.textContent.toLowerCase().includes(query);
+                count += item.hidden ? 0 : 1;
+            });
+
+            group.hidden = !count;
+            group.open = query ? count > 0 : isOpen[index];
+        });
+    });
+});
+
+const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * The numbers count up once. The page already has the right number.
+ */
+document.querySelectorAll('[data-count]').forEach(item => {
+    const text = item.textContent.trim();
+    const value = Number(text.replace(/\./g, ''));
+
+    if (isCalm || !value) {
+        return;
+    }
+
+    const start = performance.now();
+    const step = now => {
+        const part = Math.min(1, (now - start) / 900);
+
+        item.textContent = part < 1
+            ? Math.round(value * (1 - (1 - part) ** 3)).toLocaleString('de-DE')
+            : text;
+
+        if (part < 1) {
+            requestAnimationFrame(step);
+        }
+    };
+
+    requestAnimationFrame(step);
+});
+
+/**
+ * Several charts in one panel. Without this script all of them are shown.
+ */
+document.querySelectorAll('[data-tabs]').forEach(panel => {
+    const pages = [...panel.querySelectorAll('[data-tab]')];
+    const bar = document.createElement('div');
+
+    const show = active => {
+        pages.forEach((page, index) => { page.hidden = index !== active; });
+        [...bar.children].forEach((button, index) => {
+            button.setAttribute('aria-pressed', index === active);
+        });
+    };
+
+    bar.className = 'tabs';
+    bar.append(...pages.map((page, index) => {
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.textContent = page.dataset.tab;
+        button.addEventListener('click', () => show(index));
+
+        return button;
+    }));
+
+    panel.insertBefore(bar, pages[0]);
+    show(0);
+});
+
+/**
+ * The nearest day of a line chart.
+ */
+document.querySelectorAll('[data-area]').forEach(chart => {
+    const items = JSON.parse(chart.dataset.area);
+    const plot = chart.querySelector('.area-plot');
+    const [cursor, dot, tip] = ['.area-cursor', '.area-dot', '.tip'].map(name => chart.querySelector(name));
+
+    const hide = () => [cursor, dot, tip].forEach(item => { item.hidden = true; });
+
+    const move = e => {
+        const box = plot.getBoundingClientRect();
+        const part = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+        const index = Math.round(part * (items.length - 1));
+        const left = `${(index / Math.max(1, items.length - 1)) * 100}%`;
+        const [label, value, top] = items[index];
+
+        [cursor, dot, tip].forEach(item => {
+            item.hidden = false;
+            item.style.left = left;
+        });
+
+        dot.style.top = `${top}%`;
+        tip.textContent = `${label} ${value}`;
+        tip.classList.toggle('is-left', index > items.length / 2);
+    };
+
+    plot.addEventListener('pointermove', move);
+    plot.addEventListener('pointerdown', move);
+    plot.addEventListener('pointerleave', hide);
+});
+
+/**
+ * The part of a ring under the mouse is shown in its center.
+ */
+document.querySelectorAll('[data-donut]').forEach(donut => {
+    const center = donut.querySelector('.donut-center');
+
+    if (!center) {
+        return;
+    }
+
+    const [number, text] = center.children;
+    const items = [...donut.querySelectorAll('.donut-legend li')];
+
+    const show = index => {
+        const item = items[index];
+
+        number.textContent = item ? item.dataset.value : number.dataset.total;
+        text.textContent = item ? item.querySelector('span').textContent : 'Spieler';
+        donut.classList.toggle('is-active', Boolean(item));
+        donut.querySelectorAll('[data-index]').forEach(element => {
+            element.classList.toggle('is-shown', element.dataset.index === String(index));
+        });
+    };
+
+    donut.querySelectorAll('[data-index]').forEach(element => {
+        element.addEventListener('pointerenter', () => show(Number(element.dataset.index)));
+        element.addEventListener('pointerleave', () => show(-1));
+    });
+});
+
+/**
+ * The list of the players who are online stays fresh.
+ */
+document.querySelectorAll('[data-online]').forEach(list => {
+    const load = () => {
+        if (document.hidden) {
+            return;
+        }
+
+        fetch(list.dataset.online, { credentials: 'same-origin' }).then(response => {
+            if (response.ok && !response.redirected) {
+                response.text().then(html => { list.innerHTML = html; });
+            }
+        }).catch(() => {});
+    };
+
+    setInterval(load, 30000);
+    document.addEventListener('visibilitychange', load);
+});

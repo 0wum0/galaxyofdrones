@@ -31,6 +31,8 @@ class TeamController extends Controller
         'ticket_open' => 'Anfrage wieder geöffnet',
         'ticket_closed' => 'Anfrage geschlossen',
         'role' => 'Rolle geändert',
+        'picture' => 'Bild entfernt',
+        'watch' => 'Anti-Cheat entschieden',
     ];
 
     /**

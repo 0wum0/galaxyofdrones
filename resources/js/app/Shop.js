@@ -158,6 +158,7 @@ export default Modal.extend({
                 icon: 'info',
                 title: this.texts.watch,
                 text: this.texts.consent,
+                footer: this.texts.consentLinks,
                 showCancelButton: true,
                 confirmButtonText: this.texts.accept,
                 cancelButtonText: this.texts.cancel

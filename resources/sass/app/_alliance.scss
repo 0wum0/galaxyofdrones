@@ -1,0 +1,324 @@
+// The help and the defense of the alliance and the choice of a picture.
+.alliance {
+    &-title {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        min-width: 0;
+
+        img {
+            border-radius: 6px;
+            flex: none;
+            height: 36px;
+            width: 36px;
+        }
+    }
+
+    &-cards {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    }
+
+    &-card {
+        background: rgba($primary, .07);
+        border: 1px solid rgba($primary, .3);
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+
+        &.is-alert {
+            border-color: $danger;
+        }
+
+        form:not(.input-group) {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        h5,
+        p {
+            margin-bottom: 0;
+        }
+
+        p {
+            font-size: .85rem;
+            opacity: .85;
+        }
+
+        .input-group,
+        > .btn-block {
+            margin-top: auto;
+        }
+    }
+
+    &-row,
+    &-planet {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        padding: 6px 0;
+
+        .art,
+        .item {
+            flex: none;
+        }
+
+        .art {
+            border-radius: 6px;
+            height: 44px;
+            width: 44px;
+        }
+
+        &.is-threat {
+            background: rgba($danger, .12);
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+    }
+
+    &-planet {
+        border-top: 1px solid rgba($primary, .15);
+    }
+
+    &-text {
+        flex: 1 1 140px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        small,
+        > span {
+            display: block;
+        }
+
+        small > span {
+            display: inline;
+        }
+
+        .progress {
+            height: 5px;
+            margin: 4px 0;
+        }
+    }
+
+    &-rank {
+        flex: none;
+        opacity: .7;
+        text-align: right;
+        width: 1.6em;
+    }
+
+    &-wish {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 1fr 2fr auto;
+        margin-top: 10px;
+
+        @media (max-width: 575px) {
+            grid-template-columns: 1fr 1fr;
+
+            .btn {
+                grid-column: 1 / -1;
+            }
+        }
+    }
+
+    &-log {
+        margin-bottom: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    &-member {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        min-width: 0;
+
+        img {
+            border-radius: 6px;
+            flex: none;
+            height: 44px;
+            width: 44px;
+        }
+    }
+}
+
+.is-online {
+    background: $success;
+    border-radius: 50%;
+    display: inline-block;
+    height: 9px;
+    width: 9px;
+}
+
+.picture {
+    &-chooser {
+        align-items: flex-start;
+        display: flex;
+        gap: 14px;
+    }
+
+    &-current {
+        border: 2px solid rgba($primary, .6);
+        border-radius: 10px;
+        flex: none;
+        height: 96px;
+        width: 96px;
+
+        @media (max-width: 400px) {
+            height: 64px;
+            width: 64px;
+        }
+    }
+
+    &-choice {
+        flex: 1;
+        min-width: 0;
+
+        p {
+            margin-bottom: 8px;
+        }
+    }
+
+    &-presets {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        max-width: 420px;
+
+        button {
+            background: none;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 0;
+
+            &.active,
+            &:hover,
+            &:focus {
+                border-color: $primary;
+            }
+        }
+
+        img {
+            border-radius: 6px;
+            display: block;
+            height: auto;
+            width: 100%;
+        }
+    }
+
+    &-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0;
+
+        .btn {
+            margin: 0;
+        }
+    }
+}
+
+.profile-pictures {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    padding: 12px;
+
+    figure {
+        margin: 0;
+        text-align: center;
+    }
+
+    img {
+        border: 2px solid rgba($primary, .5);
+        border-radius: 14px;
+        height: auto;
+        max-width: 100%;
+        width: 200px;
+    }
+
+    .is-logo img {
+        width: 110px;
+    }
+
+    @media (max-width: 575px) {
+        img {
+            width: 150px;
+        }
+
+        .is-logo img {
+            width: 100px;
+        }
+    }
+
+    figcaption {
+        margin-top: 6px;
+    }
+}
+
+.watch-alerts {
+    top: 10px;
+    left: 50%;
+    max-width: calc(100vw - 20px);
+    position: fixed;
+    transform: translateX(-50%);
+    width: 460px;
+    z-index: $zindex-tooltip + 1;
+}
+
+.watch-alert {
+    align-items: center;
+    background: #1b1216;
+    border: 1px solid $danger;
+    border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(#000, .6);
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 10px;
+
+    > div {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    small {
+        display: block;
+    }
+
+    .art {
+        border-radius: 6px;
+        flex: none;
+        height: 44px;
+        width: 44px;
+    }
+
+    .btn,
+    .close {
+        flex: none;
+    }
+}
+
+.watch-score {
+    border-radius: 12px;
+    display: inline-block;
+    font-size: .8rem;
+    padding: 2px 10px;
+
+    &.is-watched {
+        background: rgba($warning, .2);
+    }
+
+    &.is-suspicious,
+    &.is-strong {
+        background: rgba($danger, .3);
+    }
+}

@@ -6,6 +6,7 @@ use App\Contracts\Battle\Simulator as SimulatorContract;
 use App\Events\PlanetUpdated;
 use App\Events\UserUpdated;
 use App\Jobs\Move as MoveJob;
+use App\Models\AllianceTransfer;
 use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\Movement;
@@ -174,6 +175,8 @@ class MovementManager
         $this->dispatchJobAndEvents($movement);
 
         if ($planet->user_id) {
+            app(StationManager::class)->warn($planet);
+
             $planet->user->notify(
                 new UnderAttack()
             );
@@ -245,6 +248,10 @@ class MovementManager
             $planet->travelTimeTo($user->current) / $units->min('speed')
         );
 
+        app(AidManager::class)->track($user, $planet->user, AllianceTransfer::UNITS, $units->sum(
+            fn (Unit $unit) => app(MarketManager::class)->value($unit) * $quantities->get($unit->id)
+        ));
+
         $movement = Movement::create([
             'start_id' => $user->current_id,
             'end_id' => $planet->id,
@@ -277,6 +284,10 @@ class MovementManager
         $travelTime = round(
             $planet->travelTimeTo($user->current) / $speed
         );
+
+        app(AidManager::class)->track($user, $planet->user, AllianceTransfer::RESOURCES, $resources->sum(
+            fn (Resource $resource) => app(MarketManager::class)->value($resource) * $quantities->get($resource->id)
+        ));
 
         $movement = Movement::create([
             'start_id' => $user->current_id,
@@ -464,6 +475,14 @@ class MovementManager
             case Movement::TYPE_SIEGE:
             case Movement::TYPE_GUARD:
                 if (! app(SiegeManager::class)->arrive($movement)) {
+                    $this->dispatchEvents($movement);
+
+                    return;
+                }
+
+                break;
+            case Movement::TYPE_STATION:
+                if (! app(StationManager::class)->arrive($movement)) {
                     $this->dispatchEvents($movement);
 
                     return;

@@ -8,7 +8,7 @@ import Sync from './Sync';
  * all players and the reports.
  */
 export default Modal.extend({
-    props: ['url', 'reportUrl', 'texts'],
+    props: ['url', 'reportUrl', 'watchUrl', 'texts'],
 
     mixins: [HasTab],
 
@@ -20,6 +20,7 @@ export default Modal.extend({
             data: undefined,
             ticket: undefined,
             reports: undefined,
+            cases: undefined,
             // The chosen decision and the reason for every reported player.
             decisions: {},
             form: {},
@@ -46,8 +47,17 @@ export default Modal.extend({
     methods: {
         open(isTeam) {
             this.isSubmitted = false;
-            this.selectedTab = isTeam ? 'team' : 'mine';
-            this.fetchData().then(() => this.$modal.modal());
+            const tab = isTeam ? 'team' : 'mine';
+
+            this.selectedTab = tab;
+            this.fetchData().then(() => {
+                // The notice about a suspicious player opens the last tab.
+                if (isTeam === 'watch') {
+                    this.select('watch');
+                }
+
+                this.$modal.modal();
+            });
         },
 
         select(tab) {
@@ -57,7 +67,12 @@ export default Modal.extend({
 
         fetchData(page = 1) {
             const tab = this.selectedTab;
-            const url = { mine: this.url, team: `${this.url}/team`, reports: this.reportUrl }[tab];
+            const url = {
+                mine: this.url,
+                team: `${this.url}/team`,
+                reports: this.reportUrl,
+                watch: this.watchUrl
+            }[tab];
 
             this.error = '';
 
@@ -68,6 +83,8 @@ export default Modal.extend({
 
                 if (tab === 'reports') {
                     this.setReports(data);
+                } else if (tab === 'watch') {
+                    this.setCases(data);
                 } else {
                     this.data = data;
                 }
@@ -82,6 +99,21 @@ export default Modal.extend({
                 _.map(data.reports, ({ username }) => [username, { action: '', note: '' }])
             );
             this.data.report_count = _.sumBy(data.reports, 'items.length');
+        },
+
+        setCases({ cases }) {
+            this.cases = cases;
+            this.decisions = _.fromPairs(
+                _.map(cases, ({ id }) => [`case-${id}`, { action: '', note: '' }])
+            );
+            this.data.watch_count = _.reject(cases, item => item.is_watched || item.level === 'watched').length;
+        },
+
+        decideCase({ id }) {
+            this.send('put', `${this.watchUrl}/${id}`, this.decisions[`case-${id}`], data => {
+                this.setCases(data);
+                Sync.poll();
+            });
         },
 
         prevPage() {

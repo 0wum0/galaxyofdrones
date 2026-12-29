@@ -12,11 +12,7 @@
 <h2>Kurz gesagt</h2>
 <p>
     Wir speichern nur, was das Spiel braucht. Es gibt keine fremden Statistik-Dienste.
-    @if ($hasAds)
-        Werbung siehst du nur, wenn du sie selbst startest.
-    @else
-        Es gibt keine Werbung und kein Tracking.
-    @endif
+    Werbung von Google siehst du nur, wenn du sie selbst startest und vorher zustimmst.
     Schriften,
     Symbole und Bilder kommen von unserem eigenen Server. Dein Konto kannst du jederzeit selbst löschen.
 </p>
@@ -40,16 +36,20 @@
     <li>Benutzername, E-Mail-Adresse und dein Passwort (nur verschlüsselt als Prüfwert)</li>
     <li>Zeitpunkt der Registrierung und der letzten Anmeldung sowie deine Einstellungen</li>
     @if (config('game.statistic.is_enabled'))
-        <li>an welchen Tagen du gespielt hast, ohne Uhrzeit und für höchstens 100 Tage (siehe „Auswertung“)</li>
+        <li>deine Spielzeit, und je Tag Spielzeit, Stunden, Zahl der Aktionen und Art des Geräts, höchstens 100 Tage (siehe „Auswertung“)</li>
+        <li>wann du zuletzt da warst</li>
     @endif
     <li>deinen Spielstand, zum Beispiel Planeten, Flotten, Kämpfe, Handel und Allianz</li>
+    <li>dein Profilbild und das Logo deiner Allianz, wenn ihr eines wählt</li>
+    <li>was sich Mitglieder deiner Allianz schicken: Absender, Empfänger, Art und Wert, 60 Tage lang</li>
     <li>deine Nachrichten an andere Spieler und im Allianz-Chat</li>
     <li>deine Beiträge im Forum und deine Anfragen an den Support</li>
 </ul>
 <p>
     Ohne diese Daten kann das Spiel nicht funktionieren, und wir können dir kein Konto geben (Art. 6 Abs. 1 Buchst. b
     DSGVO). Andere Spieler sehen deinen
-    Benutzernamen und deinen Spielstand, aber nie deine E-Mail-Adresse.
+    Benutzernamen, dein Profilbild und deinen Spielstand, aber nie deine E-Mail-Adresse. Mitglieder deiner Allianz sehen
+    auch, ob du gerade online bist, wann du zuletzt da warst und was du für die Allianz gegeben hast.
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Benutzernamen können auch in den Neuigkeiten auf der Startseite stehen.
     @endif
@@ -62,6 +62,11 @@
     Die Spielleitung kann Nachrichten und den Allianz-Chat einsehen. Das tun wir nur, wenn es einen Anlass gibt, zum Beispiel
     eine Meldung oder einen technischen Fehler (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse ist ein sicheres Miteinander).
     Schreib deshalb nichts Vertrauliches in die Nachrichten.
+</p>
+<p>
+    Lädst du ein eigenes Bild hoch, verkleinert es schon dein Browser. Wir speichern nur das kleine Bild ohne Ort und andere
+    versteckte Angaben. Jeder mit der Adresse des Bildes kann es sehen. Wählst du ein anderes oder löschst du dein Konto,
+    löschen wir die Datei. Lade nur Bilder hoch, die du benutzen darfst. Unser Team kann unpassende Bilder entfernen.
 </p>
 <p>
     Bist du unter 16 Jahre alt? Dann sprich bitte mit deinen Eltern, bevor du ein Konto anlegst.
@@ -78,7 +83,8 @@
 <p>
     Wir setzen nur technisch nötige Cookies: für die Sitzung, den Schutz vor gefälschten Anfragen, das
     Angemeldet-Bleiben und die gewählte Galaxie. Einstellungen wie Ton und Effekte sowie Bilder für die App liegen im
-    Speicher deines Browsers. Eine Einwilligung ist dafür nicht nötig (§ 25 Abs. 2 TDDDG).
+    Speicher deines Browsers. Eine Einwilligung ist dafür nicht nötig (§ 25 Abs. 2 TDDDG). Nur wenn du Werbung zustimmst,
+    kommen Cookies und ähnliche Kennungen von Google dazu (siehe <a href="#werbung">„Freiwillige Werbung von Google“</a>).
 </p>
 <p>
     Das Cookie für die Sitzung läuft ab, wenn du eine Weile nichts machst. Das Cookie zum Angemeldet-Bleiben gilt höchstens
@@ -104,10 +110,12 @@
 @if (config('game.statistic.is_enabled'))
     <h2>Auswertung</h2>
     <p>
-        Wir zählen, wie viele Spieler an einem Tag da waren, ob neue Spieler wiederkommen und welche Teile des Spiels genutzt
-        werden. Dafür merken wir uns zu deinem Konto den Tag und werten den Spielstand aus. Das geschieht nur auf unserem
-        Server, und wir sehen dabei nur Summen (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse ist, das Spiel zu verbessern).
-        Du kannst dem widersprechen.
+        Wir messen, wie lange und in welchen Stunden eines Tages gespielt wird, wie viele Aktionen es gibt und ob am Handy, Tablet oder
+        Computer. Dazu zählen wir, ob neue Spieler wiederkommen und welche Teile des Spiels genutzt werden. Die Spielleitung sieht
+        Summen, wer gerade online ist, und eine Rangliste der Spieler mit der meisten Spielzeit. Das geschieht nur auf unserem Server, kein
+        fremder Dienst bekommt etwas davon. Grundlage ist unser berechtigtes Interesse, das Spiel zu verbessern, den Betrieb zu planen und faire
+        Regeln zu sichern (Art. 6 Abs. 1 Buchst. f DSGVO). Die Angaben zu den Tagen löschen wir nach 100 Tagen, die gesamte Spielzeit mit deinem
+        Konto. Du kannst dem widersprechen.
     </p>
 @endif
 
@@ -151,18 +159,68 @@
     </p>
 @endif
 
-@if ($hasAds)
-    <h2>Freiwillige Werbung</h2>
-    <p>
-        Du kannst Werbung ansehen und bekommst dafür Solarion. Erst wenn du darauf tippst und zustimmst, lädt dein Browser die
-        Werbung von Google (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Google bekommt dann deine
-        IP-Adresse und Angaben zu deinem Gerät und kann Cookies setzen, auch in den USA (Art. 6 Abs. 1 Buchst. a DSGVO, § 25
-        Abs. 1 TDDDG). Wir bitten Google um Werbung, die nicht auf deine Person zugeschnitten ist. Wir selbst merken uns
-        {{ App\Game\AdManager::KEEP_DAYS }} Tage, wann du Werbung gesehen hast. Ohne Werbung kannst du genauso spielen. Deine
-        Zustimmung widerrufst du, indem du keine Werbung mehr startest und die Daten der Website im Browser löschst. Mehr dazu:
-        <a href="https://policies.google.com/technologies/partner-sites?hl=de" target="_blank" rel="noopener">Google</a>.
-    </p>
-@endif
+<h2 id="werbung">Freiwillige Werbung von Google</h2>
+@unless ($hasAds)
+    <p><strong>Zurzeit ist die Werbung ausgeschaltet, und dein Browser lädt nichts von Google.</strong> Sobald wir sie einschalten, gilt dieser Abschnitt.</p>
+@endunless
+<p>
+    <strong>Was passiert?</strong> Du kannst freiwillig eine Werbung ansehen und bekommst dafür Solarion. Dafür nutzen wir Google
+    AdSense mit den „H5 Games Ads“. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.
+    Außerhalb dieser freiwilligen Werbung zeigen wir keine Anzeigen.
+</p>
+<p>
+    <strong>Wann werden Daten übertragen?</strong> Erst wenn du auf „Werbung ansehen“ tippst und in dem Fenster danach zustimmst.
+    Vorher gibt es keine Verbindung zu Google. Nach deiner Zustimmung lädt dein Browser das Programm von Google (von
+    googlesyndication.com, doubleclick.net und weiteren Adressen von Google) und die Anzeige.
+</p>
+<p><strong>Welche Daten bekommt Google?</strong></p>
+<ul>
+    <li>deine IP-Adresse und daraus deinen ungefähren Ort, zum Beispiel das Land oder die Region</li>
+    <li>Angaben zu Gerät, Betriebssystem, Browser, Sprache und Bildschirm</li>
+    <li>die Adresse unserer Website, Datum und Uhrzeit</li>
+    <li>welche Anzeige du gesehen, angetippt, zu Ende angesehen oder geschlossen hast</li>
+    <li>Cookies und ähnliche Kennungen, die Google in deinem Browser speichert oder ausliest</li>
+</ul>
+<p>
+    Deinen Benutzernamen, deine E-Mail-Adresse und deinen Spielstand geben wir nicht an Google. Bist du im selben Browser bei
+    Google angemeldet, kann Google den Aufruf möglicherweise deinem Google-Konto zuordnen.
+</p>
+<p>
+    <strong>Wofür?</strong> Um die Anzeige auszuliefern, die Häufigkeit zu begrenzen, zu messen, ob sie gesehen wurde, abzurechnen
+    und Betrug zu verhindern. Wir bitten Google bei jeder Anzeige um <strong>nicht personalisierte Werbung</strong>. Sie richtet sich nach dem Inhalt
+    der Seite und deinem ungefähren Ort, nicht nach deinem früheren Verhalten. Auch dafür nutzt Google Cookies oder ähnliche
+    Kennungen, nämlich für Häufigkeit, zusammengefasste Berichte und den Schutz vor Betrug.
+</p>
+<p>
+    <strong>Rechtsgrundlage</strong> ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO und für Cookies und ähnliche Techniken
+    § 25 Abs. 1 TDDDG). Sie ist freiwillig. Ohne sie kannst du das ganze Spiel genauso nutzen, du bekommst nur das Solarion
+    für die Werbung nicht. Bist du unter 16 Jahre alt, müssen deine Eltern zustimmen.
+</p>
+<p>
+    <strong>Wer ist verantwortlich?</strong> Dafür, dass die Werbung eingebunden ist, sind wir verantwortlich. Was Google danach mit den
+    Daten macht, entscheidet Google selbst und ist dafür eigener Verantwortlicher. Google kann Daten an die Google LLC in den USA und an
+    beteiligte Werbepartner weitergeben. Google gibt an, nach dem EU-US Data Privacy Framework zertifiziert zu sein (Art. 45 DSGVO), und nutzt außerdem
+    Standardvertragsklauseln (Art. 46 DSGVO).
+</p>
+<p>
+    <strong>Wie lange?</strong> Nach eigenen Angaben macht Google Werbe-Protokolle unkenntlich, indem es Teile der IP-Adresse nach 9 Monaten und Cookie-Daten
+    nach 18 Monaten entfernt. Einzelne Cookies können länger als ein Jahr gelten. Darauf haben wir keinen Einfluss. Wir selbst speichern
+    zu deinem Konto {{ App\Game\AdManager::KEEP_DAYS }} Tage lang, wann du Werbung gestartet und zu Ende gesehen hast, damit die Belohnung nur einmal kommt und
+    die Grenze am Tag stimmt (Art. 6 Abs. 1 Buchst. b und f DSGVO, unser Interesse ist der Schutz vor Missbrauch). Deine Zustimmung mit Datum liegt nur im Speicher deines Browsers.
+</p>
+<p>
+    <strong>So nimmst du deine Zustimmung zurück:</strong> mit dem Knopf hier oder im Spiel in den Einstellungen unter „Profil“ und im
+    Shop. Das gilt ab sofort für dieses Gerät. Wir löschen dann die Kennungen, die Google auf unserer Website gespeichert hat.
+    Cookies auf den Adressen von Google selbst löschst du in deinem Browser. Was vorher war, bleibt erlaubt.
+</p>
+@include('partials.ad-consent')
+<p>
+    Mehr dazu von Google:
+    <a href="https://policies.google.com/technologies/partner-sites?hl=de" target="_blank" rel="noopener">So nutzt Google Daten von Partner-Websites</a>,
+    <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzerklärung</a>,
+    <a href="https://policies.google.com/technologies/ads?hl=de" target="_blank" rel="noopener">Werbung und Cookies</a>,
+    <a href="https://myadcenter.google.com/?hl=de" target="_blank" rel="noopener">Einstellungen für Werbung</a>.
+</p>
 
 @if (config('game.shop.is_enabled'))
     <h2>Käufe im Shop</h2>
@@ -189,6 +247,24 @@
     Geschlossene Anfragen löschen wir nach {{ App\Game\ModerationManager::KEEP_DAYS }} Tagen (Art. 6 Abs. 1 Buchst. b und f
     DSGVO, unser Interesse ist ein Austausch unter den Spielern und schnelle Hilfe).
 </p>
+
+@if (config('game.watch.is_enabled'))
+    <h2 id="anticheat">Schutz vor Schummeln</h2>
+    <p>
+        Damit das Spiel für alle fair bleibt, sucht der Server nach Zeichen für Schummeln: zum Beispiel Klicks im genau gleichen Abstand,
+        mehr Aktionen, als ein Mensch schafft, viele verbotene Anfragen, einseitige Geschenke oder mehrere Konten einer Person.
+    </p>
+    <p>
+        Um mehrere Konten zu erkennen, bilden wir aus deiner IP-Adresse und den Angaben deines Browsers eine Prüfsumme mit einem geheimen
+        Schlüssel. Die IP-Adresse selbst speichern wir dabei nicht. Die Prüfsummen und Hinweise löschen wir nach {{ App\Game\WatchManager::KEEP_DAYS }} Tagen, abgeschlossene
+        Fälle nach {{ App\Game\WatchManager::KEEP_CASES }} Tagen. Die Hinweise sehen nur die Administratoren.
+    </p>
+    <p>
+        Das System vergibt nur Punkte und benachrichtigt die Administratoren. Es sperrt niemanden. Ob jemand geschummelt hat, prüft und
+        entscheidet immer ein Mensch, und du kannst uns deine Sicht schreiben. Grundlage ist unser berechtigtes Interesse an einem
+        fairen und sicheren Spiel (Art. 6 Abs. 1 Buchst. f DSGVO). Du kannst dem widersprechen.
+    </p>
+@endif
 
 <h2>Meldungen und Sperren</h2>
 <p>

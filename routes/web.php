@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PictureController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AppController;
@@ -37,6 +38,10 @@ Route::group([
 
 Route::get('einladung/{username}', [RegisterController::class, 'invite'])
     ->name('invite');
+
+Route::get('bild/{picture}.jpg', [PictureController::class, 'show'])
+    ->name('picture')
+    ->where('picture', 'own-[a-z0-9]{32}');
 
 Route::get('schlacht/{token}', [BattleShareController::class, 'show'])
     ->name('battle_share');
@@ -128,6 +133,7 @@ Route::group([
     'middleware' => ['auth', 'admin'],
 ], function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('admin');
+    Route::get('online', [Admin\DashboardController::class, 'online'])->name('admin_online');
 
     Route::get('einstellungen', [Admin\SettingController::class, 'index'])->name('admin_settings');
     Route::post('einstellungen/texte', [Admin\SettingController::class, 'texts'])->name('admin_settings_texts');
@@ -146,6 +152,10 @@ Route::group([
     Route::get('meldungen', [Admin\ReportController::class, 'index'])->name('admin_reports');
     Route::post('meldungen/{user}', [Admin\ReportController::class, 'update'])->name('admin_reports_update');
     Route::post('meldungen/{user}/entsperren', [Admin\ReportController::class, 'release'])->name('admin_reports_release');
+
+    Route::get('anticheat', [Admin\WatchController::class, 'index'])->name('admin_watch');
+    Route::post('anticheat', [Admin\WatchController::class, 'run'])->name('admin_watch_run');
+    Route::post('anticheat/{case}', [Admin\WatchController::class, 'update'])->name('admin_watch_update');
 
     Route::get('team', [Admin\TeamController::class, 'index'])->name('admin_team');
     Route::post('team', [Admin\TeamController::class, 'store'])->name('admin_team_store');

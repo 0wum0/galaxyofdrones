@@ -8,8 +8,8 @@
         $number = fn ($value) => number_format($value, 0, ',', '.');
     @endphp
 
+    @include('admin.hero', ['title' => 'Bots', 'image' => 'banner-swarm', 'text' => 'Mitspieler, die der Computer steuert.'])
     <div class="title">
-        <h1>Bots</h1>
         @if ($bots->total())
             <form method="post" action="{{ route('admin_bots_run') }}">
                 @csrf

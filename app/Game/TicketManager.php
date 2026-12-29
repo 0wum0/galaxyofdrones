@@ -194,6 +194,7 @@ class TicketManager
         return [
             'is_team' => $user->isTeam(),
             'open_count' => $this->openCount($user),
+            'watch_count' => $user->isTeamAdmin() ? app(WatchManager::class)->openCount() : 0,
             'report_count' => $user->isTeam() ? app(ModerationManager::class)->openCount() : 0,
         ];
     }

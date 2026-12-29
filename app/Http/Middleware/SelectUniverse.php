@@ -16,7 +16,7 @@ class SelectUniverse
     /**
      * These pages of the admin panel always belong to the main game.
      */
-    const MAIN_ADMIN = ['admin/team*', 'admin/forum*', 'admin/einstellungen*', 'admin/saison*', 'admin/meldungen*', 'admin/sicherung*', 'admin/einladungen*', 'admin/kaeufe*', 'admin/geteilte-schlachten*', 'admin/auswertung', 'admin/galaxie'];
+    const MAIN_ADMIN = ['admin/team*', 'admin/forum*', 'admin/einstellungen*', 'admin/saison*', 'admin/meldungen*', 'admin/anticheat*', 'admin/sicherung*', 'admin/einladungen*', 'admin/kaeufe*', 'admin/geteilte-schlachten*', 'admin/auswertung', 'admin/galaxie'];
 
     /**
      * The forum and the team belong to the main game, also for the players of

@@ -3,10 +3,15 @@
         'joined' => __('messages.user.joined', [
             'datetime' => '__datetime__',
         ]),
+        'confirm' => __('messages.picture.reset_confirm'),
+        'yes' => __('messages.alliance.yes'),
+        'cancel' => __('messages.cancel'),
     ];
 @endphp
 <profile url="{{ route('api_user_show', '__user__') }}"
          invite-url="{{ route('api_alliance_invite') }}"
+         reset-url="{{ route('api_picture_reset_avatar', '__user__') }}"
+         reset-logo-url="{{ str_replace('/0', '/__id__', route('api_picture_reset_logo', 0)) }}"
          block-url="{{ route('api_block_update', '__user__') }}"
          :translations='@json($translations)' inline-template>
     <div class="profile modal fade" tabindex="-1">
@@ -23,7 +28,20 @@
                 <div class="modal-body">
                     <div class="row info-row">
                         <div class="col-lg-6 text-center">
-                            <span class="item mothership"></span>
+                            <div class="profile-pictures">
+                                <figure v-if="data.avatar">
+                                    <img :src="data.avatar" :alt="username">
+                                    <figcaption v-if="data.can_reset && data.has_own_avatar">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" @click="resetPicture(resetUrl.replace('__user__', encodeURIComponent(username)))">{{ __('messages.picture.reset') }}</button>
+                                    </figcaption>
+                                </figure>
+                                <figure v-if="data.alliance" class="is-logo">
+                                    <img :src="data.alliance.logo" :alt="data.alliance.name">
+                                    <figcaption>[@{{ data.alliance.tag }}]
+                                        <button v-if="data.can_reset && data.alliance.has_own_logo" type="button" class="btn btn-sm btn-outline-danger" @click="resetPicture(resetLogoUrl.replace('__id__', data.alliance.id))">{{ __('messages.picture.reset_logo') }}</button>
+                                    </figcaption>
+                                </figure>
+                            </div>
                         </div>
                         <div class="col-lg-6">
                             <h5>

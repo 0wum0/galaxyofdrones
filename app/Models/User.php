@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Events\UserUpdated;
 use App\Game\NewsManager;
+use App\Game\PictureManager;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Notifications\Dispatcher as NotificationDispatcher;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -416,6 +417,16 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     }
 
     /**
+     * The method below has the same name, so Laravel would look for a relation.
+     *
+     * @return string|null
+     */
+    public function getAvatarAttribute($value)
+    {
+        return $value;
+    }
+
+    /**
      * Get the picture of the player. It is one of the game, so the address of
      * the player does not go to another service.
      *
@@ -423,6 +434,10 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      */
     public function avatar()
     {
+        if ($url = PictureManager::url($this->avatar)) {
+            return $url;
+        }
+
         return $this->technology_path
             ? NewsManager::image("path-{$this->technology_path}")
             : asset('images/app-icon-apple.png');

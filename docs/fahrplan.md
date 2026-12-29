@@ -29,7 +29,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Datensicherung (`App\Support\BackupManager`): täglich nach `storage/app/backups`, reines PHP. Wiederherstellen erledigt der Cronjob im Wartungsmodus und sichert vorher den alten Stand.
 - Freunde einladen (`App\Game\ReferralManager`, Tabelle `referrals`): Jeder Spieler hat den Link `/einladung/<Name>`. Der Freund startet mit einem Geschenk, die Belohnung gibt es ab Stufe 3, 7 und 15 des Freundes. Alles liegt im Hauptspiel. Die Nachrichten verschickt `referral:run`.
 - Schlachten teilen (`App\Game\BattleShareManager`, Tabelle `battle_shares`): Im Kampfbericht entsteht der Link `/schlacht/<Zeichen>`. Die Seite geht auch ohne Konto und lädt mit dem Einladungslink des Spielers ins Spiel ein. Gäste sehen den Gegner, die Planeten und die Rohstoffe nicht. Nur im Hauptspiel.
-- Auswertung (`App\Game\StatisticManager`, `/admin/auswertung`): `player_days` merkt sich je Spieler nur den Tag (höchstens 100 Tage), alles andere wird aus dem Spielstand gezählt.
+- Auswertung (`App\Game\StatisticManager`, `/admin/auswertung`): `player_days` merkt sich je Spieler und Tag Spielzeit, Stunden, Aktionen und Gerät (höchstens 100 Tage), alles andere wird aus dem Spielstand gezählt.
 - Kampf-Vorschau (`App\Battle\Forecast`): schätzt im Angriffsfenster Sieg, Verluste und Beute. Sie benutzt nur den letzten eigenen Bericht über den Planeten, nie die echte Verteidigung. Die Formel liegt in `Simulator::lossRates()`.
 - Lexikon (`App\Game\LexiconManager`): Drohnen, Gebäude, Rohstoffe und Kampfregeln. Die Zahlen und die Vergleiche kommen aus der Datenbank.
 - Geschichte (`App\Game\CampaignManager`, Texte unter `messages.campaign`): fünf Kapitel mit je drei Aufgaben und einem Endgegner (`Enemy::TYPE_CAMPAIGN`, Stufe = Kapitel). `users.campaign_base` merkt sich den Zählerstand am Anfang der Aufgabe. Nur im Hauptspiel.
@@ -50,6 +50,13 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Support (`App\Game\TicketManager`, `Helpdesk.js`, Tabellen `tickets` und `ticket_messages`): Konto und Zahlung sehen nur Admins.
 - Hilfe (`App\Game\FaqManager`, Texte in `resources/lang/*/faq.php`): erklärt das ganze Spiel und liest vor. Nach Änderungen neu aufnehmen. Keine Zahlen nennen, die im Admin-Panel geändert werden können.
 - Postfach (`App\Game\MailboxManager`): sechs Kategorien. `messages.type` unterscheidet die Willkommensnachricht und die Horchposten.
+- Allianz-Hilfe (`App\Game\AidManager`, `AllianceHelp.js`, Tabellen `alliance_transfers` und `alliance_wishes`): Energie schicken, Kasse, Wünsche, Rundbrief, roter Alarm, Rangliste der Helfer. Je Empfänger gilt eine Grenze am Tag, neue Mitglieder warten. `alliance:run` räumt auf.
+- Schutzflotten (`App\Game\StationManager`, `movements.guarded_id`): Drohnen bleiben beim Mitglied, kämpfen mit und gehören weiter dem Absender. Verlässt jemand die Allianz, fliegen sie zurück. Dazu Hilferuf und geschenkter Schild.
+- Eigene Bilder (`App\Game\PictureManager`): Profilbild und Allianz-Logo, Vorlage oder eigenes Bild. Der Browser verkleinert, der Server malt neu (ohne versteckte Angaben) und legt es unter `storage/app` ab. Das Team kann Bilder entfernen.
+- Spielzeit (`App\Game\PresenceManager`, `App\Game\InsightManager`): zählt nur, solange das Spiel sich meldet. Pausen über zwei Minuten zählen nicht.
+- Anti-Cheat (`App\Game\WatchManager`, Middleware `WatchPlayer`, `watch:run`, `/admin/anticheat`): zehn Regeln vergeben Punkte. Ab der Grenze meldet sich das Spiel bei den Admins (`WatchAlert.js`, Postfach, Push). Es sperrt nie selbst. Geräte werden nur als Prüfsumme gemerkt.
+- Admin-Panel: Menü, Bilder und Zähler stehen in `App\Admin\Menu`, Diagramme sind eigenes SVG (`admin/chart`, `admin/donut`), ohne fremde Dienste.
+- Datenschutz: Der Abschnitt zur Google-Werbung ist immer sichtbar. `Ads.withdrawConsent()` nimmt die Zustimmung zurück (Datenschutzseite, Einstellungen, Shop). Neue Daten immer in beiden Sprachen in `resources/views/legal` ergänzen.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

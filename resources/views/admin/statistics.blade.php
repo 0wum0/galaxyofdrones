@@ -3,7 +3,7 @@
 @section('subtitle', 'Auswertung')
 
 @section('content')
-    <h1>Auswertung</h1>
+    @include('admin.hero', ['title' => 'Auswertung', 'image' => 'banner-fame', 'text' => 'Wie viele spielen, ob sie wiederkommen und was sie im Spiel machen.'])
 
     <div class="panel intro">
         <img src="{{ App\Game\NewsManager::image('statistics') }}" alt="">

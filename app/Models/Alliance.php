@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Game\MegastructureManager;
+use App\Game\PictureManager;
+use App\Game\StationManager;
 use App\Game\WarManager;
 use Illuminate\Database\Eloquent\Model;
 
@@ -43,6 +45,8 @@ class Alliance extends Model
         'is_open' => 'bool',
         'boss_level' => 'int',
         'boss_summoned_at' => 'datetime',
+        'energy' => 'int',
+        'alert_until' => 'datetime',
     ];
 
     /**
@@ -52,6 +56,7 @@ class Alliance extends Model
     {
         static::deleting(function (Alliance $alliance) {
             app(WarManager::class)->dissolve($alliance);
+            app(StationManager::class)->dissolve($alliance);
 
             foreach ($alliance->members as $member) {
                 $member->update([
@@ -63,6 +68,8 @@ class Alliance extends Model
                 app(MegastructureManager::class)->syncMember($member, $alliance->id);
             }
         });
+
+        static::deleted(fn (Alliance $alliance) => app(PictureManager::class)->forget($alliance->logo));
     }
 
     /**
@@ -98,5 +105,55 @@ class Alliance extends Model
     public function messages()
     {
         return $this->hasMany(AllianceMessage::class);
+    }
+
+    /**
+     * Get everything the members have given each other.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function transfers()
+    {
+        return $this->hasMany(AllianceTransfer::class);
+    }
+
+    /**
+     * Get the open wishes of the members.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function wishes()
+    {
+        return $this->hasMany(AllianceWish::class);
+    }
+
+    /**
+     * The method below has the same name, so Laravel would look for a relation.
+     *
+     * @return string|null
+     */
+    public function getLogoAttribute($value)
+    {
+        return $value;
+    }
+
+    /**
+     * Get the address of the logo.
+     *
+     * @return string
+     */
+    public function logo()
+    {
+        return PictureManager::url($this->logo) ?: PictureManager::url(PictureManager::DEFAULT_LOGO);
+    }
+
+    /**
+     * Do all members defend themselves better at the moment?
+     *
+     * @return bool
+     */
+    public function isAlerted()
+    {
+        return $this->alert_until !== null && $this->alert_until->isFuture();
     }
 }

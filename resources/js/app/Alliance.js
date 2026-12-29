@@ -1,14 +1,19 @@
 import { EventBus } from '../event-bus';
-import Modal from './Modal';
+import AllianceHelp from './AllianceHelp';
 import HasTab from './HasTab';
+import Modal from './Modal';
+import PictureChooser from './Picture';
 
 export default Modal.extend({
+    components: { PictureChooser },
+
     props: [
         'urls',
         'translations'
     ],
 
     mixins: [
+        AllianceHelp,
         HasTab
     ],
 
@@ -112,6 +117,12 @@ export default Modal.extend({
 
             if (tab === 'chat') {
                 this.fetchMessages(1);
+            } else if (tab === 'aid') {
+                this.noticeText = null;
+                this.fetchAid();
+            } else if (tab === 'defense') {
+                this.station = null;
+                this.fetchDefense();
             } else if (tab === 'works') {
                 this.fetchWorks();
             } else if (tab === 'council') {
@@ -139,6 +150,10 @@ export default Modal.extend({
 
                 if (this.alliance && this.isSelectedTab('chat')) {
                     this.fetchMessages(1);
+                } else if (this.alliance && this.isSelectedTab('aid')) {
+                    this.fetchAid();
+                } else if (this.alliance && this.isSelectedTab('defense')) {
+                    this.fetchDefense();
                 } else if (this.alliance && this.isSelectedTab('works')) {
                     this.fetchWorks();
                 } else if (this.alliance && this.isSelectedTab('council')) {

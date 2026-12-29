@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Game\AllianceManager;
 use App\Game\CouncilManager;
 use App\Game\MegastructureManager;
+use App\Game\PresenceManager;
 use App\Game\WarManager;
 use App\Http\Controllers\Controller;
 use App\Models\Alliance;
@@ -56,6 +57,7 @@ class AllianceController extends Controller
             'id' => $alliance->id,
             'name' => $alliance->name,
             'tag' => $alliance->tag,
+            'logo' => $alliance->logo(),
             'description' => $alliance->description,
             'is_open' => $alliance->is_open,
             'is_full' => $alliance->members_count >= config('game.alliance.member_limit'),
@@ -86,11 +88,12 @@ class AllianceController extends Controller
                 ->where('is_invitation', true)
                 ->orderBy('id')
                 ->get()
-                ->map(fn (AllianceRequest $request) => $request->alliance->only(['id', 'name', 'tag', 'description'])),
+                ->map(fn (AllianceRequest $request) => $request->alliance->only(['id', 'name', 'tag', 'description']) + ['logo' => $request->alliance->logo()]),
             'alliance' => $alliance ? [
                 'id' => $alliance->id,
                 'name' => $alliance->name,
                 'tag' => $alliance->tag,
+                'logo' => $alliance->logo(),
                 'description' => $alliance->description,
                 'is_open' => $alliance->is_open,
                 'experience' => (int) $alliance->members()->sum('experience'),
@@ -101,7 +104,9 @@ class AllianceController extends Controller
                     ->get()
                     ->map(fn (User $member) => [
                         'username' => $member->username,
+                        'avatar' => $member->avatar(),
                         'level' => $member->level,
+                        'is_online' => ! $member->is_bot && app(PresenceManager::class)->isOnline($member),
                         'planet_count' => $member->planets_count,
                         'role' => $member->alliance_role,
                         'is_own' => $member->id == $user->id,

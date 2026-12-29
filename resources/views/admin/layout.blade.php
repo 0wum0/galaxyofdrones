@@ -38,41 +38,24 @@
             </a>
         </header>
         <nav class="admin-nav" id="admin-nav" aria-label="Administration">
-            @php
-                $links = [
-                    ['admin', 'fa-tachometer-alt', 'Übersicht'],
-                    ['admin_statistics', 'fa-chart-line', 'Auswertung'],
-                    ['admin_settings', 'fa-cog', 'Einstellungen'],
-                    ['admin_reports', 'fa-flag', 'Meldungen', App\Support\Universe::inMain(fn () => App\Models\Report::whereNull('closed_at')->count())],
-                    ['admin_team', 'fa-user-shield', 'Team', App\Support\Universe::inMain(fn () => App\Models\Ticket::where('status', 'open')->count())],
-                    ['admin_bots', 'fa-robot', 'Bots'],
-                    ['admin_backups', 'fa-database', 'Datensicherung'],
-                    ['admin_tools', 'fa-tools', 'Werkzeuge'],
-                ];
-                $current = isset($section) ? $section->key : null;
-            @endphp
-            <ul>
-                @foreach ($links as $link)
-                    @php [$name, $icon, $title] = $link; @endphp
-                    <li>
-                        <a href="{{ route($name) }}" @if (request()->routeIs($name)) class="active" aria-current="page" @endif>
-                            <i class="fas {{ $icon }}"></i> {{ $title }}
-                            @if ($link[3] ?? 0) <span class="count">{{ $link[3] }}<span class="sr-only"> offen</span></span> @endif
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-            @foreach (App\Admin\Sections::groups() as $group => $sections)
-                <h2>{{ $group }}</h2>
-                <ul>
-                    @foreach ($sections as $item)
-                        <li>
-                            <a href="{{ route('admin_index', $item->key) }}" @if ($current === $item->key) class="active" aria-current="page" @endif>
-                                <i class="fas {{ $item->icon }}"></i> {{ $item->title }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
+            <input class="form-control admin-search" type="search" placeholder="Menü durchsuchen" aria-label="Menü durchsuchen" data-nav-search>
+            @foreach (App\Admin\Menu::groups() as $title => $group)
+                <details @if ($group['is_active'] || $loop->index < 2) open @endif>
+                    <summary>
+                        <i class="fas {{ $group['icon'] }}"></i> {{ $title }}
+                        @if ($group['count']) <span class="count">{{ $group['count'] }}<span class="sr-only"> offen</span></span> @endif
+                    </summary>
+                    <ul>
+                        @foreach ($group['links'] as $link)
+                            <li>
+                                <a href="{{ $link['url'] }}" @if ($link['is_active']) class="active" aria-current="page" @endif>
+                                    <i class="fas {{ $link['icon'] }}"></i> {{ $link['title'] }}
+                                    @if ($link['count']) <span class="count">{{ $link['count'] }}<span class="sr-only"> offen</span></span> @endif
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
             @endforeach
         </nav>
         <main class="admin-main">

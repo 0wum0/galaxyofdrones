@@ -3,9 +3,16 @@
 @section('subtitle', 'Einstellungen')
 
 @section('content')
-    <h1>Einstellungen</h1>
+    @include('admin.hero', ['title' => 'Einstellungen', 'image' => 'banner-lexicon', 'text' => 'Jeder Bereich hat seinen eigenen Speichern-Knopf.'])
 
-    <form class="panel" method="post" action="{{ route('admin_settings_texts') }}">
+    <nav class="jumps" aria-label="Bereiche">
+        <a href="#texte"><i class="fas fa-font"></i> Texte</a>
+        @foreach ($groups as $key => $group)
+            <a href="#{{ $key }}"><i class="fas {{ App\Http\Controllers\Admin\SettingController::ICONS[$key] ?? 'fa-sliders-h' }}"></i> {{ $group['title'] }}</a>
+        @endforeach
+    </nav>
+
+    <form class="panel" id="texte" method="post" action="{{ route('admin_settings_texts') }}">
         @csrf
         <h2>Texte</h2>
         <div class="fields">
@@ -25,7 +32,7 @@
     @foreach ($groups as $key => $group)
         <form class="panel" id="{{ $key }}" method="post" action="{{ route('admin_settings_update', $key) }}">
             @csrf
-            <h2>{{ $group['title'] }}</h2>
+            <h2><i class="fas {{ App\Http\Controllers\Admin\SettingController::ICONS[$key] ?? 'fa-sliders-h' }}"></i> {{ $group['title'] }}</h2>
             @if ($group['note'] ?? null)
                 <p class="muted"><i class="fas fa-exclamation-triangle"></i> Letzte Meldung: {{ $group['note'] }}</p>
             @endif

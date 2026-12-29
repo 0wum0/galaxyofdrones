@@ -3,7 +3,7 @@
 @section('subtitle', 'Werkzeuge')
 
 @section('content')
-    <h1>Werkzeuge</h1>
+    @include('admin.hero', ['title' => 'Werkzeuge', 'image' => 'banner-workshop', 'text' => 'Geschenke, Nachrichten an alle und Hilfen für den Betrieb.'])
 
     <div class="columns">
         <form class="panel" method="post" action="{{ route('admin_tools_message') }}" data-confirm="Diese Nachricht an alle Spieler schicken?">

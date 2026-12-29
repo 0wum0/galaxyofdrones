@@ -161,6 +161,8 @@ class MarketManager
             $this->tax($offer->price);
             app(MovementManager::class)->deliver($seller, $buyer, $offer->item, $offer->quantity);
 
+            app(WatchManager::class)->trade($seller, $buyer, $offer->price, $this->priceRange($offer->item, $offer->quantity));
+
             $offer->delete();
 
             $this->updated($buyer);

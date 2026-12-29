@@ -9,6 +9,8 @@ export default Modal.extend({
         'url',
         'blockUrl',
         'inviteUrl',
+        'resetUrl',
+        'resetLogoUrl',
         'canMove',
         'translations'
     ],
@@ -87,6 +89,21 @@ export default Modal.extend({
             axios.post(this.inviteUrl, {
                 username: this.username
             }).catch(() => { this.isInvited = false; });
+        },
+
+        // Only the team can do this.
+        resetPicture(url) {
+            Swal.fire({
+                icon: 'warning',
+                text: this.translations.confirm,
+                showCancelButton: true,
+                confirmButtonText: this.translations.yes,
+                cancelButtonText: this.translations.cancel
+            }).then(({ value }) => {
+                if (value) {
+                    axios.delete(url).then(() => this.fetchData());
+                }
+            });
         },
 
         toggleBlock() {

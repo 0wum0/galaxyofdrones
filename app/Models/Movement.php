@@ -139,6 +139,13 @@ class Movement extends Model
     const TYPE_GUARD = 12;
 
     /**
+     * A fleet which protects the planet of an ally.
+     *
+     * @var int
+     */
+    const TYPE_STATION = 13;
+
+    /**
      * These fleets fly between two planets and can use a wormhole.
      *
      * @var int[]
@@ -191,6 +198,16 @@ class Movement extends Model
     public function megastructure()
     {
         return $this->belongsTo(Megastructure::class);
+    }
+
+    /**
+     * Get the planet of the ally which the fleet protects.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function guarded()
+    {
+        return $this->belongsTo(Planet::class, 'guarded_id');
     }
 
     /**

@@ -61,6 +61,7 @@ class AccountManager
             $this->remove($user);
         });
 
+        app(PictureManager::class)->forget($user->avatar);
         $this->remember($user);
     }
 
