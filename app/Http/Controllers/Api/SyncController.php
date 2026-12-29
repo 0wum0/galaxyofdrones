@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\AwayManager;
 use App\Game\CelebrationManager;
 use App\Game\CompletionManager;
 use App\Game\StatisticManager;
@@ -26,13 +27,14 @@ class SyncController extends Controller
      *
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function index(CompletionManager $manager, VoiceManager $voiceManager, CelebrationManager $celebrationManager, StatisticManager $statisticManager)
+    public function index(CompletionManager $manager, VoiceManager $voiceManager, CelebrationManager $celebrationManager, StatisticManager $statisticManager, AwayManager $awayManager)
     {
         $manager->finishExpired(25);
 
         $user = auth()->user()->fresh();
 
         $statisticManager->visit($user);
+        $awayManager->touch($user);
 
         return [
             'user' => [
@@ -45,6 +47,7 @@ class SyncController extends Controller
             ],
             'news' => (int) News::max('id'),
             'voice' => $voiceManager->get($user),
+            'is_away' => (bool) $user->away_since,
             'celebrations' => $celebrationManager->get($user),
             'next' => $manager->secondsUntilNext(),
         ];

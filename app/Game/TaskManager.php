@@ -211,6 +211,19 @@ class TaskManager
     }
 
     /**
+     * Is the player still guided through the first steps?
+     *
+     * @return bool
+     */
+    public function isGuided(User $user)
+    {
+        $step = array_keys(static::TUTORIAL)[$user->tutorial_step] ?? null;
+
+        return $step && ! $user->is_tutorial_hidden && config('game.task.is_tutorial_enabled')
+            && ! in_array($step, static::LONG_STEPS, true);
+    }
+
+    /**
      * Get the steps which need a new building of this type.
      *
      * @return array

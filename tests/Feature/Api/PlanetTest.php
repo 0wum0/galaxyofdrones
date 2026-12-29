@@ -7,6 +7,7 @@ use App\Events\UserUpdated;
 use App\Models\Building;
 use App\Models\Grid;
 use App\Models\Planet;
+use App\Models\Resource;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -139,6 +140,34 @@ class PlanetTest extends TestCase
                 'id' => $currentId,
                 'resource_id' => $currentId,
             ]);
+    }
+
+    public function testObstacles()
+    {
+        $user = auth()->user();
+        $resources = collect([1 => 'Kobalt', 2 => 'Titan'])->map(fn ($name, $order) => Resource::factory()->create([
+            'name' => ['en' => $name], 'sort_order' => 100 + $order, 'is_unlocked' => false,
+        ]));
+        $planet = Planet::factory()->create(['resource_id' => $resources[2]->id, 'user_id' => null, 'x' => 500, 'y' => 500]);
+
+        // The player sees the resource and what has to be researched before.
+        $this->getJson("/api/planet/{$planet->id}")->assertOk()
+            ->assertJsonPath('can_occupy', false)
+            ->assertJsonPath('occupy_obstacle', 'resource')
+            ->assertJsonPath('resource.name', 'Titan')
+            ->assertJsonPath('resource.before', 'Kobalt')
+            ->assertJsonPath('resource.is_researched', false);
+
+        $user->resources()->attach($resources[2]->id, ['is_researched' => true, 'quantity' => 0]);
+
+        $this->getJson("/api/planet/{$planet->id}")->assertOk()
+            ->assertJsonPath('occupy_obstacle', null)
+            ->assertJsonPath('resource.is_researched', true)
+            ->assertJsonPath('resource.before', '');
+
+        $other = User::factory()->create(['capital_id' => $planet->id]);
+        $planet->update(['user_id' => $other->id]);
+        $this->getJson("/api/planet/{$planet->id}")->assertOk()->assertJsonPath('occupy_obstacle', 'capital');
     }
 
     public function testUpdateName()

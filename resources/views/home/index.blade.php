@@ -12,6 +12,7 @@
                  :max-zoom="{{ App\Starmap\Renderer::MAX_ZOOM_LEVEL }}"
                  geo-json-url="{{ route('api_starmap_geo_json', ['__zoom__', '__bounds__']) }}"
                  tile-url="{{ asset(App\Support\Universe::isSeason() ? 'tile-season/{z}/{x}/{y}.png' : 'tile/{z}/{x}/{y}.png') }}{{ ($version = App\Starmap\Renderer::version()) ? "?v={$version}" : '' }}"
+                 :resources='@json(App\Models\Resource::all()->mapWithKeys(fn ($resource) => [$resource->id => $resource->translation('name')]), JSON_HEX_APOS | JSON_HEX_TAG | JSON_HEX_AMP)'
                  image-path="{{ asset('images') }}"
                  zoom-in-title="{{ __('messages.zoom_in') }}"
                  zoom-out-title="{{ __('messages.zoom_out') }}"

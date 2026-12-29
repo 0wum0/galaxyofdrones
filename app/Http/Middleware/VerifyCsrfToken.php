@@ -11,5 +11,8 @@ class VerifyCsrfToken extends Middleware
      *
      * @var array
      */
-    protected $except = [];
+    protected $except = [
+        // The messages of the providers are signed.
+        'shop/meldung/*',
+    ];
 }

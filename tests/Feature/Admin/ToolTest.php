@@ -101,6 +101,20 @@ class ToolTest extends AdminTestCase
 
         $this->post('/admin/einstellungen/regeln', ['game__planet__settler_count' => '3'] + $rules)->assertSessionHasNoErrors();
         $this->assertSame(3, config('game.planet.settler_count'));
+
+        // A switch which is off sends a zero.
+        foreach (['shop__is_enabled', 'shop__paypal_is_test', 'ads__is_enabled', 'ads__is_test', 'speedup__is_enabled'] as $name) {
+            $rules["game__{$name}"] = '1';
+        }
+
+        $shop = ['game__shop__tax' => 'vat', 'game__shop__stripe_secret' => 'sk_live_sehrgeheim'] + $rules;
+        $this->post('/admin/einstellungen/shop', $shop)->assertSessionHasNoErrors();
+        $this->assertSame('sk_live_sehrgeheim', config('game.shop.stripe_secret'));
+        $this->assertStringNotContainsString('sehrgeheim', file_get_contents($this->file));
+        $this->post('/admin/einstellungen/shop', ['game__shop__stripe_secret' => 'falsch'] + $shop)->assertSessionHasErrors('game__shop__stripe_secret');
+        $this->post('/admin/einstellungen/werbung', ['game__ads__client' => 'ca-pub-1234567890123456'] + $rules)->assertSessionHasNoErrors();
+        $this->post('/admin/einstellungen/werbung', ['game__ads__client' => 'falsch'] + $rules)->assertSessionHasErrors('game__ads__client');
+        $this->post('/admin/einstellungen/ueberspringen', $rules)->assertSessionHasNoErrors();
         $this->post('/admin/einstellungen/regeln', ['game__mission__min_capacity' => '99'] + $rules)->assertSessionHasErrors('game__mission__min_capacity');
     }
 

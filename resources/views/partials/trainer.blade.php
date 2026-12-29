@@ -17,6 +17,7 @@
                 <button class="btn btn-warning" @click="destroy()">
                     {{ __('messages.cancel') }}
                 </button>
+                @include('partials.speedup', ['type' => "'training'", 'id' => 'grid.id'])
             </div>
         </div>
         <div v-if="data.queue.length || queueError" class="modal-body separator queue">

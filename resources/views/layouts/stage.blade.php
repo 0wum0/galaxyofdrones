@@ -53,6 +53,7 @@
         @include('partials.market')
         @include('partials.mailbox')
         @include('partials.message')
+        @include('partials.away')
         @include('partials.mothership')
         @include('partials.news')
         @include('partials.profile')
@@ -62,6 +63,7 @@
         @include('partials.report')
         @include('partials.season')
         @include('partials.setting')
+        @include('partials.shop')
         @include('partials.task')
         @include('partials.trophy')
     </section>

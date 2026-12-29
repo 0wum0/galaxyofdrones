@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\LegalController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\RegisterController;
 use App\Http\Controllers\Web\ResetPasswordController;
+use App\Http\Controllers\Web\ShopController;
 use App\Http\Controllers\Web\StartController;
 use App\Http\Controllers\Web\VacationController;
 use App\Http\Controllers\Web\VerificationController;
@@ -102,6 +103,25 @@ Route::get('impressum', [LegalController::class, 'imprint'])
 
 Route::get('datenschutz', [LegalController::class, 'privacy'])
     ->name('privacy');
+
+Route::get('agb', [LegalController::class, 'terms'])
+    ->name('terms');
+
+Route::get('widerruf', [LegalController::class, 'withdrawal'])
+    ->name('withdrawal');
+
+Route::post('widerruf', [LegalController::class, 'withdraw'])
+    ->middleware('throttle:5,1')
+    ->name('withdraw');
+
+Route::get('ads.txt', [ShopController::class, 'ads'])
+    ->name('ads_txt');
+
+Route::get('shop/zurueck/{token}', [ShopController::class, 'back'])
+    ->name('shop_return');
+
+Route::post('shop/meldung/{provider}', [ShopController::class, 'webhook'])
+    ->name('shop_webhook');
 
 Route::group([
     'prefix' => 'admin',

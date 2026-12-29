@@ -35,6 +35,10 @@ export default Vue.extend({
             }, 1000);
         },
 
+        speedup(type, id) {
+            EventBus.$emit('speedup-click', { type, id, done: this.initRemaining });
+        },
+
         clearRemaining() {
             if (!this.remainingInterval) {
                 return;

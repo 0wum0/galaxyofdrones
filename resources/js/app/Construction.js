@@ -53,9 +53,12 @@ export default Modal.extend({
             axios.get(
                 this.url.replace('__grid__', this.grid.id)
             ).then(response => {
+                // The window stays open while the time is only getting shorter.
+                const isRunning = this.data.remaining > 0 && response.data.remaining > 0;
+
                 this.data = response.data;
 
-                if (!showModal || !this.data.buildings.length) {
+                if (!(showModal || isRunning) || !this.data.buildings.length) {
                     this.close();
                 } else {
                     this.initRemaining(this.data.remaining);

@@ -8,6 +8,7 @@ use App\Models\BattleLog;
 use App\Models\BattleShare;
 use App\Models\ExpeditionLog;
 use App\Models\MissionLog;
+use App\Models\Purchase;
 use App\Models\Rank;
 use App\Models\Referral;
 
@@ -18,6 +19,14 @@ class Logs
     const WINNERS = [
         BattleLog::WINNER_ATTACKER => 'Angreifer',
         BattleLog::WINNER_DEFENDER => 'Verteidiger',
+    ];
+
+    const PROVIDERS = ['stripe' => 'Stripe', 'paypal' => 'PayPal'];
+
+    const PURCHASES = [
+        Purchase::STATUS_OPEN => 'Offen',
+        Purchase::STATUS_PAID => 'Bezahlt',
+        Purchase::STATUS_REFUNDED => 'Zurückgezahlt',
     ];
 
     /**
@@ -170,6 +179,43 @@ class Logs
                     Field::relation('user_id', 'Eingeladen von', 'spieler'),
                     Field::relation('friend_id', 'Freund', 'spieler'),
                     Field::int('claimed', 'Abgeholte Belohnungen'),
+                ],
+            ),
+            new Section(
+                key: 'kaeufe',
+                group: static::GROUP,
+                title: 'Käufe',
+                singular: 'Kauf',
+                icon: 'fa-shopping-cart',
+                model: Purchase::class,
+                search: ['user.username', 'reference', 'payment'],
+                filters: ['status', 'provider', 'user_id'],
+                with: ['user'],
+                canCreate: false,
+                canEdit: false,
+                canDelete: false,
+                help: 'Alle Käufe im Shop. Geld zurück gibst du direkt bei Stripe oder PayPal, das Solarion zieht das Spiel dann selbst ab. „Offen“ heißt: Die Zahlung wurde nicht abgeschlossen. Hebe die Belege von Stripe und PayPal für das Finanzamt auf.',
+                columns: [
+                    'Nummer' => 'id',
+                    'Zeit' => 'created_at',
+                    'Spieler' => fn ($purchase) => $purchase->user?->username ?? '–',
+                    'Solarion' => 'solarion',
+                    'Preis' => fn ($purchase) => $purchase->price(),
+                    'Zahlungsart' => fn ($purchase) => static::PROVIDERS[$purchase->provider] ?? $purchase->provider,
+                    'Status' => fn ($purchase) => static::PURCHASES[$purchase->status] ?? $purchase->status,
+                ],
+                fields: [
+                    Field::datetime('created_at', 'Zeit'),
+                    Field::relation('user_id', 'Spieler', 'spieler'),
+                    Field::int('solarion', 'Solarion'),
+                    Field::int('amount', 'Preis in Cent'),
+                    Field::select('provider', 'Zahlungsart', static::PROVIDERS),
+                    Field::select('status', 'Status', static::PURCHASES),
+                    Field::text('reference', 'Nummer beim Anbieter'),
+                    Field::text('payment', 'Zahlungsnummer'),
+                    Field::datetime('consented_at', 'Zustimmung zur sofortigen Lieferung'),
+                    Field::datetime('paid_at', 'Bezahlt'),
+                    Field::datetime('refunded_at', 'Zurückgezahlt'),
                 ],
             ),
             new Section(

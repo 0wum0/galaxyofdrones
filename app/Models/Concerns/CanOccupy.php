@@ -16,28 +16,42 @@ trait CanOccupy
      */
     public function canOccupy(Planet $planet)
     {
-        if ($this->id == $planet->user_id || $this->isAlliedWith($planet->user)) {
-            return false;
+        return $this->occupyObstacle($planet) === null;
+    }
+
+    /**
+     * Get the reason why the player can not occupy the planet.
+     *
+     * @return string|null
+     */
+    public function occupyObstacle(Planet $planet)
+    {
+        if ($this->id == $planet->user_id) {
+            return 'own';
+        }
+
+        if ($this->isAlliedWith($planet->user)) {
+            return 'ally';
         }
 
         if ($this->where('capital_id', $planet->id)->exists()) {
-            return false;
+            return 'capital';
         }
 
         // The bots do not play for the victory of the season.
         if ($this->is_bot && Universe::isArtifact($planet)) {
-            return false;
+            return 'artifact';
         }
 
         if ($planet->enemy) {
-            return false;
+            return 'enemy';
         }
 
         if ($this->isStarted() && ! $this->hasResource($planet->resource)) {
-            return false;
+            return 'resource';
         }
 
-        return true;
+        return null;
     }
 
     /**

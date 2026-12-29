@@ -199,6 +199,19 @@ class SettingController extends Controller
     }
 
     /**
+     * Get the input for a secret key. It is never shown again.
+     *
+     * @return Field
+     */
+    protected static function secret($name, $label, $pattern, $help)
+    {
+        $state = config($name) ? 'Ist gespeichert.' : 'Noch nicht gespeichert.';
+
+        return (new Field('password', $name, $label))->rules('string', "regex:{$pattern}")->optional()
+            ->help("{$help} {$state} Leer = nicht ändern.");
+    }
+
+    /**
      * Check the values which depend on each other.
      */
     protected function check($group, array $values)
@@ -275,6 +288,50 @@ class SettingController extends Controller
                     Field::text('game.legal.phone', 'Telefon')->optional()->help('Empfohlen, damit man dich schnell erreicht.'),
                     Field::textarea('game.legal.imprint_text', 'Zusatz im Impressum')->optional()->help('Zum Beispiel eine Umsatzsteuer-Nummer.'),
                     Field::textarea('game.legal.privacy_text', 'Zusatz in der Datenschutzerklärung')->optional(),
+                ],
+            ],
+            'ueberspringen' => [
+                'title' => 'Zeit überspringen',
+                'fields' => [
+                    Field::bool('game.speedup.is_enabled', 'Spieler können Wartezeit mit Solarion überspringen')
+                        ->help('Gilt für Bau, Ausbau, Produktion und Forschung. Flotten fliegen immer in normaler Zeit.'),
+                    Field::int('game.speedup.seconds', 'So viele Sekunden werden übersprungen', 60, 604800)->help('3600 = eine Stunde'),
+                    Field::int('game.speedup.cost', 'Kosten (Solarion)', 1, 1000),
+                ],
+            ],
+            'werbung' => [
+                'title' => 'Werbung gegen Solarion',
+                'fields' => [
+                    Field::bool('game.ads.is_enabled', 'Spieler können freiwillig Werbung ansehen')
+                        ->help('Läuft erst, wenn das Impressum ausgefüllt ist und Google deine Website freigegeben hat.'),
+                    Field::text('game.ads.client', 'Google-AdSense-Nummer')->rules('regex:/^ca-pub-\d{10,20}$/D')->optional()
+                        ->help('Sieht so aus: ca-pub-1234567890123456. Du findest sie bei Google AdSense unter „Konto“ → „Kontoinformationen“. Davor kommt „ca-“.'),
+                    Field::bool('game.ads.is_test', 'Nur Test-Werbung zeigen')->help('Zum Ausprobieren. Klicke echte Werbung auf deiner eigenen Website nie selbst an.'),
+                    Field::int('game.ads.reward', 'Solarion je Werbung', 1, 100),
+                    Field::int('game.ads.daily_limit', 'Höchstens so viele am Tag je Spieler', 1, 100),
+                ],
+            ],
+            'shop' => [
+                'title' => 'Shop',
+                'fields' => [
+                    Field::bool('game.shop.is_enabled', 'Der Shop ist geöffnet')->help('Öffnet erst, wenn Impressum, Steuer und eine Zahlungsart eingetragen sind.'),
+                    Field::select('game.shop.tax', 'Umsatzsteuer', ['' => 'Noch nicht gewählt', 'small' => 'Kleinunternehmer (§ 19 UStG)', 'vat' => 'Preise enthalten Umsatzsteuer'])
+                        ->optional()->help('Steht bei jedem Preis. Frag im Zweifel dein Finanzamt.'),
+                    Field::int('game.shop.monthly_limit', 'Höchstens so viel Euro in 30 Tagen je Spieler', 0, 100000)->help('Schützt vor zu hohen Ausgaben. 0 = keine Grenze'),
+                    ...collect(['handful' => 'Paket 1', 'pouch' => 'Paket 2', 'crate' => 'Paket 3', 'vault' => 'Paket 4', 'treasure' => 'Paket 5'])
+                        ->flatMap(fn ($title, $key) => [
+                            Field::int("game.shop.{$key}_solarion", "{$title}: Solarion", 0, 1000000)->help('0 = Paket ausblenden'),
+                            Field::decimal("game.shop.{$key}_price", "{$title}: Preis in Euro", 0.5, 1000),
+                        ])->all(),
+                    static::secret('game.shop.stripe_secret', 'Stripe: geheimer Schlüssel', '/^(sk|rk)_(live|test)_\w+$/D',
+                        'Stripe → „Entwickler“ → „API-Schlüssel“. Beginnt mit sk_live_. Mit sk_test_ siehst nur du als Administrator den Knopf.'),
+                    static::secret('game.shop.stripe_webhook_secret', 'Stripe: Webhook-Geheimnis', '/^whsec_\w+$/D',
+                        'Stripe → „Entwickler“ → „Webhooks“ → Endpunkt hinzufügen: '.route('shop_webhook', 'stripe').' mit den Ereignissen checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded und charge.dispute.created. Danach „Signaturgeheimnis“ kopieren.'),
+                    Field::text('game.shop.paypal_client', 'PayPal: Client-ID')->optional()->help('developer.paypal.com → „Apps & Credentials“ → „Live“ → App anlegen.'),
+                    static::secret('game.shop.paypal_secret', 'PayPal: Secret', '/^[\w-]+$/D','Steht direkt unter der Client-ID.'),
+                    Field::text('game.shop.paypal_webhook', 'PayPal: Webhook-ID')->optional()
+                        ->help('In derselben App unten „Add Webhook“: '.route('shop_webhook', 'paypal').' mit „Checkout order approved“, „Payment capture completed“, „Payment capture refunded“ und „Payment capture reversed“.'),
+                    Field::bool('game.shop.paypal_is_test', 'PayPal: Testmodus (Sandbox)')->help('Nur du als Administrator siehst dann den Knopf.'),
                 ],
             ],
             'sicherung' => [

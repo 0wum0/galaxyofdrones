@@ -34,6 +34,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ $title }}">
+    @if (preg_match('/^ca-pub-\d{10,20}$/D', (string) config('game.ads.client')))
+        <meta name="google-adsense-account" content="{{ config('game.ads.client') }}">
+    @endif
     <link rel="manifest" crossorigin="use-credentials" href="{{ route('app_manifest') }}">
     <link rel="apple-touch-icon" href="{{ mix('images/app-icon-apple.png') }}">
 @endsection

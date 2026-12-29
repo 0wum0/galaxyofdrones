@@ -3,6 +3,7 @@
     $services = config('game.story.is_enabled')
         ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], $model->providers())
         : [];
+    $hasAds = App\Game\AdManager::isEnabled();
 @endphp
 
 <h2>Wer ist verantwortlich?</h2>
@@ -10,7 +11,13 @@
 
 <h2>Kurz gesagt</h2>
 <p>
-    Wir speichern nur, was das Spiel braucht. Es gibt keine Werbung, keine fremden Statistik-Dienste und kein Tracking. Schriften,
+    Wir speichern nur, was das Spiel braucht. Es gibt keine fremden Statistik-Dienste.
+    @if ($hasAds)
+        Werbung siehst du nur, wenn du sie selbst startest.
+    @else
+        Es gibt keine Werbung und kein Tracking.
+    @endif
+    Schriften,
     Symbole und Bilder kommen von unserem eigenen Server. Dein Konto kannst du jederzeit selbst löschen.
 </p>
 
@@ -140,6 +147,34 @@
         für die Sitzung. Legst du dann ein Konto an, speichern wir, wer dich eingeladen hat. Diese Person sieht deinen
         Benutzernamen und deine Stufe und bekommt eine Belohnung im Spiel (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse
         ist, dass Freunde zusammen spielen). An WhatsApp oder andere Dienste geht nur etwas, wenn du selbst dort teilst.
+    </p>
+@endif
+
+@if ($hasAds)
+    <h2>Freiwillige Werbung</h2>
+    <p>
+        Du kannst Werbung ansehen und bekommst dafür Solarion. Erst wenn du darauf tippst und zustimmst, lädt dein Browser die
+        Werbung von Google (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Google bekommt dann deine
+        IP-Adresse und Angaben zu deinem Gerät und kann Cookies setzen, auch in den USA (Art. 6 Abs. 1 Buchst. a DSGVO, § 25
+        Abs. 1 TDDDG). Wir bitten Google um Werbung, die nicht auf deine Person zugeschnitten ist. Wir selbst merken uns
+        {{ App\Game\AdManager::KEEP_DAYS }} Tage, wann du Werbung gesehen hast. Ohne Werbung kannst du genauso spielen. Deine
+        Zustimmung widerrufst du, indem du keine Werbung mehr startest und die Daten der Website im Browser löschst. Mehr dazu:
+        <a href="https://policies.google.com/technologies/partner-sites?hl=de" target="_blank" rel="noopener">Google</a>.
+    </p>
+@endif
+
+@if (config('game.shop.is_enabled'))
+    <h2>Käufe im Shop</h2>
+    <p>
+        Du bezahlst auf der Seite von Stripe (Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Dublin, Irland) oder
+        PayPal (PayPal (Europe) S.à r.l. et Cie, S.C.A., 22-24 Boulevard Royal, L-2449 Luxemburg). Dort gibst du deine
+        Zahlungsdaten ein, wir sehen sie nie. Wir schicken dem Anbieter das Paket, den Preis und eine zufällige Nummer. Wir
+        speichern zu deinem Konto Paket, Preis, Zeit, Zahlungsart, deine Zustimmung und die Nummer der Zahlung (Art. 6 Abs. 1
+        Buchst. b DSGVO). Belege müssen wir nach Steuer- und Handelsrecht bis zu zehn Jahre aufheben (Art. 6 Abs. 1 Buchst. c
+        DSGVO). Löschst du dein Konto, bleibt der Kauf deshalb ohne deinen Namen gespeichert.
+    </p>
+    <p>
+        Widerrufst du über das Formular, bekommen wir deinen Namen, deine E-Mail-Adresse und die Nummer des Kaufs per E-Mail.
     </p>
 @endif
 

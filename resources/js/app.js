@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import Alliance from './app/Alliance';
+import Away from './app/Away';
 import BattleShare from './app/BattleShare';
 import BattleView from './app/BattleView';
 import Bookmark from './app/Bookmark';
@@ -36,6 +37,7 @@ import Routing from './app/Routing';
 import Season from './app/Season';
 import SeasonBar from './app/SeasonBar';
 import Setting from './app/Setting';
+import Shop from './app/Shop';
 import Sidebar from './app/Sidebar';
 import Star from './app/Star';
 import Starmap from './app/Starmap.vue';
@@ -99,6 +101,7 @@ const app = new Vue({
 
     components: {
         Alliance,
+        Away,
         BattleShare,
         BattleView,
         Bookmark,
@@ -131,6 +134,7 @@ const app = new Vue({
         Season,
         SeasonBar,
         Setting,
+        Shop,
         Sidebar,
         Star,
         GalaxyEvent,

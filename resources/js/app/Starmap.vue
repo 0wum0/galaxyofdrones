@@ -72,6 +72,11 @@ export default {
             required: true
         },
 
+        resources: {
+            type: Object,
+            default: () => ({})
+        },
+
         zoomInTitle: {
             type: String,
             required: true
@@ -548,7 +553,11 @@ export default {
             }
 
             if (this.map.getZoom() >= 8) {
-                options.html = `${options.html || ''}<span>${geoJsonPoint.properties.name}</span>`;
+                // Everybody should see at once what the planet is good for.
+                const resource = this.resources[geoJsonPoint.properties.resource_id];
+                const label = resource ? `<small>${_.escape(resource)}</small>` : '';
+
+                options.html = `${options.html || ''}<span>${geoJsonPoint.properties.name}${label}</span>`;
             }
 
             const marker = L.marker(latLng, {

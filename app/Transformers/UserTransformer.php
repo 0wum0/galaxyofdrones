@@ -22,6 +22,7 @@ class UserTransformer extends Transformer
             'username' => $item->username,
             'email' => $item->email,
             'energy' => $item->energy,
+            'solarion' => (int) $item->solarion,
             'production_rate' => (int) round(($item->production_rate - $item->upkeep_rate) * app(EventManager::class)->factor(EventManager::ENERGY)),
             'level' => $item->level,
             'experience' => $item->experience,

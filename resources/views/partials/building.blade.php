@@ -169,6 +169,7 @@
                     <h5>
                         @{{ remaining | timer }}
                     </h5>
+                    @include('partials.speedup', ['type' => "grid.building_id ? 'upgrade' : 'construction'", 'id' => 'grid.id'])
                 </div>
             </template>
             <div v-else-if="!grid.building_id || building.has_lower_level" class="col-lg-6">

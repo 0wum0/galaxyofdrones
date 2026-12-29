@@ -37,6 +37,7 @@ class PlanetFeatureTransformer extends Transformer
                 'id' => $item->id,
                 'name' => ! $item->user_id && $item->enemy ? $item->enemy->name : $item->display_name,
                 'type' => 'planet',
+                'resource_id' => $item->resource_id,
                 'size' => 32 + ($item->size * 16),
                 'status' => $this->status($item),
                 'is_boss' => ! $item->user_id && $item->enemy?->isBoss(),

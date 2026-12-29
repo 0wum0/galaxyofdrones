@@ -67,6 +67,12 @@ export default Modal.extend({
             );
         },
 
+        openLaboratory() {
+            this.openAfterHidden(
+                () => EventBus.$emit('mothership-click', 'laboratory')
+            );
+        },
+
         openContract() {
             this.openAfterHidden(() => EventBus.$emit('contract-click', {
                 id: this.properties.id,

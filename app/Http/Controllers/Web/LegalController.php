@@ -3,6 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class LegalController extends Controller
 {
@@ -59,6 +64,58 @@ class LegalController extends Controller
     public function privacy()
     {
         return $this->page('privacy');
+    }
+
+    /**
+     * Show the rules of the game and the shop.
+     */
+    public function terms()
+    {
+        return $this->page('terms');
+    }
+
+    /**
+     * Show how to withdraw from a purchase.
+     */
+    public function withdrawal()
+    {
+        return $this->page('withdrawal');
+    }
+
+    /**
+     * Someone withdraws from a purchase.
+     */
+    public function withdraw(Request $request)
+    {
+        abort_unless(static::isComplete(), 404);
+
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:200',
+            'number' => 'required|integer|min:1|max:4294967295',
+        ]);
+
+        $time = Carbon::now(config('game.admin_timezone'))->format('d.m.Y H:i');
+        $values = ['number' => $data['number'], 'time' => $time, 'title' => setting('title')];
+
+        // The operator has to know it, the confirmation can be sent again.
+        try {
+            Mail::raw(
+                "Widerruf für Kauf Nr. {$data['number']}\nName: {$data['name']}\nE-Mail: {$data['email']}\nZeit: {$time}\n\nDen Kauf findest du im Admin-Panel unter „Käufe“.",
+                fn ($mail) => $mail->to(static::details()['email'])->replyTo($data['email'])->subject("Widerruf für Kauf Nr. {$data['number']}")
+            );
+        } catch (Throwable $e) {
+            report($e);
+
+            throw ValidationException::withMessages(['number' => trans('messages.legal.withdraw.failed', ['email' => static::details()['email']])]);
+        }
+
+        rescue(fn () => Mail::raw(
+            trans('messages.legal.withdraw.mail', $values),
+            fn ($mail) => $mail->to($data['email'])->subject(trans('messages.legal.withdraw.subject', $values))
+        ));
+
+        return redirect()->route('withdrawal')->with('withdrawn', $time);
     }
 
     /**

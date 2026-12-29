@@ -17,7 +17,7 @@
         <article class="card legal">
             <div class="card-header">
                 <h1 class="card-title h5">
-                    <i class="fas {{ $name === 'imprint' ? 'fa-address-card' : 'fa-user-shield' }}"></i>
+                    <i class="fas {{ ['imprint' => 'fa-address-card', 'privacy' => 'fa-user-shield', 'terms' => 'fa-file-contract', 'withdrawal' => 'fa-undo'][$name] }}"></i>
                     {{ $subtitle }}
                 </h1>
             </div>

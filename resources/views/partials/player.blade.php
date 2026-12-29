@@ -57,10 +57,16 @@
                 </div>
             </div>
         </div>
-        <div class="player-energy"
-             v-popover="{placement: 'left', trigger: 'hover', title: '{{ __('validation.attributes.energy') }}', content: energyValue}" v-cloak>
-            <i class="fas fa-bolt"></i>
-            @{{ energy | number }}
+        <div class="player-energy" v-cloak>
+            <span v-popover="{placement: 'left', trigger: 'hover', title: '{{ __('validation.attributes.energy') }}', content: energyValue}">
+                <i class="fas fa-bolt"></i>
+                @{{ energy | number }}
+            </span>
+            <button type="button" class="player-solarion" title="{{ __('messages.shop.title') }}" @click="openShop()">
+                <img src="{{ App\Game\NewsManager::image('solarion') }}" alt="{{ __('messages.solarion.name') }}">
+                @{{ data.solarion | number }}
+                <i class="fas fa-plus-circle"></i>
+            </button>
         </div>
     </div>
 </player>

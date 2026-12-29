@@ -65,6 +65,10 @@ class PushManager
      */
     public function notify(?User $user, $type, $title, $text = '')
     {
+        if ($user) {
+            app(AwayManager::class)->log($user, $type, $title, $text);
+        }
+
         if (! $user || $user->is_bot || ! config('game.push.is_enabled')) {
             return;
         }

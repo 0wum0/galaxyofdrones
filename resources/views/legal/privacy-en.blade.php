@@ -3,6 +3,7 @@
     $services = config('game.story.is_enabled')
         ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], $model->providers())
         : [];
+    $hasAds = App\Game\AdManager::isEnabled();
 @endphp
 
 <h2>Who is responsible?</h2>
@@ -10,7 +11,13 @@
 
 <h2>In short</h2>
 <p>
-    We only store what the game needs. There are no ads, no statistics services of others and no tracking. Fonts, icons and images
+    We only store what the game needs. There are no statistics services of others.
+    @if ($hasAds)
+        You only see ads if you start them yourself.
+    @else
+        There are no ads and no tracking.
+    @endif
+    Fonts, icons and images
     come from our own server. You can delete your account at any time.
 </p>
 
@@ -140,6 +147,31 @@
         level and gets a reward in the game (Art. 6(1)(f) GDPR, our interest is that friends play together). Something is
         only sent to WhatsApp or other services if you share it there yourself.
     </p>
+@endif
+
+@if ($hasAds)
+    <h2>Voluntary ads</h2>
+    <p>
+        You can watch ads and get Solarion for it. Only if you tap on it and agree, your browser loads the ad from Google
+        (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland). Google then gets your IP address and details of
+        your device and can set cookies, also in the USA (Art. 6(1)(a) GDPR, section 25(1) TDDDG). We ask Google for ads which are
+        not tailored to you. We remember for {{ App\Game\AdManager::KEEP_DAYS }} days when you have seen ads. You can play just as
+        well without them. You withdraw your consent by not starting ads anymore and deleting the data of the website in your
+        browser. More: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google</a>.
+    </p>
+@endif
+
+@if (config('game.shop.is_enabled'))
+    <h2>Purchases in the shop</h2>
+    <p>
+        You pay on the page of Stripe (Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Dublin, Ireland) or PayPal
+        (PayPal (Europe) S.à r.l. et Cie, S.C.A., 22-24 Boulevard Royal, L-2449 Luxembourg). You enter your payment details there, we
+        never see them. We send the pack, the price and a random number to the provider. We store the pack, the price, the time, the
+        payment method, your consent and the number of the payment with your account (Art. 6(1)(b) GDPR). Tax and commercial law
+        oblige us to keep records for up to ten years (Art. 6(1)(c) GDPR). If you delete your account, the purchase therefore stays
+        stored without your name.
+    </p>
+    <p>If you use the withdrawal form, we get your name, your email address and the number of the purchase by email.</p>
 @endif
 
 <h2>Reports and blocks</h2>

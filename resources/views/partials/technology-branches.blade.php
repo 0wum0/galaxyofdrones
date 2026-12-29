@@ -17,6 +17,7 @@
             <small v-if="item.next_effect">{{ __('messages.technology.next') }}: @{{ item.next_effect }}</small>
             <template v-if="isRunning(item)">
                 <strong class="technology-action">@{{ remaining | timer }}</strong>
+                @include('partials.speedup', ['type' => "'technology'", 'id' => 'item.type'])
                 <button type="button" class="btn btn-sm btn-danger" :disabled="isSubmitted || remaining < 1" @click="cancel()">
                     {{ __('messages.technology.cancel') }}
                 </button>

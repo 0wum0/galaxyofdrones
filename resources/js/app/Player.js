@@ -17,7 +17,8 @@ export default {
                 level: 1,
                 level_experience: 0,
                 next_level_experience: 0,
-                notification_count: 0
+                notification_count: 0,
+                solarion: 0
             }
         };
     },
@@ -97,6 +98,10 @@ export default {
 
         openMailbox() {
             EventBus.$emit('mailbox-click');
+        },
+
+        openShop() {
+            EventBus.$emit('shop-click');
         },
 
         openSetting() {

@@ -40,10 +40,30 @@
                                 <div class="col-lg-6">
                                     <div class="attribute">
                                         <h6>
-                                            {{ __('messages.resource.count') }}
+                                            {{ __('messages.planet.fields') }}
                                         </h6>
                                         <h5>
                                             @{{ data.resource_count }}
+                                        </h5>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="attribute">
+                                        <h6>
+                                            {{ __('messages.planet.slots') }}
+                                        </h6>
+                                        <h5>
+                                            @{{ data.slot_count }}
+                                        </h5>
+                                    </div>
+                                </div>
+                                <div v-if="!isCurrent" class="col-lg-6">
+                                    <div class="attribute">
+                                        <h6>
+                                            {{ __('messages.planet.travel_time') }}
+                                        </h6>
+                                        <h5>
+                                            @{{ data.travel_time | timer }}
                                         </h5>
                                     </div>
                                 </div>
@@ -63,6 +83,16 @@
                                         </h5>
                                     </div>
                                 </div>
+                            </div>
+                            <div v-if="data.resource" class="planet-resource">
+                                <span class="item item-sm" :class="data.resource_id | item('resource')"></span>
+                                <div>
+                                    <small>{{ __('messages.resource.singular') }}</small>
+                                    <strong>@{{ data.resource.name }}</strong>
+                                    <small>{{ __('messages.planet.value') }}: @{{ data.resource.efficiency }} <i class="fas fa-bolt"></i></small>
+                                </div>
+                                <span v-if="data.resource.is_researched" class="highlight-success"><i class="fas fa-check"></i> {{ __('messages.planet.researched') }}</span>
+                                <span v-else class="highlight-warning"><i class="fas fa-lock"></i> {{ __('messages.planet.not_researched') }}</span>
                             </div>
                             @if (App\Support\Universe::isSeason())
                                 <div v-if="data.is_artifact" class="fairness-notice">
@@ -211,6 +241,40 @@
                                         <img class="art" src="{{ App\Game\NewsManager::image('fairness-bounty') }}" alt="">
                                         <p class="highlight-warning">{{ __('messages.fairness.bounty') }}: @{{ data.bounty | number }} {{ __('validation.attributes.energy') }}</p>
                                     </div>
+                                </div>
+                                <div v-if="data.has_shield" class="col-lg-12">
+                                    <div class="fairness-notice">
+                                        <img class="art" src="{{ App\Game\NewsManager::image('occupy-shield') }}" alt="">
+                                        <p class="highlight-warning">{{ __('messages.planet.obstacle.shield') }}</p>
+                                    </div>
+                                </div>
+                                <div v-else-if="data.occupy_obstacle === 'resource'" class="col-lg-12">
+                                    <div class="fairness-notice">
+                                        <img class="art" src="{{ App\Game\NewsManager::image('occupy-research') }}" alt="">
+                                        <div>
+                                            <p class="highlight-warning mb-1">
+                                                <strong>{{ __('messages.planet.obstacle.title') }}</strong><br>
+                                                <span v-text="`{{ __('messages.planet.obstacle.resource', ['resource' => '${data.resource.name}']) }}`"></span>
+                                                <span v-if="data.resource.before" v-text="`{{ __('messages.planet.obstacle.before', ['resources' => '${data.resource.before}']) }}`"></span>
+                                            </p>
+                                            <button type="button" class="btn btn-sm btn-primary" @click="openLaboratory()">
+                                                <i class="fas fa-flask"></i> {{ __('messages.planet.obstacle.research') }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-else-if="data.occupy_obstacle === 'capital'" class="col-lg-12">
+                                    <div class="fairness-notice">
+                                        <img class="art" src="{{ App\Game\NewsManager::image('occupy-shield') }}" alt="">
+                                        <p class="highlight-warning">{{ __('messages.planet.obstacle.capital') }}</p>
+                                    </div>
+                                </div>
+                                <div v-else-if="!data.block_reason && data.settler && data.settler.quantity < data.settler.needed" class="col-lg-12">
+                                    <p>
+                                        <i class="fas fa-info-circle"></i>
+                                        <span v-text="`{{ __('messages.planet.obstacle.settler', ['needed' => '${data.settler.needed}', 'settler' => '${data.settler.name}', 'quantity' => '${data.settler.quantity}']) }}`"></span>
+                                        <template v-if="!data.settler.is_researched">{{ __('messages.planet.obstacle.settler_research') }}</template>
+                                    </p>
                                 </div>
                                 <div class="col-lg-4">
                                     <div class="form-group">

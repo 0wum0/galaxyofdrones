@@ -28,6 +28,7 @@ use App\Models\Movement;
 use App\Models\News;
 use App\Models\Planet;
 use App\Models\Population;
+use App\Models\Purchase;
 use App\Models\Referral;
 use App\Models\Research;
 use App\Models\Season;
@@ -107,6 +108,7 @@ class SectionTest extends AdminTestCase
             'starts_at' => $time, 'artifact_at' => $time, 'ended_at' => $time->copy()->addHour(),
         ])->results()->create($user + ['place' => 1, 'level' => 3, 'planet_count' => 2]);
         UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
+        Purchase::create($user + ['token' => 'a', 'provider' => 'stripe', 'pack' => 'crate', 'solarion' => 62, 'amount' => 999, 'currency' => 'EUR', 'status' => 'paid']);
         Referral::create($user + ['friend_id' => $other->id]);
         BattleShare::create(['battle_log_id' => BattleLog::first()->id, 'user_id' => $this->player->id, 'token' => 'abc']);
 

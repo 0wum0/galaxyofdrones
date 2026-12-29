@@ -8,7 +8,10 @@ use App\Game\EspionageManager;
 use App\Game\FairnessManager;
 use App\Game\InvasionManager;
 use App\Game\WarManager;
+use App\Models\Grid;
 use App\Models\Planet;
+use App\Models\Resource;
+use App\Models\Unit;
 use App\Support\Universe;
 use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Translation\Translator;
@@ -61,6 +64,10 @@ class PlanetShowTransformer extends Transformer
                 ? app(EnemyManager::class)->transform($item->enemy, $this->user())
                 : null,
             'can_occupy' => $this->canOccupy($item),
+            'occupy_obstacle' => $this->user()?->occupyObstacle($item),
+            'resource' => $this->resource($item),
+            'slot_count' => $item->grids()->where('type', Grid::TYPE_PLAIN)->count(),
+            'settler' => $this->settler(),
             'has_shield' => $item->hasShield(),
             'block_reason' => $this->user()
                 ? app(FairnessManager::class)->blockReason($this->user(), $item->user, $item)
@@ -91,6 +98,49 @@ class PlanetShowTransformer extends Transformer
         }
 
         return false;
+    }
+
+    /**
+     * Get the resource and what has to be researched for it.
+     *
+     * @return array
+     */
+    protected function resource(Planet $planet)
+    {
+        $user = $this->user();
+        $researched = $user ? $user->resources()->where('is_researched', true)->pluck('resources.id') : collect();
+        $isResearched = $researched->contains($planet->resource_id);
+
+        // The resources are researched one after the other.
+        $missing = $isResearched ? collect() : Resource::whereNotIn('id', $researched)
+            ->where('sort_order', '<', $planet->resource->sort_order)
+            ->orderBy('sort_order')
+            ->get();
+
+        return [
+            'name' => $planet->resource->translation('name'),
+            'efficiency' => $planet->resource->efficiency,
+            'is_researched' => $isResearched,
+            'before' => $missing->map(fn (Resource $resource) => $resource->translation('name'))->implode(', '),
+        ];
+    }
+
+    /**
+     * Has the current planet enough settlers?
+     *
+     * @return array|null
+     */
+    protected function settler()
+    {
+        $user = $this->user();
+        $unit = $user?->current ? Unit::findByType(Unit::TYPE_SETTLER) : null;
+
+        return $unit ? [
+            'name' => $unit->translation('name'),
+            'quantity' => (int) $user->current->findPopulationByUnit($unit)?->quantity,
+            'needed' => (int) config('game.planet.settler_count'),
+            'is_researched' => $user->hasUnit($unit),
+        ] : null;
     }
 
     /**

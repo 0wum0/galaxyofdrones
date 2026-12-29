@@ -38,6 +38,24 @@
                     </div>
                 </div>
             @endif
+            @if ($key === 'werbung')
+                <div class="intro">
+                    <img src="{{ App\Game\NewsManager::image('solarion-ad') }}" alt="">
+                    <div>
+                        <p>So geht es: <strong>1.</strong> Konto bei <a href="https://adsense.google.com" target="_blank" rel="noopener">Google AdSense</a> anlegen. <strong>2.</strong> Deine Nummer unten eintragen und speichern. Das Spiel zeigt sie Google dann von selbst (auch unter <a href="{{ route('ads_txt') }}" target="_blank">/ads.txt</a>). <strong>3.</strong> In AdSense diese Website hinzufügen und auf die Freigabe warten, das kann Tage dauern. <strong>4.</strong> In AdSense unter „Datenschutz und Mitteilungen“ die Abfrage für Europa einschalten. <strong>5.</strong> Hier einschalten.</p>
+                        <p>Ob eine Werbung wirklich lief, meldet im Browser nur das Gerät des Spielers. Deshalb gibt es eine Grenze am Tag.</p>
+                    </div>
+                </div>
+            @endif
+            @if ($key === 'shop')
+                <div class="intro">
+                    <img src="{{ App\Game\NewsManager::image('shop-crate') }}" alt="">
+                    <div>
+                        <p>So geht es: <strong>1.</strong> Impressum oben ausfüllen. <strong>2.</strong> Umsatzsteuer wählen. <strong>3.</strong> Schlüssel von <a href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe</a> oder <a href="https://developer.paypal.com" target="_blank" rel="noopener">PayPal</a> eintragen. Apple Pay und Google Pay zeigt Stripe auf passenden Geräten von selbst. <strong>4.</strong> Shop öffnen.</p>
+                        <p>Vorschau: <a href="{{ route('terms') }}" target="_blank">AGB</a>, <a href="{{ route('withdrawal') }}" target="_blank">Widerruf</a>. <strong>Auch diese Texte sind nur eine Vorlage.</strong> Lass sie vor dem ersten Verkauf prüfen und melde das Gewerbe an, falls nötig.</p>
+                    </div>
+                </div>
+            @endif
             @if ($key === 'schlachtberichte')
                 @include('admin.story-help')
             @endif

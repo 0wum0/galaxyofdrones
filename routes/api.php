@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AllianceController;
+use App\Http\Controllers\Api\AwayController;
 use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BattleShareController;
 use App\Http\Controllers\Api\BlockController;
@@ -39,6 +40,7 @@ use App\Http\Controllers\Api\ScoutController;
 use App\Http\Controllers\Api\SeasonController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\ShieldController;
+use App\Http\Controllers\Api\ShopController;
 use App\Http\Controllers\Api\StarController;
 use App\Http\Controllers\Api\StarmapController;
 use App\Http\Controllers\Api\StatusController;
@@ -103,6 +105,31 @@ Route::group([
 ], function () {
     Route::put('{user}', [BlockController::class, 'update'])
         ->name('block_update');
+});
+
+Route::get('away', [AwayController::class, 'index'])
+    ->name('away');
+
+Route::delete('away', [AwayController::class, 'destroy'])
+    ->name('away_destroy');
+
+Route::post('speedup/{type}/{id}', [ShopController::class, 'speedup'])
+    ->name('speedup');
+
+Route::group([
+    'prefix' => 'shop',
+], function () {
+    Route::get('/', [ShopController::class, 'index'])
+        ->name('shop');
+
+    Route::post('/', [ShopController::class, 'buy'])
+        ->name('shop_buy');
+
+    Route::post('ad', [ShopController::class, 'startAd'])
+        ->name('shop_ad');
+
+    Route::post('ad/{token}', [ShopController::class, 'finishAd'])
+        ->name('shop_ad_finish');
 });
 
 Route::group([

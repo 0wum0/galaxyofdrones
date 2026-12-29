@@ -107,6 +107,7 @@
                 <h5>
                     @{{ remaining | timer }}
                 </h5>
+                @include('partials.speedup', ['type' => "'unit'", 'id' => 'unit.id'])
             </div>
         </div>
         <div v-else-if="isResearch" class="attribute-row">
