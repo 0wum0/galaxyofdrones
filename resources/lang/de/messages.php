@@ -2234,6 +2234,10 @@ return [
     ],
 
     'voice' => [
+        'waiting' => 'Einen Moment …',
+        'started' => 'Dein Gerät spricht gerade.',
+        'started_help' => 'Hörst du nichts? Schalte den Stumm-Modus aus und drück beim Sprechen die Lauter-Taste.',
+        'not_started' => 'Dein Gerät hat nicht gesprochen. Prüfe in den Einstellungen deines Geräts, ob eine deutsche Stimme geladen ist. Beim iPhone steht das unter Bedienungshilfen.',
         'title' => 'Sprachausgabe',
         'enable' => 'Eine Stimme sagt mir, was passiert',
         'types' => [

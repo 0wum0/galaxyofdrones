@@ -42,6 +42,14 @@
                         <i class="fas fa-bullhorn"></i>
                         {{ __('messages.voice.test') }}
                     </button>
+                    <div v-if="voiceResult" class="mt-2" role="status">
+                        <p v-if="voiceResult === 'waiting'" class="mb-0">{{ __('messages.voice.waiting') }}</p>
+                        <p v-else-if="voiceResult === 'started'" class="mb-0">
+                            <span class="highlight-success">{{ __('messages.voice.started') }}</span>
+                            {{ __('messages.voice.started_help') }}
+                        </p>
+                        <p v-else class="highlight-warning mb-0">{{ __('messages.voice.not_started') }} (@{{ voiceResult }})</p>
+                    </div>
                 </template>
             </div>
         </div>

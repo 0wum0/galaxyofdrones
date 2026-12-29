@@ -2234,6 +2234,10 @@ return [
     ],
 
     'voice' => [
+        'waiting' => 'One moment …',
+        'started' => 'Your device is speaking.',
+        'started_help' => 'You hear nothing? Turn off the silent mode and press the volume-up button while it speaks.',
+        'not_started' => 'Your device did not speak. Check in the settings of your device whether an English voice is loaded. On an iPhone this is under Accessibility.',
         'title' => 'Voice',
         'enable' => 'A voice tells me what happens',
         'types' => [

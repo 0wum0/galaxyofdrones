@@ -8,8 +8,18 @@ const KEY = 'voice';
 const MAX_COUNT = 3;
 const PRIORITY = ['attack', 'message', 'building', 'drones'];
 
+/**
+ * Some browsers swallow a sentence without an error.
+ */
+const START_TIME = 3000;
+const RETRY_PAUSE = 250;
+const LOCALES = { de: 'de-DE', en: 'en-US' };
+
 export default {
     isUnlocked: false,
+    queue: [],
+    current: undefined,
+    timeout: undefined,
 
     isSupported() {
         return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -54,37 +64,149 @@ export default {
             .forEach(item => this.speak(item.text));
     },
 
-    speak(text, { pitch = 0.9, onEnd } = {}) {
-        if (!this.isSupported()) {
+    speak(text, { pitch = 0.9, onEnd, onResult } = {}) {
+        if (!this.isSupported() || !text) {
             return;
         }
 
+        this.queue.push({
+            text, pitch, onEnd, onResult
+        });
+
+        if (!this.current) {
+            this.next();
+        }
+    },
+
+    /**
+     * Only one sentence at a time is given to the browser, so nothing can get
+     * stuck behind another one.
+     */
+    next() {
+        this.current = this.queue.shift();
+
+        if (this.current) {
+            this.say(this.current, true);
+        }
+    },
+
+    say(item, isFirst) {
         const { speechSynthesis } = window;
-        const lang = document.documentElement.lang || 'en';
-        const utterance = new window.SpeechSynthesisUtterance(text);
-        const voices = _.filter(
-            speechSynthesis.getVoices(),
-            voice => _.startsWith(voice.lang.toLowerCase(), lang.slice(0, 2))
-        );
+        const utterance = new window.SpeechSynthesisUtterance(item.text);
+        const voice = isFirst ? this.voice() : undefined;
+        const isActive = () => this.current === item && item.utterance === utterance;
 
-        // The voices on the device also work with a bad connection.
-        utterance.voice = _.find(voices, 'localService') || voices[0] || null;
-        utterance.lang = utterance.voice ? utterance.voice.lang : lang;
-        utterance.volume = Math.sqrt(Sound.settings.volume / 100);
-        utterance.pitch = pitch;
+        const finish = result => {
+            if (!isActive()) {
+                return;
+            }
 
-        if (onEnd) {
-            utterance.onend = onEnd;
-            utterance.onerror = onEnd;
+            clearTimeout(this.timeout);
+
+            if (item.onResult && result) {
+                item.onResult(result);
+            }
+
+            if (item.onEnd) {
+                item.onEnd();
+            }
+
+            this.next();
+        };
+
+        const fail = reason => {
+            if (!isActive()) {
+                return;
+            }
+
+            clearTimeout(this.timeout);
+            // The late events of this sentence do not count anymore.
+            item.utterance = undefined;
+            speechSynthesis.cancel();
+
+            // A sentence directly after the end of another one can get lost.
+            this.timeout = setTimeout(() => {
+                if (this.current !== item) {
+                    return;
+                }
+
+                if (isFirst) {
+                    this.say(item, false);
+                } else {
+                    item.utterance = utterance;
+                    finish(reason);
+                }
+            }, RETRY_PAUSE);
+        };
+
+        if (voice) {
+            utterance.voice = voice;
         }
 
-        // A paused queue would stay silent forever.
-        speechSynthesis.resume();
+        utterance.lang = voice ? voice.lang : this.locale();
+        utterance.volume = Math.sqrt(Sound.settings.volume / 100);
+        utterance.pitch = item.pitch;
+
+        utterance.onstart = () => {
+            if (!isActive()) {
+                return;
+            }
+
+            clearTimeout(this.timeout);
+            // Not every browser tells the end.
+            this.timeout = setTimeout(() => {
+                speechSynthesis.cancel();
+                finish();
+            }, 5000 + item.text.length * 150);
+
+            if (item.onResult) {
+                item.onResult('started');
+            }
+        };
+
+        utterance.onend = () => finish();
+        utterance.onerror = ({ error }) => fail(error || 'error');
+
+        // The browser forgets the events if nobody keeps the sentence.
+        item.utterance = utterance;
+
+        if (speechSynthesis.paused) {
+            speechSynthesis.resume();
+        }
+
+        this.timeout = setTimeout(() => fail('timeout'), START_TIME);
         speechSynthesis.speak(utterance);
     },
 
+    locale() {
+        const lang = document.documentElement.lang || 'en';
+
+        return LOCALES[lang.slice(0, 2)] || lang;
+    },
+
+    /**
+     * The voices on the device also work with a bad connection. Apple also
+     * lists voices which are not loaded, so there the device has to choose.
+     */
+    voice() {
+        if (_.startsWith(navigator.vendor, 'Apple')) {
+            return undefined;
+        }
+
+        const voices = _.filter(
+            window.speechSynthesis.getVoices(),
+            voice => _.startsWith(voice.lang.toLowerCase(), this.locale().slice(0, 2))
+        );
+
+        return _.find(voices, 'localService') || voices[0];
+    },
+
     stop() {
-        if (this.isSupported()) {
+        this.queue = [];
+        this.current = undefined;
+        clearTimeout(this.timeout);
+
+        if (this.isSupported() && window.speechSynthesis.speaking) {
             window.speechSynthesis.cancel();
         }
     },

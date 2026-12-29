@@ -6,7 +6,8 @@ export default {
         return {
             form: { ...Sound.settings },
             hasSession: Sound.hasSession(),
-            hasVoice: Voice.isSupported()
+            hasVoice: Voice.isSupported(),
+            voiceResult: ''
         };
     },
 
@@ -22,8 +23,10 @@ export default {
 
     methods: {
         testVoice(text) {
-            Voice.unlock();
-            Voice.speak(text);
+            // The sentence itself belongs to the click and unlocks the voice.
+            Voice.stop();
+            this.voiceResult = 'waiting';
+            Voice.speak(text, { onResult: result => { this.voiceResult = result; } });
         },
 
         test() {
