@@ -21,6 +21,11 @@
     deines Browsers. Das ist nötig, um die Seite auszuliefern und Angriffe abzuwehren (Art. 6 Abs. 1 Buchst. f DSGVO,
     unser berechtigtes Interesse ist ein sicherer Betrieb).
 </p>
+<p>
+    Hostinger verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Die Verbindung zur Website ist verschlüsselt. Tritt
+    im Spiel ein Fehler auf, schreibt der Server ein technisches Protokoll. Darin kann die Nummer deines Kontos stehen. Diese
+    Protokolle löschen wir nach 14 Tagen.
+</p>
 
 <h2>Dein Konto und das Spiel</h2>
 <p>Für dein Konto und das Spielen speichern wir:</p>
@@ -34,7 +39,8 @@
     <li>deine Nachrichten an andere Spieler und im Allianz-Chat</li>
 </ul>
 <p>
-    Ohne diese Daten kann das Spiel nicht funktionieren (Art. 6 Abs. 1 Buchst. b DSGVO). Andere Spieler sehen deinen
+    Ohne diese Daten kann das Spiel nicht funktionieren, und wir können dir kein Konto geben (Art. 6 Abs. 1 Buchst. b
+    DSGVO). Andere Spieler sehen deinen
     Benutzernamen und deinen Spielstand, aber nie deine E-Mail-Adresse.
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Benutzernamen können auch in den Neuigkeiten auf der Startseite stehen.
@@ -44,12 +50,38 @@
     Wir schicken dir E-Mails, um deine Adresse zu bestätigen oder dein Passwort zurückzusetzen. Benachrichtigungen über
     neue Nachrichten kannst du in den Einstellungen abschalten.
 </p>
+<p>
+    Die Spielleitung kann Nachrichten und den Allianz-Chat einsehen. Das tun wir nur, wenn es einen Anlass gibt, zum Beispiel
+    eine Meldung oder einen technischen Fehler (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse ist ein sicheres Miteinander).
+    Schreib deshalb nichts Vertrauliches in die Nachrichten.
+</p>
+<p>
+    Bist du unter 16 Jahre alt? Dann sprich bitte mit deinen Eltern, bevor du ein Konto anlegst.
+</p>
+
+<h2>Wenn du uns schreibst</h2>
+<p>
+    Schreibst du uns eine E-Mail, nutzen wir deine Angaben nur, um dir zu antworten (Art. 6 Abs. 1 Buchst. b oder f DSGVO,
+    unser Interesse ist die Antwort auf deine Frage). Das Postfach liegt ebenfalls bei Hostinger. Wir löschen die E-Mail,
+    wenn alles geklärt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht.
+</p>
 
 <h2>Cookies und Speicher im Browser</h2>
 <p>
     Wir setzen nur technisch nötige Cookies: für die Sitzung, den Schutz vor gefälschten Anfragen, das
     Angemeldet-Bleiben und die gewählte Galaxie. Einstellungen wie Ton und Effekte sowie Bilder für die App liegen im
     Speicher deines Browsers. Eine Einwilligung ist dafür nicht nötig (§ 25 Abs. 2 TDDDG).
+</p>
+<p>
+    Das Cookie für die Sitzung läuft ab, wenn du eine Weile nichts machst. Das Cookie zum Angemeldet-Bleiben gilt höchstens
+    400 Tage und verschwindet, wenn du dich abmeldest. Du kannst alles auch jederzeit in deinem Browser löschen.
+</p>
+
+<h2>Sprachausgabe</h2>
+<p>
+    Schaltest du die Sprachausgabe ein oder lässt dir einen Text vorlesen, spricht dein Browser. Wir nehmen dafür eine Stimme,
+    die auf deinem Gerät liegt. Gibt es keine, kann der Browser den Text an seinen Hersteller schicken, zum Beispiel an
+    Google oder Microsoft. Darauf haben wir keinen Einfluss. Wir selbst nehmen keinen Ton auf.
 </p>
 
 @if (config('game.push.is_enabled'))
@@ -84,7 +116,7 @@
 <h2>Discord</h2>
 <p>
     Trägst du in den Einstellungen einen eigenen Discord-Webhook ein, schicken wir deine gewählten Spielereignisse an
-    Discord (Discord Inc., USA). Das geschieht nur auf deinen Wunsch und lässt sich dort wieder abschalten.
+    Discord (Discord Netherlands B.V., Niederlande, und Discord Inc., USA). Das geschieht nur auf deinen Wunsch und lässt sich dort wieder abschalten.
     @if (config('game.news.is_enabled') && config('game.news.discord_url'))
         Außerdem erscheinen die Neuigkeiten aus der Galaxie mit den Benutzernamen in unserem eigenen Discord-Kanal
         (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse ist der Austausch in der Gemeinschaft).
@@ -119,6 +151,18 @@
     Miteinander).
 </p>
 
+<h2>Wer bekommt Daten, und gehen sie in die USA?</h2>
+<p>
+    Wir verkaufen keine Daten. Außer den hier genannten Diensten bekommt sie nur, wer sie nach dem Gesetz verlangen darf, zum
+    Beispiel eine Behörde.
+</p>
+<p>
+    Einige der genannten Dienste sitzen in den USA oder haben dort Server. Für Unternehmen, die nach dem EU-US Data Privacy
+    Framework zertifiziert sind, hat die EU-Kommission ein angemessenes Schutzniveau festgestellt (Art. 45 DSGVO). Bei anderen
+    sind die Standardvertragsklauseln der EU die Grundlage (Art. 46 DSGVO). Trotzdem können Behörden in den USA unter Umständen
+    auf Daten zugreifen. Schreib uns, wenn du mehr dazu wissen möchtest.
+</p>
+
 <h2>Wie lange speichern wir?</h2>
 <p>
     Deine Daten bleiben gespeichert, solange es dein Konto gibt. Löschst du es in den Einstellungen unter „Profil“,
@@ -135,8 +179,16 @@
     jederzeit für die Zukunft widerrufen. Schreib uns dafür einfach eine E-Mail. Du kannst dich auch bei einer
     Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel an deinem Wohnort.
 </p>
+<p>
+    Entscheidungen mit rechtlicher Wirkung trifft bei uns kein Computer allein. Über Sperren entscheidet immer ein Mensch.
+</p>
 
 @if ($legal['privacy_text'])
     <h2>Weitere Hinweise</h2>
     <p>{!! nl2br(e($legal['privacy_text'])) !!}</p>
 @endif
+
+<h2>Änderungen</h2>
+<p>
+    Ändert sich das Spiel, passen wir diesen Text an. Stand: Dezember 2026.
+</p>

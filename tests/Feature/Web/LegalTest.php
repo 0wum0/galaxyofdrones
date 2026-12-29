@@ -53,6 +53,16 @@ class LegalTest extends TestCase
         $this->get(route('register'))->assertSee(route('privacy'));
     }
 
+    public function testAddressOfTheGameIsUsed()
+    {
+        config(['mail.from.address' => 'spiel@example.com', 'game.legal' => [
+            'name' => 'Erika', 'street' => 'Weg 1', 'city' => '12345 Ort', 'country' => 'Deutschland',
+            'email' => '', 'phone' => null, 'imprint_text' => null, 'privacy_text' => null,
+        ]]);
+
+        $this->get(route('privacy'))->assertOk()->assertSee('spiel@example.com');
+    }
+
     public function testNothingIsLoadedFromOthers()
     {
         foreach (['app', 'admin'] as $name) {

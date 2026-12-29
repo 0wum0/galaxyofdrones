@@ -21,6 +21,11 @@
     browser. This is needed to deliver the page and to stop attacks (Art. 6(1)(f) GDPR, our legitimate interest is a
     secure service).
 </p>
+<p>
+    Hostinger processes the data on our behalf (Art. 28 GDPR). The connection to the website is encrypted. If there is an
+    error in the game, the server writes a technical log. It can contain the number of your account. We delete these logs
+    after 14 days.
+</p>
 
 <h2>Your account and the game</h2>
 <p>For your account and for playing we store:</p>
@@ -34,7 +39,7 @@
     <li>your messages to other players and in the alliance chat</li>
 </ul>
 <p>
-    The game does not work without this data (Art. 6(1)(b) GDPR). Other players see your username and your progress, but
+    The game does not work without this data, and we cannot give you an account (Art. 6(1)(b) GDPR). Other players see your username and your progress, but
     never your email address.
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Usernames can also be part of the news on the start page.
@@ -44,12 +49,38 @@
     We send you emails to confirm your address or to reset your password. You can turn off the notifications about new
     messages in the settings.
 </p>
+<p>
+    The game management can read messages and the alliance chat. We only do this if there is a reason, for example a report or
+    a technical error (Art. 6(1)(f) GDPR, our interest is a safe community). So do not write anything confidential in the
+    messages.
+</p>
+<p>
+    Are you under 16? Then please talk to your parents before you create an account.
+</p>
+
+<h2>If you write to us</h2>
+<p>
+    If you send us an email, we only use your details to answer you (Art. 6(1)(b) or (f) GDPR, our interest is to answer your
+    question). The mailbox is also hosted by Hostinger. We delete the email when everything is settled and no law requires us
+    to keep it.
+</p>
 
 <h2>Cookies and storage in the browser</h2>
 <p>
     We only use cookies that are technically necessary: for the session, the protection against forged requests, staying
     logged in and the selected galaxy. Settings like sound and effects and the images of the app are stored in your
     browser. No consent is needed for this (§ 25(2) TDDDG).
+</p>
+<p>
+    The session cookie expires when you are inactive for a while. The cookie for staying logged in is valid for 400 days at
+    most and disappears when you log out. You can also delete everything in your browser at any time.
+</p>
+
+<h2>Speech output</h2>
+<p>
+    If you turn on the speech output or have a text read to you, your browser speaks. We choose a voice that is stored on your
+    device. If there is none, the browser can send the text to its manufacturer, for example Google or Microsoft. We have no
+    influence on this. We do not record any sound.
 </p>
 
 @if (config('game.push.is_enabled'))
@@ -82,7 +113,8 @@
 
 <h2>Discord</h2>
 <p>
-    If you enter your own Discord webhook in the settings, we send the selected events to Discord (Discord Inc., USA). This
+    If you enter your own Discord webhook in the settings, we send the selected events to Discord (Discord
+    Netherlands B.V., Netherlands, and Discord Inc., USA). This
     only happens at your request and can be turned off there.
     @if (config('game.news.is_enabled') && config('game.news.discord_url'))
         The news of the galaxy with the usernames are also posted in our own Discord channel (Art. 6(1)(f) GDPR, our
@@ -117,6 +149,18 @@
     {{ App\Game\ModerationManager::KEEP_DAYS }} days (Art. 6(1)(c) and (f) GDPR, our interest is a fair community).
 </p>
 
+<h2>Who receives data, and does it go to the USA?</h2>
+<p>
+    We do not sell data. Apart from the services named here, only those who may demand it by law receive it, for example an
+    authority.
+</p>
+<p>
+    Some of these services are based in the USA or have servers there. For companies certified under the EU-US Data Privacy
+    Framework, the European Commission has found an adequate level of protection (Art. 45 GDPR). For others, the standard
+    contractual clauses of the EU are the basis (Art. 46 GDPR). Even so, authorities in the USA may be able to access data in
+    some cases. Write to us if you want to know more.
+</p>
+
 <h2>How long do we store it?</h2>
 <p>
     Your data is stored as long as your account exists. If you delete it in the settings under “Profile”, the account, the
@@ -131,8 +175,16 @@
     processing that is based on a legitimate interest. You can withdraw a consent for the future at any time. Just write us
     an email. You can also complain to a data protection authority, for example where you live.
 </p>
+<p>
+    No computer alone makes decisions with legal effect here. A human always decides about blocks.
+</p>
 
 @if ($legal['privacy_text'])
     <h2>More information</h2>
     <p>{!! nl2br(e($legal['privacy_text'])) !!}</p>
 @endif
+
+<h2>Changes</h2>
+<p>
+    If the game changes, we update this text. Last updated: December 2026.
+</p>

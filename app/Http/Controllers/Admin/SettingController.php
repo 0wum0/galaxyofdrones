@@ -271,7 +271,7 @@ class SettingController extends Controller
                     Field::text('game.legal.street', 'Straße und Hausnummer')->optional()->help('Ein Postfach reicht nicht.'),
                     Field::text('game.legal.city', 'Postleitzahl und Ort')->optional(),
                     Field::text('game.legal.country', 'Land')->optional(),
-                    Field::text('game.legal.email', 'E-Mail-Adresse')->rules('email')->optional(),
+                    Field::text('game.legal.email', 'E-Mail-Adresse')->rules('email')->optional()->help('Leer = die Absender-Adresse des Spiels.'),
                     Field::text('game.legal.phone', 'Telefon')->optional()->help('Empfohlen, damit man dich schnell erreicht.'),
                     Field::textarea('game.legal.imprint_text', 'Zusatz im Impressum')->optional()->help('Zum Beispiel eine Umsatzsteuer-Nummer.'),
                     Field::textarea('game.legal.privacy_text', 'Zusatz in der Datenschutzerklärung')->optional(),

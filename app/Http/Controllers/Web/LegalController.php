@@ -18,13 +18,31 @@ class LegalController extends Controller
      */
     public static function isComplete()
     {
+        $details = static::details();
+
         foreach (static::REQUIRED as $key) {
-            if (! trim((string) config("game.legal.{$key}"))) {
+            if (! trim((string) ($details[$key] ?? ''))) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * Get the details. The address of the game is used if there is no other one.
+     *
+     * @return array
+     */
+    public static function details()
+    {
+        $details = config('game.legal');
+
+        if (! trim((string) ($details['email'] ?? ''))) {
+            $details['email'] = config('mail.from.address');
+        }
+
+        return $details;
     }
 
     /**
@@ -58,7 +76,7 @@ class LegalController extends Controller
             'name' => $name,
             'content' => 'legal.'.$name.'-'.($locale === 'de' ? 'de' : 'en'),
             'isComplete' => $isComplete,
-            'legal' => config('game.legal'),
+            'legal' => static::details(),
         ]);
     }
 }
