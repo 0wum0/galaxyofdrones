@@ -39,6 +39,7 @@
 
         @yield('content')
 
+        @includeWhen(App\Game\ChatManager::isEnabled(), 'partials.chat')
         @include('partials.battle-view')
         @include('partials.celebration')
         @include('partials.tutorial-popup')

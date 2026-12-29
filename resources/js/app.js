@@ -10,6 +10,7 @@ import BattleShare from './app/BattleShare';
 import BattleView from './app/BattleView';
 import Bookmark from './app/Bookmark';
 import Celebration from './app/Celebration';
+import Chat from './app/Chat';
 import Construction from './app/Construction';
 import Demolish from './app/Demolish';
 import Enemy from './app/Enemy';
@@ -118,6 +119,7 @@ const router = new VueRouter({
 // The windows which send a fleet all use it.
 Vue.component('commander-picker', CommanderPicker);
 Vue.component('skins', Skins);
+Vue.component('chat', Chat);
 
 const app = new Vue({
     router,

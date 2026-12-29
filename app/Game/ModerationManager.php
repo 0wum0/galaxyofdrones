@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Models\AllianceMessage;
+use App\Models\ChatMessage;
 use App\Models\ForumPost;
 use App\Models\Message;
 use App\Models\Report;
@@ -62,8 +63,8 @@ class ModerationManager
             'reporter_id' => $reporter->id,
             'type' => $type,
             'content_id' => $contentId,
-            // The forum belongs to the main game.
-            'is_season' => $type !== 'post' && Universe::isSeason(),
+            // The forum and the global chat belong to the main game.
+            'is_season' => ! in_array($type, ['post', 'global'], true) && Universe::isSeason(),
         ];
 
         return Universe::inMain(function () use ($values, $reason, $text, $content, $user) {
@@ -200,6 +201,7 @@ class ModerationManager
         TeamLog::where('created_at', '<', $limit)->delete();
         Ticket::where('status', Ticket::STATUS_CLOSED)->where('updated_at', '<', $limit)->delete();
         app(TicketManager::class)->clearPictures();
+        app(ChatManager::class)->clear();
     }
 
     /**
@@ -227,6 +229,14 @@ class ModerationManager
                 ->findOrFail($target);
 
             return [$message->user, $message->message, $message->id];
+        }
+
+        if ($type === 'global') {
+            return Universe::inMain(function () use ($target) {
+                $message = ChatMessage::with('user')->findOrFail($target);
+
+                return [$message->user, $message->message, $message->id];
+            });
         }
 
         if ($type === 'post') {

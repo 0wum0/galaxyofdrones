@@ -3,6 +3,9 @@
     $services = config('game.story.is_enabled')
         ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], $model->providers())
         : [];
+    $translators = App\Game\ChatManager::isEnabled()
+        ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], app(App\Game\ChatManager::class)->providers())
+        : [];
     $hasAds = App\Game\AdManager::isGoogleEnabled();
 @endphp
 
@@ -43,6 +46,9 @@
     <li>your profile picture and the logo of your alliance if you choose one</li>
     <li>what the members of your alliance send each other: sender, recipient, kind and value, for 60 days</li>
     <li>your messages to other players and in the alliance chat</li>
+    @if (App\Game\ChatManager::isEnabled())
+        <li>your messages in the global chat for {{ config('game.chat.keep_days') }} days. All players can read them.</li>
+    @endif
     <li>your posts in the forum and your requests to the support</li>
 </ul>
 <p>
@@ -64,7 +70,7 @@
     messages in the settings.
 </p>
 <p>
-    The game management can read messages and the alliance chat. We only do this if there is a reason, for example a report or
+    The game management can read messages and the chats. We only do this if there is a reason, for example a report or
     a technical error (Art. 6(1)(f) GDPR, our interest is a safe community). So do not write anything confidential in the
     messages.
 </p>
@@ -152,6 +158,16 @@
         the names of the planets to: {{ implode(', ', $services) }}. These services can be in the USA. We do not share
         email addresses or private messages. This is based on our legitimate interest in varied reports (Art. 6(1)(f)
         GDPR).
+    </p>
+@endif
+
+@if ($translators)
+    <h2>Translation in the chat</h2>
+    <p>
+        The chat has a button for translating. If somebody who may read the message uses it, we send its text to: {{ implode(', ', $translators) }}.
+        These services can be in the USA. We do not send usernames, email addresses or private messages of the mailbox
+        for this. So please do not write anything confidential in the chat. We remember the translation for one day. This is based on our legitimate interest that
+        players with different languages understand each other (Art. 6(1)(f) GDPR).
     </p>
 @endif
 

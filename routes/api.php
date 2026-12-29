@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BattleShareController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\CampaignController;
+use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\CommanderController;
 use App\Http\Controllers\Api\ConstructionController;
 use App\Http\Controllers\Api\ContractController;
@@ -798,6 +799,14 @@ Route::group([
             ->name('market_destroy')
             ->where('offer', '\d+');
     });
+});
+
+Route::prefix('chat')->group(function () {
+    Route::delete('global/{id}', [ChatController::class, 'destroy'])->name('chat_destroy')->whereNumber('id');
+    Route::get('{channel}', [ChatController::class, 'index'])->name('chat')->whereAlpha('channel');
+    Route::post('{channel}', [ChatController::class, 'store'])->name('chat_store')->whereAlpha('channel')->middleware('throttle:12,1,chat');
+    Route::post('{channel}/{id}/translate', [ChatController::class, 'translate'])->name('chat_translate')
+        ->whereAlpha('channel')->whereNumber('id')->middleware('throttle:15,1,chat-translate');
 });
 
 Route::prefix('skin')->group(function () {

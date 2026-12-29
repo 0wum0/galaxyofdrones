@@ -3,6 +3,9 @@
     $services = config('game.story.is_enabled')
         ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], $model->providers())
         : [];
+    $translators = App\Game\ChatManager::isEnabled()
+        ? array_map(fn ($provider) => App\Support\LanguageModel::PROVIDERS[$provider]['title'], app(App\Game\ChatManager::class)->providers())
+        : [];
     $hasAds = App\Game\AdManager::isGoogleEnabled();
 @endphp
 
@@ -43,6 +46,9 @@
     <li>dein Profilbild und das Logo deiner Allianz, wenn ihr eines wählt</li>
     <li>was sich Mitglieder deiner Allianz schicken: Absender, Empfänger, Art und Wert, 60 Tage lang</li>
     <li>deine Nachrichten an andere Spieler und im Allianz-Chat</li>
+    @if (App\Game\ChatManager::isEnabled())
+        <li>deine Nachrichten im globalen Chat, {{ config('game.chat.keep_days') }} Tage lang. Alle Spieler können sie lesen.</li>
+    @endif
     <li>deine Beiträge im Forum und deine Anfragen an den Support</li>
 </ul>
 <p>
@@ -65,7 +71,7 @@
     neue Nachrichten kannst du in den Einstellungen abschalten.
 </p>
 <p>
-    Die Spielleitung kann Nachrichten und den Allianz-Chat einsehen. Das tun wir nur, wenn es einen Anlass gibt, zum Beispiel
+    Die Spielleitung kann Nachrichten und die Chats einsehen. Das tun wir nur, wenn es einen Anlass gibt, zum Beispiel
     eine Meldung oder einen technischen Fehler (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse ist ein sicheres Miteinander).
     Schreib deshalb nichts Vertrauliches in die Nachrichten.
 </p>
@@ -153,6 +159,16 @@
         und den Namen der Planeten an: {{ implode(', ', $services) }}. Die Anbieter können in den USA sitzen.
         E-Mail-Adressen und private Nachrichten geben wir nicht weiter. Grundlage ist unser berechtigtes Interesse an
         abwechslungsreichen Berichten (Art. 6 Abs. 1 Buchst. f DSGVO).
+    </p>
+@endif
+
+@if ($translators)
+    <h2>Übersetzung im Chat</h2>
+    <p>
+        Im Chat gibt es einen Knopf zum Übersetzen. Tippt jemand darauf, der die Nachricht lesen darf, schicken wir ihren Text an: {{ implode(', ', $translators) }}.
+        Die Anbieter können in den USA sitzen. Benutzernamen, E-Mail-Adressen und private Nachrichten aus dem Postfach
+        schicken wir dafür nicht mit. Schreib deshalb nichts Vertrauliches in den Chat. Die Übersetzung merken wir uns einen Tag lang. Grundlage ist unser berechtigtes Interesse daran,
+        dass sich Spieler mit verschiedenen Sprachen verstehen (Art. 6 Abs. 1 Buchst. f DSGVO).
     </p>
 @endif
 

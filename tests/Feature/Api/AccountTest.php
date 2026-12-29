@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Game\AccountManager;
 use App\Game\AllianceManager;
 use App\Models\AllianceMessage;
+use App\Models\ChatMessage;
 use App\Models\Message;
 use App\Models\News;
 use App\Models\User;
@@ -59,6 +60,7 @@ class AccountTest extends AdminTestCase
         app(AllianceManager::class)->join($other, $alliance);
 
         app(AllianceManager::class)->write($this->player->fresh(), 'Mein Text im Chat');
+        ChatMessage::create(['user_id' => $this->player->id, 'message' => 'Global']);
         Message::create(['sender_id' => $this->player->id, 'recipient_id' => $other->id, 'message' => 'Hallo']);
         $news = News::create(['type' => 'path', 'image' => 'news-record', 'data' => [
             'user' => $this->player->username, 'path' => ['messages.technology.paths.warrior.name'],
@@ -69,7 +71,7 @@ class AccountTest extends AdminTestCase
         $this->assertGuest();
         $this->assertModelMissing($this->player);
         $this->assertNull($planet->fresh()->user_id);
-        $this->assertSame(0, Message::where('message', 'Hallo')->count());
+        $this->assertSame(0, Message::where('message', 'Hallo')->count() + ChatMessage::count());
         $this->assertModelExists($other);
 
         $this->assertSame(0, AllianceMessage::where('message', 'Mein Text im Chat')->count());

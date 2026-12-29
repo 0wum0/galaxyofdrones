@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Report extends Model
 {
-    const TYPES = ['profile', 'message', 'chat', 'post'];
+    const TYPES = ['profile', 'message', 'chat', 'global', 'post'];
     const REASONS = ['insult', 'hate', 'threat', 'spam', 'cheating', 'name', 'other'];
 
     /**

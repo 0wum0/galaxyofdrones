@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Models\AllianceMessage;
+use App\Models\ChatMessage;
 use App\Models\BattleStory;
 use App\Models\ForumPost;
 use App\Models\News;
@@ -89,6 +90,10 @@ class AccountManager
 
         $user->notifications()->delete();
         AllianceMessage::where('user_id', $user->id)->whereNull('event')->delete();
+
+        if (! Universe::isSeason()) {
+            ChatMessage::where('user_id', $user->id)->delete();
+        }
 
         abort_unless($user->delete(), 409);
 

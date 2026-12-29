@@ -28,7 +28,7 @@ class SettingController extends Controller
      * The icons of the groups.
      */
     const ICONS = [
-        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
+        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'chat' => 'fa-satellite-dish', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
         'sicherung' => 'fa-database', 'server' => 'fa-server', 'mail' => 'fa-envelope', 'bots' => 'fa-robot', 'aufgaben' => 'fa-tasks',
         'teilen' => 'fa-chart-line', 'vorschau' => 'fa-crosshairs', 'geschichte' => 'fa-book-open', 'urlaub' => 'fa-umbrella-beach',
         'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'freunde' => 'fa-user-friends', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
@@ -487,6 +487,15 @@ class SettingController extends Controller
                     Field::decimal('game.commander.trace_factor', 'Spuren-Faktor', 0, 1000)
                         ->help('Spuren gibt es für Besuche, Missionen, Expeditionen, Piraten und Bosse. 2 = doppelt so viele'),
                     Field::int('game.commander.rest_hours', 'Pause nach dem Verlust der ganzen Flotte in Stunden', 0, 168),
+                ],
+            ],
+            'chat' => [
+                'title' => 'Chat',
+                'fields' => [
+                    Field::bool('game.chat.is_enabled', 'Unten im Spiel gibt es die Konsole mit dem globalen Chat und dem Allianz-Chat'),
+                    Field::int('game.chat.keep_days', 'Globale Nachrichten löschen nach (Tagen)', 1, 365),
+                    Field::int('game.chat.translation_limit', 'Höchstens so viele Übersetzungen am Tag', 0, 100000)
+                        ->help('Übersetzt wird nur mit den kostenlosen Diensten (Groq, Cloudflare, OpenRouter), die du bei „Schlachtberichte mit Sprach-KI“ eingetragen hast. 0 = keine Übersetzung.'),
                 ],
             ],
             'lackierungen' => [

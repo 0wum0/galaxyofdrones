@@ -377,6 +377,12 @@ return [
         // The code which Google asks for to prove who owns the website.
         'google' => null,
     ],
+    'chat' => [
+        'is_enabled' => true,
+        'keep_days' => 30,
+        // The translations of one day for all players together.
+        'translation_limit' => 500,
+    ],
     'skin' => [
         'is_enabled' => true,
         'price_factor' => 1.0,

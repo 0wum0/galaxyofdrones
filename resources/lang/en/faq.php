@@ -152,6 +152,8 @@ return [
                 ['How do we change the logo of the alliance?', 'The leader opens the alliance and taps on Edit. There they pick an emblem or upload a picture of their own.'],
                 ['What are megastructures?', 'Gigantic constructions for which all members donate. When a level is finished, it works for the whole alliance.'],
                 ['What is an alliance war?', 'Two alliances fight for points for some time. The leaders declare the war. At the end the side with the most points wins.'],
+                ['Where is the chat?', 'There is a small arrow at the very bottom in the middle. Tap on it and the radio console opens. Under “Global” you write with all players, under “Alliance” only with your alliance. If a number glows at the arrow, there are new messages.'],
+                ['What do I do if somebody writes in another language?', 'Tap on the sign for translating next to the message. Then you see the text in English. It does not cost anything.'],
             ],
         ],
         'trade' => [

@@ -21,6 +21,7 @@ use App\Models\Enemy;
 use App\Models\MarketOffer;
 use App\Models\ListeningPost;
 use App\Models\Megastructure;
+use App\Models\ChatMessage;
 use App\Models\Message;
 use App\Models\Planet;
 use App\Models\UnitDesign;
@@ -64,6 +65,7 @@ class Players
             static::messages(),
             static::alliances(),
             static::allianceMessages(),
+            static::chatMessages(),
             static::wars(),
             static::megastructures(),
             static::enemies(),
@@ -461,6 +463,33 @@ class Players
             fields: [
                 Field::relation('alliance_id', 'Allianz', 'allianzen'),
                 Field::relation('user_id', 'Spieler', 'spieler')->optional(),
+                Field::textarea('message', 'Nachricht'),
+            ],
+        );
+    }
+
+    protected static function chatMessages()
+    {
+        return new Section(
+            key: 'chat',
+            group: static::GROUP,
+            title: 'Globaler Chat',
+            singular: 'Chat-Nachricht',
+            icon: 'fa-satellite-dish',
+            model: ChatMessage::class,
+            search: ['message', 'user.username'],
+            filters: ['user_id'],
+            with: ['user'],
+            canCreate: false,
+            canEdit: false,
+            help: 'Was alle Spieler unten in der Konsole schreiben. Alte Nachrichten werden von selbst gelöscht, die Zahl der Tage steht in den Einstellungen.',
+            columns: [
+                'Spieler' => fn ($message) => $message->user?->username,
+                'Nachricht' => fn ($message) => mb_strimwidth($message->message, 0, 80, '…'),
+                'Zeit' => 'created_at',
+            ],
+            fields: [
+                Field::relation('user_id', 'Spieler', 'spieler'),
                 Field::textarea('message', 'Nachricht'),
             ],
         );

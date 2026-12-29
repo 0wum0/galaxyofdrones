@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Game\AwayManager;
 use App\Game\CelebrationManager;
+use App\Game\ChatManager;
 use App\Game\CompletionManager;
 use App\Game\FleetManager;
 use App\Game\ForumManager;
@@ -59,6 +60,7 @@ class SyncController extends Controller
             ],
             'news' => (int) News::max('id'),
             'forum' => $this->forum($user->id),
+            'chat' => app(ChatManager::class)->note($user),
             'fleets' => app(FleetManager::class)->note($user),
             'voice' => $voiceManager->get($user),
             'is_away' => (bool) $user->away_since,

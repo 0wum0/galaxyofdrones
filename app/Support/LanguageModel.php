@@ -83,12 +83,14 @@ class LanguageModel
     /**
      * Ask for a JSON object with these texts.
      *
+     * @param int|null $timeout the seconds, if somebody is waiting for it
+     *
      * @return array with the "texts" (null if they are unusable) or a "problem"
      */
-    public function ask($provider, $prompt, $content, array $names)
+    public function ask($provider, $prompt, $content, array $names, $timeout = null)
     {
         try {
-            $response = $this->request($provider, $prompt, $content, $names);
+            $response = $this->request($provider, $prompt, $content, $names, $timeout);
         } catch (Throwable $e) {
             // The request holds the key, so the error is not written to the log.
             return ['problem' => 'Der Dienst war nicht erreichbar.', 'pause' => null];
@@ -142,7 +144,7 @@ class LanguageModel
     /**
      * @return Response
      */
-    protected function request($provider, $prompt, $content, array $names)
+    protected function request($provider, $prompt, $content, array $names, $timeout = null)
     {
         $model = config(static::PROVIDERS[$provider]['model']);
         $client = $this->client($provider, config(static::PROVIDERS[$provider]['key']));
@@ -154,7 +156,7 @@ class LanguageModel
         ];
 
         if ($provider === 'anthropic') {
-            return $client->timeout(60)->post('https://api.anthropic.com/v1/messages', [
+            return $client->timeout($timeout ?? 60)->post('https://api.anthropic.com/v1/messages', [
                 'model' => $model,
                 'max_tokens' => 4000,
                 'system' => $prompt,
@@ -169,7 +171,7 @@ class LanguageModel
             ['role' => 'user', 'content' => $content],
         ]];
 
-        return $client->timeout(45)->post(...match ($provider) {
+        return $client->timeout($timeout ?? 45)->post(...match ($provider) {
             'groq' => ['https://api.groq.com/openai/v1/chat/completions', $data + [
                 'model' => $model,
                 'max_completion_tokens' => static::MAX_TOKENS,

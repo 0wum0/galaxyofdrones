@@ -25,6 +25,7 @@ class TeamController extends Controller
     const ACTIONS = [
         'post_edit' => 'Beitrag geändert',
         'post_delete' => 'Beitrag gelöscht',
+        'chat_delete' => 'Chat-Nachricht gelöscht',
         'topic_change' => 'Thema geändert',
         'mute' => 'Schreibpause (Tage)',
         'report' => 'Meldung entschieden',

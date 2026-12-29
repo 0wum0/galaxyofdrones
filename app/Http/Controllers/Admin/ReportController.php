@@ -26,6 +26,7 @@ class ReportController extends Controller
         'profile' => 'Profil',
         'message' => 'Private Nachricht',
         'chat' => 'Allianz-Chat',
+        'global' => 'Globaler Chat',
         'post' => 'Beitrag im Forum',
     ];
 

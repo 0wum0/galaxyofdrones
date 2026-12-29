@@ -10,6 +10,7 @@ use App\Models\BattleLog;
 use App\Models\BattleShare;
 use App\Models\Block;
 use App\Models\Building;
+use App\Models\ChatMessage;
 use App\Models\Construction;
 use App\Models\Contract;
 use App\Models\CouncilSession;
@@ -115,6 +116,7 @@ class SectionTest extends AdminTestCase
         UserTechnology::create($user + ['type' => 'mining', 'level' => 2]);
         Purchase::create($user + ['token' => 'a', 'provider' => 'stripe', 'pack' => 'crate', 'solarion' => 62, 'amount' => 999, 'currency' => 'EUR', 'status' => 'paid']);
         Referral::create($user + ['friend_id' => $other->id]);
+        ChatMessage::create($user + ['message' => 'Hallo']);
         BattleShare::create(['battle_log_id' => BattleLog::first()->id, 'user_id' => $this->player->id, 'token' => 'abc']);
 
         AllianceWar::create([

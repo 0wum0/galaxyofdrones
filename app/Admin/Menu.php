@@ -19,7 +19,7 @@ class Menu
         'Überblick' => ['fa-chart-pie', 'banner-admin', ['admin', 'admin_statistics', 'admin_promotion']],
         'Sicherheit' => ['fa-shield-alt', 'banner-watch', ['admin_watch', 'admin_reports', 'admin_team', 'blockierungen']],
         'Spieler' => ['fa-users', 'banner-invite', [
-            'spieler', 'nachrichten', 'forum', 'technologien', 'erfolge', 'bauweisen', 'horchposten', 'lesezeichen',
+            'spieler', 'nachrichten', 'chat', 'forum', 'technologien', 'erfolge', 'bauweisen', 'horchposten', 'lesezeichen',
         ]],
         'Allianzen' => ['fa-handshake', 'banner-alliance', ['allianzen', 'allianz-chat', 'grossbauten', 'allianzkriege']],
         'Handel' => ['fa-store', 'banner-market', ['marktplatz', 'auftraege', 'kaeufe', 'eigene-werbung', 'einladungen']],
