@@ -25,6 +25,7 @@
                             <a class="nav-link"
                                :class="{active: isSelected(building)}"
                                href="#"
+                               :data-guide-id="building.id"
                                @click.prevent="select(building)">
                                 <span class="item item-sm" :class="building | item('building')">
                                     @{{ building.name }}

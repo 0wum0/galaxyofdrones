@@ -123,6 +123,7 @@ export default {
         EventBus.$on('planet-updated', this.planetUpdated);
         EventBus.$on('starmap-move', this.starmapMove);
         EventBus.$on('effects-changed', this.redraw);
+        EventBus.$on('guide-planet', this.locatePlanet);
 
         // The other players do not tell us when they start.
         this.fleetInterval = setInterval(() => {
@@ -136,6 +137,7 @@ export default {
         EventBus.$off('planet-updated', this.planetUpdated);
         EventBus.$off('starmap-move', this.starmapMove);
         EventBus.$off('effects-changed', this.redraw);
+        EventBus.$off('guide-planet', this.locatePlanet);
         clearInterval(this.fleetInterval);
         this.moveThrottled.cancel();
         ['touchend', 'touchcancel', 'mouseup'].forEach(
@@ -404,6 +406,28 @@ export default {
             this.starPosition = undefined;
             this.map.remove();
             this.map = undefined;
+        },
+
+        /**
+         * Tell the guide where the next free planet is on the screen.
+         */
+        locatePlanet(callback) {
+            const box = this.$el.getBoundingClientRect();
+            const centerX = box.left + box.width / 2;
+            const centerY = box.top + box.height / 2;
+
+            const isInside = rect => rect.width > 0
+                && rect.left > box.left + 70 && rect.right < box.right - 10
+                && rect.top > box.top + 150 && rect.bottom < box.bottom - 10;
+
+            const rects = _.map(
+                this.$el.querySelectorAll('.leaflet-icon-object.free'),
+                element => element.getBoundingClientRect()
+            ).filter(isInside);
+
+            callback(_.minBy(rects, rect => Math.hypot(
+                rect.left + rect.width / 2 - centerX, rect.top + rect.height / 2 - centerY
+            )));
         },
 
         padding() {

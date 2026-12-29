@@ -216,6 +216,7 @@
                                     <div class="form-group">
                                         <button class="btn btn-primary btn-block"
                                                 type="button"
+                                                data-guide-scout
                                                 @click="openMove({{ App\Models\Movement::TYPE_SCOUT }})"
                                                 :disabled="data.has_shield || Boolean(data.block_reason)">
                                             {{ __('messages.movement.scout') }}

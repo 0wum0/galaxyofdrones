@@ -3,13 +3,17 @@
 namespace Tests\Feature\Api;
 
 use App\Game\TaskManager;
+use App\Game\TrainingManager;
 use App\Models\Building;
+use App\Models\Construction;
 use App\Models\DailyTask;
 use App\Models\Grid;
 use App\Models\Population;
 use App\Models\Stock;
+use App\Models\Unit;
 use App\Models\UserActivity;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 use Tests\Feature\Admin\AdminTestCase;
 
@@ -45,7 +49,7 @@ class TaskTest extends AdminTestCase
     public function testTutorial()
     {
         $state = $this->get('/api/task')->assertOk()->json();
-        $this->assertCount(12, $state['tutorial']);
+        $this->assertCount(13, $state['tutorial']);
         $this->assertSame([0, 1, false], [$state['tutorial'][0]['count'], $state['tutorial'][0]['target'], $state['tutorial'][0]['is_claimable']]);
 
         foreach ($state['tutorial'] as $step) {
@@ -63,6 +67,7 @@ class TaskTest extends AdminTestCase
         $this->assertSame([400, 50, 1], [(int) $player->getRawOriginal('energy'), $player->experience, $player->tutorial_step]);
 
         $this->post('/api/task/tutorial')->assertOk();
+        $this->assertSame(TaskManager::START_RESOURCES, (int) Stock::where('planet_id', $this->player->capital_id)->sum('quantity'));
         $this->post('/api/task/tutorial')->assertStatus(400);
 
         // Nobody can hide it, and only the long steps do not remind again and again.
@@ -171,5 +176,51 @@ class TaskTest extends AdminTestCase
         app(TaskManager::class)->track($this->player, TaskManager::BUILD);
 
         $this->assertSame(0, DailyTask::count() + UserActivity::count());
+    }
+
+    public function testGuide()
+    {
+        Queue::fake();
+        $player = $this->player->fresh();
+        $miner = Building::where('type', Building::TYPE_MINER)->first();
+        $scout = Unit::findByType(Unit::TYPE_SCOUT);
+        $grid = Grid::where('planet_id', $player->capital_id)->whereNull('building_id')->where('type', Grid::TYPE_RESOURCE)->first();
+        $seconds = fn ($item) => (int) round(Carbon::now()->diffInSeconds($item->ended_at));
+
+        // The needed building is finished at once, and the browser knows the way.
+        $step = $this->get('/api/task')->json('tutorial.0');
+        $this->assertSame([[$miner->id], false], [$step['building_ids'], $step['is_running']]);
+        $this->assertNotEmpty($step['why']);
+        $this->post("/api/construction/{$grid->id}/{$miner->id}")->assertOk();
+        $this->assertSame(TaskManager::GUIDED_SECONDS, $seconds(Construction::sole()));
+        $this->assertTrue($this->get('/api/task')->json('tutorial.0.is_running'));
+
+        // Another building needs its normal time.
+        $time = fn ($steps, $user = null) => app(TaskManager::class)->guidedTime($user ?? $player, 500, $steps);
+        $this->assertSame([10, 500], [$time(TaskManager::constructionSteps(Building::TYPE_MINER)), $time(TaskManager::constructionSteps(Building::TYPE_TRADER))]);
+        $this->assertSame(500, $time([]));
+        $this->assertSame(['producer'], array_values(TaskManager::constructionSteps(Building::TYPE_PRODUCER)));
+
+        $player->is_tutorial_hidden = true;
+        $this->assertSame(500, $time('miner'));
+        $player = $this->player->fresh();
+        $player->tutorial_step = 99;
+        $this->assertSame(500, $time('miner'));
+
+        // Not more units than needed are finished at once.
+        $trainer = $this->build(Building::TYPE_TRAINER)->load('planet.user');
+        $trainer->planet->user->update(['tutorial_step' => 7, 'energy' => 100000]);
+        $manager = app(TrainingManager::class);
+        $training = $manager->create($trainer, $scout, 5);
+        $this->assertSame(10, $seconds($training));
+        $training->delete();
+        $this->assertEquals(6 * $scout->train_time, $seconds($manager->create($trainer, $scout, 6)));
+
+        // The tour is a step of its own.
+        $this->player->fresh()->update(['tutorial_step' => 9]);
+        Passport::actingAs($this->player->fresh());
+        $this->post('/api/task/tour')->assertOk()->assertJsonPath('tutorial.9.is_claimable', true);
+        $this->post('/api/task/tour')->assertOk();
+        $this->assertSame(1, (int) UserActivity::where('type', 'tour')->sum('count'));
     }
 }

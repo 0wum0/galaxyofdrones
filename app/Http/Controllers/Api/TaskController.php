@@ -9,6 +9,7 @@ use App\Game\EventManager;
 use App\Game\InvasionManager;
 use App\Game\TaskManager;
 use App\Http\Controllers\Controller;
+use App\Models\UserActivity;
 use Illuminate\Http\Request;
 
 class TaskController extends Controller
@@ -59,6 +60,22 @@ class TaskController extends Controller
     public function claimTutorial()
     {
         $this->manager->claimTutorial(auth()->user());
+
+        return $this->index();
+    }
+
+    /**
+     * The player has seen the whole menu.
+     *
+     * @return array
+     */
+    public function finishTour()
+    {
+        $user = auth()->user();
+
+        if (! UserActivity::where('user_id', $user->id)->where('type', TaskManager::TOUR)->exists()) {
+            $this->manager->track($user, TaskManager::TOUR);
+        }
 
         return $this->index();
     }

@@ -47,11 +47,18 @@ class TrainingManager
     {
         $grid->planet->user->decrementEnergy($quantity * $unit->train_cost);
 
+        $time = $quantity * $unit->train_time;
+
+        // Not more than the introduction asks for.
+        if ($quantity <= 5) {
+            $time = app(TaskManager::class)->guidedTime($grid->planet->user, $time, TaskManager::TRAIN);
+        }
+
         $training = Training::create([
             'grid_id' => $grid->id,
             'unit_id' => $unit->id,
             'quantity' => $quantity,
-            'ended_at' => Carbon::now()->addSeconds($quantity * $unit->train_time),
+            'ended_at' => Carbon::now()->addSeconds($time),
         ]);
 
         $this->bus->dispatch(

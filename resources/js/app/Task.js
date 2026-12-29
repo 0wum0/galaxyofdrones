@@ -60,7 +60,28 @@ export default Modal.extend({
         },
 
         fetchData() {
-            axios.get(this.url, { isSilent: true }).then(this.update);
+            // The answer of the running request is newer.
+            if (this.isSubmitted && !this.isFailed) {
+                return;
+            }
+
+            this.load(axios.get(this.url, { isSilent: true }));
+        },
+
+        /**
+         * An old answer can come later than a new one and must not win.
+         */
+        load(request) {
+            this.requestCount = (this.requestCount || 0) + 1;
+
+            const number = this.requestCount;
+
+            return request.then(response => {
+                if (number > (this.lastRequest || 0)) {
+                    this.lastRequest = number;
+                    this.update(response);
+                }
+            });
         },
 
         update({ data }) {
@@ -76,11 +97,12 @@ export default Modal.extend({
             }
 
             this.isSubmitted = true;
+            this.isFailed = false;
 
-            axios[method](url, parameters)
-                .then(this.update)
+            this.load(axios[method](url, parameters))
                 .catch(() => {
                     this.isFailed = true;
+                    EventBus.$emit('task-failed');
                     this.fetchData();
                 })
                 .finally(() => { this.isSubmitted = false; });

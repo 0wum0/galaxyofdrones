@@ -7,6 +7,7 @@ use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\DailyTask;
 use App\Models\Grid;
+use App\Models\Movement;
 use App\Models\Population;
 use App\Models\Unit;
 use App\Models\User;
@@ -71,16 +72,39 @@ class TaskManager
         'trainer' => [1000, 200, 0, 'home'],
         'train' => [1000, 200, 0, 'home'],
         'scout' => [1200, 250, 0, 'starmap'],
+        'tour' => [1200, 250, 0, 'home'],
         'mission' => [1500, 300, 1, 'mothership'],
         'planet' => [3000, 500, 1, 'starmap'],
         'alliance' => [2000, 400, 1, 'alliance'],
     ];
 
     /**
-     * Nobody can finish these steps in a few minutes, so the game does not
-     * remind of them again and again.
+     * Nobody can finish these steps in a few minutes. All steps before them are
+     * guided, the player does them directly one after the other.
      */
     const LONG_STEPS = ['mission', 'planet', 'alliance'];
+
+    /**
+     * The buildings which belong to the steps.
+     */
+    const STEP_BUILDINGS = [
+        'miner' => Building::TYPE_MINER,
+        'producer' => Building::TYPE_PRODUCER,
+        'transmute' => Building::TYPE_PRODUCER,
+        'container' => Building::TYPE_CONTAINER,
+        'trader' => Building::TYPE_TRADER,
+        'trainer' => Building::TYPE_TRAINER,
+        'train' => Building::TYPE_TRAINER,
+    ];
+
+    const TOUR = 'tour';
+
+    /**
+     * Nobody has to wait during the guided steps.
+     */
+    const GUIDED_SECONDS = 10;
+
+    const START_RESOURCES = 100;
 
     /**
      * Count an activity of the player.
@@ -146,15 +170,87 @@ class TaskManager
                 'description' => trans("messages.task.tutorial.{$key}.description", $names),
                 'place' => $place,
                 'is_long' => in_array($key, static::LONG_STEPS),
+                'why' => trans("messages.task.tutorial.{$key}.why", $names),
+                'voice' => $this->tutorialVoice($key, $names),
                 'count' => $isClaimed ? $target : min($count, $target),
                 'target' => $target,
                 'is_claimed' => $isClaimed,
                 'is_claimable' => $i == $user->tutorial_step && $count >= $target,
                 'reward' => $this->reward($energy, $experience, $solarion),
-            ];
+            ] + ($i == $user->tutorial_step ? $this->guide($user, $key) : []);
         }
 
         return $steps;
+    }
+
+    /**
+     * Get the sentences which are read aloud.
+     *
+     * @return string
+     */
+    public function tutorialVoice($key, ?array $names = null)
+    {
+        $names ??= $this->names();
+
+        return str_replace(['„', '“', '”'], '', trans("messages.task.tutorial.{$key}.why", $names)
+            .' '.trans("messages.task.tutorial.{$key}.description", $names));
+    }
+
+    /**
+     * Get the seconds until something is finished. What the player needs for the
+     * current step of the introduction is finished at once.
+     *
+     * @return int
+     */
+    public function guidedTime(User $user, $seconds, $steps)
+    {
+        $isGuided = ! $user->is_bot && ! $user->is_tutorial_hidden && config('game.task.is_tutorial_enabled')
+            && in_array(array_keys(static::TUTORIAL)[$user->tutorial_step] ?? null, (array) $steps, true);
+
+        return $isGuided ? min($seconds, static::GUIDED_SECONDS) : $seconds;
+    }
+
+    /**
+     * Get the steps which need a new building of this type.
+     *
+     * @return array
+     */
+    public static function constructionSteps($type)
+    {
+        return array_diff(array_keys(static::STEP_BUILDINGS, $type), [static::TRANSMUTE, static::TRAIN]);
+    }
+
+    /**
+     * Get what the browser needs to show the way.
+     *
+     * @return array
+     */
+    protected function guide(User $user, $key)
+    {
+        $buildings = isset(static::STEP_BUILDINGS[$key])
+            ? Building::where('type', static::STEP_BUILDINGS[$key])->orderBy('id')->pluck('id')
+            : collect();
+
+        // Only the missing storage is interesting.
+        if ($key === 'container') {
+            $buildings = $buildings->diff($this->grids($user)->pluck('building_id'))->values();
+        }
+
+        $planets = $user->planets();
+
+        return [
+            'building_ids' => $buildings,
+            'unit_id' => $key === static::TRAIN ? Unit::findByType(Unit::TYPE_SCOUT)?->id : null,
+            'is_running' => match ($key) {
+                'miner', 'producer', 'container', 'trader', 'trainer' => $planets->whereHas(
+                    'constructions', fn ($query) => $query->whereIn('constructions.building_id', $buildings)
+                )->exists(),
+                'upgrade' => $planets->whereHas('upgrades')->exists(),
+                static::TRAIN => $planets->whereHas('trainings')->exists(),
+                static::SCOUT => $user->movements()->where('type', Movement::TYPE_SCOUT)->exists(),
+                default => false,
+            },
+        ];
     }
 
     /**
@@ -288,6 +384,13 @@ class TaskManager
                 throw new BadRequestHttpException();
             }
 
+            // The new mine needs time, but the next step already uses its resources.
+            if ($step['key'] === 'producer' && $planet = $user->capital) {
+                $planet->stocks()->firstOrNew(['resource_id' => $planet->resource_id])
+                    ->setRelation('planet', $planet)
+                    ->incrementQuantity(static::START_RESOURCES);
+            }
+
             return ['tutorial_step' => $user->tutorial_step + 1] + ['reward' => $step['reward']];
         });
     }
@@ -405,6 +508,7 @@ class TaskManager
             'trainer' => [$built(Building::TYPE_TRAINER), 1],
             'train' => [$units, 5],
             'scout' => [$user->attackBattleLogs()->where('type', BattleLog::TYPE_SCOUT)->count(), 1],
+            'tour' => [(int) $activities->get(static::TOUR, 0) > 0 ? 1 : 0, 1],
             'mission' => [$user->missionLogs()->count(), 1],
             'planet' => [$user->planets()->count(), 2],
             'alliance' => [$user->alliance_id ? 1 : 0, 1],

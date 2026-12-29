@@ -51,6 +51,69 @@
     }
 }
 
+.guide-ring {
+    animation: guide-ring 1.2s ease-in-out infinite;
+    border: 3px solid $warning;
+    border-radius: 10px;
+    pointer-events: none;
+    position: fixed;
+    transition: top .2s, left .2s, width .2s, height .2s;
+    z-index: $zindex-modal + 5;
+}
+
+.guide-bar {
+    align-items: center;
+    background: $card-bg;
+    border: 1px solid $warning;
+    bottom: 12px;
+    box-shadow: 0 0 25px rgba($black, .7);
+    display: flex;
+    gap: 10px;
+    left: 50%;
+    max-width: 520px;
+    padding: 8px 10px;
+    position: fixed;
+    transform: translateX(-50%);
+    width: calc(100% - 20px);
+    z-index: $zindex-modal + 6;
+
+    &.is-top {
+        bottom: auto;
+        top: 12px;
+    }
+    .art {
+        flex: none;
+        height: 48px;
+        width: 48px;
+    }
+    .btn {
+        flex: none;
+    }
+    p {
+        line-height: 1.3;
+        margin: 0;
+    }
+}
+
+.guide-text {
+    flex: 1;
+    min-width: 0;
+
+    small {
+        color: $warning;
+    }
+}
+
+@keyframes guide-ring {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba($warning, .8), 0 0 12px $warning;
+    }
+    50% {
+        box-shadow: 0 0 0 12px rgba($warning, 0), 0 0 24px $warning;
+    }
+}
+
 .tutorial-buttons {
     display: flex;
     flex-wrap: wrap;
@@ -59,5 +122,8 @@
 
     .btn {
         flex: 1 1 auto;
+    }
+    .tutorial-voice {
+        flex: none;
     }
 }

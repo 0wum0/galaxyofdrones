@@ -416,6 +416,9 @@ Route::group([
     Route::post('tutorial', [TaskController::class, 'claimTutorial'])
         ->name('task_tutorial');
 
+    Route::post('tour', [TaskController::class, 'finishTour'])
+        ->name('task_tour');
+
     Route::post('login', [TaskController::class, 'claimLogin'])
         ->name('task_login');
 

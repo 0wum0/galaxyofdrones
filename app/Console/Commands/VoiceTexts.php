@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Game\TaskManager;
 use App\Game\VoiceManager;
 use App\Models\Building;
 use App\Models\Unit;
@@ -36,7 +37,8 @@ class VoiceTexts extends Command
 
             $texts[$locale] = array_merge(
                 array_map(fn ($text) => ['voice' => 'computer', 'text' => $text], $this->computer($manager)),
-                $this->campaign()
+                $this->campaign(),
+                $this->tutorial()
             );
         }
 
@@ -77,6 +79,17 @@ class VoiceTexts extends Command
         }
 
         return array_values(array_unique($texts));
+    }
+
+    /**
+     * Get the explanations of the introduction.
+     */
+    protected function tutorial()
+    {
+        return array_map(
+            fn ($key) => ['voice' => 'funke', 'text' => app(TaskManager::class)->tutorialVoice($key)],
+            array_keys(TaskManager::TUTORIAL)
+        );
     }
 
     /**

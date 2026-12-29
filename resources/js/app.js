@@ -43,6 +43,7 @@ import Surface from './app/Surface.vue';
 import GalaxyEvent from './app/GalaxyEvent';
 import Task from './app/Task';
 import Trophy from './app/Trophy';
+import Guide from './app/Guide';
 import Tutorial from './app/Tutorial';
 import TutorialPopup from './app/TutorialPopup';
 import Upgrade from './app/Upgrade';
@@ -135,6 +136,7 @@ const app = new Vue({
         GalaxyEvent,
         Task,
         Trophy,
+        Guide,
         Tutorial,
         TutorialPopup,
         Upgrade,

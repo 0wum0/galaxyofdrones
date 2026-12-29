@@ -171,14 +171,14 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <router-link :to="{name: 'home'}"
+                    <router-link :to="{name: 'home'}" data-guide="home"
                                  class="nav-link"
                                  :class="{active: isRouteName('home')}">
                         <i class="fas fa-globe-americas"></i>
                     </router-link>
                 </li>
                 <li class="nav-item">
-                    <router-link :to="{name: 'starmap'}"
+                    <router-link :to="{name: 'starmap'}" data-guide="starmap"
                                  class="nav-link"
                                  :class="{active: isRouteName('starmap')}">
                         <i class="fas fa-satellite-dish"></i>
@@ -187,7 +187,7 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
-                       @click.prevent="openMothership()">
+                       data-guide="mothership" @click.prevent="openMothership()">
                         <i class="fas fa-rocket"></i>
                     </a>
                 </li>
@@ -195,7 +195,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.news.singular') }}"
-                       @click.prevent="openNews()">
+                       data-guide="news" @click.prevent="openNews()">
                         <i class="fas fa-newspaper"></i>
                         <span v-if="newsCount" class="notification" v-cloak>@{{ newsCount }}</span>
                     </a>
@@ -203,7 +203,7 @@
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
-                       @click.prevent="openTrophy()">
+                       data-guide="trophy" @click.prevent="openTrophy()">
                         <i class="fas fa-trophy"></i>
                     </a>
                 </li>
@@ -211,7 +211,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.task.plural') }}"
-                       @click.prevent="openTask()">
+                       data-guide="task" @click.prevent="openTask()">
                         <i class="fas fa-tasks"></i>
                         <span v-if="taskCount" class="notification" v-cloak>@{{ taskCount }}</span>
                     </a>
@@ -221,7 +221,7 @@
                         <a class="nav-link"
                            href="#"
                            title="{{ __('messages.campaign.title') }}"
-                           @click.prevent="openCampaign()">
+                           data-guide="campaign" @click.prevent="openCampaign()">
                             <i class="fas fa-book-open"></i>
                             <span v-if="hasCampaign" class="notification" v-cloak>1</span>
                         </a>
@@ -231,7 +231,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.alliance.singular') }}"
-                       @click.prevent="openAlliance()">
+                       data-guide="alliance" @click.prevent="openAlliance()">
                         <i class="fas fa-users"></i>
                         <span v-if="allianceCount" class="notification" v-cloak>@{{ allianceCount }}</span>
                     </a>
@@ -240,7 +240,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.market.singular') }}"
-                       @click.prevent="openMarket()">
+                       data-guide="market" @click.prevent="openMarket()">
                         <i class="fas fa-store"></i>
                     </a>
                 </li>
@@ -248,7 +248,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.contract.singular') }}"
-                       @click.prevent="openContract()">
+                       data-guide="contract" @click.prevent="openContract()">
                         <i class="fas fa-handshake"></i>
                     </a>
                 </li>
@@ -256,7 +256,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.enemy.plural') }}"
-                       @click.prevent="openEnemy()">
+                       data-guide="enemy" @click.prevent="openEnemy()">
                         <i class="fas fa-skull-crossbones"></i>
                         <span v-if="enemyCount" class="notification" v-cloak>@{{ enemyCount }}</span>
                     </a>
@@ -265,7 +265,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.espionage.title') }}"
-                       @click.prevent="openEspionage()">
+                       data-guide="espionage" @click.prevent="openEspionage()">
                         <i class="fas fa-user-secret"></i>
                     </a>
                 </li>
@@ -273,7 +273,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.season.plural') }}"
-                       @click.prevent="openSeason()">
+                       data-guide="season" @click.prevent="openSeason()">
                         <i class="fas fa-hourglass-half"></i>
                     </a>
                 </li>
@@ -281,7 +281,7 @@
                     <a class="nav-link"
                        href="#"
                        title="{{ __('messages.lexicon.title') }}"
-                       @click.prevent="openLexicon()">
+                       data-guide="lexicon" @click.prevent="openLexicon()">
                         <i class="fas fa-question-circle"></i>
                     </a>
                 </li>

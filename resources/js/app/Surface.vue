@@ -13,6 +13,12 @@ import image from './Image';
 import Sprites, { levelCell } from './Sprites';
 import SurfaceLife from './SurfaceLife';
 
+// The menu, the player and the guide cover the border of the surface.
+const BORDER = {
+    top: 230, right: 60, bottom: 130, left: 130
+};
+const RING_SIZE = 0.5;
+
 export default {
     props: {
         width: {
@@ -101,11 +107,13 @@ export default {
 
         EventBus.$on('planet-updated', this.planetUpdated);
         EventBus.$on('effects-changed', this.effectsChanged);
+        EventBus.$on('guide-grid', this.locate);
     },
 
     beforeDestroy() {
         EventBus.$off('planet-updated', this.planetUpdated);
         EventBus.$off('effects-changed', this.effectsChanged);
+        EventBus.$off('guide-grid', this.locate);
 
         this.destoryPixi();
     },
@@ -455,6 +463,67 @@ export default {
 
         gridY(grid) {
             return (grid.x + grid.y) * 81 + (this.height - 888) / 2;
+        },
+
+        /**
+         * Tell the guide where one of the grids is on the screen. The surface
+         * moves there once, and the other windows should not cover it.
+         */
+        locate(grids, callback) {
+            if (!this.renderer) {
+                return;
+            }
+
+            const places = _.map(grids, this.place);
+            const place = _.find(places, { id: this.located })
+                || _.minBy(places, 'hidden');
+
+            if (!place) {
+                return;
+            }
+
+            if (this.located !== place.id && !this.isDragging) {
+                this.located = place.id;
+                this.container.position.x = place.moveX;
+                this.container.position.y = place.moveY;
+            }
+
+            const { left, top } = this.$el.getBoundingClientRect();
+            const scale = this.container.scale.x;
+            const width = Sprites.plain.width * scale * RING_SIZE;
+            const height = Sprites.plain.height * scale * RING_SIZE;
+
+            callback({
+                width,
+                height,
+                left: left + this.container.position.x + place.x - width / 2,
+                top: top + this.container.position.y + place.y - height / 2
+            });
+        },
+
+        /**
+         * Get the position of the grid and where the surface has to be, so that
+         * it is in the center.
+         */
+        place(grid) {
+            const { x: scale } = this.container.scale;
+            const x = (this.gridX(grid) + Sprites.plain.width / 2) * scale;
+            const y = (this.gridY(grid) + Sprites.plain.height / 2) * scale;
+            const moveX = Math.min(0, Math.max(this.containerX(), this.renderer.width / 2 - x));
+            const moveY = Math.min(0, Math.max(this.containerY(), this.renderer.height / 2 - y));
+
+            return {
+                id: grid.id,
+                x,
+                y,
+                moveX,
+                moveY,
+                // How far it is under the menu and the other windows.
+                hidden: Math.max(0, BORDER.left - x - moveX)
+                    + Math.max(0, x + moveX - this.renderer.width + BORDER.right)
+                    + Math.max(0, BORDER.top - y - moveY)
+                    + Math.max(0, y + moveY - this.renderer.height + BORDER.bottom)
+            };
         },
 
         gridOver(sprite) {

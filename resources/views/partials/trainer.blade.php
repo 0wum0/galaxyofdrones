@@ -35,6 +35,7 @@
                     <a class="nav-link"
                        :class="{active: isSelected(unit)}"
                        href="#"
+                       :data-guide-id="unit.id"
                        @click.prevent="select(unit)">
                         <span class="item item-sm" :class="unit | item('unit')">
                             @{{ unit.name }}

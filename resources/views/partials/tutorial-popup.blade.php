@@ -6,7 +6,7 @@
                     <h5 class="modal-title">
                         {{ __('messages.task.introduction') }}
                     </h5>
-                    <button type="button" class="close" data-dismiss="modal">
+                    <button v-if="canClose" type="button" class="close" data-dismiss="modal">
                         &times;
                     </button>
                 </div>
@@ -16,7 +16,12 @@
                 <div class="modal-body">
                     <small class="highlight-success" v-text="`{{ __('messages.task.step', ['step' => '${index + 1}', 'count' => '${data.tutorial.length}']) }}`"></small>
                     <h5>@{{ step.title }}</h5>
-                    <p>@{{ step.description }}</p>
+                    <p v-if="step.is_claimable" class="highlight-success">{{ __('messages.task.guide.done') }}</p>
+                    <template v-else>
+                        <p>@{{ step.why }}</p>
+                        <p>@{{ step.description }}</p>
+                    </template>
+                    <p v-if="isFailed" class="highlight-danger" role="alert">{{ __('messages.task.guide.failed') }}</p>
                     <div class="progress mb-2">
                         <div class="progress-bar" :class="{'bg-success': step.is_claimable}" :style="{width: progress}"></div>
                     </div>
@@ -27,13 +32,16 @@
                             {{ __('messages.task.claim') }}
                         </button>
                         <button v-else type="button" class="btn btn-success" @click="show()">
-                            {{ __('messages.task.show') }}
+                            <template v-if="step.is_long">{{ __('messages.task.show') }}</template>
+                            <template v-else>{{ __('messages.task.guide.go') }}</template>
                         </button>
-                        <button type="button" class="btn btn-primary" data-dismiss="modal">
+                        <button v-if="canClose" type="button" class="btn btn-primary" data-dismiss="modal">
                             {{ __('messages.task.later') }}
                         </button>
+                        <button v-if="canSpeak() && !step.is_claimable" type="button" class="btn btn-primary tutorial-voice" title="{{ __('messages.task.guide.read') }}" aria-label="{{ __('messages.task.guide.read') }}" @click="speak()">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
                     </div>
-                    <small>{{ __('messages.task.popup_help') }}</small>
                 </div>
             </div>
         </div>

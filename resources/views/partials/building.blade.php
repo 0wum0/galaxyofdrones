@@ -174,6 +174,7 @@
             <div v-else-if="!grid.building_id || building.has_lower_level" class="col-lg-6">
                 <div class="form-group">
                     <button class="btn btn-success btn-block"
+                            data-guide-build
                             @click="store()"
                             :disabled="!canConstruct">
                         <template v-if="grid.building_id">{{ __('messages.upgrade.singular') }}</template>

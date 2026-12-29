@@ -109,6 +109,8 @@ class MovementManager
             $planet->travelTimeTo($user->current) / $unit->speed
         );
 
+        $travelTime = app(TaskManager::class)->guidedTime($user, $travelTime, TaskManager::SCOUT);
+
         $movement = Movement::create([
             'start_id' => $user->current_id,
             'end_id' => $planet->id,

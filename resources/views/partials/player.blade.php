@@ -13,7 +13,7 @@
                             <a class="nav-link"
                                :class="{unread: hasUnread}"
                                href="#"
-                               @click.prevent="openMailbox()">
+                               data-guide="mailbox" @click.prevent="openMailbox()">
                                 <i class="fas fa-envelope"></i>
                                 <span class="notification">
                                     @{{ data.notification_count }}

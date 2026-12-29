@@ -39,7 +39,9 @@ class ConstructionManager
             'building_id' => $building->id,
             'grid_id' => $grid->id,
             'level' => $building->level,
-            'ended_at' => Carbon::now()->addSeconds($building->construction_time),
+            'ended_at' => Carbon::now()->addSeconds(app(TaskManager::class)->guidedTime(
+                $grid->planet->user, $building->construction_time, TaskManager::constructionSteps($building->type)
+            )),
         ]);
 
         $this->bus->dispatch(

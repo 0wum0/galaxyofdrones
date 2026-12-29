@@ -36,7 +36,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Urlaubsmodus (`App\Game\VacationManager`, Seite `/urlaub`): `users.vacation_until` schützt die Planeten und hält die Produktion an (`HasVacation::producesSince()`). Er endet von selbst. Laufende Bauten werden fertig. Nur im Hauptspiel.
 - Allianzkriege (`App\Game\WarManager`, Tabellen `alliance_wars` und `alliance_war_scores`): Offiziere erklären den Krieg, nach der Vorwarnzeit zählen Kämpfe um Planeten. Punkte gibt es nur für Mitglieder von vor der Erklärung. `war:run` startet und beendet die Kriege und verteilt die Beute. Nur im Hauptspiel.
 - Warteschlangen (`App\Game\QueueManager`, Tabelle `queue_items`): je Gebäude höchstens fünf geplante Ausbauten und fünf geplante Produktionen. Bezahlt wird beim Start. Fehlen Energie oder Platz, versucht es `game:tick` jede Minute wieder.
-- Einführungsfenster (`TutorialPopup.js`): öffnet sich beim Betreten des Spiels, bei jedem neuen oder erledigten Schritt und nach drei Minuten wieder, bis alle Schritte geschafft sind. Lange Schritte (`TaskManager::LONG_STEPS`) erinnern nur beim Betreten.
+- Einführung (`TutorialPopup.js`, `Guide.js`, `TaskManager::TUTORIAL`): Die ersten zehn Schritte sind geführt. Das Fenster erklärt jeden Schritt und lässt sich nicht wegklicken, danach zeigt ein Ring, wo man tippen muss. Was der Schritt verlangt, ist nach `GUIDED_SECONDS` fertig (`TaskManager::guidedTime()`). Die langen Schritte (`LONG_STEPS`) dürfen warten. Neue Menüpunkte brauchen `data-guide` in der Leiste und einen Satz unter `messages.task.guide.tour`.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 
