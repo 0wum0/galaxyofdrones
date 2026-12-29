@@ -26,6 +26,13 @@ class RedirectIfNotStarted
                 : redirect()->route('start');
         }
 
+        if ($user && $user->isOnVacation()) {
+            // The game loads the page again and the player sees the vacation.
+            return $request->expectsJson()
+                ? response()->json(['message' => 'Forbidden.'], 403)
+                : redirect()->route('vacation');
+        }
+
         return $next($request);
     }
 }

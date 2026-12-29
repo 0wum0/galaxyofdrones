@@ -347,6 +347,10 @@ export default {
             EventBus.$emit('season-click');
         },
 
+        openLexicon() {
+            EventBus.$emit('lexicon-click');
+        },
+
         openReferral() {
             EventBus.$emit('referral-click');
         },

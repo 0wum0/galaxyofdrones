@@ -85,6 +85,10 @@ class FairnessManager
             return 'truce';
         }
 
+        if ($defender->isOnVacation()) {
+            return 'vacation';
+        }
+
         if ($this->isNewcomer($defender)) {
             return 'newcomer';
         }
@@ -361,7 +365,7 @@ class FairnessManager
         foreach ($users as $user) {
             $average = ($total - $user->level) / ($users->count() - 1);
 
-            if ($this->isNewcomer($user) || $user->level < config('game.fairness.bounty_level') || $user->level < $average * config('game.fairness.bounty_ratio')) {
+            if ($user->isOnVacation() || $this->isNewcomer($user) || $user->level < config('game.fairness.bounty_level') || $user->level < $average * config('game.fairness.bounty_ratio')) {
                 continue;
             }
 

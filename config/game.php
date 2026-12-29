@@ -132,6 +132,17 @@ return [
         'reward_factor' => 1.0,
         'limit' => 25,
     ],
+    'forecast' => [
+        'is_enabled' => true,
+        'max_hours' => 48,
+        'uncertainty' => 25,
+    ],
+    'vacation' => [
+        'is_enabled' => true,
+        'min_days' => 2,
+        'max_days' => 30,
+        'pause_days' => 7,
+    ],
     'share' => [
         'is_enabled' => true,
     ],

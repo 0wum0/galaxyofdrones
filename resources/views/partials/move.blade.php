@@ -21,7 +21,8 @@
         'transport' => route('api_movement_transport_store', '__planet__'),
     ];
 @endphp
-<move :types='@json($types)'
+<move :forecast-url="'{{ config('game.forecast.is_enabled') ? route('api_movement_forecast', '__planet__') : '' }}'"
+      :types='@json($types)'
       :settler-count="{{ config('game.planet.settler_count') }}"
       :unit-types='@json($unitTypes)'
       :urls='@json($urls)' inline-template>

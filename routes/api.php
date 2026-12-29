@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\ExpeditionController;
 use App\Http\Controllers\Api\ExpeditionLogController;
 use App\Http\Controllers\Api\FairnessController;
 use App\Http\Controllers\Api\FleetController;
+use App\Http\Controllers\Api\ForecastController;
+use App\Http\Controllers\Api\LexiconController;
 use App\Http\Controllers\Api\MarketController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\MissionController;
@@ -111,6 +113,9 @@ Route::group([
         ->name('referral_claim')
         ->whereNumber('id');
 });
+
+Route::get('lexicon', [LexiconController::class, 'index'])
+    ->name('lexicon');
 
 Route::post('report', [ReportController::class, 'store'])
     ->middleware('throttle:10,60,report')
@@ -253,6 +258,10 @@ Route::group([
 ], function () {
     Route::post('scout/{planet}', [MovementController::class, 'storeScout'])
         ->name('movement_scout_store')
+        ->where('planet', '\d+');
+
+    Route::get('attack/{planet}/forecast', [ForecastController::class, 'show'])
+        ->name('movement_forecast')
         ->where('planet', '\d+');
 
     Route::post('attack/{planet}', [MovementController::class, 'storeAttack'])

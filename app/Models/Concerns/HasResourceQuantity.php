@@ -38,8 +38,11 @@ trait HasResourceQuantity
             0, $this->planet->capacity - $this->planet->stocks()->sum('quantity')
         );
 
+        $user = $this->planet->user;
+        $from = $user ? $user->producesSince($this->last_quantity_changed) : $this->last_quantity_changed;
+
         $mined = round(
-            $this->planet->mining_rate / 3600 * app(EventManager::class)->seconds(EventManager::MINING, $this->last_quantity_changed)
+            $this->planet->mining_rate / 3600 * app(EventManager::class)->seconds(EventManager::MINING, $from)
         );
 
         return $quantity + min($free, $mined);

@@ -44,6 +44,7 @@
         @include('partials.enemy')
         @include('partials.espionage')
         @include('partials.fleet')
+        @include('partials.lexicon')
         @include('partials.market')
         @include('partials.mailbox')
         @include('partials.message')

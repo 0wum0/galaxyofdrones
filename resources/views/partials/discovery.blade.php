@@ -229,7 +229,7 @@
                         <div v-if="data.reason" class="modal-body separator">
                             <div class="fairness-notice mb-0">
                                 <img class="art" src="{{ NewsManager::image('megastructure-shield') }}" alt="">
-                                @foreach (['protected', 'newcomer_own', 'newcomer', 'weaker', 'truce'] as $reason)
+                                @foreach (['protected', 'newcomer_own', 'newcomer', 'weaker', 'vacation', 'truce'] as $reason)
                                     <p v-if="data.reason === '{{ $reason }}'">{{ __("messages.siege.reason_{$reason}") }}</p>
                                 @endforeach
                             </div>

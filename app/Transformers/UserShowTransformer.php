@@ -57,6 +57,7 @@ class UserShowTransformer extends Transformer
             'alliance' => $item->alliance?->only(['id', 'name', 'tag']),
             'bounty' => $item->bounty,
             'is_newcomer' => app(FairnessManager::class)->isNewcomer($item),
+            'is_on_vacation' => $item->isOnVacation(),
             'can_invite' => $user->alliance_id
                 && $user->alliance_role >= Alliance::ROLE_OFFICER
                 && ! $item->alliance_id,

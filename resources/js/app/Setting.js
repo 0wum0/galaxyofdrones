@@ -7,6 +7,7 @@ import Form from './Form';
 import HasTab from './HasTab';
 import PushSetting from './PushSetting';
 import SoundSetting from './SoundSetting';
+import VacationSetting from './VacationSetting';
 
 export default Form.extend({
     components: {
@@ -15,7 +16,8 @@ export default Form.extend({
         DiscordSetting,
         EffectSetting,
         PushSetting,
-        SoundSetting
+        SoundSetting,
+        VacationSetting
     },
 
     mixins: [

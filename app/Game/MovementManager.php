@@ -943,7 +943,8 @@ class MovementManager
     protected function isProtected(Movement $movement)
     {
         return $movement->end->user && ! Universe::isArtifact($movement->end)
-            && (app(FairnessManager::class)->isNewcomer($movement->end->user)
+            && ($movement->end->user->isOnVacation()
+                || app(FairnessManager::class)->isNewcomer($movement->end->user)
                 || app(CouncilManager::class)->isTruce($movement->end->x, $movement->end->y));
     }
 

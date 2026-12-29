@@ -143,7 +143,7 @@
                         <p v-if="error" class="highlight-danger mb-0" role="alert">@{{ error }}</p>
                     </div>
                     <div v-if="data.reason && !data.contract" class="modal-body separator">
-                        @foreach (['disabled', 'foreign', 'no_cargo', 'newcomer', 'weaker', 'truce'] as $reason)
+                        @foreach (['disabled', 'foreign', 'no_cargo', 'newcomer', 'weaker', 'vacation', 'truce'] as $reason)
                             <p v-if="data.reason === '{{ $reason }}'" class="mb-0">{{ __("messages.fleet.reason_{$reason}") }}</p>
                         @endforeach
                     </div>

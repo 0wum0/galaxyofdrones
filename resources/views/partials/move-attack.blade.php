@@ -43,6 +43,9 @@
             </div>
         </div>
     </div>
+    @if (config('game.forecast.is_enabled'))
+        @include('partials.forecast')
+    @endif
     <div class="modal-body separator">
         <div class="row">
             <div class="col-lg-4 offset-lg-4">

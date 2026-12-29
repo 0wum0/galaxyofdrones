@@ -37,6 +37,10 @@
                                 <i class="fas fa-crosshairs"></i>
                                 {{ __('messages.fairness.bounty') }}: @{{ data.bounty | number }} {{ __('validation.attributes.energy') }}
                             </p>
+                            <p v-if="data.is_on_vacation" class="highlight-success">
+                                <i class="fas fa-umbrella-beach"></i>
+                                {{ __('messages.vacation.badge') }}
+                            </p>
                             <p v-if="data.is_newcomer" class="highlight-success">
                                 <i class="fas fa-shield-alt"></i>
                                 {{ __('messages.fairness.newcomer') }}

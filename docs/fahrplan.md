@@ -30,6 +30,9 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Freunde einladen (`App\Game\ReferralManager`, Tabelle `referrals`): Jeder Spieler hat den Link `/einladung/<Name>`. Der Freund startet mit einem Geschenk, die Belohnung gibt es ab Stufe 3, 7 und 15 des Freundes. Alles liegt im Hauptspiel. Die Nachrichten verschickt `referral:run`.
 - Schlachten teilen (`App\Game\BattleShareManager`, Tabelle `battle_shares`): Im Kampfbericht entsteht der Link `/schlacht/<Zeichen>`. Die Seite geht auch ohne Konto und lädt mit dem Einladungslink des Spielers ins Spiel ein. Gäste sehen den Gegner, die Planeten und die Rohstoffe nicht. Nur im Hauptspiel.
 - Auswertung (`App\Game\StatisticManager`, `/admin/auswertung`): `player_days` merkt sich je Spieler nur den Tag (höchstens 100 Tage), alles andere wird aus dem Spielstand gezählt.
+- Kampf-Vorschau (`App\Battle\Forecast`): schätzt im Angriffsfenster Sieg, Verluste und Beute. Sie benutzt nur den letzten eigenen Bericht über den Planeten, nie die echte Verteidigung. Die Formel liegt in `Simulator::lossRates()`.
+- Lexikon (`App\Game\LexiconManager`): Drohnen, Gebäude, Rohstoffe und Kampfregeln. Die Zahlen und die Vergleiche kommen aus der Datenbank.
+- Urlaubsmodus (`App\Game\VacationManager`, Seite `/urlaub`): `users.vacation_until` schützt die Planeten und hält die Produktion an (`HasVacation::producesSince()`). Er endet von selbst. Laufende Bauten werden fertig. Nur im Hauptspiel.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

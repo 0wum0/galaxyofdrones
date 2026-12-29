@@ -150,13 +150,16 @@ class SiegeManager
     }
 
     /**
-     * The best player speaks for the alliance.
+     * The best player speaks for the alliance, but nobody on vacation while
+     * others are there.
      *
      * @return User|null
      */
     protected function strongest(Megastructure $structure)
     {
-        return $structure->alliance->members()->orderByDesc('experience')->orderBy('id')->first();
+        return $structure->alliance->members()->orderByDesc('experience')->orderBy('id')->get()
+            ->sortBy(fn (User $member) => $member->isOnVacation())
+            ->first();
     }
 
     /**

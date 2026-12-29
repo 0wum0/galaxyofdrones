@@ -1,4 +1,5 @@
 import { EventBus } from '../event-bus';
+import Forecast from './Forecast';
 import Modal from './Modal';
 import Support from './Support';
 import Transport from './Transport';
@@ -12,6 +13,7 @@ export default Modal.extend({
     ],
 
     mixins: [
+        Forecast,
         Support,
         Transport
     ],
@@ -161,6 +163,7 @@ export default Modal.extend({
             this.escort = {};
             this.hasPost = false;
             this.error = '';
+            this.forecast = undefined;
             this.$nextTick(() => this.$modal.modal());
         },
 

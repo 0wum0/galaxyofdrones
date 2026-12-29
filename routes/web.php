@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\RegisterController;
 use App\Http\Controllers\Web\ResetPasswordController;
 use App\Http\Controllers\Web\StartController;
+use App\Http\Controllers\Web\VacationController;
 use App\Http\Controllers\Web\VerificationController;
 
 Route::group([
@@ -86,6 +87,15 @@ Route::get('logout', [LoginController::class, 'logout'])
 
 Route::post('account/delete', [AccountController::class, 'destroy'])
     ->name('account_delete');
+
+Route::get('urlaub', [VacationController::class, 'show'])
+    ->name('vacation');
+
+Route::post('urlaub', [VacationController::class, 'store'])
+    ->name('vacation_start');
+
+Route::delete('urlaub', [VacationController::class, 'destroy'])
+    ->name('vacation_end');
 
 Route::get('impressum', [LegalController::class, 'imprint'])
     ->name('imprint');

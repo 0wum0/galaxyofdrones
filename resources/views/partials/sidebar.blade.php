@@ -266,6 +266,14 @@
                         <i class="fas fa-hourglass-half"></i>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="#"
+                       title="{{ __('messages.lexicon.title') }}"
+                       @click.prevent="openLexicon()">
+                        <i class="fas fa-book"></i>
+                    </a>
+                </li>
                 @if (config('game.referral.is_enabled') && ! App\Support\Universe::isSeason())
                     <li class="nav-item">
                         <a class="nav-link"

@@ -27,6 +27,9 @@
 
                 @unless (App\Support\Universe::isSeason())
                     @include('partials.setting-profile')
+                    @if (config('game.vacation.is_enabled'))
+                        @include('partials.setting-vacation')
+                    @endif
                     @unless (auth()->user()->isAdmin())
                         @include('partials.setting-account')
                     @endunless

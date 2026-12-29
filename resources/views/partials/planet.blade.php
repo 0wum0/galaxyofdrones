@@ -183,6 +183,10 @@
                                             <img class="art" src="{{ App\Game\NewsManager::image('law-truce') }}" alt="">
                                             <p>{{ __('messages.fairness.blocked_truce') }}</p>
                                         </template>
+                                        <template v-else-if="data.block_reason === 'vacation'">
+                                            <img class="art" src="{{ App\Game\NewsManager::image('vacation') }}" alt="">
+                                            <p>{{ __('messages.fairness.blocked_vacation') }}</p>
+                                        </template>
                                         <template v-else-if="data.block_reason === 'newcomer'">
                                             <img class="art" src="{{ App\Game\NewsManager::image('fairness-protection') }}" alt="">
                                             <p>{{ __('messages.fairness.blocked_newcomer') }}</p>

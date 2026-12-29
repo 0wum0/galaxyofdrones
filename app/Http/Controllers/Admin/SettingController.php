@@ -345,6 +345,27 @@ class SettingController extends Controller
                         ->help('Das braucht die „Auswertung“. Gespeichert wird nur der Tag, und nach 100 Tagen wird er gelöscht.'),
                 ],
             ],
+            'vorschau' => [
+                'title' => 'Kampf-Vorschau',
+                'fields' => [
+                    Field::bool('game.forecast.is_enabled', 'Vor einem Angriff zeigen, wie er wahrscheinlich ausgeht')
+                        ->help('Die Vorschau kennt nur, was der Spieler selbst ausgespäht hat.'),
+                    Field::int('game.forecast.max_hours', 'So viele Stunden gilt ein Spähbericht', 1, 720),
+                    Field::int('game.forecast.uncertainty', 'Unsicherheit der Schätzung in Prozent', 0, 200)
+                        ->help('Die Verteidigung kann um so viel höher sein, zum Beispiel durch Technologien des Gegners.'),
+                ],
+            ],
+            'urlaub' => [
+                'title' => 'Urlaubsmodus',
+                'fields' => [
+                    Field::bool('game.vacation.is_enabled', 'Spieler können in den Urlaub gehen')
+                        ->help('Ihre Planeten sind geschützt, dafür steht die Produktion still. Ein laufender Urlaub geht auch nach dem Ausschalten weiter.'),
+                    Field::int('game.vacation.min_days', 'Kürzester Urlaub in Tagen', 1, 30),
+                    Field::int('game.vacation.max_days', 'Längster Urlaub in Tagen', 1, 365),
+                    Field::int('game.vacation.pause_days', 'Tage bis zum nächsten Urlaub', 0, 365)
+                        ->help('Eine Pause verhindert, dass sich jemand immer nur versteckt.'),
+                ],
+            ],
             'einladungen' => [
                 'title' => 'Freunde einladen',
                 'fields' => [

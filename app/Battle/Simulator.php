@@ -270,26 +270,31 @@ class Simulator implements SimulatorContract
     }
 
     /**
+     * Get the loss rates of the attacker and the defender.
+     *
+     * @return float[]
+     */
+    public static function lossRates($attack, $defense)
+    {
+        if (! $defense) {
+            return [0, 1];
+        }
+
+        $result = $attack / $defense;
+
+        return $result < 1
+            ? [1, sqrt($result) * $result]
+            : [sqrt(1 / $result) / $result, 1];
+    }
+
+    /**
      * Battle.
      */
     protected function battle()
     {
-        $defense = $this->defenderDefense();
-
-        if (! $defense) {
-            $this->attackerLossRate = 0;
-            $this->defenderLossRate = 1;
-        } else {
-            $result = $this->attackerAttack() / $defense;
-
-            if ($result < 1) {
-                $this->attackerLossRate = 1;
-                $this->defenderLossRate = sqrt($result) * $result;
-            } else {
-                $this->attackerLossRate = sqrt(1 / $result) / $result;
-                $this->defenderLossRate = 1;
-            }
-        }
+        [$this->attackerLossRate, $this->defenderLossRate] = static::lossRates(
+            $this->attackerAttack(), $this->defenderDefense()
+        );
 
         $this->battleLog = $this->battleManager->createLog(
             $this->movement, $this->attackerLossRate > $this->defenderLossRate
