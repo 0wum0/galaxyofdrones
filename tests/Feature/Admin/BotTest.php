@@ -210,7 +210,8 @@ class BotTest extends AdminTestCase
         $this->assertGreaterThan(1, $bots[0]->planets()->count());
 
         foreach ($bots as $bot) {
-            $this->assertGreaterThan(0, $bot->fresh()->energy);
+            // A bot can spend exactly everything.
+            $this->assertGreaterThanOrEqual(0, $bot->fresh()->energy);
             $this->assertSame($bot->capital_id, $bot->fresh()->current_id);
             $this->assertSame(0, $bot->notifications()->count());
 
