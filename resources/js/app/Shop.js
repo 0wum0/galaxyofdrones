@@ -117,7 +117,9 @@ export default Modal.extend({
          */
         offer(callback) {
             this.fetchData().then(() => {
-                const canWatch = this.data.ads.is_enabled && this.data.ads.left > 0;
+                const { is_enabled: isEnabled, left } = this.data.ads;
+                const canWatch = isEnabled && left > 0;
+                const noAd = isEnabled ? this.texts.noAdLeft : this.texts.noAd;
 
                 Swal.fire({
                     imageUrl: this.texts.adImage,
@@ -125,14 +127,16 @@ export default Modal.extend({
                     imageHeight: 128,
                     imageAlt: '',
                     title: this.texts.empty,
-                    text: canWatch ? this.texts.ask : this.texts.noAd,
-                    showConfirmButton: canWatch,
+                    text: canWatch ? this.texts.ask : noAd,
+                    customClass: { popup: 'offer' },
                     showDenyButton: true,
                     showCancelButton: true,
-                    confirmButtonText: this.texts.watch,
+                    confirmButtonText: this.texts.watchFor,
                     denyButtonColor: '#2ebd93',
                     denyButtonText: this.texts.shop,
-                    cancelButtonText: this.texts.cancel
+                    cancelButtonText: this.texts.wait,
+                    // All three ways stay visible, even if there is no ad.
+                    didOpen: () => { Swal.getConfirmButton().disabled = !canWatch; }
                 }).then(({ isConfirmed, isDenied }) => {
                     if (isConfirmed) {
                         this.watch(callback);

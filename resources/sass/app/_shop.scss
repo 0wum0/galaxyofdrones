@@ -157,3 +157,16 @@
         padding: .2rem 0;
     }
 }
+
+// Three ways to go on, one below the other.
+.swal2-popup.offer .swal2-actions {
+    flex-direction: column;
+    gap: 8px;
+    margin: 1.25rem auto 0;
+    width: 100%;
+
+    button {
+        margin: 0;
+        width: 100%;
+    }
+}
