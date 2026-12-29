@@ -90,6 +90,10 @@ export default Modal.extend({
             this.$nextTick(() => this.$modal.modal());
         },
 
+        openTerritory() {
+            this.openAfterHidden(() => EventBus.$emit('territory-click'));
+        },
+
         values() {
             return {
                 name: '',

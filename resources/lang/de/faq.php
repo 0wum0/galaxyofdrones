@@ -152,6 +152,7 @@ return [
                 ['Wie ändern wir das Logo der Allianz?', 'Der Anführer öffnet die Allianz und tippt auf Bearbeiten. Dort sucht er ein Wappen aus oder lädt ein eigenes Bild hoch.'],
                 ['Was sind Großbauten?', 'Gewaltige Anlagen, für die alle Mitglieder spenden. Ist eine Stufe fertig, wirkt sie für die ganze Allianz.'],
                 ['Was ist ein Allianzkrieg?', 'Zwei Allianzen kämpfen eine Zeit lang um Punkte. Die Führung erklärt den Krieg. Am Ende gewinnt die Seite mit den meisten Punkten.'],
+                ['Was sind Gebiete?', 'Die Sternenkarte ist in Felder geteilt. Die Allianz mit den meisten Planeten in einem Feld beherrscht es, und es leuchtet in ihrer Farbe. Ihre Planeten dort fördern etwas mehr. Tippe auf der Sternenkarte auf die Fahne, um mehr zu sehen.'],
                 ['Wo ist der Chat?', 'Ganz unten in der Mitte ist ein kleiner Pfeil. Tippe darauf, und die Funkkonsole öffnet sich. Unter „Global“ schreibst du mit allen Spielern, unter „Allianz“ nur mit deiner Allianz. Leuchtet eine Zahl am Pfeil, gibt es neue Nachrichten.'],
                 ['Was mache ich, wenn jemand eine andere Sprache schreibt?', 'Tippe neben der Nachricht auf das Zeichen zum Übersetzen. Dann steht der Text auf Deutsch da. Das kostet nichts.'],
                 ['Wie zeige ich anderen einen Planeten oder eine Schlacht?', 'Tippe im Fenster des Planeten, am Kampfbericht oder am Angebot auf „In den Chat“. Schreib etwas dazu, wenn du magst, und schick es ab. Wer darauf tippt, landet direkt dort.'],

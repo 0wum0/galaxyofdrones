@@ -16,6 +16,8 @@
                  image-path="{{ asset('images') }}"
                  zoom-in-title="{{ __('messages.zoom_in') }}"
                  zoom-out-title="{{ __('messages.zoom_out') }}"
+                 territory-url="{{ config('game.territory.is_enabled') ? route('api_territory') : '' }}"
+                 territory-title="{{ __('messages.territory.title') }}"
                  discovery-title="{{ __('messages.discovery.title') }}"
                  bookmark-title="{{ __('messages.bookmark.plural') }}"></router-view>
 

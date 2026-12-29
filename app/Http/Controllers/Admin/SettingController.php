@@ -507,6 +507,16 @@ class SettingController extends Controller
                         ->help('Die Preise liegen bei 5 bis 15 Solarion. 2 = doppelt so teuer'),
                 ],
             ],
+            'gebiete' => [
+                'title' => 'Allianz-Gebiete',
+                'fields' => [
+                    Field::bool('game.territory.is_enabled', 'Allianzen beherrschen Gebiete auf der Sternenkarte')
+                        ->help('Wer in einem Feld die meisten Planeten hat, dem gehört es. Gezählt wird alle fünf Minuten.'),
+                    Field::int('game.territory.bonus', 'Bonus im eigenen Gebiet (Prozent)', 0, 100)->help('Für Abbau und Energie der Mitglieder.'),
+                    Field::int('game.territory.minimum', 'So viele Punkte braucht ein Gebiet mindestens', 1, 1000)
+                        ->help('Ein Planet zählt einen Punkt, ein Heimatplanet zwei.'),
+                ],
+            ],
             'pass' => [
                 'title' => 'Galaxie-Pass',
                 'fields' => [

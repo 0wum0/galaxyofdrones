@@ -387,6 +387,13 @@ return [
         'is_enabled' => true,
         'price_factor' => 1.0,
     ],
+    'territory' => [
+        'is_enabled' => true,
+        // The bonus in percent for the mines and the refineries.
+        'bonus' => 5,
+        // The points which an alliance needs at least.
+        'minimum' => 3,
+    ],
     'pass' => [
         'is_enabled' => true,
         'days' => 42,

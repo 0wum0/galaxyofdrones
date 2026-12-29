@@ -46,7 +46,9 @@ class StateManager
         }
 
         $planet->update(
-            app(InvasionManager::class)->apply($planet, app(DiscoveryManager::class)->apply($planet, $attributes))
+            app(InvasionManager::class)->apply($planet, app(TerritoryManager::class)->apply(
+                $planet, app(DiscoveryManager::class)->apply($planet, $attributes)
+            ))
         );
     }
 

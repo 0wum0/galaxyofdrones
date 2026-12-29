@@ -8,6 +8,9 @@ import image from './Image';
 import StarField from './StarField';
 
 const FLEET_INTERVAL = 20000;
+const TERRITORY_INTERVAL = 300000;
+// The name of an alliance needs some space.
+const TERRITORY_NAME_ZOOM = 5;
 // How much is loaded around the visible part, measured in screens, and when
 // the next part is needed.
 const PADDING = 1;
@@ -77,6 +80,16 @@ export default {
             default: () => ({})
         },
 
+        territoryUrl: {
+            type: String,
+            default: ''
+        },
+
+        territoryTitle: {
+            type: String,
+            default: ''
+        },
+
         zoomInTitle: {
             type: String,
             required: true
@@ -130,6 +143,8 @@ export default {
         EventBus.$on('effects-changed', this.redraw);
         EventBus.$on('skins-changed', this.redraw);
         EventBus.$on('guide-planet', this.locatePlanet);
+        EventBus.$on('territories-changed', this.fetchTerritories);
+        this.territoryInterval = setInterval(this.fetchTerritories, TERRITORY_INTERVAL);
 
         // The other players do not tell us when they start.
         this.fleetInterval = setInterval(() => {
@@ -145,6 +160,8 @@ export default {
         EventBus.$off('effects-changed', this.redraw);
         EventBus.$off('skins-changed', this.redraw);
         EventBus.$off('guide-planet', this.locatePlanet);
+        EventBus.$off('territories-changed', this.fetchTerritories);
+        clearInterval(this.territoryInterval);
         clearInterval(this.fleetInterval);
         this.moveThrottled.cancel();
         ['touchend', 'touchcancel', 'mouseup'].forEach(
@@ -378,6 +395,8 @@ export default {
 
             this.geoJsonLayer.addTo(this.map);
             this.reload();
+            this.map.createPane('territory').style.zIndex = 250;
+            this.fetchTerritories();
 
             // The ships are moving, so they can not follow the zoom.
             this.map.on('zoomstart', () => Object.keys(this.objects)
@@ -388,6 +407,7 @@ export default {
             this.map.on('move', this.moveStars);
             this.moveStars();
             this.map.on('moveend', this.moved);
+            this.map.on('zoomend', this.nameTerritories);
 
             ['touchstart', 'mousedown'].forEach(
                 name => this.$el.addEventListener(name, this.touch, {
@@ -402,6 +422,88 @@ export default {
             this.zoomControl().addTo(this.map);
             this.buttonControl(this.bookmarkTitle, 'fas fa-star', 'bookmark-click').addTo(this.map);
             this.buttonControl(this.discoveryTitle, 'fas fa-compass', 'discovery-click').addTo(this.map);
+
+            if (this.territoryUrl) {
+                this.buttonControl(this.territoryTitle, 'fas fa-flag', 'territory-click').addTo(this.map);
+            }
+        },
+
+        fetchTerritories() {
+            if (!this.territoryUrl || !this.map || document.hidden) {
+                return;
+            }
+
+            axios.get(this.territoryUrl, { isSilent: true }).then(({ data }) => {
+                if (this.map) {
+                    this.drawTerritories(data);
+                }
+            }).catch(() => {});
+        },
+
+        /**
+         * Two squares of the same alliance next to each other have no border.
+         */
+        drawTerritories({ size, territories, alliances }) {
+            const owners = {};
+            const layers = [];
+            const point = (x, y) => this.map.unproject([x * size, y * size], this.maxZoom);
+
+            territories.forEach(({ x, y, alliance_id: id }) => { owners[`${x}-${y}`] = id; });
+
+            this.territoryNames = territories.map(({ x, y, alliance_id: id }) => {
+                const { color, tag, name } = alliances[id];
+                const options = { pane: 'territory', interactive: false, color };
+
+                layers.push(L.rectangle([point(x, y), point(x + 1, y + 1)], {
+                    ...options, stroke: false, fillOpacity: 0.1
+                }));
+
+                [
+                    [x, y - 1, [x, y], [x + 1, y]], [x, y + 1, [x, y + 1], [x + 1, y + 1]],
+                    [x - 1, y, [x, y], [x, y + 1]], [x + 1, y, [x + 1, y], [x + 1, y + 1]]
+                ].filter(([left, top]) => owners[`${left}-${top}`] !== id).forEach(([, , start, end]) => {
+                    layers.push(L.polyline([point(...start), point(...end)], {
+                        ...options, weight: 2, opacity: 0.8
+                    }));
+                });
+
+                const width = 20 + tag.length * 9;
+                const marker = L.marker(point(x + 0.5, y + 0.5), {
+                    title: name,
+                    zIndexOffset: -1000,
+                    icon: L.divIcon({
+                        className: 'leaflet-territory-name',
+                        iconSize: [width, 22],
+                        html: _.escape(tag)
+                    })
+                });
+
+                marker.on('add', () => marker.getElement().style.setProperty('--color', color));
+                marker.on('click', () => EventBus.$emit('territory-click', { x, y }));
+
+                return marker;
+            });
+
+            if (this.territoryLayer) {
+                this.territoryLayer.remove();
+                this.territoryNameLayer.remove();
+            }
+
+            this.territoryLayer = L.layerGroup(layers).addTo(this.map);
+            this.territoryNameLayer = L.layerGroup(this.territoryNames);
+            this.nameTerritories();
+        },
+
+        nameTerritories() {
+            if (!this.territoryNameLayer) {
+                return;
+            }
+
+            if (this.map.getZoom() >= TERRITORY_NAME_ZOOM) {
+                this.territoryNameLayer.addTo(this.map);
+            } else {
+                this.territoryNameLayer.remove();
+            }
         },
 
         destoryLeaflet() {
@@ -413,6 +515,8 @@ export default {
             this.starPosition = undefined;
             this.map.remove();
             this.map = undefined;
+            this.territoryLayer = undefined;
+            this.territoryNameLayer = undefined;
         },
 
         /**

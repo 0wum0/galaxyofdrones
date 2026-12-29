@@ -1377,6 +1377,31 @@ return [
         'missing' => 'Dafür fehlen auf diesem Planeten :count Schiffe.',
     ],
 
+    'territory' => [
+        'title' => 'Gebiete',
+        'singular' => 'Gebiet',
+        'banner' => 'Wem gehört die Galaxie? Holt euch gemeinsam eure eigenen Gebiete.',
+        'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
+        'show' => 'Auf der Karte',
+        'nobody' => 'Hier hat noch keine Allianz einen Planeten.',
+        'owner' => 'Besitzer',
+        'points' => 'Punkte',
+        'empty' => 'Deine Allianz hat noch kein Gebiet. Besetzt gemeinsam Planeten, die nah beieinander liegen.',
+        'free' => 'Noch hat keine Allianz ein Gebiet. Seid die Ersten!',
+        'color' => 'Farbe eurer Allianz',
+        'tabs' => ['own' => 'Unsere', 'ranking' => 'Rangliste', 'help' => 'Hilfe'],
+        'help' => [
+            'points' => 'Jeder Planet eurer Mitglieder zählt einen Punkt, ein Heimatplanet zwei. Ab :minimum Punkten gehört euch das Gebiet, wenn niemand mehr hat.',
+            'bonus' => 'Eure Planeten im eigenen Gebiet bauen :bonus % mehr ab und erzeugen :bonus % mehr Energie.',
+            'draw' => 'Bei Gleichstand behält der bisherige Besitzer das Gebiet. Gezählt wird alle fünf Minuten.',
+            'map' => 'Auf der Sternenkarte leuchten die Gebiete in der Farbe der Allianz. Zoome heraus, um alle zu sehen.',
+        ],
+        'message' => [
+            'won' => 'Eure Allianz hat „:loser“ das Gebiet :name abgenommen!',
+            'lost' => '„:winner“ hat eurer Allianz das Gebiet :name abgenommen. Holt es euch zurück!',
+        ],
+    ],
+
     'pass' => [
         'title' => 'Galaxie-Pass',
         'open' => 'Pass ansehen',
@@ -2315,6 +2340,14 @@ return [
                 ],
                 'body' => [
                     'Der Planet „:planet“ gehört jetzt :user. Holt ihn niemand zurück, ist die Saison am :time Uhr entschieden.',
+                ],
+            ],
+            'territory' => [
+                'title' => [
+                    'Gebiet :name erobert!',
+                ],
+                'body' => [
+                    '„:winner“ hat „:loser“ das Gebiet :name abgenommen.',
                 ],
             ],
             'pass' => [

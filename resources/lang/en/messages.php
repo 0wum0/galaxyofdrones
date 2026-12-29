@@ -1377,6 +1377,31 @@ return [
         'missing' => 'This planet is short of :count ships for it.',
     ],
 
+    'territory' => [
+        'title' => 'Territories',
+        'singular' => 'Territory',
+        'banner' => 'Who owns the galaxy? Get your own territories together.',
+        'failed' => 'This did not work. Please try again.',
+        'show' => 'On the map',
+        'nobody' => 'No alliance has a planet here yet.',
+        'owner' => 'Owner',
+        'points' => 'points',
+        'empty' => 'Your alliance has no territory yet. Occupy planets together which are close to each other.',
+        'free' => 'No alliance has a territory yet. Be the first!',
+        'color' => 'Color of your alliance',
+        'tabs' => ['own' => 'Ours', 'ranking' => 'Ranking', 'help' => 'Help'],
+        'help' => [
+            'points' => 'Every planet of your members counts one point, a home planet two. With :minimum points the territory is yours if nobody has more.',
+            'bonus' => 'Your planets in your own territory mine :bonus % more and produce :bonus % more energy.',
+            'draw' => 'With the same points the old owner keeps the territory. It is counted every five minutes.',
+            'map' => 'The territories glow on the starmap in the color of the alliance. Zoom out to see all of them.',
+        ],
+        'message' => [
+            'won' => 'Your alliance has taken the territory :name from “:loser”!',
+            'lost' => '“:winner” has taken the territory :name from your alliance. Get it back!',
+        ],
+    ],
+
     'pass' => [
         'title' => 'Galaxy pass',
         'open' => 'Show the pass',
@@ -2315,6 +2340,14 @@ return [
                 ],
                 'body' => [
                     'The planet “:planet” now belongs to :user. If nobody takes it back, the season is decided on :time.',
+                ],
+            ],
+            'territory' => [
+                'title' => [
+                    'Territory :name conquered!',
+                ],
+                'body' => [
+                    '“:winner” has taken the territory :name from “:loser”.',
                 ],
             ],
             'pass' => [

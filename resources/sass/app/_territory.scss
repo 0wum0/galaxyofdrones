@@ -1,0 +1,150 @@
+// The squares of the alliances, "--color" is the color of the alliance.
+.territory {
+    &-head {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        margin-bottom: 10px;
+
+        h4 {
+            color: $white;
+            margin: 0;
+        }
+    }
+    &-row {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        padding: 5px 0;
+
+        img {
+            border: 2px solid var(--color);
+            border-radius: 8px;
+            flex: none;
+            height: 38px;
+            object-fit: cover;
+            width: 38px;
+        }
+        > span {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        > b {
+            color: $white;
+            font-size: 1.1rem;
+        }
+    }
+    &-place {
+        min-width: 20px;
+        text-align: center;
+    }
+    &-bar {
+        background: rgba($white, .08);
+        border-radius: 3px;
+        display: block;
+        height: 6px;
+        margin-top: 4px;
+        overflow: hidden;
+
+        i {
+            background: var(--color);
+            display: block;
+            height: 100%;
+        }
+    }
+    &-list {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+
+        button {
+            background: rgba($white, .05);
+            border: 1px solid rgba($white, .12);
+            border-left: 4px solid var(--color);
+            border-radius: 6px;
+            color: inherit;
+            padding: 6px 10px;
+            text-align: left;
+
+            &.active {
+                border-color: var(--color);
+            }
+        }
+        strong {
+            color: $white;
+        }
+        small {
+            display: block;
+        }
+    }
+    &-colors {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+
+        span {
+            width: 100%;
+        }
+        button {
+            border: 2px solid transparent;
+            border-radius: 50%;
+            height: 32px;
+            width: 32px;
+
+            &.active {
+                border-color: $white;
+                box-shadow: 0 0 0 2px $card-bg inset;
+            }
+        }
+    }
+    &-help {
+        align-items: center;
+        display: flex;
+        gap: 14px;
+
+        img {
+            border-radius: 10px;
+            flex: none;
+            width: 96px;
+        }
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        li + li {
+            margin-top: 5px;
+        }
+
+        @media (max-width: 575px) {
+            display: block;
+
+            img {
+                float: right;
+                margin: 0 0 6px 10px;
+                width: 72px;
+            }
+        }
+    }
+}
+
+.starmap {
+    .leaflet-territory-pane {
+        pointer-events: none;
+    }
+    .leaflet-territory-name {
+        background: rgba(#060a12, .72);
+        border: 1px solid var(--color);
+        border-radius: 12px;
+        box-shadow: 0 0 10px -2px var(--color);
+        color: var(--color);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 20px;
+        text-align: center;
+        white-space: nowrap;
+    }
+}

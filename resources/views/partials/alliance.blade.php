@@ -93,6 +93,11 @@
                                     {{ __('messages.war.title') }}
                                 </a>
                             </li>
+                            @if (config('game.territory.is_enabled'))
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#" @click.prevent="openTerritory()">{{ __('messages.territory.title') }}</a>
+                                </li>
+                            @endif
                             <li class="nav-item">
                                 <a class="nav-link" :class="{active: isSelectedTab('list')}" href="#" @click.prevent="select('list')">
                                     {{ __('messages.alliance.plural') }}

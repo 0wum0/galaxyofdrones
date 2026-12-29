@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\TechnologyController;
 use App\Http\Controllers\Api\TicketController;
+use App\Http\Controllers\Api\TerritoryController;
 use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
@@ -542,6 +543,12 @@ Route::group([
     Route::post('/', [FriendController::class, 'store'])->name('friend_store');
     Route::put('{id}', [FriendController::class, 'update'])->name('friend_update')->whereNumber('id');
     Route::delete('{id}', [FriendController::class, 'destroy'])->name('friend_destroy')->whereNumber('id');
+});
+
+Route::prefix('territory')->group(function () {
+    Route::get('/', [TerritoryController::class, 'index'])->name('territory');
+    Route::put('/', [TerritoryController::class, 'update'])->name('territory_update');
+    Route::get('{x}/{y}', [TerritoryController::class, 'show'])->name('territory_show')->whereNumber(['x', 'y']);
 });
 
 Route::prefix('pass')->group(function () {

@@ -57,6 +57,7 @@ import Surface from './app/Surface.vue';
 import GalaxyEvent from './app/GalaxyEvent';
 import DailyReward from './app/DailyReward';
 import Task from './app/Task';
+import Territory from './app/Territory';
 import Tournament from './app/Tournament';
 import TournamentNote from './app/TournamentNote';
 import Trophy from './app/Trophy';
@@ -120,6 +121,7 @@ const router = new VueRouter({
 // The windows which send a fleet all use it.
 Vue.component('commander-picker', CommanderPicker);
 Vue.component('pass', Pass);
+Vue.component('territory', Territory);
 Vue.component('skins', Skins);
 Vue.component('chat', Chat);
 
