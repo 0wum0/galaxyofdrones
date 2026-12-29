@@ -3468,6 +3468,8 @@ return [
         'too_fast' => 'You are writing very fast. Please wait a moment.',
         'translate_fast' => 'These were many translations. Please wait a moment.',
         'translate_failed' => 'The translator is not available at the moment. Please try it again later.',
+        'translate_setup' => 'There is no free translator yet. Enter a key in the admin panel under Einstellungen → Schlachtberichte mit Sprach-KI, for example from Groq.',
+        'translate_paused' => 'The translators are taking a break, or the daily limit of the settings is reached.',
         'error' => [
             'empty' => 'Please write something.',
             'muted' => 'You can not write at the moment. Your break ends on :time.',

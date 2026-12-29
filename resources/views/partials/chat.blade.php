@@ -67,8 +67,7 @@
                                 <small v-else-if="item.note" role="status">@{{ item.note }}</small>
                             </div>
                             <div class="chat-actions">
-                                <button v-if="canTranslate && !item.is_own"
-                                        type="button"
+                                <button type="button"
                                         class="translate"
                                         :class="{active: item.isTranslated}"
                                         :title="item.isTranslated ? '{{ __('messages.chat.original') }}' : '{{ __('messages.chat.translate') }}'"

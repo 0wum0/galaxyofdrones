@@ -57,7 +57,9 @@ class ChatController extends Controller
     {
         $text = $this->manager->translate($request->user(), $channel, $id);
 
-        abort_if($text === null, 503);
+        if ($text === null) {
+            return response()->json(['problem' => $this->manager->problem($request->user())], 503);
+        }
 
         return ['text' => $text];
     }

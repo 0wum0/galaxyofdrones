@@ -19,7 +19,6 @@ export default {
                 messages: [], hasMore: false, isLoaded: false, draft: '', last: undefined
             }])),
             online: 0,
-            canTranslate: false,
             isSubmitted: false,
             isFailed: false,
             isAway: false,
@@ -216,7 +215,6 @@ export default {
 
         apply(data) {
             this.online = data.online;
-            this.canTranslate = data.can_translate;
 
             if (data.alliance_count !== null) {
                 EventBus.$emit('alliance-read', data.alliance_count);
@@ -306,9 +304,18 @@ export default {
                 change({
                     note: _.get(response, 'status') === 429
                         ? this.translations.translate_fast
-                        : this.translations.translate_failed
+                        : _.get(response, 'data.problem') || this.translations.translate_failed
                 });
-            }).finally(() => change({ isTranslating: false }));
+            }).finally(() => {
+                const isAtEnd = this.isAtEnd();
+
+                change({ isTranslating: false });
+
+                // The answer below the last message shall be seen.
+                if (isAtEnd) {
+                    this.$nextTick(this.scrollDown);
+                }
+            });
         },
 
         remove(item) {

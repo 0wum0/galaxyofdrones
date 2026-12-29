@@ -37,7 +37,6 @@ class ChatTest extends FleetTestCase
             ->assertJsonPath('messages.0.username', 'berta')
             ->assertJsonPath('messages.0.is_own', false)
             ->assertJsonPath('messages.0.can_delete', false)
-            ->assertJsonPath('can_translate', false)
             ->assertJsonPath('has_more', false);
         $this->assertSame(0, $this->unread('global'));
 
@@ -149,13 +148,18 @@ class ChatTest extends FleetTestCase
 
         // The paid service is never used for it.
         config(['game.story.api_key' => 'paid']);
-        $this->getJson('/api/chat/global')->assertJsonPath('can_translate', false);
-        $this->postJson("/api/chat/global/{$id}/translate")->assertStatus(503);
+        $this->postJson("/api/chat/global/{$id}/translate")->assertStatus(503)->assertJsonPath('problem', null);
         Http::assertNothingSent();
 
+        // The team learns the reason.
+        $this->player->forceFill(['role' => User::ROLE_ADMIN])->save();
+        $this->postJson("/api/chat/global/{$id}/translate")->assertStatus(503)
+            ->assertJsonPath('problem', trans('messages.chat.translate_setup'));
+
         config(['game.story.groq_key' => 'free', 'game.story.openrouter_key' => 'free']);
-        $this->getJson('/api/chat/global')->assertJsonPath('can_translate', true);
         $this->postJson("/api/chat/global/{$id}/translate")->assertOk()->assertJsonPath('text', 'Hallo du');
+        $this->postJson("/api/chat/global/{$id}/translate")->assertOk()->assertJsonPath('text', 'Hallo du');
+        $this->by($this->other);
         $this->postJson("/api/chat/global/{$id}/translate")->assertOk()->assertJsonPath('text', 'Hallo du');
         Http::assertSentCount(2);
         Http::assertNotSent(fn ($request) => str_contains($request->body(), 'berta'));

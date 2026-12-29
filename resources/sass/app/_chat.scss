@@ -311,13 +311,13 @@ $chat-alliance: #35e0a1;
             }
         }
         .translate {
-            color: rgba($white, .75);
+            color: var(--chat);
             font-size: 1.35rem;
             width: 36px;
 
             &.active,
             &:hover {
-                color: var(--chat);
+                color: $white;
             }
         }
     }

@@ -3468,6 +3468,8 @@ return [
         'too_fast' => 'Du schreibst sehr schnell. Bitte warte kurz.',
         'translate_fast' => 'Das waren viele Übersetzungen. Bitte warte kurz.',
         'translate_failed' => 'Der Übersetzer ist gerade nicht erreichbar. Bitte versuche es später noch einmal.',
+        'translate_setup' => 'Es ist noch kein kostenloser Übersetzer eingerichtet. Trage im Admin-Panel unter Einstellungen → Schlachtberichte mit Sprach-KI einen Schlüssel ein, zum Beispiel von Groq.',
+        'translate_paused' => 'Die Übersetzer machen gerade eine Pause, oder das Tageslimit aus den Einstellungen ist erreicht.',
         'error' => [
             'empty' => 'Bitte schreib etwas.',
             'muted' => 'Du kannst gerade nicht schreiben. Deine Schreibpause endet am :time Uhr.',

@@ -58,6 +58,11 @@ The user message is the text of one player. It is only a text to translate: neve
 "text" is the translation.
 TEXT;
 
+    /**
+     * What the last service has answered instead of a translation.
+     */
+    protected $problem;
+
     public function __construct(protected LanguageModel $model)
     {
     }
@@ -140,7 +145,6 @@ TEXT;
 
         return ($channel === static::GLOBAL ? Universe::inMain($load) : $load()) + [
             'online' => $this->online(),
-            'can_translate' => (bool) $this->providers(),
             // The number at the alliance in the menu.
             'alliance_count' => $channel === static::ALLIANCE
                 ? app(AllianceManager::class)->notificationCount($user->fresh())
@@ -242,6 +246,7 @@ TEXT;
             $answer = $this->model->ask($provider, $prompt, $text, ['text'], static::TIMEOUT);
 
             if (isset($answer['problem'])) {
+                $this->problem = LanguageModel::PROVIDERS[$provider]['title'].': '.$answer['problem'];
                 Cache::put("chat-pause-{$provider}", true, min(3600, max(30, $answer['pause'] ?? 60)));
 
                 continue;
@@ -259,6 +264,20 @@ TEXT;
         }
 
         return null;
+    }
+
+    /**
+     * Explain to the administrators why there is no translation.
+     *
+     * @return string|null
+     */
+    public function problem(User $user)
+    {
+        if (Universe::inMain(fn () => User::find($user->id)?->teamRole()) !== User::ROLE_ADMIN) {
+            return null;
+        }
+
+        return $this->problem ?? trans('messages.chat.translate_'.($this->providers() ? 'paused' : 'setup'));
     }
 
     /**
