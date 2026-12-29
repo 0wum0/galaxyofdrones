@@ -190,6 +190,9 @@ class StatisticManager
             'Konto angelegt' => $this->players()->count(),
             'Ersten Planeten bezogen' => $started()->count(),
             'Einführung geschafft' => $started()->where('tutorial_step', '>=', count(TaskManager::TUTORIAL))->count(),
+            'Geschichte begonnen' => $started()->whereNotNull('campaign_step')->count(),
+            'Geschichte zu Ende gespielt' => $started()
+                ->where('campaign_step', '>=', count(CampaignManager::CHAPTERS) * CampaignManager::STEP_COUNT)->count(),
         ];
 
         foreach (static::LEVELS as $level) {
@@ -263,6 +266,7 @@ class StatisticManager
             TaskManager::EXPEDITION => 'Expeditionen',
             TaskManager::PIRATE => 'Piraten bekämpfen',
             TaskManager::BOSS => 'Weltraumbosse',
+            TaskManager::CAMPAIGN => 'Endgegner der Geschichte',
             TaskManager::MARKET => 'Marktplatz',
             TaskManager::LOGIN => 'Tägliche Belohnung',
         ] as $type => $title) {

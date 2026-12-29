@@ -32,7 +32,7 @@ class EnemyController extends Controller
         return [
             'is_pirate_enabled' => (bool) config('game.enemy.is_pirate_enabled'),
             'is_boss_enabled' => (bool) config('game.enemy.is_boss_enabled'),
-            'pirates' => $enemies->reject(fn (Enemy $enemy) => $enemy->isBoss() || $enemy->isSwarm())->map($transform)->values(),
+            'pirates' => $enemies->reject(fn (Enemy $enemy) => $enemy->isBoss() || $enemy->isSwarm() || $enemy->isCampaign())->map($transform)->values(),
             'boss' => $boss ? $transform($boss) : null,
             'invasion' => app(InvasionManager::class)->state($user),
             'alliance' => $alliance ? [

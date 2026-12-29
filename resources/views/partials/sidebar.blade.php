@@ -216,6 +216,17 @@
                         <span v-if="taskCount" class="notification" v-cloak>@{{ taskCount }}</span>
                     </a>
                 </li>
+                @if (App\Game\CampaignManager::isEnabled())
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="#"
+                           title="{{ __('messages.campaign.title') }}"
+                           @click.prevent="openCampaign()">
+                            <i class="fas fa-book-open"></i>
+                            <span v-if="hasCampaign" class="notification" v-cloak>1</span>
+                        </a>
+                    </li>
+                @endif
                 <li class="nav-item">
                     <a class="nav-link"
                        href="#"
@@ -271,7 +282,7 @@
                        href="#"
                        title="{{ __('messages.lexicon.title') }}"
                        @click.prevent="openLexicon()">
-                        <i class="fas fa-book"></i>
+                        <i class="fas fa-question-circle"></i>
                     </a>
                 </li>
                 @if (config('game.referral.is_enabled') && ! App\Support\Universe::isSeason())

@@ -341,7 +341,7 @@ class Players
                 'Bis' => 'expires_at',
             ],
             fields: [
-                Field::select('type', 'Art', [Enemy::TYPE_PIRATE => 'Piraten', Enemy::TYPE_BOSS => 'Boss', Enemy::TYPE_SWARM => 'Schwarmnest'])->readonly(),
+                Field::select('type', 'Art', [Enemy::TYPE_PIRATE => 'Piraten', Enemy::TYPE_BOSS => 'Boss', Enemy::TYPE_SWARM => 'Schwarmnest', Enemy::TYPE_CAMPAIGN => 'Endgegner der Geschichte'])->readonly(),
                 Field::relation('planet_id', 'Planet', 'planeten')->readonly(),
                 Field::relation('user_id', 'Spieler', 'spieler')->readonly(),
                 Field::relation('alliance_id', 'Allianz', 'allianzen')->readonly(),

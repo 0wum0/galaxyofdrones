@@ -125,7 +125,11 @@ class BattleReporter
 
         return [
             'title' => $this->text($battleLog, "title.{$result}", $values),
-            'image' => NewsManager::image($battleLog->enemy_type === Enemy::TYPE_SWARM ? 'swarm-nest' : $image),
+            'image' => NewsManager::image(match ((int) $battleLog->enemy_type) {
+                Enemy::TYPE_SWARM => 'swarm-nest',
+                Enemy::TYPE_CAMPAIGN => "campaign-boss-{$battleLog->enemy_level}",
+                default => $image,
+            }),
             'mood' => $mood,
             'story' => $battleLog->stories->firstWhere('user_id', $user->id)?->texts[app()->getLocale()] ?? null,
             'story_image' => NewsManager::image('log-story'),

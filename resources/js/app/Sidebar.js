@@ -23,6 +23,7 @@ export default {
             enemyIds: [],
             seenEnemyId: 0,
             referralCount: 0,
+            hasCampaign: false,
             taskCount: 0,
             newsCount: 0,
             selected: undefined,
@@ -64,7 +65,10 @@ export default {
         });
         EventBus.$on('enemy-seen', this.seeEnemies);
         EventBus.$on('alliance-read', count => { this.allianceCount = count; });
-        EventBus.$on('task-updated', data => { this.taskCount = data.claimable_count; });
+        EventBus.$on('task-updated', ({ claimable_count: count, campaign }) => {
+            this.taskCount = count;
+            this.hasCampaign = !!campaign && (campaign.is_claimable || !campaign.is_started);
+        });
         EventBus.$on('news-unread', count => { this.newsCount = count; });
         EventBus.$on('change-planet', planet => { this.selected = planet; });
     },
@@ -333,6 +337,10 @@ export default {
             } catch (e) {
                 // The browser does not allow to store anything.
             }
+        },
+
+        openCampaign() {
+            EventBus.$emit('campaign-click');
         },
 
         openMarket() {

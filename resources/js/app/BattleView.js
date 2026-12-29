@@ -61,7 +61,7 @@ export default {
                 imagePath: this.imagePath,
                 enemy: battle.enemy && {
                     health: battle.enemy.health,
-                    picture: `battle-${['pirate', 'boss', 'nest'][battle.enemy.type] || 'pirate'}.webp`
+                    picture: `battle-${['pirate', 'boss', 'nest', 'boss'][battle.enemy.type] || 'pirate'}.webp`
                 }
             });
 

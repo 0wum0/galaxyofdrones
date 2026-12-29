@@ -59,7 +59,13 @@ class EnemyManager
         Enemy::TYPE_PIRATE => 0.4,
         Enemy::TYPE_BOSS => 0.25,
         Enemy::TYPE_SWARM => 0.3,
+        Enemy::TYPE_CAMPAIGN => 0.25,
     ];
+
+    /**
+     * How much stronger than pirates are the bosses of the chapters?
+     */
+    const CAMPAIGN_FACTORS = [1 => 1.5, 2 => 2, 3 => 3, 4 => 4, 5 => 6];
 
     public function __construct(protected BattleManager $battleManager)
     {
@@ -176,6 +182,35 @@ class EnemyManager
             'invasion_id' => $invasion->id,
             'expires_at' => $invasion->ended_at,
         ], $this->round(300 * $level ** 1.5), 150 * $level, 1);
+
+        $this->refresh($enemy);
+
+        return $enemy;
+    }
+
+    /**
+     * Create the boss of a chapter of the story near the capital of the player.
+     *
+     * @return Enemy
+     */
+    public function spawnCampaignBoss(User $user, $chapter)
+    {
+        $planet = $this->findPlanets($user->capital->x, $user->capital->y, 8)->shuffle()->first();
+
+        if (! $planet) {
+            throw ValidationException::withMessages(['boss' => trans('messages.enemy.no_planet')]);
+        }
+
+        // Like pirates it fits to the player, but every chapter is harder.
+        $strength = $this->round(100 * max(1, $user->level) ** 1.5 * static::CAMPAIGN_FACTORS[$chapter]
+            * config('game.campaign.strength_factor'));
+
+        $enemy = $this->create($planet, [
+            'type' => Enemy::TYPE_CAMPAIGN,
+            'level' => $chapter,
+            'user_id' => $user->id,
+            'expires_at' => Carbon::now()->addSeconds(config('game.campaign.boss_lifetime')),
+        ], $strength, 100 * $user->level, 0);
 
         $this->refresh($enemy);
 
@@ -353,6 +388,7 @@ class EnemyManager
             'id' => $enemy->id,
             'is_boss' => $enemy->isBoss(),
             'is_swarm' => $enemy->isSwarm(),
+            'is_campaign' => $enemy->isCampaign(),
             'name' => $enemy->name,
             'level' => $enemy->level,
             'health' => $enemy->health,
@@ -414,7 +450,11 @@ class EnemyManager
 
             $this->notify($enemy, $user, $reward, $share);
 
-            app(TaskManager::class)->track($user, $enemy->isBoss() ? TaskManager::BOSS : TaskManager::PIRATE);
+            app(TaskManager::class)->track($user, match (true) {
+                $enemy->isBoss() => TaskManager::BOSS,
+                $enemy->isCampaign() => TaskManager::CAMPAIGN,
+                default => TaskManager::PIRATE,
+            });
 
             event(new UserUpdated($user->id));
         }

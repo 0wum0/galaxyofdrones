@@ -16,6 +16,7 @@ class CelebrationManager
     const LEVEL = 'level';
     const DRONE = 'drone';
     const BOSS = 'boss';
+    const CHAPTER = 'chapter';
 
     /**
      * Who was away sees it on the next visit.
@@ -48,6 +49,18 @@ class CelebrationManager
     public function boss(User $user, $name)
     {
         $this->celebrate($user, static::BOSS, ['name' => $name]);
+    }
+
+    /**
+     * The player has finished a chapter of the story.
+     */
+    public function chapter(User $user, $number)
+    {
+        $this->celebrate($user, static::CHAPTER, [
+            'number' => $number,
+            'name' => trans("messages.campaign.chapters.{$number}.title"),
+            'text' => trans("messages.campaign.chapters.{$number}.end"),
+        ], ['image' => NewsManager::image("campaign-{$number}")]);
     }
 
     /**

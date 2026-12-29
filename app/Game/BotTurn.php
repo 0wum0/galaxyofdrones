@@ -646,7 +646,7 @@ class BotTurn
         return Enemy::where(fn ($query) => $query
             ->where('alliance_id', $this->bot->alliance_id)
             ->orWhereIn('user_id', User::where('alliance_id', $this->bot->alliance_id)->select('id')))
-            ->where('type', '!=', Enemy::TYPE_PIRATE)
+            ->whereNotIn('type', [Enemy::TYPE_PIRATE, Enemy::TYPE_CAMPAIGN])
             ->where('expires_at', '>', Carbon::now())
             ->orderBy('type')
             ->orderBy('id')

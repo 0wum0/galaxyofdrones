@@ -896,6 +896,10 @@ return [
                 'name' => 'Defeated bosses',
                 'titles' => [1 => 'Boss Hunter', 'Titan Slayer', 'Savior of the Galaxy'],
             ],
+            'campaign' => [
+                'name' => 'Chapters of the story',
+                'titles' => [1 => 'Adventurer', 'Swarm Breaker', 'Star Saviour'],
+            ],
             'market' => [
                 'name' => 'Market deals',
                 'titles' => [1 => 'Peddler', 'Merchant', 'Market Mogul'],
@@ -1944,6 +1948,174 @@ return [
         'description' => 'These settings are only for this device.',
     ],
 
+    'campaign' => [
+        'title' => 'Story',
+        'banner' => 'A signal from the deep. Five chapters. Your adventure.',
+        'intro' => 'This is a story just for you. Every chapter has three tasks and a boss. Take as much time as you want.',
+        'begin' => 'Begin the story',
+        'chapter' => 'Chapter',
+        'locked' => 'Finish the chapter before it first.',
+        'read' => 'Read aloud',
+        'stop' => 'Stop',
+        'show' => 'Go there',
+        'claim' => 'Continue the story',
+        'summon' => 'Find the boss',
+        'again' => 'Is the boss too strong? Attack several times, the damage stays. If it disappears, you can find it again.',
+        'reward' => 'Reward',
+        'done' => 'Done',
+        'finished' => 'You have played the whole story. Thank you, Commander!',
+        'next' => 'Story',
+        'start' => 'New adventure',
+        'hint' => 'Only you can attack this boss. The damage stays, and one attack costs at most a quarter of your fleet.',
+        'other' => 'This enemy belongs to the story of another player.',
+        'failed' => 'That did not work. Please try again.',
+        'figures' => [
+            'voss' => 'Commander Voss',
+            'funke' => 'Spark, your engineer',
+            'echo' => 'ECHO, the old machine',
+            'rix' => 'Captain Rix',
+            'architect' => 'The Architect',
+        ],
+        'tasks' => [
+            'build' => 'Build or upgrade buildings: :count',
+            'scout' => 'Scout planets: :count',
+            'train' => 'Produce drones: :count',
+            'pirate' => 'Defeat pirates: :count',
+            'mission' => 'Complete missions: :count',
+            'expedition' => 'Complete expeditions: :count',
+            'attack' => 'Carry out attacks: :count',
+            'campaign' => 'Defeat :boss',
+        ],
+        'chapters' => [
+            1 => [
+                'title' => 'The Signal',
+                'text' => 'A strange signal hits your colony. Nobody knows who sent it. But you are not the only one who heard it.',
+                'boss' => 'Rusttooth',
+                'end' => 'Rusttooth is defeated. In his ship you find a map that nobody should know.',
+                'steps' => [
+                    1 => [
+                        'voss: Commander, this is Voss from fleet command. An hour ago a signal hit your colony. It comes from a region where nobody has lived for a thousand years.',
+                        'funke: And I am Spark, your engineer. With our small base we only hear noise. If we build more, I can decode the signal.',
+                        'voss: Then get to work. I want to know who is calling.',
+                    ],
+                    2 => [
+                        'funke: I have something! It is a voice. It keeps saying the same word: Awake.',
+                        'voss: And we are not alone. Something is moving on the radar. Send scouts before somebody surprises us.',
+                    ],
+                    3 => [
+                        'voss: Pirates. They call their leader Rusttooth, and he wants the signal for himself.',
+                        'funke: We can not stop them with what is in the hangar. Give me energy, and I give you drones.',
+                    ],
+                    4 => [
+                        'rix: Hello, little commander. This is Captain Rix. Rusttooth works for me. Give us the signal, and we leave your colony alone.',
+                        'voss: Fleet command does not bargain with pirates. Find Rusttooth and end this.',
+                    ],
+                ],
+            ],
+            2 => [
+                'title' => 'The Trail of the Pirates',
+                'text' => 'A place is marked on the map of Rusttooth that should not exist. Captain Rix is already on her way.',
+                'boss' => 'The Storm Crow',
+                'end' => 'The Storm Crow is burning, but Rix is alive. She asks you for help, because she is afraid. And not of you.',
+                'steps' => [
+                    1 => [
+                        'funke: Look at this map! All lines lead to a single point. And somebody has circled it in red.',
+                        'voss: Rix has people everywhere. Take out her pirates, and she loses her eyes.',
+                    ],
+                    2 => [
+                        'voss: The mothership needs supplies, otherwise we can not help you. Help us with a few missions.',
+                        'funke: I use the time to build a receiver. The voice is getting louder.',
+                    ],
+                    3 => [
+                        'rix: You are tough, I like that. But my ship, the Storm Crow, has never lost.',
+                        'funke: She is not bluffing. We need more drones. Many more.',
+                    ],
+                    4 => [
+                        'rix: Last warning, Commander. Something is sleeping in that place. If you wake it, we are all done for.',
+                        'voss: She only wants to scare us. Attack the Storm Crow.',
+                        'funke: And what if she is right?',
+                    ],
+                ],
+            ],
+            3 => [
+                'title' => 'The Heart of the Machine',
+                'text' => 'A facility lies under the ice of a dead planet. It is older than any people we know. And it still has power.',
+                'boss' => 'Guardian Zero',
+                'end' => 'The guardian stands still. ECHO is free and tells you the truth: the signal was no cry for help. It was an alarm clock.',
+                'steps' => [
+                    1 => [
+                        'rix: Fine, I will talk. We found the facility a year ago. Of twenty people three came back.',
+                        'voss: Then we go carefully. Send an expedition and bring us answers.',
+                    ],
+                    2 => [
+                        'echo: I hear you. My name is ECHO. I have slept for a very long time.',
+                        'funke: It speaks! Commander, the machine speaks to us!',
+                        'echo: You are in danger. Look around. He is already searching for you.',
+                    ],
+                    3 => [
+                        'voss: Who is searching for us, ECHO?',
+                        'echo: The Architect. He built me, and he also built the swarms. He wipes out every people that becomes too strong.',
+                        'funke: Then we just get strong faster than he likes. Let us expand the colony!',
+                    ],
+                    4 => [
+                        'echo: Guardian Zero stands before my core. It only obeys the Architect. As long as it is awake, I can not help you.',
+                        'rix: That thing got my people. Finish it, Commander. For the Storm Crow.',
+                    ],
+                ],
+            ],
+            4 => [
+                'title' => 'The Swarm Awakens',
+                'text' => 'The Architect now knows where you are. A thousand nests open at the edge of the galaxy at the same time.',
+                'boss' => 'Brood Queen Ixara',
+                'end' => 'Ixara has fallen, and the swarm loses its way. But one star after another goes dark in the sky.',
+                'steps' => [
+                    1 => [
+                        'architect: Little people. You have stolen my tool. In return I have sent you the swarm.',
+                        'rix: Some of my old friends now work for him. Take them out before they show him the way.',
+                    ],
+                    2 => [
+                        'voss: Three colonies no longer answer. We bring the people to safety on the mothership, but we are short of everything.',
+                        'funke: Every delivery counts, Commander. There are families up there.',
+                    ],
+                    3 => [
+                        'echo: The swarm follows a queen. Her name is Ixara. Without her it is only a pack of hungry animals.',
+                        'funke: I have set the factory to full power. Just tell me how many drones you want.',
+                    ],
+                    4 => [
+                        'echo: I have found Ixara. She is very close to you. She has come because of you.',
+                        'voss: Commander, I have seen many battles. There is nobody I would rather trust with this one than you.',
+                    ],
+                ],
+            ],
+            5 => [
+                'title' => 'The Black Star',
+                'text' => 'The Architect comes himself. His ship is as big as a moon, and it eats suns.',
+                'boss' => 'The Black Star',
+                'end' => 'The Black Star breaks apart, and the light returns to the galaxy. People will tell stories about you for a long time, Commander.',
+                'steps' => [
+                    1 => [
+                        'echo: The Black Star has a weak spot. The Architect has hidden the plan himself, far out in old debris.',
+                        'rix: I know my way around out there. Send your expeditions, I will guide them.',
+                    ],
+                    2 => [
+                        'architect: You fight. So did all who came before you. Nothing is left of them.',
+                        'voss: He is testing us. Show him that your fleet can fight, and take every base from him that you find.',
+                    ],
+                    3 => [
+                        'funke: I have understood the plan. The weak spot only opens if we attack from all sides at once.',
+                        'funke: For that we need the biggest fleet this colony has ever built. I have already made coffee.',
+                    ],
+                    4 => [
+                        'architect: I have seen ten thousand peoples end. Why should you be different?',
+                        'echo: Because they woke me although they were afraid. And because they are not alone.',
+                        'rix: The pirates are with you, Commander.',
+                        'voss: The fleet is with you. Attack!',
+                    ],
+                ],
+            ],
+        ],
+    ],
+
     'celebration' => [
         'continue' => 'Continue',
         'level' => [
@@ -1955,6 +2127,11 @@ return [
             'title' => 'New drone: :name',
             'text' => 'The research is complete. From now on you can build it in your drone factory.',
             'voice' => 'Research complete. The new drone :name is ready.',
+        ],
+        'chapter' => [
+            'title' => 'Chapter :number complete!',
+            'text' => ':text',
+            'voice' => 'Chapter :number complete. :text',
         ],
         'boss' => [
             'title' => ':name is defeated!',

@@ -54,7 +54,7 @@ export default {
             .forEach(item => this.speak(item.text));
     },
 
-    speak(text) {
+    speak(text, { pitch = 0.9, onEnd } = {}) {
         if (!this.isSupported()) {
             return;
         }
@@ -71,11 +71,22 @@ export default {
         utterance.voice = _.find(voices, 'localService') || voices[0] || null;
         utterance.lang = utterance.voice ? utterance.voice.lang : lang;
         utterance.volume = Math.sqrt(Sound.settings.volume / 100);
-        utterance.pitch = 0.9;
+        utterance.pitch = pitch;
+
+        if (onEnd) {
+            utterance.onend = onEnd;
+            utterance.onerror = onEnd;
+        }
 
         // A paused queue would stay silent forever.
         speechSynthesis.resume();
         speechSynthesis.speak(utterance);
+    },
+
+    stop() {
+        if (this.isSupported()) {
+            window.speechSynthesis.cancel();
+        }
     },
 
     last() {

@@ -31,7 +31,7 @@ class UserTransformer extends Transformer
             'alliance_id' => $item->alliance_id,
             'alliance_notification_count' => app(AllianceManager::class)->notificationCount($item),
             'referral_count' => app(ReferralManager::class)->claimableCount($item),
-            'enemy_ids' => app(EnemyManager::class)->findByUser($item)->modelKeys(),
+            'enemy_ids' => app(EnemyManager::class)->findByUser($item)->reject->isCampaign()->modelKeys(),
             'is_notification_enabled' => $item->is_notification_enabled,
             'avatar' => $item->avatar(),
         ];

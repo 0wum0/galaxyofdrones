@@ -27,6 +27,14 @@ class Enemy extends Model
     const TYPE_SWARM = 2;
 
     /**
+     * The boss of a chapter of the story. The level is the chapter, and only
+     * its player can attack it.
+     *
+     * @var int
+     */
+    const TYPE_CAMPAIGN = 3;
+
+    /**
      * The number of the translated names.
      *
      * @var int
@@ -61,6 +69,10 @@ class Enemy extends Model
      */
     public static function nameOf($type, $level)
     {
+        if ($type == static::TYPE_CAMPAIGN) {
+            return trans("messages.campaign.chapters.{$level}.boss");
+        }
+
         return trans('messages.enemy.name.'.$type.'.'.(max(0, $level - 1) % static::NAME_COUNT));
     }
 
@@ -95,12 +107,26 @@ class Enemy extends Model
     }
 
     /**
+     * Does it belong to the story?
+     *
+     * @return bool
+     */
+    public function isCampaign()
+    {
+        return $this->type === static::TYPE_CAMPAIGN;
+    }
+
+    /**
      * Is the user allowed to attack it?
      *
      * @return bool
      */
     public function isAttackableBy(User $user)
     {
+        if ($this->isCampaign()) {
+            return $this->user_id == $user->id;
+        }
+
         return ! $this->isBoss() || $this->alliance_id == $user->alliance_id;
     }
 

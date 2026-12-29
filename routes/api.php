@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BattleShareController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
+use App\Http\Controllers\Api\CampaignController;
 use App\Http\Controllers\Api\ConstructionController;
 use App\Http\Controllers\Api\ContractController;
 use App\Http\Controllers\Api\ConversationController;
@@ -413,6 +414,22 @@ Route::group([
     Route::post('daily/{id}', [TaskController::class, 'claimDaily'])
         ->name('task_daily')
         ->where('id', '\d+');
+});
+
+Route::group([
+    'prefix' => 'campaign',
+], function () {
+    Route::get('/', [CampaignController::class, 'index'])
+        ->name('campaign');
+
+    Route::post('/', [CampaignController::class, 'begin'])
+        ->name('campaign_begin');
+
+    Route::post('claim', [CampaignController::class, 'claim'])
+        ->name('campaign_claim');
+
+    Route::post('boss', [CampaignController::class, 'summon'])
+        ->name('campaign_summon');
 });
 
 Route::group([

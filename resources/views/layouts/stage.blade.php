@@ -40,6 +40,9 @@
         @include('partials.battle-view')
         @include('partials.celebration')
         @include('partials.alliance')
+        @if (App\Game\CampaignManager::isEnabled())
+            @include('partials.campaign')
+        @endif
         @include('partials.contract')
         @include('partials.enemy')
         @include('partials.espionage')

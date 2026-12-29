@@ -355,6 +355,18 @@ class SettingController extends Controller
                         ->help('Die Verteidigung kann um so viel höher sein, zum Beispiel durch Technologien des Gegners.'),
                 ],
             ],
+            'geschichte' => [
+                'title' => 'Geschichte',
+                'fields' => [
+                    Field::bool('game.campaign.is_enabled', 'Spieler können die Geschichte spielen')
+                        ->help('Fünf Kapitel mit Aufgaben und je einem Endgegner. Der Fortschritt bleibt auch nach dem Ausschalten erhalten.'),
+                    Field::decimal('game.campaign.strength_factor', 'Stärke der Endgegner', 0.1, 100)
+                        ->help('1 = passend zur Stufe des Spielers, 2 = doppelt so stark'),
+                    Field::decimal('game.campaign.reward_factor', 'Belohnungs-Faktor', 0, 1000),
+                    Field::int('game.campaign.boss_lifetime', 'So lange bleibt ein Endgegner (Sekunden)', 3600, 2592000)
+                        ->help('Danach kann ihn der Spieler neu suchen.'),
+                ],
+            ],
             'urlaub' => [
                 'title' => 'Urlaubsmodus',
                 'fields' => [

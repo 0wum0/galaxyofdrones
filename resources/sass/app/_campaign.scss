@@ -1,0 +1,151 @@
+.campaign-chapters {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+
+    button {
+        background: center / cover;
+        border: 1px solid rgba($primary, .4);
+        color: #fff;
+        flex: 1;
+        font-weight: 700;
+        height: 52px;
+        min-width: 0;
+        padding: 0;
+        text-shadow: 0 0 6px #000, 0 0 3px #000;
+
+        &.active {
+            border-color: $success;
+            box-shadow: 0 0 10px rgba($success, .5);
+        }
+        &.locked {
+            filter: grayscale(1) brightness(.45);
+        }
+    }
+}
+
+.campaign-banner {
+    min-height: 210px;
+
+    small,
+    strong {
+        display: block;
+    }
+    strong {
+        font-size: 1.5rem;
+        line-height: 1.2;
+    }
+}
+
+.campaign-text {
+    font-size: 1.05rem;
+}
+
+.campaign-step,
+.campaign-foot {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+}
+
+.campaign-step {
+    margin-bottom: 14px;
+
+    h5 {
+        flex: 1;
+        margin: 0;
+        min-width: 180px;
+    }
+}
+
+.campaign-foot {
+    margin-top: 12px;
+}
+
+.campaign-line,
+.campaign-boss {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+
+    > div {
+        flex: 1;
+        min-width: 0;
+    }
+    p {
+        margin-bottom: 0;
+    }
+}
+
+.campaign-line {
+    --figure: #{$primary};
+
+    img {
+        border: 2px solid var(--figure);
+        border-radius: 50%;
+        flex: none;
+        height: 72px;
+        object-fit: cover;
+        width: 72px;
+    }
+    > div {
+        background: rgba(#fff, .05);
+        border-left: 3px solid var(--figure);
+        padding: 10px 14px;
+    }
+    strong {
+        color: var(--figure);
+    }
+}
+
+.campaign-funke {
+    --figure: #f0a33a;
+}
+
+.campaign-echo {
+    --figure: #4fd8e8;
+}
+
+.campaign-rix {
+    --figure: #ef6a5a;
+}
+
+.campaign-architect {
+    --figure: #b18cff;
+}
+
+.campaign-boss {
+    margin: 0;
+
+    img {
+        border: 1px solid rgba($danger, .6);
+        flex: none;
+        height: 170px;
+        object-fit: cover;
+        width: 170px;
+    }
+    p {
+        margin: 6px 0 12px;
+    }
+}
+
+@include media-breakpoint-down(xs) {
+    .campaign-line {
+        gap: 10px;
+
+        img {
+            height: 54px;
+            width: 54px;
+        }
+    }
+    .campaign-boss {
+        flex-direction: column;
+
+        img {
+            height: 200px;
+            width: 100%;
+        }
+    }
+}

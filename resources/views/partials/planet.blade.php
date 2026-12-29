@@ -173,7 +173,8 @@
                                     {{ __('messages.movement.attack') }}
                                 </button>
                                 <p v-else class="highlight-warning mb-0">
-                                    {{ __('messages.enemy.other_alliance') }}
+                                    <template v-if="data.enemy.is_campaign">{{ __('messages.campaign.other') }}</template>
+                                    <template v-else>{{ __('messages.enemy.other_alliance') }}</template>
                                 </p>
                             </div>
                             <div v-else class="attribute-row">

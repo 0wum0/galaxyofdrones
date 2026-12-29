@@ -896,6 +896,10 @@ return [
                 'name' => 'Besiegte Bosse',
                 'titles' => [1 => 'Bossjäger', 'Titanenbezwinger', 'Retter der Galaxie'],
             ],
+            'campaign' => [
+                'name' => 'Kapitel der Geschichte',
+                'titles' => [1 => 'Abenteurer', 'Schwarmbrecher', 'Sternenretter'],
+            ],
             'market' => [
                 'name' => 'Handel am Marktplatz',
                 'titles' => [1 => 'Krämer', 'Händler', 'Marktmogul'],
@@ -1944,6 +1948,174 @@ return [
         'description' => 'Diese Einstellungen gelten nur für dieses Gerät.',
     ],
 
+    'campaign' => [
+        'title' => 'Geschichte',
+        'banner' => 'Ein Signal aus der Tiefe. Fünf Kapitel. Dein Abenteuer.',
+        'intro' => 'Hier erlebst du eine Geschichte für dich allein. Jedes Kapitel hat drei Aufgaben und einen Endgegner. Du kannst dir so viel Zeit lassen, wie du willst.',
+        'begin' => 'Geschichte beginnen',
+        'chapter' => 'Kapitel',
+        'locked' => 'Schaffe erst das Kapitel davor.',
+        'read' => 'Vorlesen',
+        'stop' => 'Stopp',
+        'show' => 'Hingehen',
+        'claim' => 'Weiter in der Geschichte',
+        'summon' => 'Endgegner suchen',
+        'again' => 'Der Endgegner ist zu stark? Greif mehrmals an, der Schaden bleibt. Verschwindet er, kannst du ihn neu suchen.',
+        'reward' => 'Belohnung',
+        'done' => 'Geschafft',
+        'finished' => 'Du hast die ganze Geschichte erlebt. Danke, Commander!',
+        'next' => 'Geschichte',
+        'start' => 'Neues Abenteuer',
+        'hint' => 'Nur du kannst diesen Endgegner angreifen. Der Schaden bleibt, und ein Angriff kostet höchstens ein Viertel deiner Flotte.',
+        'other' => 'Dieser Gegner gehört zur Geschichte eines anderen Spielers.',
+        'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
+        'figures' => [
+            'voss' => 'Kommandantin Voss',
+            'funke' => 'Funke, dein Ingenieur',
+            'echo' => 'ECHO, die alte Maschine',
+            'rix' => 'Kapitänin Rix',
+            'architect' => 'Der Architekt',
+        ],
+        'tasks' => [
+            'build' => 'Baue Gebäude oder baue sie aus: :count',
+            'scout' => 'Spähe Planeten aus: :count',
+            'train' => 'Produziere Drohnen: :count',
+            'pirate' => 'Besiege Piraten: :count',
+            'mission' => 'Erfülle Missionen: :count',
+            'expedition' => 'Schließe Expeditionen ab: :count',
+            'attack' => 'Führe Angriffe durch: :count',
+            'campaign' => 'Besiege :boss',
+        ],
+        'chapters' => [
+            1 => [
+                'title' => 'Das Signal',
+                'text' => 'Ein fremdes Signal trifft deine Kolonie. Niemand weiß, wer es geschickt hat. Aber du bist nicht der Einzige, der es gehört hat.',
+                'boss' => 'Rostzahn',
+                'end' => 'Rostzahn ist besiegt. In seinem Schiff findet ihr eine Karte, die niemand kennen dürfte.',
+                'steps' => [
+                    1 => [
+                        'voss: Commander, hier spricht Kommandantin Voss vom Flottenkommando. Vor einer Stunde hat ein Signal deine Kolonie getroffen. Es kommt aus einem Gebiet, in dem seit tausend Jahren niemand mehr lebt.',
+                        'funke: Und ich bin Funke, dein Ingenieur. Mit unserer kleinen Anlage hören wir nur Rauschen. Wenn wir mehr bauen, kann ich das Signal entschlüsseln.',
+                        'voss: Dann ran an die Arbeit. Ich will wissen, wer da ruft.',
+                    ],
+                    2 => [
+                        'funke: Ich habe etwas! Es ist eine Stimme. Sie sagt immer wieder das gleiche Wort: Erwacht.',
+                        'voss: Und wir sind nicht allein. Auf dem Radar bewegt sich etwas. Schick Späher los, bevor uns jemand überrascht.',
+                    ],
+                    3 => [
+                        'voss: Piraten. Sie nennen ihren Anführer Rostzahn, und er will das Signal für sich haben.',
+                        'funke: Mit dem, was gerade im Hangar steht, halten wir die nicht auf. Gib mir Energie, und ich gebe dir Drohnen.',
+                    ],
+                    4 => [
+                        'rix: Hallo, kleiner Commander. Hier spricht Kapitänin Rix. Rostzahn arbeitet für mich. Gib uns das Signal, dann lassen wir deine Kolonie in Ruhe.',
+                        'voss: Das Flottenkommando verhandelt nicht mit Piraten. Such Rostzahn und beende das.',
+                    ],
+                ],
+            ],
+            2 => [
+                'title' => 'Die Spur der Piraten',
+                'text' => 'Auf Rostzahns Karte ist ein Ort markiert, den es nicht geben dürfte. Kapitänin Rix ist schon auf dem Weg dorthin.',
+                'boss' => 'Die Sturmkrähe',
+                'end' => 'Die Sturmkrähe brennt, aber Rix lebt. Sie bittet dich um Hilfe, denn sie hat Angst. Und das nicht vor dir.',
+                'steps' => [
+                    1 => [
+                        'funke: Schau dir diese Karte an! Alle Linien führen zu einem einzigen Punkt. Und jemand hat ihn rot umrandet.',
+                        'voss: Rix hat überall Leute. Schalte ihre Piraten aus, dann verliert sie ihre Augen.',
+                    ],
+                    2 => [
+                        'voss: Das Mutterschiff braucht Nachschub, sonst können wir dir nicht helfen. Hilf uns bei ein paar Missionen.',
+                        'funke: Ich nutze die Zeit und baue einen Empfänger. Die Stimme wird nämlich lauter.',
+                    ],
+                    3 => [
+                        'rix: Du bist zäh, das gefällt mir. Aber mein Schiff, die Sturmkrähe, hat noch nie verloren.',
+                        'funke: Sie blufft nicht. Wir brauchen mehr Drohnen. Viel mehr.',
+                    ],
+                    4 => [
+                        'rix: Letzte Warnung, Commander. An diesem Ort schläft etwas. Wenn du es weckst, sind wir alle dran.',
+                        'voss: Sie will uns nur Angst machen. Greif die Sturmkrähe an.',
+                        'funke: Und wenn sie recht hat?',
+                    ],
+                ],
+            ],
+            3 => [
+                'title' => 'Das Herz der Maschine',
+                'text' => 'Unter dem Eis eines toten Planeten liegt eine Anlage. Sie ist älter als jedes Volk, das wir kennen. Und sie hat noch Strom.',
+                'boss' => 'Wächter Null',
+                'end' => 'Der Wächter steht still. ECHO ist frei und erzählt euch die Wahrheit: Das Signal war kein Hilferuf. Es war ein Wecker.',
+                'steps' => [
+                    1 => [
+                        'rix: Gut, ich rede. Wir haben die Anlage vor einem Jahr gefunden. Von zwanzig Leuten kamen drei zurück.',
+                        'voss: Dann gehen wir vorsichtig vor. Schick eine Expedition los und bring uns Antworten.',
+                    ],
+                    2 => [
+                        'echo: Ich höre euch. Mein Name ist ECHO. Ich habe sehr lange geschlafen.',
+                        'funke: Sie spricht! Kommandantin, die Maschine spricht mit uns!',
+                        'echo: Ihr seid in Gefahr. Seht euch um. Er sucht euch bereits.',
+                    ],
+                    3 => [
+                        'voss: Wer sucht uns, ECHO?',
+                        'echo: Der Architekt. Er hat mich gebaut, und er hat auch die Schwärme gebaut. Er löscht jedes Volk aus, das zu stark wird.',
+                        'funke: Dann werden wir eben schneller stark, als ihm lieb ist. Bauen wir die Kolonie aus!',
+                    ],
+                    4 => [
+                        'echo: Vor meinem Kern steht Wächter Null. Er gehorcht nur dem Architekten. Solange er wacht, kann ich euch nicht helfen.',
+                        'rix: Der hat meine Leute erwischt. Mach ihn fertig, Commander. Für die Sturmkrähe.',
+                    ],
+                ],
+            ],
+            4 => [
+                'title' => 'Der Schwarm erwacht',
+                'text' => 'Der Architekt weiß jetzt, wo du bist. Am Rand der Galaxie öffnen sich tausend Nester gleichzeitig.',
+                'boss' => 'Brutkönigin Ixara',
+                'end' => 'Ixara ist gefallen, und der Schwarm verliert die Richtung. Doch am Himmel wird ein Stern nach dem anderen dunkel.',
+                'steps' => [
+                    1 => [
+                        'architect: Kleines Volk. Ihr habt mein Werkzeug gestohlen. Ich habe euch dafür den Schwarm geschickt.',
+                        'rix: Ein paar meiner alten Freunde arbeiten jetzt für ihn. Schalte sie aus, bevor sie ihm den Weg zeigen.',
+                    ],
+                    2 => [
+                        'voss: Drei Kolonien melden sich nicht mehr. Wir bringen die Menschen auf dem Mutterschiff in Sicherheit, aber uns fehlt alles.',
+                        'funke: Jede Lieferung zählt, Commander. Da oben sitzen Familien.',
+                    ],
+                    3 => [
+                        'echo: Der Schwarm folgt einer Königin. Sie heißt Ixara. Ohne sie ist er nur ein Haufen hungriger Tiere.',
+                        'funke: Ich habe die Fabrik auf volle Leistung gestellt. Sag mir nur, wie viele Drohnen du willst.',
+                    ],
+                    4 => [
+                        'echo: Ich habe Ixara gefunden. Sie ist ganz in deiner Nähe. Sie ist deinetwegen gekommen.',
+                        'voss: Commander, ich habe viele Schlachten gesehen. Ich möchte diese an niemand anderen abgeben als an dich.',
+                    ],
+                ],
+            ],
+            5 => [
+                'title' => 'Der Schwarze Stern',
+                'text' => 'Der Architekt kommt selbst. Sein Schiff ist so groß wie ein Mond, und es frisst Sonnen.',
+                'boss' => 'Der Schwarze Stern',
+                'end' => 'Der Schwarze Stern zerbricht, und über der Galaxie geht das Licht wieder an. Man wird noch lange von dir erzählen, Commander.',
+                'steps' => [
+                    1 => [
+                        'echo: Der Schwarze Stern hat eine Schwachstelle. Den Plan dafür hat der Architekt selbst versteckt, weit draußen in alten Trümmern.',
+                        'rix: Weit draußen kenne ich mich aus. Schick deine Expeditionen, ich zeige ihnen den Weg.',
+                    ],
+                    2 => [
+                        'architect: Ihr kämpft. Das haben alle getan, die vor euch kamen. Von ihnen ist nichts geblieben.',
+                        'voss: Er testet uns. Zeig ihm, dass deine Flotte kämpfen kann, und nimm ihm jeden Stützpunkt, den du findest.',
+                    ],
+                    3 => [
+                        'funke: Ich habe den Plan verstanden. Die Schwachstelle öffnet sich nur, wenn wir von allen Seiten gleichzeitig angreifen.',
+                        'funke: Dafür brauchen wir die größte Flotte, die diese Kolonie je gebaut hat. Ich habe schon mal Kaffee gekocht.',
+                    ],
+                    4 => [
+                        'architect: Ich habe zehntausend Völker enden sehen. Warum solltet ihr anders sein?',
+                        'echo: Weil sie mich geweckt haben, obwohl sie Angst hatten. Und weil sie nicht allein sind.',
+                        'rix: Die Piraten sind bei dir, Commander.',
+                        'voss: Die Flotte ist bei dir. Greif an!',
+                    ],
+                ],
+            ],
+        ],
+    ],
+
     'celebration' => [
         'continue' => 'Weiter',
         'level' => [
@@ -1955,6 +2127,11 @@ return [
             'title' => 'Neue Drohne: :name',
             'text' => 'Die Forschung ist abgeschlossen. Ab sofort kannst du sie in deiner Drohnenfabrik bauen.',
             'voice' => 'Forschung abgeschlossen. Die neue Drohne :name ist bereit.',
+        ],
+        'chapter' => [
+            'title' => 'Kapitel :number geschafft!',
+            'text' => ':text',
+            'voice' => 'Kapitel :number geschafft. :text',
         ],
         'boss' => [
             'title' => ':name ist besiegt!',

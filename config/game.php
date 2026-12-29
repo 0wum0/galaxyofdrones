@@ -137,6 +137,12 @@ return [
         'max_hours' => 48,
         'uncertainty' => 25,
     ],
+    'campaign' => [
+        'is_enabled' => true,
+        'strength_factor' => 1.0,
+        'reward_factor' => 1.0,
+        'boss_lifetime' => 259200,
+    ],
     'vacation' => [
         'is_enabled' => true,
         'min_days' => 2,

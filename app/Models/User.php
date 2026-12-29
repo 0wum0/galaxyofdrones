@@ -215,6 +215,8 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'discord_types' => 'array',
         'is_notification_enabled' => 'bool',
         'tutorial_step' => 'int',
+        'campaign_step' => 'int',
+        'campaign_base' => 'int',
         'is_tutorial_hidden' => 'bool',
         'login_streak' => 'int',
         'alliance_role' => 'int',

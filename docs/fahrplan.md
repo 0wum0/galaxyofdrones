@@ -32,6 +32,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Auswertung (`App\Game\StatisticManager`, `/admin/auswertung`): `player_days` merkt sich je Spieler nur den Tag (höchstens 100 Tage), alles andere wird aus dem Spielstand gezählt.
 - Kampf-Vorschau (`App\Battle\Forecast`): schätzt im Angriffsfenster Sieg, Verluste und Beute. Sie benutzt nur den letzten eigenen Bericht über den Planeten, nie die echte Verteidigung. Die Formel liegt in `Simulator::lossRates()`.
 - Lexikon (`App\Game\LexiconManager`): Drohnen, Gebäude, Rohstoffe und Kampfregeln. Die Zahlen und die Vergleiche kommen aus der Datenbank.
+- Geschichte (`App\Game\CampaignManager`, Texte unter `messages.campaign`): fünf Kapitel mit je drei Aufgaben und einem Endgegner (`Enemy::TYPE_CAMPAIGN`, Stufe = Kapitel). `users.campaign_base` merkt sich den Zählerstand am Anfang der Aufgabe. Nur im Hauptspiel.
 - Urlaubsmodus (`App\Game\VacationManager`, Seite `/urlaub`): `users.vacation_until` schützt die Planeten und hält die Produktion an (`HasVacation::producesSince()`). Er endet von selbst. Laufende Bauten werden fertig. Nur im Hauptspiel.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.

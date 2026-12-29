@@ -29,6 +29,12 @@
         max-width: 560px;
         position: relative;
 
+        .celebration-chapter {
+            border: 1px solid var(--glow);
+            box-shadow: 0 0 40px var(--glow);
+            margin-bottom: 1.5rem;
+            max-width: 100%;
+        }
         .item {
             animation: celebration-float 4s ease-in-out infinite alternate;
             filter: drop-shadow(0 0 28px var(--glow));

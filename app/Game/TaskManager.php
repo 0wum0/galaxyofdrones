@@ -43,6 +43,11 @@ class TaskManager
     const LOGIN = 'login';
 
     /**
+     * The bosses of the story.
+     */
+    const CAMPAIGN = 'campaign';
+
+    /**
      * The number of the daily tasks.
      */
     const DAILY_COUNT = 3;

@@ -21,6 +21,19 @@ export default {
                 : _.find(this.data.tutorial, step => !step.is_claimed);
         },
 
+        /**
+         * The story goes on where the introduction ends.
+         */
+        campaign() {
+            const { campaign } = this.data;
+
+            return this.step || !campaign || campaign.is_finished ? undefined : campaign;
+        },
+
+        campaignProgress() {
+            return `${(this.campaign.count / this.campaign.target) * 100}%`;
+        },
+
         progress() {
             return `${(this.step.count / this.step.target) * 100}%`;
         }
@@ -29,6 +42,10 @@ export default {
     methods: {
         open() {
             EventBus.$emit('task-click', 'tutorial');
+        },
+
+        openCampaign() {
+            EventBus.$emit('campaign-click');
         },
 
         claim() {

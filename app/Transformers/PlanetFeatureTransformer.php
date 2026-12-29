@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\NewsManager;
 use App\Models\Planet;
 use App\Support\Universe;
 use Illuminate\Contracts\Auth\Factory as Auth;
@@ -41,6 +42,9 @@ class PlanetFeatureTransformer extends Transformer
                 'is_boss' => ! $item->user_id && $item->enemy?->isBoss(),
                 'is_artifact' => Universe::isArtifact($item),
                 'is_swarm' => ! $item->user_id && $item->enemy?->isSwarm(),
+                'image' => ! $item->user_id && $item->enemy?->isCampaign()
+                    ? NewsManager::image("campaign-boss-{$item->enemy->level}")
+                    : null,
             ],
             'geometry' => [
                 'type' => 'Point',
