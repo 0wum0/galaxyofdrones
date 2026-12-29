@@ -100,10 +100,8 @@ export default {
 
     data() {
         return {
-            geoJsonLayer: undefined,
             isTouched: false,
             isStale: false,
-            map: undefined,
             zoom: 0,
             fleetInterval: undefined,
             planet: {
@@ -116,6 +114,8 @@ export default {
 
     created() {
         // These values are not shown, so Vue does not have to watch them.
+        this.map = undefined;
+        this.geoJsonLayer = undefined;
         this.objects = {};
         this.loaded = undefined;
         this.request = 0;

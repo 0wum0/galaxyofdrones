@@ -56,8 +56,6 @@ export default {
 
     data() {
         return {
-            $viewport: undefined,
-            animationFrame: undefined,
             // A finger is never completely still.
             clickTreshold: 12,
             isDragging: false,
@@ -65,11 +63,6 @@ export default {
             isSetupPending: false,
             dragStartX: 0,
             dragStartY: 0,
-            container: undefined,
-            intervals: [],
-            loader: undefined,
-            renderer: undefined,
-            stage: undefined,
             breakpoints: [
                 {
                     minWidth: 1,
@@ -104,6 +97,15 @@ export default {
 
     created() {
         utils.skipHello();
+
+        // Vue would observe every object of the picture down to the last spark,
+        // which costs more time than the drawing. So they are not in the data.
+        this.loader = undefined;
+        this.renderer = undefined;
+        this.stage = undefined;
+        this.container = undefined;
+        this.fields = {};
+        this.textures = {};
     },
 
     mounted() {
@@ -161,8 +163,10 @@ export default {
 
             // These objects are not observed by Vue, they change with every picture.
             this.life = new SurfaceLife(this.width, this.height, this.imagePath);
+            this.fieldLayer = new Container();
             this.labels = new Container();
             this.labels.interactiveChildren = false;
+            this.ticker = setInterval(this.updateTimers, 1000);
 
             this.renderer = autoDetectRenderer({
                 height: this.rendererHeight(),
@@ -206,7 +210,7 @@ export default {
                 return;
             }
 
-            this.clearIntervals();
+            clearInterval(this.ticker);
 
             cancelAnimationFrame(this.animationFrame);
 
@@ -223,6 +227,9 @@ export default {
 
             this.stage.destroy(true, true, true);
             this.stage = undefined;
+            this.fields = {};
+            this.textures = {};
+            this.backgroundKey = undefined;
 
             this.loader.destroy();
             this.loader = undefined;
@@ -239,8 +246,23 @@ export default {
             }
 
             this.isSetupPending = false;
-            this.clearIntervals();
 
+            if (this.backgroundKey !== this.backgroundName()) {
+                this.setupBackground();
+            }
+
+            const grids = _.keyBy(this.planet.grids, 'id');
+
+            Object.keys(this.fields).filter(id => !grids[id]).forEach(this.removeField);
+            this.planet.grids.forEach(this.updateField);
+            this.updateTimers();
+            this.updateLife();
+        },
+
+        /**
+         * The layers stay, only another planet needs another ground.
+         */
+        setupBackground() {
             const hasBackground = this.hasTexture(this.backgroundName());
 
             if (hasBackground) {
@@ -251,23 +273,69 @@ export default {
             this.normalizeTexture('level', Sprites.levelWidth);
 
             this.container.removeChildren();
-            this.labels.removeChildren().forEach(label => label.destroy());
+            Object.keys(this.fields).forEach(this.removeField);
 
             if (hasBackground) {
                 this.container.addChild(this.backgroundSprite());
             }
 
-            _.forEach(
-                this.planet.grids, grid => this.container.addChild(this.gridSprite(grid))
-            );
+            this.container.addChild(this.fieldLayer, ...this.life.layers, this.labels);
+            this.backgroundKey = hasBackground ? this.backgroundName() : undefined;
+        },
 
-            this.container.addChild(...this.life.layers, this.labels);
-            this.effectsChanged();
+        /**
+         * Most of the fields are the same as before, so they are kept.
+         */
+        updateField(grid) {
+            const field = this.fields[grid.id] || {};
+            const look = JSON.stringify([
+                grid.x, grid.y, grid.type, grid.building_id, grid.level,
+                _.get(grid.construction, 'building_id')
+            ]);
+
+            if (field.look !== look) {
+                this.removeField(grid.id);
+                field.look = look;
+                field.sprite = this.gridSprite(grid);
+                field.level = this.gridLevel(grid);
+                field.timer = undefined;
+                this.fields[grid.id] = field;
+                this.fieldLayer.addChild(field.sprite);
+                // A higher building can cover the one behind it.
+                field.sprite.zIndex = _.findIndex(this.planet.grids, { id: grid.id });
+                this.fieldLayer.sortChildren();
+            }
+
+            field.grid = grid;
+            this.gridRemaining(field);
+        },
+
+        removeField(id) {
+            const field = this.fields[id];
+
+            if (field) {
+                _.compact([field.sprite, field.level, field.timer]).forEach(item => item.destroy());
+                delete this.fields[id];
+            }
+        },
+
+        /**
+         * Everything new for the effects, but only if something is different.
+         */
+        updateLife() {
+            const sites = this.planet.grids.map(this.site);
+            const key = JSON.stringify([this.planet.id, sites]);
+
+            if (this.lifeKey !== key) {
+                this.lifeKey = key;
+                this.life.update(sites, this.planet.id || 0);
+            }
         },
 
         effectsChanged() {
             if (this.life) {
-                this.life.update(this.planet.grids.map(this.site), this.planet.id || 0);
+                this.lifeKey = undefined;
+                this.updateLife();
             }
         },
 
@@ -285,14 +353,6 @@ export default {
                 top: this.levelCell(grid) ? 8 - Sprites.levelLift / 2 : undefined,
                 isSite: !!(grid.construction || grid.upgrade)
             };
-        },
-
-        clearIntervals() {
-            _.forEach(
-                this.intervals, interval => clearInterval(interval)
-            );
-
-            this.intervals = [];
         },
 
         resize() {
@@ -466,11 +526,11 @@ export default {
 
             sprite.on('mouseover', () => this.gridOver(sprite));
             sprite.on('mouseout', () => this.gridOut(sprite));
-            sprite.on('click', () => this.gridClick(grid, sprite));
-            sprite.on('tap', () => this.gridClick(grid, sprite));
+            // The field gets newer data without a new sprite.
+            const click = () => this.gridClick(this.fields[grid.id].grid, sprite);
 
-            this.gridLevel(grid);
-            this.gridRemaining(grid);
+            sprite.on('click', click);
+            sprite.on('tap', click);
 
             return sprite;
         },
@@ -489,7 +549,7 @@ export default {
             const cell = this.levelCell(grid);
 
             if (cell) {
-                return new Texture(this.loader.resources.level.texture, Sprites.levelFrame(cell));
+                return this.texture('level', Sprites.levelFrame(cell));
             }
 
             let frame = Sprites.plain;
@@ -507,7 +567,16 @@ export default {
                 frame = Sprites.resources[this.resourceImage()];
             }
 
-            return new Texture(this.loader.resources.grid.texture, frame);
+            return this.texture('grid', frame);
+        },
+
+        texture(name, frame) {
+            const key = `${name}-${frame.x}-${frame.y}`;
+
+            this.textures[key] = this.textures[key]
+                || new Texture(this.loader.resources[name].texture, frame);
+
+            return this.textures[key];
         },
 
         gridX(grid) {
@@ -602,7 +671,7 @@ export default {
 
         gridLevel(grid) {
             if (!grid.level) {
-                return;
+                return undefined;
             }
 
             const text = new Text(grid.level, {
@@ -616,48 +685,50 @@ export default {
             text.position.y = this.gridY(grid) + Sprites.plain.height
                 - (this.levelCell(grid) ? 34 : 50);
 
-            this.labels.addChild(text);
+            return this.labels.addChild(text);
         },
 
-        gridRemaining(grid) {
-            let remaining;
-            let textStyle;
+        gridRemaining(field) {
+            const { grid } = field;
+            const { remaining } = grid.construction || grid.training || grid.upgrade || {};
+            const fill = !grid.construction && grid.training ? '#ebb237' : '#fff';
 
-            if (grid.construction) {
-                ({ remaining } = grid.construction);
-                ({ textStyle } = this);
-            } else if (grid.training) {
-                ({ remaining } = grid.training);
-                textStyle = _.assignIn({}, this.textStyle, {
-                    fill: '#ebb237'
-                });
-            } else if (grid.upgrade) {
-                ({ remaining } = grid.upgrade);
-                ({ textStyle } = this);
+            if (field.timer && (!remaining || field.fill !== fill)) {
+                field.timer.destroy();
+                field.timer = undefined;
             }
 
             if (!remaining) {
                 return;
             }
 
-            const text = new Text(Filters.timer(remaining), textStyle);
+            field.endsAt = Date.now() + remaining * 1000;
 
-            text.position.x = this.gridX(grid) + (Sprites.plain.width - text.width) / 2;
-            text.position.y = this.gridY(grid) + (Sprites.plain.height - text.height) / 2;
+            if (!field.timer) {
+                field.fill = fill;
+                field.timer = this.labels.addChild(new Text('', { ...this.textStyle, fill }));
+            }
+        },
 
-            this.labels.addChild(text);
+        /**
+         * One clock for all fields.
+         */
+        updateTimers() {
+            const now = Date.now();
 
-            const interval = setInterval(() => {
-                remaining -= 1;
+            _.filter(this.fields, 'timer').forEach(({ timer, grid, endsAt }) => {
+                const text = Filters.timer(Math.max(0, Math.round((endsAt - now) / 1000)));
 
-                text.text = Filters.timer(remaining);
-
-                if (!remaining) {
-                    clearInterval(interval);
+                if (timer.text === text) {
+                    return;
                 }
-            }, 1000);
 
-            this.intervals.push(interval);
+                timer.text = text;
+                timer.position.set(
+                    this.gridX(grid) + (Sprites.plain.width - timer.width) / 2,
+                    this.gridY(grid) + (Sprites.plain.height - timer.height) / 2
+                );
+            });
         }
     }
 };
