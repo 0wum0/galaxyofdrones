@@ -28,6 +28,7 @@
         <player-notes collapse-title="{{ __('messages.notes.collapse') }}" expand-title="{{ __('messages.notes.expand') }}">
             @include('partials.season-bar')
             @include('partials.progress-notes')
+            @include('partials.tournament-note')
             @include('partials.galaxy-event')
             @include('partials.news-ticker')
             @if ($pushKey)
@@ -72,6 +73,7 @@
         @include('partials.shop')
         @include('partials.house-ad')
         @include('partials.task')
+        @include('partials.tournament')
         @include('partials.trophy')
         @include('partials.unit-progress')
     </section>

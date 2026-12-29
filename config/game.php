@@ -354,6 +354,11 @@ return [
         'sweep_cost' => 300,
         'sweep_cooldown' => 3600,
     ],
+    'tournament' => [
+        'is_enabled' => true,
+        'reward_factor' => 1.0,
+    ],
+
     'season' => [
         'is_enabled' => true,
         'speed' => 4,

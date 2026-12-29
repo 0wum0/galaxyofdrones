@@ -65,6 +65,7 @@ Beim Abgleich mit der ursprünglichen Ideenliste kamen diese Punkte dazu:
 - Einladungsvideo (`resources/video`, `InviteVideo.js`): Messenger bewegen kein Linkbild, deshalb wird ein kurzes Video mit dem Link geteilt.
 
 - Tägliche Belohnung (`App\Game\LoginBonusManager`, `DailyReward.js`): Kalender mit 28 Tagen, jede Woche eine Truhe mit Solarion und Serien-Schutz (`users.login_shields`, höchstens 2). Der Schutz rettet verpasste Tage, Urlaub zählt nicht als verpasst. Das Fenster öffnet sich einmal am Tag von selbst, nie in der Einführung. `login:remind` erinnert abends per Push (Art `daily`), nur bei laufender Serie.
+- Wochen-Turniere (`App\Game\TournamentManager`, `Tournament.js`): Jeden Montag startet `tournament:run` ein anderes Ziel. Gezählt wird in `TaskManager::track()`, gewonnene Angriffe in `MovementManager::finishAttack()`. Drei Etappen holt sich jeder selbst ab, Pokale und Preise verteilt der Cronjob am Ende (`tournament_scores.place`). Bots und gesperrte Spieler zählen nicht. Die Turniere gehören zum Hauptspiel, die Saison hat keine.
 
 Alles Neue bekommt passende Bilder: Sie liegen in `resources/images/art`, `NewsManager::image()` liefert die Adresse.
 

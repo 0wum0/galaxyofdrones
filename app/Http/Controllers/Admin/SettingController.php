@@ -35,7 +35,7 @@ class SettingController extends Controller
         'schlachtberichte' => 'fa-microphone', 'fairness' => 'fa-balance-scale', 'technologien' => 'fa-sitemap', 'ereignisse' => 'fa-calendar-alt',
         'allianzen' => 'fa-handshake', 'bilder' => 'fa-image', 'anticheat' => 'fa-user-secret', 'gegner' => 'fa-skull-crossbones',
         'markt' => 'fa-store', 'auftraege' => 'fa-file-signature', 'konvois' => 'fa-truck', 'sensoren' => 'fa-satellite-dish',
-        'spionage' => 'fa-eye', 'saisons' => 'fa-hourglass-half', 'grossprojekte' => 'fa-dungeon', 'entdecken' => 'fa-compass', 'regeln' => 'fa-gem',
+        'spionage' => 'fa-eye', 'saisons' => 'fa-hourglass-half', 'turniere' => 'fa-trophy', 'grossprojekte' => 'fa-dungeon', 'entdecken' => 'fa-compass', 'regeln' => 'fa-gem',
     ];
 
     const SETTINGS = [
@@ -706,6 +706,15 @@ class SettingController extends Controller
                     Field::int('game.season.artifact_after', 'Das Artefakt erscheint nach (Prozent der Dauer)', 1, 99),
                     Field::int('game.season.hold_time', 'So lange muss man das Artefakt halten (Sekunden)', 600, 31536000),
                     Field::decimal('game.season.reward_factor', 'Belohnungen', 0, 1000)
+                        ->help('1 = normal, 2 = doppelt so viel'),
+                ],
+            ],
+            'turniere' => [
+                'title' => 'Wochen-Turniere',
+                'fields' => [
+                    Field::bool('game.tournament.is_enabled', 'Jede Woche beginnt von selbst ein Turnier')
+                        ->help('Ein laufendes Turnier geht auch ausgeschaltet normal zu Ende.'),
+                    Field::decimal('game.tournament.reward_factor', 'Belohnungen', 0, 1000)
                         ->help('1 = normal, 2 = doppelt so viel'),
                 ],
             ],

@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\TechnologyController;
 use App\Http\Controllers\Api\TicketController;
+use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
 use App\Http\Controllers\Api\UserController;
@@ -508,6 +509,13 @@ Route::group([
     Route::delete('{grid}', [TrainerController::class, 'destroy'])
         ->name('trainer_destroy')
         ->where('grid', '\d+');
+});
+
+Route::group([
+    'prefix' => 'tournament',
+], function () {
+    Route::get('/', [TournamentController::class, 'index'])->name('tournament');
+    Route::post('claim', [TournamentController::class, 'claim'])->name('tournament_claim');
 });
 
 Route::group([

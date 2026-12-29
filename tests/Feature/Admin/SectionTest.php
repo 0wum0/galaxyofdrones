@@ -37,6 +37,7 @@ use App\Models\Sector;
 use App\Models\Shield;
 use App\Models\Star;
 use App\Models\Stock;
+use App\Models\Tournament;
 use App\Models\Unit;
 use App\Models\UnitDesign;
 use App\Models\Upgrade;
@@ -92,6 +93,8 @@ class SectionTest extends AdminTestCase
         Contract::create($user + ['type' => 'delivery', 'resource_id' => 1, 'quantity' => 5, 'reward' => 10, 'expires_at' => $time]);
         MarketOffer::create($user + ['resource_id' => 1, 'quantity' => 5, 'price' => 10, 'expires_at' => $time]);
         GalaxyEvent::create(['type' => 'mining', 'bonus' => 50, 'starts_at' => $time, 'ended_at' => $time->copy()->addHour()]);
+        Tournament::create(['type' => 'build', 'starts_at' => $time, 'ended_at' => $time->copy()->addHour()])
+            ->scores()->create($user + ['points' => 5, 'place' => 1]);
         Megastructure::create(['alliance_id' => 1, 'type' => 'gate', 'level' => 2, 'energy' => 5]);
         Invasion::create(['ended_at' => $time, 'nest_count' => 2]);
         CouncilSession::create(['laws' => ['trade', 'hunt', 'build'], 'voting_ended_at' => $time, 'ended_at' => $time]);

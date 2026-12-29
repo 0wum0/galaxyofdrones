@@ -14,6 +14,13 @@
                     <p>{{ __('messages.rank.banner') }}</p>
                 </div>
                 <div class="modal-body">
+                    @unless (App\Support\Universe::isSeason())
+                        <button type="button" class="tournament-link" style="background-image: linear-gradient(90deg, rgba(5, 10, 20, .85), rgba(5, 10, 20, .3)), url('{{ App\Game\NewsManager::image('banner-tournament') }}')" @click="openTournament()">
+                            <img src="{{ App\Game\NewsManager::image('cup-1') }}" alt="">
+                            <span><strong>{{ __('messages.tournament.title') }}</strong><small>{{ __('messages.tournament.banner') }}</small></span>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    @endunless
                     <ul class="nav nav-tabs nav-fill">
                         @foreach (['pve' => 'fa-star', 'pvp' => 'fa-crosshairs', 'planet' => 'fa-globe-americas', 'online' => 'fa-signal'] as $board => $icon)
                             <li class="nav-item">

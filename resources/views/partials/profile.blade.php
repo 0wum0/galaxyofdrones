@@ -6,6 +6,7 @@
         'confirm' => __('messages.picture.reset_confirm'),
         'yes' => __('messages.alliance.yes'),
         'cancel' => __('messages.cancel'),
+        'cups' => __('messages.tournament.cups'),
     ];
 @endphp
 <profile url="{{ route('api_user_show', '__user__') }}"
@@ -51,6 +52,12 @@
                             <span v-if="data.is_newcomer" class="highlight-success"><i class="fas fa-shield-alt"></i> {{ __('messages.fairness.newcomer') }}</span>
                             <span v-if="data.bounty" class="highlight-danger"><i class="fas fa-crosshairs"></i> {{ __('messages.fairness.bounty') }}: @{{ data.bounty | number }} {{ __('validation.attributes.energy') }}</span>
                         </p>
+                    </div>
+                    <div v-if="cups.length" class="profile-cups">
+                        <button v-for="cup in cups" :key="cup.place" type="button" :title="cup.title" @click="selectTab('achievements')">
+                            <img :src="cup.image" :alt="cup.title">
+                            <span>@{{ cup.count }}</span>
+                        </button>
                     </div>
                     <div v-if="data.places" class="profile-places">
                         @foreach (['pve' => 'fa-star', 'pvp' => 'fa-crosshairs'] as $board => $icon)
@@ -187,6 +194,14 @@
                 </div>
 
                 <div v-if="isSelectedTab('achievements')" class="modal-body profile-achievements">
+                    <figure v-for="cup in data.cups" :key="`cup-${cup.id}`">
+                        <img :src="cup.image" alt="" loading="lazy">
+                        <figcaption>
+                            <strong>@{{ cup.name }}</strong>
+                            <small class="highlight-warning">{{ __('messages.rank.place') }} @{{ cup.place }} · @{{ cup.points | number }} {{ __('messages.tournament.points') }}</small>
+                            <small>@{{ cup.day }}</small>
+                        </figcaption>
+                    </figure>
                     <figure v-for="item in data.achievements" :key="item.type" :class="{'is-locked': !item.tier}">
                         <img :src="item.image" alt="" loading="lazy">
                         <figcaption>

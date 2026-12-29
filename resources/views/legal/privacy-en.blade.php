@@ -53,6 +53,7 @@
     in the last {{ App\Game\ProfileManager::DAYS }} days and the history of your experience. We store this history for {{ App\Game\RankManager::KEEP_DAYS }} days. It also shows if you
     are online. You can turn that off at any time in the settings under “Profile” (Art. 6(1)(f) GDPR, our interest is that
     players find each other).
+    In the weekly tournament everyone sees your points and your place. The results and cups are stored until you delete your account.
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Usernames can also be part of the news on the start page.
     @endif

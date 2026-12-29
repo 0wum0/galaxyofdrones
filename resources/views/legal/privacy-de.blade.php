@@ -54,6 +54,7 @@
     Kämpfe an den letzten {{ App\Game\ProfileManager::DAYS }} Tagen und den Verlauf deiner Erfahrung. Diesen Verlauf speichern wir {{ App\Game\RankManager::KEEP_DAYS }} Tage. Dort steht auch, ob du
     gerade online bist. Das kannst du jederzeit in den Einstellungen unter „Profil“ abschalten (Art. 6 Abs. 1 Buchst. f DSGVO,
     unser Interesse ist, dass Spieler zueinander finden).
+    Beim Wochen-Turnier sehen alle deine Punkte und deinen Platz. Die Ergebnisse und Pokale bleiben gespeichert, bis du dein Konto löschst.
     @if (config('game.news.is_enabled') && config('game.news.is_public'))
         Benutzernamen können auch in den Neuigkeiten auf der Startseite stehen.
     @endif

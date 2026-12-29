@@ -53,6 +53,8 @@ import Surface from './app/Surface.vue';
 import GalaxyEvent from './app/GalaxyEvent';
 import DailyReward from './app/DailyReward';
 import Task from './app/Task';
+import Tournament from './app/Tournament';
+import TournamentNote from './app/TournamentNote';
 import Trophy from './app/Trophy';
 import Guide from './app/Guide';
 import Tutorial from './app/Tutorial';
@@ -158,6 +160,8 @@ const app = new Vue({
         GalaxyEvent,
         DailyReward,
         Task,
+        Tournament,
+        TournamentNote,
         Trophy,
         Guide,
         Tutorial,

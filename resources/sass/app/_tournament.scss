@@ -1,0 +1,322 @@
+.tournament {
+    .reward {
+        white-space: normal;
+
+        > span {
+            white-space: nowrap;
+        }
+    }
+
+    &-hero {
+        align-items: center;
+        background: $black center / cover;
+        display: flex;
+        gap: 16px;
+        min-height: 130px;
+        padding: 18px 16px;
+        position: relative;
+
+        &:before {
+            background: linear-gradient(90deg, rgba(#050a14, .88), rgba(#050a14, .35));
+            bottom: 0;
+            content: '';
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        > * {
+            position: relative;
+        }
+        h4 {
+            color: $white;
+        }
+        p {
+            margin: 0;
+            text-shadow: 0 1px 4px #000;
+        }
+    }
+
+    &-goal {
+        animation: daily-float 3s ease-in-out infinite alternate;
+        border: 1px solid $warning;
+        border-radius: 12px;
+        box-shadow: 0 0 22px rgba($warning, .7);
+        flex: none;
+        height: 88px;
+        width: 88px;
+
+        .still > & {
+            animation: none;
+        }
+    }
+
+    &-time {
+        color: $warning;
+    }
+
+    &-tabs {
+        padding-bottom: 0;
+
+        @media (max-width: 359px) {
+            .nav-link {
+                font-size: .85rem;
+                padding-left: 6px;
+                padding-right: 6px;
+            }
+        }
+    }
+
+    &-stats {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(3, 1fr);
+        text-align: center;
+
+        > div {
+            background: $attribute-bg;
+            border-radius: 8px;
+            min-width: 0;
+            padding: 6px;
+        }
+        small,
+        strong {
+            display: block;
+        }
+        strong {
+            color: $white;
+            font-size: 1.35rem;
+            line-height: 1.2;
+        }
+    }
+
+    &-tip {
+        margin: 12px 0;
+    }
+
+    &-stages {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(3, 1fr);
+        margin-bottom: 12px;
+
+        > div {
+            background: rgba($primary, .08);
+            border: 1px solid rgba($primary, .25);
+            border-radius: 8px;
+            min-width: 0;
+            padding: 8px;
+            text-align: center;
+        }
+        > div:not(.reached) img {
+            filter: grayscale(.85) brightness(.6);
+        }
+        > .reached {
+            border-color: $warning;
+            box-shadow: 0 0 12px rgba($warning, .35);
+        }
+        > .claimed {
+            border-color: $success;
+            box-shadow: none;
+        }
+        strong {
+            color: $white;
+            display: block;
+        }
+        .reward {
+            font-size: .82rem;
+        }
+    }
+
+    &-stage-image {
+        display: inline-block;
+        margin-bottom: 4px;
+        position: relative;
+
+        img {
+            border-radius: 8px;
+            height: 64px;
+            width: 64px;
+        }
+        i {
+            background: $success;
+            border-radius: 50%;
+            bottom: -5px;
+            color: $white;
+            font-size: .75rem;
+            line-height: 22px;
+            position: absolute;
+            right: -7px;
+            width: 22px;
+        }
+    }
+
+    &-help {
+        font-size: .85rem;
+        margin: 0;
+        opacity: .85;
+    }
+
+    &-title {
+        margin: 0;
+        padding: 0 16px 10px;
+    }
+
+    &-cup {
+        border-radius: 8px;
+        height: 40px;
+        margin-bottom: 6px;
+        width: 40px;
+    }
+
+    &-reward {
+        align-items: center;
+        border-bottom: 1px solid rgba($primary, .2);
+        display: flex;
+        gap: 12px;
+        padding: 8px 0;
+
+        img,
+        .tournament-medal {
+            border-radius: 8px;
+            flex: none;
+            height: 52px;
+            width: 52px;
+        }
+        .tournament-medal {
+            background: $attribute-bg;
+            color: $primary;
+            font-size: 1.4rem;
+            line-height: 52px;
+            text-align: center;
+        }
+        strong {
+            color: $white;
+            display: block;
+        }
+        + .tournament-help {
+            margin-top: 12px;
+        }
+    }
+
+    &-past {
+        + .tournament-past {
+            margin-top: 16px;
+        }
+        h5 {
+            align-items: center;
+            display: flex;
+            gap: 8px;
+
+            img {
+                border-radius: 6px;
+                height: 32px;
+                width: 32px;
+            }
+            small {
+                margin-left: auto;
+            }
+        }
+        > div {
+            display: grid;
+            gap: 8px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+        button {
+            align-items: center;
+            background: rgba($primary, .08);
+            border: 1px solid rgba($primary, .25);
+            border-radius: 8px;
+            color: inherit;
+            display: flex;
+            gap: 8px;
+            min-width: 0;
+            padding: 6px;
+            text-align: left;
+
+            img {
+                border-radius: 6px;
+                height: 42px;
+                width: 42px;
+            }
+            span {
+                min-width: 0;
+            }
+            small,
+            strong {
+                display: block;
+                overflow-wrap: anywhere;
+            }
+            strong {
+                color: $white;
+            }
+        }
+    }
+
+    // The way from the ranking.
+    &-link {
+        align-items: center;
+        background: $black center / cover;
+        border: 1px solid $warning;
+        border-radius: 8px;
+        color: $white;
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding: 6px 12px 6px 6px;
+        text-align: left;
+        text-shadow: 0 1px 4px #000;
+        width: 100%;
+
+        img {
+            border-radius: 6px;
+            height: 44px;
+            width: 44px;
+        }
+        span {
+            flex: 1;
+        }
+        small {
+            display: block;
+        }
+    }
+}
+
+.tournament-note.claimable a {
+    color: $success;
+}
+
+// The cups on the card of a player.
+.profile-cups {
+    display: flex;
+    gap: 6px;
+
+    button {
+        background: none;
+        border: 0;
+        color: $white;
+        font-weight: 700;
+        padding: 0;
+        position: relative;
+    }
+    img {
+        border: 1px solid rgba($warning, .6);
+        border-radius: 8px;
+        height: 48px;
+        width: 48px;
+    }
+    span {
+        background: rgba(#070c15, .9);
+        border-radius: 8px;
+        bottom: -4px;
+        font-size: .8rem;
+        padding: 0 6px;
+        position: absolute;
+        right: -4px;
+    }
+}
+
+.celebration-cup .celebration-chapter {
+    border-radius: 24px;
+    width: 220px;
+}

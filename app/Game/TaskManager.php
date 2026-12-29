@@ -126,6 +126,8 @@ class TaskManager
                 ->increment('count', (int) $amount);
         }
 
+        app(TournamentManager::class)->score($user, $type, $amount);
+
         event(new UserUpdated($user->id));
     }
 

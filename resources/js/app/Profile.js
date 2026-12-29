@@ -55,6 +55,16 @@ export default Modal.extend({
             return to > from ? Math.min(1, Math.max(0, (experience - from) / (to - from))) : 0;
         },
 
+        // One picture for every kind of cup.
+        cups() {
+            return _.map(_.groupBy(this.data.cups, 'place'), (cups, place) => ({
+                place,
+                image: cups[0].image,
+                count: cups.length,
+                title: this.translations.cups[place]
+            }));
+        },
+
         winRate() {
             const { winning_battle_count: won, losing_battle_count: lost } = this.data;
 

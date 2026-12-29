@@ -2061,6 +2061,22 @@ return [
                     'The planet “:planet” now belongs to :user. If nobody takes it back, the season is decided on :time.',
                 ],
             ],
+            'tournament' => [
+                'title' => [
+                    'New tournament: :goal',
+                ],
+                'body' => [
+                    'The arena is open! Until the end of the week everyone competes for gold, silver and bronze in the tournament “:goal”.',
+                ],
+            ],
+            'tournament_end' => [
+                'title' => [
+                    ':user wins the tournament!',
+                ],
+                'body' => [
+                    'The gold cup goes to :user: :points points in the tournament “:goal”. Players: :count.',
+                ],
+            ],
             'season_end' => [
                 'title' => [
                     ':user wins season :number!',
@@ -2497,6 +2513,11 @@ return [
             'text' => 'The research is complete. From now on you can build it in your drone factory.',
             'voice' => 'Research complete. The new drone :name is ready.',
         ],
+        'cup' => [
+            'title' => 'Place :place: The :cup is yours!',
+            'text' => 'You did great in the tournament “:name”. The cup is now on your player card.',
+            'voice' => 'Congratulations, Commander! You have won a cup.',
+        ],
         'war' => [
             'title' => 'The war is won!',
             'text' => 'Your alliance has defeated :name. The loot is yours.',
@@ -2540,6 +2561,7 @@ return [
             'level' => 'Congratulations, Commander! You have reached a new level.',
             'boss' => 'Victory! The boss is defeated.',
             'chapter' => 'Chapter completed!',
+            'cup' => 'Congratulations, Commander! You have won a cup.',
         ],
         'made' => 'The recorded voices are made by a speech AI.',
         'waiting' => 'One moment …',
@@ -2888,6 +2910,39 @@ return [
         'logout' => 'Log out',
         'badge' => 'On vacation',
         'reminder' => "Your vacation ends on :datetime. After that your planets can be attacked again and the production goes on.\nBest have a look right away!",
+    ],
+
+    'tournament' => [
+        'title' => 'Weekly tournament',
+        'banner' => 'A new goal every week. Win the cup!',
+        'ends' => 'Ends',
+        'empty' => 'There is no tournament at the moment. Come back soon!',
+        'failed' => 'The tournament could not be loaded. Try again in a moment.',
+        'tabs' => ['now' => 'Tournament', 'rewards' => 'Prizes', 'history' => 'Winners'],
+        'points' => 'Points',
+        'your_points' => 'Your points',
+        'your_place' => 'Your place',
+        'players' => 'Players',
+        'stages' => 'Stages',
+        'stages_help' => 'Everyone gets these rewards, no matter which place.',
+        'claim' => 'Claim stages',
+        'ranking' => 'Ranking',
+        'no_players' => 'Nobody has points yet. Be the first!',
+        'rewards_help' => 'You get your prize automatically at the end. If the points are equal, whoever had them first wins. The cups stay on your player card forever.',
+        'places' => [1 => 'Place 1', 2 => 'Place 2', 3 => 'Place 3', 10 => 'Place 4 to 10', 0 => 'All others with points'],
+        'history_empty' => 'The first tournament is still running. You will soon see the winners here.',
+        'cups_title' => 'Cups',
+        'cups' => [1 => 'gold cup', 2 => 'silver cup', 3 => 'bronze cup'],
+        'message' => 'The tournament “:name” is over. You reached place :place with :points points. Your prize: :energy energy and :solarion solarion. The next tournament starts right away!',
+        'message_cup' => 'Congratulations! You reached place :place in the tournament “:name” with :points points. The :cup is now on your player card. Your prize: :energy energy and :solarion solarion.',
+        'types' => [
+            'pirate' => ['name' => 'Pirate hunt', 'goal' => 'Defeat the most pirates.', 'tip' => '1 point for every defeated pirate. You find them on the starmap and in the window “Enemies”.'],
+            'build' => ['name' => 'Master builder', 'goal' => 'Construct and upgrade the most buildings.', 'tip' => '1 point for every finished building and every new level.'],
+            'train' => ['name' => 'Fleet builder', 'goal' => 'Build the most drones.', 'tip' => '1 point for every finished drone.'],
+            'mission' => ['name' => 'On a mission', 'goal' => 'Complete the most missions.', 'tip' => '1 point for every mission. You find them in the mothership.'],
+            'expedition' => ['name' => 'Explorer', 'goal' => 'Send the most expeditions.', 'tip' => '1 point for every expedition. You find them in the mothership.'],
+            'battle' => ['name' => 'Battle week', 'goal' => 'Win the most attacks.', 'tip' => '1 point for every won attack on a defended planet. Empty planets do not count.'],
+        ],
     ],
 
     'rank' => [

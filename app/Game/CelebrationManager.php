@@ -18,6 +18,7 @@ class CelebrationManager
     const BOSS = 'boss';
     const CHAPTER = 'chapter';
     const WAR = 'war';
+    const CUP = 'cup';
 
     /**
      * Who was away sees it on the next visit.
@@ -70,6 +71,18 @@ class CelebrationManager
             'name' => trans("messages.campaign.chapters.{$number}.title"),
             'text' => trans("messages.campaign.chapters.{$number}.end"),
         ], ['image' => NewsManager::image("campaign-{$number}")]);
+    }
+
+    /**
+     * The player has won a cup in the tournament of the week.
+     */
+    public function cup(User $user, $place, $name)
+    {
+        $this->celebrate($user, static::CUP, [
+            'cup' => trans("messages.tournament.cups.{$place}"),
+            'place' => $place,
+            'name' => $name,
+        ], ['image' => NewsManager::image("cup-{$place}")]);
     }
 
     /**

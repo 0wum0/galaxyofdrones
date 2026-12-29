@@ -29,7 +29,7 @@ class Menu
         'Galaxie' => ['fa-globe-americas', 'banner-discovery', [
             'planeten', 'felder', 'lager', 'truppen', 'schilde', 'sterne', 'sektoren', 'wurmloecher', 'truemmerfelder',
         ]],
-        'Welt-Geschehen' => ['fa-newspaper', 'banner-news', ['zeitung', 'ereignisse', 'invasionen', 'rat', 'saisons', 'saison-ergebnisse']],
+        'Welt-Geschehen' => ['fa-newspaper', 'banner-news', ['zeitung', 'ereignisse', 'turniere', 'turnier-punkte', 'invasionen', 'rat', 'saisons', 'saison-ergebnisse']],
         'Spielregeln' => ['fa-gem', 'banner-workshop', ['gebaeude', 'einheiten', 'rohstoffe']],
         'Berichte' => ['fa-clipboard-check', 'banner-battle', [
             'kampfberichte', 'missionsberichte', 'expeditionsberichte', 'geteilte-schlachten', 'rangliste',

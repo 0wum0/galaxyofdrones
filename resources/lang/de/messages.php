@@ -2061,6 +2061,22 @@ return [
                     'Der Planet „:planet“ gehört jetzt :user. Holt ihn niemand zurück, ist die Saison am :time Uhr entschieden.',
                 ],
             ],
+            'tournament' => [
+                'title' => [
+                    'Neues Turnier: :goal',
+                ],
+                'body' => [
+                    'Die Arena ist geöffnet! Bis zum Ende der Woche kämpfen alle beim Turnier „:goal“ um Gold, Silber und Bronze.',
+                ],
+            ],
+            'tournament_end' => [
+                'title' => [
+                    ':user gewinnt das Turnier!',
+                ],
+                'body' => [
+                    'Der Gold-Pokal geht an :user: :points Punkte beim Turnier „:goal“. Teilnehmer: :count.',
+                ],
+            ],
             'season_end' => [
                 'title' => [
                     ':user gewinnt Saison :number!',
@@ -2497,6 +2513,11 @@ return [
             'text' => 'Die Forschung ist abgeschlossen. Ab sofort kannst du sie in deiner Drohnenfabrik bauen.',
             'voice' => 'Forschung abgeschlossen. Die neue Drohne :name ist bereit.',
         ],
+        'cup' => [
+            'title' => 'Platz :place: Der :cup gehört dir!',
+            'text' => 'Du hast beim Turnier „:name“ alle Erwartungen übertroffen. Der Pokal steht jetzt auf deiner Spielerkarte.',
+            'voice' => 'Glückwunsch, Commander! Du hast einen Pokal gewonnen.',
+        ],
         'war' => [
             'title' => 'Der Krieg ist gewonnen!',
             'text' => 'Deine Allianz hat :name besiegt. Die Beute gehört euch.',
@@ -2540,6 +2561,7 @@ return [
             'level' => 'Glückwunsch, Commander! Du hast ein neues Level erreicht.',
             'boss' => 'Sieg! Der Boss ist besiegt.',
             'chapter' => 'Kapitel geschafft!',
+            'cup' => 'Glückwunsch, Commander! Du hast einen Pokal gewonnen.',
         ],
         'made' => 'Die aufgenommenen Stimmen sind mit einer Sprach-KI erzeugt.',
         'waiting' => 'Einen Moment …',
@@ -2888,6 +2910,39 @@ return [
         'logout' => 'Abmelden',
         'badge' => 'Im Urlaub',
         'reminder' => "Dein Urlaub endet am :datetime Uhr. Danach können deine Planeten wieder angegriffen werden, und die Produktion läuft weiter.\nSchau am besten gleich vorbei!",
+    ],
+
+    'tournament' => [
+        'title' => 'Wochen-Turnier',
+        'banner' => 'Jede Woche ein neues Ziel. Hol dir den Pokal!',
+        'ends' => 'Endet',
+        'empty' => 'Gerade läuft kein Turnier. Schau bald wieder vorbei!',
+        'failed' => 'Das Turnier konnte nicht geladen werden. Versuche es gleich noch einmal.',
+        'tabs' => ['now' => 'Turnier', 'rewards' => 'Preise', 'history' => 'Sieger'],
+        'points' => 'Punkte',
+        'your_points' => 'Deine Punkte',
+        'your_place' => 'Dein Platz',
+        'players' => 'Teilnehmer',
+        'stages' => 'Etappen',
+        'stages_help' => 'Diese Belohnungen bekommt jeder, egal auf welchem Platz.',
+        'claim' => 'Etappen abholen',
+        'ranking' => 'Rangliste',
+        'no_players' => 'Noch hat niemand Punkte. Hol dir die Führung!',
+        'rewards_help' => 'Am Ende bekommst du deinen Preis von selbst. Bei gleich vielen Punkten gewinnt, wer sie zuerst hatte. Die Pokale stehen dauerhaft auf deiner Spielerkarte.',
+        'places' => [1 => 'Platz 1', 2 => 'Platz 2', 3 => 'Platz 3', 10 => 'Platz 4 bis 10', 0 => 'Alle anderen mit Punkten'],
+        'history_empty' => 'Das erste Turnier läuft noch. Hier stehen bald die Sieger.',
+        'cups_title' => 'Pokale',
+        'cups' => [1 => 'Gold-Pokal', 2 => 'Silber-Pokal', 3 => 'Bronze-Pokal'],
+        'message' => 'Das Turnier „:name“ ist vorbei. Du bist mit :points Punkten auf Platz :place gelandet. Dein Preis: :energy Energie und :solarion Solarion. Das nächste Turnier beginnt sofort!',
+        'message_cup' => 'Glückwunsch! Du hast beim Turnier „:name“ mit :points Punkten Platz :place erreicht. Der :cup steht jetzt auf deiner Spielerkarte. Dein Preis: :energy Energie und :solarion Solarion.',
+        'types' => [
+            'pirate' => ['name' => 'Piratenjagd', 'goal' => 'Besiege die meisten Piraten.', 'tip' => '1 Punkt für jeden besiegten Piraten. Du findest sie auf der Sternenkarte und unter „Feinde“.'],
+            'build' => ['name' => 'Baumeister', 'goal' => 'Baue und verbessere die meisten Gebäude.', 'tip' => '1 Punkt für jedes fertige Gebäude und jede neue Stufe.'],
+            'train' => ['name' => 'Flottenbau', 'goal' => 'Baue die meisten Drohnen.', 'tip' => '1 Punkt für jede fertige Drohne.'],
+            'mission' => ['name' => 'Auf Mission', 'goal' => 'Schließe die meisten Missionen ab.', 'tip' => '1 Punkt für jede Mission. Du findest sie im Mutterschiff.'],
+            'expedition' => ['name' => 'Entdecker', 'goal' => 'Schicke die meisten Expeditionen los.', 'tip' => '1 Punkt für jede Expedition. Du findest sie im Mutterschiff.'],
+            'battle' => ['name' => 'Kampfwoche', 'goal' => 'Gewinne die meisten Angriffe.', 'tip' => '1 Punkt für jeden gewonnenen Angriff auf einen verteidigten Planeten. Leere Planeten zählen nicht.'],
+        ],
     ],
 
     'rank' => [

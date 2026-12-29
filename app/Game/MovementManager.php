@@ -551,6 +551,13 @@ class MovementManager
                 : $this->simulator->attack($movement);
 
             $this->taskManager->track($movement->user, TaskManager::ATTACK);
+
+            // Empty planets are no victory.
+            if (! $enemy && $battleLog->winner == BattleLog::WINNER_ATTACKER
+                && $battleLog->defenderUnits()->get()->sum('pivot.losses') > 0) {
+                app(TournamentManager::class)->score($movement->user, TournamentManager::BATTLE);
+            }
+
             app(NewsManager::class)->battle($battleLog);
             app(WarManager::class)->score($battleLog);
             app(FairnessManager::class)->claim($battleLog);

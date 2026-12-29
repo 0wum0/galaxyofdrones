@@ -26,6 +26,10 @@ export default Modal.extend({
     methods: {
         open() {
             this.$nextTick(() => this.$modal.modal());
+        },
+
+        openTournament() {
+            this.openAfterHidden(() => EventBus.$emit('tournament-click'));
         }
     }
 });
