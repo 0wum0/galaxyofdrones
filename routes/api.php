@@ -1,6 +1,7 @@
 <?php
 
 use App\Game\RankManager;
+use App\Http\Controllers\Api\AdviceController;
 use App\Http\Controllers\Api\AllianceController;
 use App\Http\Controllers\Api\AllianceHelpController;
 use App\Http\Controllers\Api\AwayController;
@@ -131,6 +132,9 @@ Route::get('away', [AwayController::class, 'index'])
 
 Route::delete('away', [AwayController::class, 'destroy'])
     ->name('away_destroy');
+
+Route::get('advice', [AdviceController::class, 'index'])
+    ->name('advice');
 
 Route::get('progress', [ProgressController::class, 'index'])
     ->name('progress');

@@ -68,7 +68,8 @@
     .season-bar,
     .galaxy-event,
     .news-ticker,
-    .tutorial {
+    .tutorial,
+    .advice {
         background: none;
         border: 0;
         display: contents;
@@ -92,9 +93,15 @@
     .galaxy-event a {
         border-color: $warning;
     }
+    .advice a {
+        border-color: $success;
+        box-shadow: 0 0 10px rgba($success, .5);
+    }
     .btn,
+    .advice-next,
     .close,
     .progress,
+    a > p,
     a > span,
     small,
     strong {
@@ -113,6 +120,95 @@
             border-color: $success;
             color: $success;
         }
+    }
+}
+
+.advice {
+    background: $card-bg;
+    border: 1px solid $success;
+    box-shadow: 0 0 14px rgba($success, .25);
+    padding: 8px 12px 10px;
+    position: relative;
+
+    a {
+        color: $body-color;
+        display: block;
+
+        @include hover-focus {
+            color: $white;
+            text-decoration: none;
+        }
+    }
+    .art {
+        border-radius: 7px;
+        display: block;
+        height: 56px;
+        margin-bottom: 6px;
+        object-fit: cover;
+        width: 100%;
+    }
+    small {
+        color: $success;
+        display: block;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    strong {
+        color: $white;
+        display: block;
+        font-size: .875rem;
+        line-height: 1.3;
+    }
+    p {
+        font-size: .75rem;
+        line-height: 1.35;
+        margin: 2px 0 0;
+    }
+    .advice-next {
+        background: rgba($black, .6);
+        border: 0;
+        border-radius: 50%;
+        color: $white;
+        font-size: .75rem;
+        height: 28px;
+        padding: 0;
+        position: absolute;
+        right: 16px;
+        top: 12px;
+        width: 28px;
+
+        @include hover-focus {
+            background: $success;
+            outline: 0;
+        }
+    }
+}
+
+// The advice is the only note which keeps its text.
+.player-notes.collapsed .advice {
+    order: 1;
+
+    a {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        height: 40px;
+        padding-right: 8px;
+        width: 100%;
+    }
+    .art {
+        border-radius: 0;
+        flex: none;
+        height: 100%;
+        width: 40px;
+    }
+    strong {
+        display: -webkit-box;
+        font-size: .75rem;
+        line-height: 1.25;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 }
 

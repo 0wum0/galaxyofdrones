@@ -3,6 +3,68 @@
 return [
     'loading' => 'Dein Imperium wird geladen …',
 
+    'advice' => [
+        'title' => 'Was jetzt?',
+        'other' => 'Anderer Tipp',
+        'types' => [
+            'claim' => [
+                'title' => 'Belohnung abholen',
+                'text' => 'Du hast Aufgaben geschafft. Hol dir, was dir zusteht.',
+            ],
+            'threat' => [
+                'title' => 'Angriff auf „:planet“',
+                'text' => 'Fremde Flotten sind unterwegs. Sieh nach und schütze dich.',
+            ],
+            'mission' => [
+                'title' => 'Mission abschließen',
+                'text' => 'Du hast alles zusammen. Gib die Fracht ab und kassiere.',
+            ],
+            'full' => [
+                'title' => 'Lager voll: „:planet“',
+                'text' => 'Hier geht nichts mehr rein. Mach im Gebäude „:building“ Platz.',
+            ],
+            'energy' => [
+                'title' => 'Energie ist knapp',
+                'text' => 'Wandle Rohstoffe auf „:planet“ in Energie um.',
+            ],
+            'build' => [
+                'title' => 'Freies Feld: „:planet“',
+                'text' => 'Hier ist noch Platz für ein neues Gebäude.',
+            ],
+            'storage' => [
+                'title' => 'Größeres Lager bauen',
+                'text' => 'Auf „:planet“ wird es eng. „:building“ auf Stufe :level bringen.',
+            ],
+            'upgrade' => [
+                'title' => '„:building“ ausbauen',
+                'text' => 'Auf „:planet“ baut gerade niemand. Stufe :level ist bezahlbar.',
+            ],
+            'path' => [
+                'title' => 'Wähle deinen Weg',
+                'text' => 'Krieger, Händler oder Entdecker? Du darfst dich entscheiden.',
+            ],
+            'technology' => [
+                'title' => '„:name“ erforschen',
+                'text' => 'Die Forschung steht still, und du hast genug Energie.',
+            ],
+            'research' => [
+                'title' => '„:name“ freischalten',
+                'text' => 'Im Labor ist Platz für eine neue Drohne.',
+            ],
+            'training' => [
+                'title' => 'Drohnen bauen',
+                'text' => '„:building“ auf „:planet“ steht still.',
+            ],
+            'pirate' => [
+                'title' => 'Piraten angreifen',
+                'text' => 'In deiner Nähe sitzen Piraten mit fetter Beute.',
+            ],
+            'alliance' => [
+                'title' => 'Allianz suchen',
+                'text' => 'Gemeinsam seid ihr stärker. Tritt einer Allianz bei.',
+            ],
+        ],
+    ],
     'armory' => 'Hangar',
     'banner' => [
         'mailbox' => 'Alles, was in der Galaxie passiert, landet hier.',

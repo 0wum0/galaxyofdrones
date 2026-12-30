@@ -1,9 +1,9 @@
 import { EventBus } from '../event-bus';
 import HasClock from './HasClock';
+import OpensGrid from './OpensGrid';
 
 const FETCH_PAUSE = 300;
 const RETRY_AFTER = 5000;
-const OPEN_TIMEOUT = 15000;
 const LIMIT = 4;
 
 /**
@@ -14,7 +14,8 @@ export default {
     props: ['url'],
 
     mixins: [
-        HasClock
+        HasClock,
+        OpensGrid
     ],
 
     data() {
@@ -31,10 +32,7 @@ export default {
     created() {
         this.fetchData = _.debounce(this.load, FETCH_PAUSE);
 
-        EventBus.$on('planet-updated', planet => {
-            this.planet = planet;
-            this.fetchData();
-        });
+        EventBus.$on('planet-updated', this.fetchData);
         EventBus.$on('user-updated', this.fetchData);
     },
 
@@ -99,33 +97,6 @@ export default {
             }
 
             return seconds >= 60 ? `${Math.floor(seconds / 60)}m` : `${seconds}s`;
-        },
-
-        openBuild(build) {
-            if (_.get(this.planet, 'id') === build.planet_id) {
-                this.openGrid(build.id);
-
-                return;
-            }
-
-            const handler = planet => {
-                if (planet.id === build.planet_id) {
-                    EventBus.$off('planet-updated', handler);
-                    this.openGrid(build.id);
-                }
-            };
-
-            EventBus.$on('planet-updated', handler);
-            setTimeout(() => EventBus.$off('planet-updated', handler), OPEN_TIMEOUT);
-            EventBus.$emit('change-planet', build.planet_id);
-        },
-
-        openGrid(id) {
-            const grid = _.find(this.planet.grids, { id });
-
-            if (grid) {
-                EventBus.$emit(grid.building_id ? 'building-click' : 'grid-click', grid);
-            }
         },
 
         openResearch({ type }) {

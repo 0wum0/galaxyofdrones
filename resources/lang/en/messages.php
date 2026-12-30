@@ -3,6 +3,68 @@
 return [
     'loading' => 'Loading your empire …',
 
+    'advice' => [
+        'title' => 'What now?',
+        'other' => 'Another tip',
+        'types' => [
+            'claim' => [
+                'title' => 'Collect your reward',
+                'text' => 'You have finished tasks. Get what you deserve.',
+            ],
+            'threat' => [
+                'title' => 'Attack on “:planet”',
+                'text' => 'Foreign fleets are on their way. Have a look and protect yourself.',
+            ],
+            'mission' => [
+                'title' => 'Complete a mission',
+                'text' => 'You have everything. Hand over the cargo and get paid.',
+            ],
+            'full' => [
+                'title' => 'Storage full: “:planet”',
+                'text' => 'Nothing fits in anymore. Make room in the building “:building”.',
+            ],
+            'energy' => [
+                'title' => 'Low on energy',
+                'text' => 'Turn resources on “:planet” into energy.',
+            ],
+            'build' => [
+                'title' => 'Free field: “:planet”',
+                'text' => 'There is still room for a new building.',
+            ],
+            'storage' => [
+                'title' => 'Build a bigger storage',
+                'text' => '“:planet” is running out of room. Bring “:building” to level :level.',
+            ],
+            'upgrade' => [
+                'title' => 'Upgrade “:building”',
+                'text' => 'Nobody is building on “:planet”. You can afford level :level.',
+            ],
+            'path' => [
+                'title' => 'Choose your path',
+                'text' => 'Warrior, trader or explorer? You may decide now.',
+            ],
+            'technology' => [
+                'title' => 'Research “:name”',
+                'text' => 'Nothing is being researched, and you have enough energy.',
+            ],
+            'research' => [
+                'title' => 'Unlock “:name”',
+                'text' => 'The laboratory has room for a new drone.',
+            ],
+            'training' => [
+                'title' => 'Build drones',
+                'text' => '“:building” on “:planet” is idle.',
+            ],
+            'pirate' => [
+                'title' => 'Attack pirates',
+                'text' => 'There are pirates near you with plenty of loot.',
+            ],
+            'alliance' => [
+                'title' => 'Find an alliance',
+                'text' => 'You are stronger together. Join an alliance.',
+            ],
+        ],
+    ],
     'armory' => 'Armory',
     'banner' => [
         'mailbox' => 'Everything that happens in the galaxy ends up here.',

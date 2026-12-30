@@ -26,6 +26,7 @@
         @include('partials.player')
         @include('partials.monitor')
         <player-notes collapse-title="{{ __('messages.notes.collapse') }}" expand-title="{{ __('messages.notes.expand') }}">
+            @include('partials.advice')
             @include('partials.season-bar')
             @include('partials.progress-notes')
             @include('partials.tournament-note')

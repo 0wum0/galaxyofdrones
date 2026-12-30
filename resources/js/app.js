@@ -2,6 +2,7 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 import BugReport from './app/BugReport';
 import AdConsent from './app/AdConsent';
+import Advice from './app/Advice';
 import Alliance from './app/Alliance';
 import PictureChooser from './app/Picture';
 import WatchAlert from './app/WatchAlert';
@@ -130,6 +131,7 @@ const app = new Vue({
 
     components: {
         AdConsent,
+        Advice,
         Alliance,
         PictureChooser,
         WatchAlert,
