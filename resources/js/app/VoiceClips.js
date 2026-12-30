@@ -15,7 +15,7 @@ export default {
      */
     load() {
         const locale = (document.documentElement.lang || 'en').slice(0, 2);
-        const path = `${window.GALAXY_FILES || ''}/voice/${LANGUAGES.includes(locale) ? locale : 'en'}`;
+        const path = `/voice/${LANGUAGES.includes(locale) ? locale : 'en'}`;
 
         this.loading = this.loading || window
             .fetch(`${path}/index.json`, { cache: 'no-cache' })

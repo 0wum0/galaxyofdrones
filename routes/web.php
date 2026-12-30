@@ -244,6 +244,10 @@ Route::get('android/files.json', [AndroidController::class, 'files'])
 Route::get('.well-known/assetlinks.json', [AndroidController::class, 'links'])
     ->name('android_links');
 
+Route::get('apple/app.css', [AppleController::class, 'styles'])
+    ->withoutMiddleware('web')
+    ->name('apple_styles');
+
 Route::get('.well-known/apple-app-site-association', [AppleController::class, 'links'])
     ->name('apple_links');
 

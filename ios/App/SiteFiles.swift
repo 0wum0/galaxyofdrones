@@ -1,21 +1,17 @@
 import CryptoKit
 import WebKit
 
-/// Gives the pictures, films, styles and scripts of the website from the app,
-/// so the server does not have to send them. If a file has changed since the
+/// Gives the pictures and films of the website from the app, so the server does not have to send them. If a file has changed since the
 /// app was built, it is loaded once and kept.
 final class SiteFiles: NSObject, WKURLSchemeHandler {
     /// The website uses galaxy://site/images/... for this app.
     static let scheme = "galaxy"
     static let agent = "GalaxyOfDronesApp/\(App.build) AppStore"
 
-    private static let path = try! NSRegularExpression(pattern: "^(css|fonts|images|js|videos|voice)/[\\w./-]+$")
+    private static let path = try! NSRegularExpression(pattern: "^(images|videos)/[\\w./-]+$")
     private static let types = [
-        "css": "text/css", "js": "text/javascript", "json": "application/json",
         "png": "image/png", "jpg": "image/jpeg", "webp": "image/webp",
         "gif": "image/gif", "svg": "image/svg+xml", "ico": "image/x-icon",
-        "woff": "font/woff", "woff2": "font/woff2", "ttf": "font/ttf",
-        "mp3": "audio/mpeg", "m4a": "audio/mp4", "ogg": "audio/ogg",
         "mp4": "video/mp4", "webm": "video/webm",
     ]
 
@@ -203,7 +199,7 @@ final class SiteFiles: NSObject, WKURLSchemeHandler {
     /// Films are loaded in parts.
     static func answer(_ url: URL, type: String, data: Data, range: String?) -> (HTTPURLResponse, Data) {
         var headers = [
-            "Content-Type": type.hasPrefix("text/") ? "\(type); charset=utf-8" : type,
+            "Content-Type": type,
             "Access-Control-Allow-Origin": "*",
             "Accept-Ranges": "bytes",
             "Cache-Control": "max-age=86400",

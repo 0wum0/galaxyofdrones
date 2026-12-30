@@ -4,9 +4,24 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Support\AppleApp;
+use Illuminate\Http\Request;
 
 class AppleController extends Controller
 {
+    /**
+     * The styles of the game with the pictures of the app.
+     */
+    public function styles(Request $request)
+    {
+        $response = response(AppleApp::styles(), 200, ['Content-Type' => 'text/css; charset=utf-8']);
+
+        // The address has the version in it.
+        $response->setEtag(md5($response->getContent()))->setPublic()->setMaxAge(604800);
+        $response->isNotModified($request);
+
+        return $response;
+    }
+
     /**
      * Tell Apple that the app belongs to this address.
      */

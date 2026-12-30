@@ -1,6 +1,5 @@
-"""Takes the pictures, films, fonts, styles and scripts of the website into the
-app and writes down their hashes. The voices are large and every player only
-needs one language, so the app loads them once and keeps them."""
+"""Takes the pictures and films of the website into the app and writes down their
+hashes. Apple does not let a page on https use anything else from there."""
 import hashlib
 import json
 import pathlib
@@ -10,12 +9,12 @@ import shutil
 IOS = pathlib.Path(__file__).resolve().parent.parent
 PUBLIC = IOS.parent / 'public'
 TARGET = IOS / 'Site'
-SKIPPED = re.compile(r'^(images/mail/|images/og-|(css|js)/(admin|screenshot)|.*\.txt$)')
+SKIPPED = re.compile(r'^(images/mail/|images/og-|.*\.txt$)')
 
 shutil.rmtree(TARGET, ignore_errors=True)
 hashes = {}
 
-for folder in ('css', 'fonts', 'images', 'js', 'videos'):
+for folder in ('images', 'videos'):
     for file in sorted((PUBLIC / folder).rglob('*')):
         path = file.relative_to(PUBLIC).as_posix()
 

@@ -49,23 +49,23 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(answer, bytes)
         XCTAssertEqual(FakeSite.requests, [])
         XCTAssertEqual(SiteFiles.type(of: "images/art/android.jpg"), "image/jpeg")
-        XCTAssertEqual(SiteFiles.type(of: "js/galaxy.js"), "text/javascript")
+        XCTAssertEqual(SiteFiles.type(of: "videos/start.mp4"), "video/mp4")
     }
 
     func testNothingElseComesFromTheApp() {
-        for path in ["", "api/sync", "css/../files.json", "admin", "js/app.php", "files.json"] {
+        for path in ["", "api/sync", "images/../files.json", "admin", "js/app.js", "images/app.php", "files.json"] {
             XCTAssertNil(SiteFiles.type(of: path), path)
         }
     }
 
     func testChangedFilesAreLoadedOnce() async throws {
-        let style = Data("body{color:gold}".utf8)
-        let list = try JSONEncoder().encode(["css/app.css": md5(style)])
+        let picture = Data("gold".utf8)
+        let list = try JSONEncoder().encode(["images/new.webp": md5(picture)])
         let files = files()
 
         FakeSite.answer = { request in
             if request.url!.path != "/android/files.json" {
-                return (200, [:], style)
+                return (200, [:], picture)
             }
 
             return request.value(forHTTPHeaderField: "If-None-Match") == "\"one\""
@@ -75,12 +75,12 @@ final class AppTests: XCTestCase {
         for _ in 1...2 {
             await files.refresh()
 
-            let answer = try await files.read("css/app.css")
+            let answer = try await files.read("images/new.webp")
 
-            XCTAssertEqual(answer, style)
+            XCTAssertEqual(answer, picture)
         }
 
-        XCTAssertEqual(FakeSite.requests, ["/android/files.json", "/css/app.css", "/android/files.json"])
+        XCTAssertEqual(FakeSite.requests, ["/android/files.json", "/images/new.webp", "/android/files.json"])
     }
 
     func testFilmsAreLoadedInParts() {
@@ -147,16 +147,9 @@ final class AppTests: XCTestCase {
             r.bridge = !!window.GalaxyBridge;
             r.address = location.href;
             r.image = await load('img', e => { e.src = base + 'images/logo.png'; });
-            r.style = await load('link', e => { e.rel = 'stylesheet'; e.href = base + 'css/app.css'; });
-            r.script = await load('script', e => { e.src = base + 'js/galaxy.js'; });
             r.video = await load('video', e => {
                 e.muted = true; e.playsInline = true; e.src = base + films[0];
             }, 'canplay');
-            r.font = await new FontFace('Test', `url(${base}fonts/exo-2-latin-400-normal.woff2)`).load()
-                .then(() => 'ok', e => 'error ' + e.message);
-            r.fetch = await fetch(base + 'css/app.css').then(a => a.text()).then(t => t.length > 1000 ? 'ok' : 'short', e => 'error ' + e.message);
-            r.sound = await fetch(base + sound).then(a => a.arrayBuffer())
-                .then(d => new AudioContext().decodeAudioData(d)).then(() => 'ok', e => 'error ' + e.message);
             r.canvas = await new Promise(done => {
                 const i = new Image();
                 i.crossOrigin = 'anonymous';
@@ -177,21 +170,17 @@ final class AppTests: XCTestCase {
             """, arguments: [
                 "films": try FileManager.default.contentsOfDirectory(atPath: site.appendingPathComponent("site/videos").path)
                     .filter { $0.hasSuffix(".mp4") }.map { "videos/\($0)" },
-                "sound": sound,
             ], in: nil, contentWorld: .page) as? String
 
         let text = try XCTUnwrap(result)
 
         print("WEBSITE \(text)")
 
-        for name in ["image", "style", "script", "video", "font", "fetch", "sound", "canvas"] {
+        for name in ["image", "video", "canvas"] {
             XCTAssertTrue(text.contains("\"\(name)\": \"ok\""), "\(name): \(text)")
         }
 
         XCTAssertTrue(text.contains("\"bridge\": true"))
         XCTAssertTrue(text.contains("GalaxyOfDronesApp/\(App.build) AppStore"))
     }
-
-    /// Any sound of the website, it is loaded from there once.
-    private var sound: String { "voice/de/0115cb0d.mp3" }
 }

@@ -245,6 +245,7 @@ class AppleTest extends AdminTestCase
             '{"image":"https:\/\/spiel.example\/images\/a.jpg"}' => '{"image":"galaxy:\/\/site\/images\/a.jpg"}',
             ':x="{&quot;a&quot;:&quot;\/images\/a.jpg&quot;}"' => ':x="{&quot;a&quot;:&quot;galaxy:\/\/site\/images\/a.jpg&quot;}"',
             "JSON.parse('\\u0022https:\\\\\\/\\\\\\/spiel.example\\\\\\/images\\\\\\/a.jpg\\u0022')" => "JSON.parse('\\u0022galaxy:\\\\\\/\\\\\\/site\\\\\\/images\\\\\\/a.jpg\\u0022')",
+            '<starmap image-path="/images">' => '<starmap image-path="galaxy://site/images">',
             '<a href="https://spiel.example/bericht/images/1">' => '<a href="https://spiel.example/bericht/images/1">',
             '<img src="https://example.com/images/a.png">' => '<img src="https://example.com/images/a.png">',
         ] as $text => $result) {
@@ -254,9 +255,14 @@ class AppleTest extends AdminTestCase
         $this->app['auth']->forgetGuards();
         config(['app.url' => 'http://localhost']);
         $page = $this->get('/login')->assertOk()->getContent();
-        $this->assertStringContainsString('src="galaxy://site/js/app.js', $page);
-        $this->assertDoesNotMatchRegularExpression('~["\'(](http://localhost)?/(images|css|js)/~', $page);
-        $this->assertStringContainsString('src="/js/app.js', $this->withHeader('User-Agent', 'Safari')->get('/login')->getContent());
+        $this->assertStringContainsString('src="/js/app.js', $page);
+        $this->assertDoesNotMatchRegularExpression('~["\'(](http://localhost)?/(images|videos|css)/~', $page);
+        $this->assertStringContainsString('href="/apple/app.css', $page);
+        $styles = $this->get('/apple/app.css?id=1')->assertOk()->assertHeader('Content-Type', 'text/css; charset=utf-8')->getContent();
+        $this->assertStringContainsString('galaxy://site/images/', $styles);
+        $this->assertStringNotContainsString('../images/', $styles);
+        $this->assertStringContainsString('../fonts/', $styles);
+        $this->assertStringContainsString('href="/css/app.css', $this->withHeader('User-Agent', 'Safari')->get('/login')->getContent());
     }
 
     public function testSettings()

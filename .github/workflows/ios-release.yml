@@ -1,0 +1,80 @@
+# Builds the app and sends it to TestFlight. It is started by hand under
+# "Actions" and needs the secrets of the README.
+name: ios-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What should happen?
+        type: choice
+        default: Send the app to TestFlight
+        options:
+          - Send the app to TestFlight
+          - Create purchases and achievements
+
+permissions:
+  contents: read
+
+env:
+  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+
+jobs:
+  store:
+    if: inputs.task == 'Create purchases and achievements'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: php ios/Tools/store.php
+      - run: python3 ios/Tools/store.py
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+
+  app:
+    if: inputs.task == 'Send the app to TestFlight'
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ios
+    env:
+      TEAM: ${{ vars.APPLE_TEAM }}
+      ADMOB_APP: ${{ vars.ADMOB_IOS_APP }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create Project
+        run: |
+          [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::The variable APPLE_TEAM is missing."; exit 1; }
+          brew install --quiet xcodegen
+          mkdir -p build
+          python3 Tools/site.py
+          xcodegen --quiet
+
+      - name: Build and Upload
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          set -o pipefail
+          KEY="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$KEY"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY" > "$KEY")
+          LOGIN=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          OPTIONS=(DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$((GITHUB_RUN_NUMBER + 100))")
+          if [ -n "$ADMOB_APP" ]; then OPTIONS+=(ADMOB_APP="$ADMOB_APP"); fi
+
+          xcodebuild archive -project GalaxyOfDrones.xcodeproj -scheme GalaxyOfDrones -destination "generic/platform=iOS" \
+            -archivePath build/App.xcarchive -derivedDataPath build/data "${LOGIN[@]}" "${OPTIONS[@]}" \
+            > build/archive.log 2>&1 || { grep -E "error" -A3 build/archive.log | head -80; exit 1; }
+
+          plutil -create xml1 build/export.plist
+          plutil -insert method -string app-store-connect build/export.plist
+          plutil -insert destination -string upload build/export.plist
+          plutil -insert signingStyle -string automatic build/export.plist
+          plutil -insert teamID -string "$TEAM" build/export.plist
+          plutil -insert manageAppVersionAndBuildNumber -bool NO build/export.plist
+
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/export \
+            -exportOptionsPlist build/export.plist "${LOGIN[@]}" 2>&1 | tail -40
