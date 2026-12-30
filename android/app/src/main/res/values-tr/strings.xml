@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading">Galaksi yükleniyor …</string>
+    <string name="offline_title">Bağlantı yok</string>
+    <string name="offline_text">Galaksi için internet gerekir. Yeniden çevrimiçi olduğunda kendiliğinden devam eder.</string>
+    <string name="broken_title">Oyun açılmıyor</string>
+    <string name="retry">Tekrar dene</string>
+    <string name="channel_attack">Saldırılar</string>
+    <string name="channel_attack_text">Biri gezegenlerine uçtuğunda uyarılırsın.</string>
+    <string name="channel_news">Mesajlar</string>
+    <string name="channel_news_text">Binaların, filoların ve arkadaşlarından haberler.</string>
+    <string name="saved">Film kaydedildi.</string>
+    <string name="not_saved">Film kaydedilemedi.</string>
+    <string name="leave">Oyundan çıkmak için bir kez daha geri git.</string>
+    <string name="share">Paylaş</string>
+    <string name="old_view">Lütfen Play Store’da “Android System WebView” uygulamasını güncelle. Oyun o zaman düzgün çalışır.</string>
+</resources>

@@ -424,6 +424,9 @@ Route::group([
 Route::group([
     'prefix' => 'starmap',
 ], function () {
+    Route::get('objects', [StarmapController::class, 'objects'])
+        ->name('starmap_objects');
+
     Route::get('geo-json/{zoom}/{bounds}', [StarmapController::class, 'geoJson'])
         ->name('starmap_geo_json')
         ->where('zoom', '\d')

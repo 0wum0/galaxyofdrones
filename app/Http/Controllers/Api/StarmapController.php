@@ -7,6 +7,7 @@ use App\Game\FleetManager;
 use App\Http\Controllers\Controller;
 use App\Models\Planet;
 use App\Models\Star;
+use App\Support\AndroidApp;
 use App\Support\Bounds;
 use App\Transformers\ExpeditionFeatureTransformer;
 use App\Transformers\FleetFeatureTransformer;
@@ -37,6 +38,18 @@ class StarmapController extends Controller
         $this->middleware('auth:api');
         $this->middleware('verified');
         $this->middleware('player');
+    }
+
+    /**
+     * Get all suns and planets for the app. Everybody can see them on the map,
+     * and the address changes with the galaxy, so the device keeps them.
+     */
+    public function objects()
+    {
+        return response(AndroidApp::objects(), 200, [
+            'Content-Type' => 'application/octet-stream',
+            'Cache-Control' => 'private, max-age=2592000',
+        ]);
     }
 
     /**

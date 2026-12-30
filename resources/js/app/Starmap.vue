@@ -49,6 +49,10 @@ const MIN_DISCOVERY_SIZES = { moon: 12 };
 const MIN_DISCOVERY_SIZE = 32;
 const SECTOR_ICON_SIZE = 32;
 const SECTOR_OPACITY = 0.45;
+// The galaxy of the app has its own sky.
+const GALAXY_SECTOR_OPACITY = 0.12;
+// The app shows real balls, so the player can go nearer.
+const NEAR_ZOOMS = 2;
 const SECTOR_ICONS = {
     nebula: 'cloud', asteroids: 'gem', pulsar: 'sun', core: 'dove'
 };
@@ -144,6 +148,7 @@ export default {
         // These values are not shown, so Vue does not have to watch them.
         this.map = undefined;
         this.geoJsonLayer = undefined;
+        this.galaxy = undefined;
         this.objects = {};
         this.loaded = undefined;
         this.request = 0;
@@ -264,6 +269,10 @@ export default {
          * must not be removed, because the browser would stop the movement.
          */
         update(features, zoom) {
+            if (this.galaxy) {
+                this.galaxy.update(features);
+            }
+
             const { isTouched } = this;
             const current = {};
 
@@ -334,6 +343,10 @@ export default {
          * The stars far away follow the map slowly.
          */
         moveStars() {
+            if (!this.starField) {
+                return;
+            }
+
             const zoom = this.map.getZoom();
             const { min } = this.map.getPixelBounds();
 
@@ -367,12 +380,15 @@ export default {
         initLeaflet() {
             L.Icon.Default.imagePath = `${this.imagePath}/`;
 
+            const { GALAXY, GalaxyView } = window;
+            const hasGalaxy = !!GALAXY && !!GalaxyView && GalaxyView.isSupported();
+
             this.map = L.map(this.$el, {
                 attributionControl: false,
                 boxZoom: false,
                 crs: L.CRS.Simple,
                 minZoom: 0,
-                maxZoom: this.maxZoom,
+                maxZoom: this.maxZoom + (hasGalaxy ? NEAR_ZOOMS : 0),
                 zoomControl: false
             });
 
@@ -380,13 +396,11 @@ export default {
                 _.isUndefined(this.x) ? this.center() : this.unproject(this.x, this.y), this.maxZoom
             );
 
-            L.tileLayer(this.tileUrl, {
-                noWrap: true,
-                bounds: L.latLngBounds(this.southWest(), this.northEast()),
-                // Phones would wait until the finger is gone.
-                updateWhenIdle: false,
-                keepBuffer: 3
-            }).addTo(this.map);
+            if (hasGalaxy) {
+                this.showGalaxy(GALAXY, GalaxyView);
+            } else {
+                this.showTiles();
+            }
 
             const coordsToLatLng = coords => this.map.unproject([
                 coords[0], coords[1]
@@ -432,7 +446,6 @@ export default {
                 .filter(key => this.objects[key].type === 'fleet')
                 .forEach(this.remove));
             this.map.on('move', this.moveThrottled);
-            this.starField = new StarField(this.$el);
             this.map.on('move', this.moveStars);
             this.moveStars();
             this.map.on('moveend', this.moved);
@@ -455,6 +468,49 @@ export default {
             if (this.territoryUrl) {
                 this.buttonControl(this.territoryTitle, 'fas fa-flag', 'territory-click').addTo(this.map);
             }
+        },
+
+        /**
+         * The server has painted these pictures of the suns and planets.
+         */
+        showTiles() {
+            L.tileLayer(this.tileUrl, {
+                noWrap: true,
+                bounds: L.latLngBounds(this.southWest(), this.northEast()),
+                maxNativeZoom: this.maxZoom,
+                maxZoom: this.maxZoom + NEAR_ZOOMS,
+                // Phones would wait until the finger is gone.
+                updateWhenIdle: false,
+                keepBuffer: 3
+            }).addTo(this.map);
+
+            this.starField = new StarField(this.$el);
+        },
+
+        /**
+         * The app paints the suns and planets itself.
+         */
+        showGalaxy({ images, kinds, url }, GalaxyView) {
+            this.galaxy = new GalaxyView({
+                map: this.map,
+                host: this.$el,
+                size: this.size,
+                maxZoom: this.maxZoom,
+                effects: Effects,
+                options: {
+                    images,
+                    kinds,
+                    load: () => axios.get(url, { responseType: 'arraybuffer', isSilent: true })
+                        .then(({ data }) => data)
+                },
+                failed: () => {
+                    this.galaxy = undefined;
+
+                    if (this.map) {
+                        this.showTiles();
+                    }
+                }
+            });
         },
 
         fetchTerritories() {
@@ -486,6 +542,8 @@ export default {
                     fill: false,
                     smoothFactor: 0.3,
                     ...style,
+                    // Only the border shines, the galaxy behind it stays dark.
+                    fillOpacity: this.galaxy ? 0.02 : style.fillOpacity,
                     pane: 'territory',
                     interactive: false,
                     color
@@ -542,7 +600,16 @@ export default {
                 return;
             }
 
-            this.starField.destroy();
+            if (this.starField) {
+                this.starField.destroy();
+                this.starField = undefined;
+            }
+
+            if (this.galaxy) {
+                this.galaxy.destroy();
+                this.galaxy = undefined;
+            }
+
             this.starPosition = undefined;
             this.map.remove();
             this.map = undefined;
@@ -594,7 +661,7 @@ export default {
             const multiplier = this.multiplier();
 
             return this.geoJsonUrl
-                .replace('__zoom__', this.map.getZoom())
+                .replace('__zoom__', Math.min(this.maxZoom, Math.floor(this.map.getZoom())))
                 .replace('__bounds__', [
                     bounds.min.x * multiplier,
                     bounds.min.y * multiplier,
@@ -796,7 +863,7 @@ export default {
                 coordsToLatLng([x + radius, y + radius])
             ), {
                 className: 'leaflet-sector',
-                opacity: SECTOR_OPACITY,
+                opacity: this.galaxy ? GALAXY_SECTOR_OPACITY : SECTOR_OPACITY,
                 interactive: false
             });
 

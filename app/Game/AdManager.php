@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\LegalController;
 use App\Models\AdView;
 use App\Models\HouseAd;
 use App\Models\User;
+use App\Support\AndroidApp;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -53,7 +54,9 @@ class AdManager
      */
     public static function isGoogleEnabled()
     {
+        // Google does not allow these ads inside an app.
         return config('game.ads.is_enabled')
+            && ! AndroidApp::isRequest()
             && preg_match('/^ca-pub-\d{10,20}$/', (string) config('game.ads.client'))
             && LegalController::isComplete()
             && ! Universe::isSeason();

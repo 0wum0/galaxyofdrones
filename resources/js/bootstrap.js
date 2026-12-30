@@ -1,6 +1,7 @@
 import Effects from './app/Effects';
 import ErrorLog from './app/ErrorLog';
 import InstallApp from './app/InstallApp';
+import Native from './app/Native';
 import patchModal from './app/ModalPatch';
 import Push from './app/Push';
 import StartScene from './app/StartScene';
@@ -114,6 +115,7 @@ window.axios.interceptors.response.use(response => {
  * We will choose how much moves on this device.
  */
 
+Native.start();
 Effects.start();
 StartScene.start();
 

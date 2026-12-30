@@ -3,6 +3,7 @@
 use App\Http\Controllers\PictureController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Web\AndroidController;
 use App\Http\Controllers\Web\AppController;
 use App\Http\Controllers\Web\BattleShareController;
 use App\Http\Controllers\Web\ForgotPasswordController;
@@ -229,6 +230,15 @@ Route::group([
 
 Route::get('manifest.webmanifest', [AppController::class, 'manifest'])
     ->name('app_manifest');
+
+Route::get('android', [AndroidController::class, 'show'])
+    ->name('android');
+
+Route::get('android/files.json', [AndroidController::class, 'files'])
+    ->name('android_files');
+
+Route::get('.well-known/assetlinks.json', [AndroidController::class, 'links'])
+    ->name('android_links');
 
 Route::get('offline', [AppController::class, 'offline'])
     ->name('app_offline');

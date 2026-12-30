@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Galaxy of Drones</string>
+    <string name="loading">Loading the galaxy …</string>
+    <string name="offline_title">No connection</string>
+    <string name="offline_text">The galaxy needs the internet. As soon as you are online again, it goes on by itself.</string>
+    <string name="broken_title">The game does not start</string>
+    <string name="retry">Try again</string>
+    <string name="channel_attack">Attacks</string>
+    <string name="channel_attack_text">You are warned when somebody flies to your planets.</string>
+    <string name="channel_news">Messages</string>
+    <string name="channel_news_text">News about your buildings, fleets and friends.</string>
+    <string name="saved">The film is saved.</string>
+    <string name="not_saved">The film could not be saved.</string>
+    <string name="leave">Go back once more to leave the game.</string>
+    <string name="share">Share</string>
+    <string name="old_view">Please update “Android System WebView” in the Play Store. Then the game runs properly.</string>
+</resources>

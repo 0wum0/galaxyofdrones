@@ -128,7 +128,8 @@
     <p>
         Nur wenn du sie einschaltest, speichern wir die Push-Adresse deines Geräts. Du wählst selbst, worüber wir dich
         benachrichtigen, zum Beispiel abends über deine tägliche Belohnung. Dafür merken wir uns deine Tage in Folge. Die verschlüsselte Nachricht läuft über
-        den Dienst deines Browsers, zum Beispiel von Google, Apple, Mozilla oder Microsoft, auch in den USA. Grundlage ist
+        den Dienst deines Browsers, zum Beispiel von Google, Apple, Mozilla oder Microsoft, auch in den USA. In unserer App für
+        Android läuft sie über Google. Grundlage ist
         deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie in den Einstellungen jederzeit abschalten.
     </p>
 @endif

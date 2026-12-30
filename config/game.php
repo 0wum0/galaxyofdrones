@@ -202,6 +202,14 @@ return [
     'statistic' => [
         'is_enabled' => true,
     ],
+    'android' => [
+        // Show the page with the download to everybody.
+        'is_enabled' => false,
+        'folder' => public_path('download'),
+        // The key of the app, so its links open directly in it.
+        'package' => 'eu.galaxyofdrones.app',
+        'fingerprint' => env('GAME_ANDROID_FINGERPRINT', 'DB:87:BA:87:27:7D:3D:53:38:7D:4A:6C:86:AF:44:EC:40:5D:75:78:62:42:1B:FF:3A:7A:98:F4:48:59:F4:74'),
+    ],
     'push' => [
         'is_enabled' => true,
         'key_file' => env('GAME_PUSH_KEY_FILE', storage_path('app/push-keys.json')),

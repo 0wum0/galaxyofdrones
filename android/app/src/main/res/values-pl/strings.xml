@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading">Wczytywanie galaktyki …</string>
+    <string name="offline_title">Brak połączenia</string>
+    <string name="offline_text">Galaktyka potrzebuje internetu. Gdy znów będziesz online, ruszy sama.</string>
+    <string name="broken_title">Gra się nie uruchamia</string>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="channel_attack">Ataki</string>
+    <string name="channel_attack_text">Ostrzeżenie, gdy ktoś leci do twoich planet.</string>
+    <string name="channel_news">Wiadomości</string>
+    <string name="channel_news_text">Nowości o twoich budynkach, flotach i znajomych.</string>
+    <string name="saved">Film został zapisany.</string>
+    <string name="not_saved">Nie udało się zapisać filmu.</string>
+    <string name="leave">Cofnij jeszcze raz, aby wyjść z gry.</string>
+    <string name="share">Udostępnij</string>
+    <string name="old_view">Zaktualizuj „Android System WebView” w Sklepie Play. Wtedy gra zadziała poprawnie.</string>
+</resources>

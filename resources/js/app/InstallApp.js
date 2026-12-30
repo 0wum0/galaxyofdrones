@@ -1,3 +1,4 @@
+import Native from './Native';
 import Push from './Push';
 
 const STORAGE_KEY = 'install-app';
@@ -13,7 +14,8 @@ export default {
     start() {
         this.element = document.getElementById('install-app');
 
-        if (!this.element || Push.isApp() || this.isPaused()
+        // The Android app only gets the hint for an update.
+        if (!this.element || (Push.isApp() && !Native.isApp()) || this.isPaused()
             || !window.matchMedia('(pointer: coarse)').matches) {
             return;
         }
@@ -22,7 +24,19 @@ export default {
         this.element.querySelector('[data-install-start]').addEventListener('click', () => this.install());
         window.addEventListener('appinstalled', () => this.close());
 
+        if (this.androidUrl()) {
+            this.element.querySelector('[data-install-start] span')
+                .textContent = this.element.dataset.androidText;
+        }
+
         this.element.hidden = false;
+    },
+
+    /**
+     * Our own app is much better on Android.
+     */
+    androidUrl() {
+        return /Android/.test(navigator.userAgent) ? this.element.dataset.android : undefined;
     },
 
     isPaused() {
@@ -47,6 +61,12 @@ export default {
      * Not every browser can ask the player, so the others show the way.
      */
     install() {
+        if (this.androidUrl()) {
+            window.location.href = this.androidUrl();
+
+            return;
+        }
+
         if (Push.installEvent) {
             Push.install();
 

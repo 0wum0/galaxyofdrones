@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading">Cargando la galaxia …</string>
+    <string name="offline_title">Sin conexión</string>
+    <string name="offline_text">La galaxia necesita internet. En cuanto vuelvas a tener conexión, seguirá sola.</string>
+    <string name="broken_title">El juego no arranca</string>
+    <string name="retry">Reintentar</string>
+    <string name="channel_attack">Ataques</string>
+    <string name="channel_attack_text">Te avisa cuando alguien vuela hacia tus planetas.</string>
+    <string name="channel_news">Mensajes</string>
+    <string name="channel_news_text">Novedades de tus edificios, flotas y amigos.</string>
+    <string name="saved">La película se ha guardado.</string>
+    <string name="not_saved">No se ha podido guardar la película.</string>
+    <string name="leave">Vuelve atrás otra vez para salir del juego.</string>
+    <string name="share">Compartir</string>
+    <string name="old_view">Actualiza «Android System WebView» en Play Store. Así el juego funcionará bien.</string>
+</resources>

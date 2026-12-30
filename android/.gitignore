@@ -1,0 +1,8 @@
+.gradle
+.kotlin
+build
+local.properties
+# Whoever has the key can publish an app in our name.
+*.jks
+*.keystore
+keystore.properties

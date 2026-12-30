@@ -1,5 +1,12 @@
 @extends('layouts.stage')
 
+@if (App\Support\AndroidApp::isRequest())
+    @push('engine')
+        <script>window.GALAXY = {{ Illuminate\Support\Js::from(App\Support\AndroidApp::galaxy()) }};</script>
+        <script src="{{ mix('js/galaxy.js') }}"></script>
+    @endpush
+@endif
+
 @section('content')
     @include('partials.navigation')
     @includeWhen(App\Game\VisitManager::isEnabled(), 'partials.visit')

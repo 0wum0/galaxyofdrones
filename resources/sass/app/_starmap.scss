@@ -2,6 +2,21 @@
     background: rgba(0, 0, 0, 0);
     height: 100%;
 
+    // It is painted by the app itself.
+    .galaxy-view {
+        height: 100%;
+        left: 0;
+        opacity: 0;
+        position: absolute;
+        top: 0;
+        transition: opacity .8s;
+        width: 100%;
+
+        &.is-ready {
+            opacity: 1;
+        }
+    }
+
     .leaflet-icon-object {
         background: none;
         border: none;
@@ -190,5 +205,21 @@
         stroke-dasharray: 8, 8;
         stroke-opacity: .7;
         stroke-width: 2;
+    }
+}
+
+// The sky, the light and the regions are painted by the app, so nothing lies
+// like a fog on them.
+.starmap.has-galaxy {
+    .leaflet-icon-object.star:before {
+        display: none;
+    }
+
+    .leaflet-sector {
+        animation: none;
+    }
+
+    .leaflet-sensor {
+        fill-opacity: .015;
     }
 }

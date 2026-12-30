@@ -1,0 +1,129 @@
+{
+ "image": "android",
+ "content": {
+  "title": "Die Galaxie wird lebendig!",
+  "intro": "Eine App für Android, Herzen für schöne Planeten, Schlachten als Film und eine dunkle Nacht.",
+  "outro": "Wir sehen uns da draußen, Commander!",
+  "entries": [
+   {
+    "image": "android",
+    "badge": "new",
+    "target": null,
+    "title": "Die App für Android",
+    "text": "Kochende Sonnen, drehende Planeten, Ringe und Kometen.",
+    "detail": "In der App siehst du die Galaxie in 3D und kannst viel näher heran. Die Bilder sind schon dabei, das spart Datenvolumen. Du findest die App unter galaxyofdrones.eu/android. Melde dich dort mit deinem normalen Konto an."
+   },
+   {
+    "image": "beauty",
+    "badge": "new",
+    "target": "beauty",
+    "title": "Der schönste Planet der Woche",
+    "text": "Verschenke Herzen und sammle selbst welche.",
+    "detail": "Besuche fremde Planeten und gib den schönsten ein Herz. Wer in einer Woche die meisten Herzen bekommt, gewinnt einen Preis und steht in der Zeitung. Schmuck und Denkmäler helfen dir dabei."
+   },
+   {
+    "image": "battle-film",
+    "badge": "new",
+    "target": null,
+    "title": "Deine Schlacht als Kinofilm",
+    "text": "Sieh deine Schlacht wie im Kino und teile das Video.",
+    "detail": "Öffne einen Schlachtbericht und starte den Film. Die Kamera fliegt mitten durch den Kampf. Danach kannst du das Video speichern oder deinen Freunden schicken."
+   },
+   {
+    "image": "event-eclipse",
+    "badge": "new",
+    "target": null,
+    "title": "Mondfinsternis",
+    "text": "Manchmal wird es dunkel, und alle Monde leuchten rot.",
+    "detail": "Während einer Mondfinsternis sind Monde stärker als sonst. Die Finsternis kommt überraschend und dauert nur ein paar Stunden. Achte auf die Eilmeldung in der Zeitung und auf den roten Mond auf der Karte."
+   }
+  ]
+ },
+ "translations": {
+  "en": {
+   "Die Galaxie wird lebendig!": "The galaxy comes alive!",
+   "Eine App für Android, Herzen für schöne Planeten, Schlachten als Film und eine dunkle Nacht.": "An app for Android, hearts for beautiful planets, battles as a film and a dark night.",
+   "Wir sehen uns da draußen, Commander!": "See you out there, Commander!",
+   "Die App für Android": "The app for Android",
+   "Kochende Sonnen, drehende Planeten, Ringe und Kometen.": "Boiling suns, turning planets, rings and comets.",
+   "In der App siehst du die Galaxie in 3D und kannst viel näher heran. Die Bilder sind schon dabei, das spart Datenvolumen. Du findest die App unter galaxyofdrones.eu/android. Melde dich dort mit deinem normalen Konto an.": "In the app you see the galaxy in 3D and can go much closer. The pictures are already included, which saves mobile data. You find the app at galaxyofdrones.eu/android. Log in there with your normal account.",
+   "Der schönste Planet der Woche": "The most beautiful planet of the week",
+   "Verschenke Herzen und sammle selbst welche.": "Give hearts and collect some yourself.",
+   "Besuche fremde Planeten und gib den schönsten ein Herz. Wer in einer Woche die meisten Herzen bekommt, gewinnt einen Preis und steht in der Zeitung. Schmuck und Denkmäler helfen dir dabei.": "Visit other planets and give the most beautiful ones a heart. Whoever gets the most hearts in a week wins a prize and is in the newspaper. Decoration and monuments help you with that.",
+   "Deine Schlacht als Kinofilm": "Your battle as a movie",
+   "Sieh deine Schlacht wie im Kino und teile das Video.": "Watch your battle like at the cinema and share the video.",
+   "Öffne einen Schlachtbericht und starte den Film. Die Kamera fliegt mitten durch den Kampf. Danach kannst du das Video speichern oder deinen Freunden schicken.": "Open a battle report and start the film. The camera flies right through the battle. Then you can save the video or send it to your friends.",
+   "Mondfinsternis": "Lunar eclipse",
+   "Manchmal wird es dunkel, und alle Monde leuchten rot.": "Sometimes it gets dark and all moons glow red.",
+   "Während einer Mondfinsternis sind Monde stärker als sonst. Die Finsternis kommt überraschend und dauert nur ein paar Stunden. Achte auf die Eilmeldung in der Zeitung und auf den roten Mond auf der Karte.": "During a lunar eclipse moons are stronger than usual. The eclipse comes as a surprise and only lasts a few hours. Watch for the breaking news in the newspaper and for the red moon on the map."
+  },
+  "tr": {
+   "Die Galaxie wird lebendig!": "Galaksi canlanıyor!",
+   "Eine App für Android, Herzen für schöne Planeten, Schlachten als Film und eine dunkle Nacht.": "Android uygulaması, güzel gezegenlere kalpler, film gibi savaşlar ve karanlık bir gece.",
+   "Wir sehen uns da draußen, Commander!": "Orada görüşürüz, Komutan!",
+   "Die App für Android": "Android uygulaması",
+   "Kochende Sonnen, drehende Planeten, Ringe und Kometen.": "Kaynayan güneşler, dönen gezegenler, halkalar ve kuyruklu yıldızlar.",
+   "In der App siehst du die Galaxie in 3D und kannst viel näher heran. Die Bilder sind schon dabei, das spart Datenvolumen. Du findest die App unter galaxyofdrones.eu/android. Melde dich dort mit deinem normalen Konto an.": "Uygulamada galaksiyi 3D görür ve çok daha yakına gidebilirsin. Resimler içinde, bu da mobil veriden tasarruf sağlar. Uygulamayı galaxyofdrones.eu/android adresinde bulursun. Normal hesabınla giriş yap.",
+   "Der schönste Planet der Woche": "Haftanın en güzel gezegeni",
+   "Verschenke Herzen und sammle selbst welche.": "Kalp ver ve kendin de topla.",
+   "Besuche fremde Planeten und gib den schönsten ein Herz. Wer in einer Woche die meisten Herzen bekommt, gewinnt einen Preis und steht in der Zeitung. Schmuck und Denkmäler helfen dir dabei.": "Başka gezegenleri ziyaret et ve en güzellerine kalp ver. Bir haftada en çok kalp alan ödül kazanır ve gazeteye çıkar. Süsler ve anıtlar sana yardımcı olur.",
+   "Deine Schlacht als Kinofilm": "Savaşın film oluyor",
+   "Sieh deine Schlacht wie im Kino und teile das Video.": "Savaşını sinemadaki gibi izle ve videoyu paylaş.",
+   "Öffne einen Schlachtbericht und starte den Film. Die Kamera fliegt mitten durch den Kampf. Danach kannst du das Video speichern oder deinen Freunden schicken.": "Bir savaş raporu aç ve filmi başlat. Kamera savaşın tam ortasından uçar. Sonra videoyu kaydedebilir veya arkadaşlarına gönderebilirsin.",
+   "Mondfinsternis": "Ay tutulması",
+   "Manchmal wird es dunkel, und alle Monde leuchten rot.": "Bazen hava kararır ve tüm aylar kırmızı parlar.",
+   "Während einer Mondfinsternis sind Monde stärker als sonst. Die Finsternis kommt überraschend und dauert nur ein paar Stunden. Achte auf die Eilmeldung in der Zeitung und auf den roten Mond auf der Karte.": "Ay tutulması sırasında aylar her zamankinden güçlüdür. Tutulma sürpriz gelir ve yalnızca birkaç saat sürer. Gazetedeki son dakika haberine ve haritadaki kırmızı aya dikkat et."
+  },
+  "es": {
+   "Die Galaxie wird lebendig!": "¡La galaxia cobra vida!",
+   "Eine App für Android, Herzen für schöne Planeten, Schlachten als Film und eine dunkle Nacht.": "Una app para Android, corazones para planetas bonitos, batallas como película y una noche oscura.",
+   "Wir sehen uns da draußen, Commander!": "¡Nos vemos ahí fuera, comandante!",
+   "Die App für Android": "La app para Android",
+   "Kochende Sonnen, drehende Planeten, Ringe und Kometen.": "Soles en ebullición, planetas que giran, anillos y cometas.",
+   "In der App siehst du die Galaxie in 3D und kannst viel näher heran. Die Bilder sind schon dabei, das spart Datenvolumen. Du findest die App unter galaxyofdrones.eu/android. Melde dich dort mit deinem normalen Konto an.": "En la app ves la galaxia en 3D y puedes acercarte mucho más. Las imágenes ya vienen incluidas y así ahorras datos. La encuentras en galaxyofdrones.eu/android. Entra con tu cuenta de siempre.",
+   "Der schönste Planet der Woche": "El planeta más bonito de la semana",
+   "Verschenke Herzen und sammle selbst welche.": "Regala corazones y consigue los tuyos.",
+   "Besuche fremde Planeten und gib den schönsten ein Herz. Wer in einer Woche die meisten Herzen bekommt, gewinnt einen Preis und steht in der Zeitung. Schmuck und Denkmäler helfen dir dabei.": "Visita otros planetas y dale un corazón a los más bonitos. Quien consiga más corazones en una semana gana un premio y sale en el periódico. Los adornos y monumentos te ayudan.",
+   "Deine Schlacht als Kinofilm": "Tu batalla como película",
+   "Sieh deine Schlacht wie im Kino und teile das Video.": "Mira tu batalla como en el cine y comparte el vídeo.",
+   "Öffne einen Schlachtbericht und starte den Film. Die Kamera fliegt mitten durch den Kampf. Danach kannst du das Video speichern oder deinen Freunden schicken.": "Abre un informe de batalla e inicia la película. La cámara vuela en medio del combate. Después puedes guardar el vídeo o enviárselo a tus amigos.",
+   "Mondfinsternis": "Eclipse lunar",
+   "Manchmal wird es dunkel, und alle Monde leuchten rot.": "A veces oscurece y todas las lunas brillan en rojo.",
+   "Während einer Mondfinsternis sind Monde stärker als sonst. Die Finsternis kommt überraschend und dauert nur ein paar Stunden. Achte auf die Eilmeldung in der Zeitung und auf den roten Mond auf der Karte.": "Durante un eclipse lunar, las lunas son más fuertes que de costumbre. El eclipse llega por sorpresa y solo dura unas horas. Fíjate en la noticia de última hora del periódico y en la luna roja del mapa."
+  },
+  "fr": {
+   "Die Galaxie wird lebendig!": "La galaxie prend vie !",
+   "Eine App für Android, Herzen für schöne Planeten, Schlachten als Film und eine dunkle Nacht.": "Une appli pour Android, des cœurs pour les belles planètes, des batailles en film et une nuit sombre.",
+   "Wir sehen uns da draußen, Commander!": "On se retrouve là-haut, commandant !",
+   "Die App für Android": "L’appli pour Android",
+   "Kochende Sonnen, drehende Planeten, Ringe und Kometen.": "Soleils bouillonnants, planètes qui tournent, anneaux et comètes.",
+   "In der App siehst du die Galaxie in 3D und kannst viel näher heran. Die Bilder sind schon dabei, das spart Datenvolumen. Du findest die App unter galaxyofdrones.eu/android. Melde dich dort mit deinem normalen Konto an.": "Dans l’appli, tu vois la galaxie en 3D et tu peux t’approcher bien plus. Les images sont déjà incluses, ce qui économise des données. Tu la trouves sur galaxyofdrones.eu/android. Connecte-toi avec ton compte habituel.",
+   "Der schönste Planet der Woche": "La plus belle planète de la semaine",
+   "Verschenke Herzen und sammle selbst welche.": "Offre des cœurs et récoltes-en toi aussi.",
+   "Besuche fremde Planeten und gib den schönsten ein Herz. Wer in einer Woche die meisten Herzen bekommt, gewinnt einen Preis und steht in der Zeitung. Schmuck und Denkmäler helfen dir dabei.": "Visite d’autres planètes et donne un cœur aux plus belles. Qui reçoit le plus de cœurs en une semaine gagne un prix et paraît dans le journal. Les décorations et les monuments t’aident.",
+   "Deine Schlacht als Kinofilm": "Ta bataille en film",
+   "Sieh deine Schlacht wie im Kino und teile das Video.": "Regarde ta bataille comme au cinéma et partage la vidéo.",
+   "Öffne einen Schlachtbericht und starte den Film. Die Kamera fliegt mitten durch den Kampf. Danach kannst du das Video speichern oder deinen Freunden schicken.": "Ouvre un rapport de bataille et lance le film. La caméra vole au cœur du combat. Ensuite, tu peux enregistrer la vidéo ou l’envoyer à tes amis.",
+   "Mondfinsternis": "Éclipse de lune",
+   "Manchmal wird es dunkel, und alle Monde leuchten rot.": "Parfois, il fait sombre et toutes les lunes brillent en rouge.",
+   "Während einer Mondfinsternis sind Monde stärker als sonst. Die Finsternis kommt überraschend und dauert nur ein paar Stunden. Achte auf die Eilmeldung in der Zeitung und auf den roten Mond auf der Karte.": "Pendant une éclipse de lune, les lunes sont plus fortes que d’habitude. L’éclipse arrive par surprise et ne dure que quelques heures. Guette le flash info du journal et la lune rouge sur la carte."
+  },
+  "pl": {
+   "Die Galaxie wird lebendig!": "Galaktyka ożywa!",
+   "Eine App für Android, Herzen für schöne Planeten, Schlachten als Film und eine dunkle Nacht.": "Aplikacja na Androida, serca dla pięknych planet, bitwy jak film i ciemna noc.",
+   "Wir sehen uns da draußen, Commander!": "Do zobaczenia w kosmosie, dowódco!",
+   "Die App für Android": "Aplikacja na Androida",
+   "Kochende Sonnen, drehende Planeten, Ringe und Kometen.": "Wrzące słońca, obracające się planety, pierścienie i komety.",
+   "In der App siehst du die Galaxie in 3D und kannst viel näher heran. Die Bilder sind schon dabei, das spart Datenvolumen. Du findest die App unter galaxyofdrones.eu/android. Melde dich dort mit deinem normalen Konto an.": "W aplikacji widzisz galaktykę w 3D i możesz podejść dużo bliżej. Obrazy są już w środku, co oszczędza dane. Aplikację znajdziesz na galaxyofdrones.eu/android. Zaloguj się swoim zwykłym kontem.",
+   "Der schönste Planet der Woche": "Najpiękniejsza planeta tygodnia",
+   "Verschenke Herzen und sammle selbst welche.": "Rozdawaj serca i zbieraj je też dla siebie.",
+   "Besuche fremde Planeten und gib den schönsten ein Herz. Wer in einer Woche die meisten Herzen bekommt, gewinnt einen Preis und steht in der Zeitung. Schmuck und Denkmäler helfen dir dabei.": "Odwiedzaj inne planety i dawaj najpiękniejszym serce. Kto w tygodniu zbierze najwięcej serc, wygrywa nagrodę i trafia do gazety. Pomogą ci w tym ozdoby i pomniki.",
+   "Deine Schlacht als Kinofilm": "Twoja bitwa jak film",
+   "Sieh deine Schlacht wie im Kino und teile das Video.": "Obejrzyj swoją bitwę jak w kinie i udostępnij wideo.",
+   "Öffne einen Schlachtbericht und starte den Film. Die Kamera fliegt mitten durch den Kampf. Danach kannst du das Video speichern oder deinen Freunden schicken.": "Otwórz raport z bitwy i uruchom film. Kamera przelatuje przez środek walki. Potem możesz zapisać wideo albo wysłać je znajomym.",
+   "Mondfinsternis": "Zaćmienie księżyca",
+   "Manchmal wird es dunkel, und alle Monde leuchten rot.": "Czasem robi się ciemno i wszystkie księżyce świecą na czerwono.",
+   "Während einer Mondfinsternis sind Monde stärker als sonst. Die Finsternis kommt überraschend und dauert nur ein paar Stunden. Achte auf die Eilmeldung in der Zeitung und auf den roten Mond auf der Karte.": "Podczas zaćmienia księżyce są silniejsze niż zwykle. Zaćmienie przychodzi niespodziewanie i trwa tylko kilka godzin. Zwracaj uwagę na pilną wiadomość w gazecie i na czerwony księżyc na mapie."
+  }
+ }
+}

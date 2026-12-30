@@ -29,7 +29,7 @@ class SettingController extends Controller
      * The icons of the groups.
      */
     const ICONS = [
-        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'chat' => 'fa-satellite-dish', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
+        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'chat' => 'fa-satellite-dish', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'android' => 'fa-mobile-alt', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
         'sicherung' => 'fa-database', 'server' => 'fa-server', 'mail' => 'fa-envelope', 'bots' => 'fa-robot', 'aufgaben' => 'fa-tasks',
         'teilen' => 'fa-chart-line', 'vorschau' => 'fa-crosshairs', 'geschichte' => 'fa-book-open', 'urlaub' => 'fa-umbrella-beach',
         'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'freunde' => 'fa-user-friends', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
@@ -323,6 +323,13 @@ class SettingController extends Controller
                 'fields' => [
                     Field::text('game.seo.google', 'Bestätigungscode der Google Search Console')->rules('regex:/^[\w-]{20,100}$/')->optional()
                         ->help('Wähle dort „HTML-Tag“ und trage nur den Teil zwischen den Anführungszeichen hinter „content“ ein. Eine Anleitung steht links im Menü unter „Bekannter werden“.'),
+                ],
+            ],
+            'android' => [
+                'title' => 'Android-App',
+                'fields' => [
+                    Field::bool('game.android.is_enabled', 'Die App allen Spielern anbieten')
+                        ->help('Dann ist die Seite /android für alle offen, und Android-Handys bekommen einen Hinweis darauf. Vorher siehst nur du die Seite.'),
                 ],
             ],
             'werbung' => [

@@ -14,6 +14,20 @@ The game story takes place in a virtual galaxy where randomly generated planets 
 Das Spiel braucht nur PHP, MySQL/MariaDB und einen Cronjob, aber kein Docker, Redis, Node.js oder SSH.
 Die Schritt-für-Schritt-Anleitung steht in [INSTALLATION.md](INSTALLATION.md).
 
+## Android-App
+
+Der Ordner [`android`](android) enthält die App. Sie zeigt das Spiel, hat aber alle Bilder, Videos, Schriften und Skripte
+aus `public` schon dabei und zeichnet die Galaxie selbst (`resources/js/galaxy`). So wird sie gebaut:
+
+```
+cd android
+./gradlew assembleRelease bundleRelease -Pkeystore=/pfad/zu/keystore.properties
+```
+
+Der Schlüssel gehört nicht ins Repository. Die fertige APK liegt auf dem Server zusammen mit `android.json` (`file`,
+`version_code`, `version_name`, `sha256`) in `public/download`. Die Oberflächen der Planeten malt
+`resources/galaxy/textures.py`.
+
 ## Links
 
 The project is available on [Koodilab](https://koodilab.com).

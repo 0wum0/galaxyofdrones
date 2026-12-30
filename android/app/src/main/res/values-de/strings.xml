@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading">Galaxie wird geladen …</string>
+    <string name="offline_title">Keine Verbindung</string>
+    <string name="offline_text">Die Galaxie braucht das Internet. Sobald du wieder online bist, geht es von selbst weiter.</string>
+    <string name="broken_title">Das Spiel startet nicht</string>
+    <string name="retry">Nochmal versuchen</string>
+    <string name="channel_attack">Angriffe</string>
+    <string name="channel_attack_text">Du wirst gewarnt, wenn jemand zu deinen Planeten fliegt.</string>
+    <string name="channel_news">Nachrichten</string>
+    <string name="channel_news_text">Neues von deinen Gebäuden, Flotten und Freunden.</string>
+    <string name="saved">Der Film ist gespeichert.</string>
+    <string name="not_saved">Der Film konnte nicht gespeichert werden.</string>
+    <string name="leave">Gehe noch einmal zurück, um das Spiel zu verlassen.</string>
+    <string name="share">Teilen</string>
+    <string name="old_view">Bitte aktualisiere „Android System WebView“ im Play Store. Dann läuft das Spiel richtig.</string>
+</resources>

@@ -1,0 +1,49 @@
+.android-app {
+    overflow: hidden;
+
+    .android-app-cover {
+        aspect-ratio: 1200 / 630;
+        background-position: center;
+        background-size: cover;
+    }
+
+    .android-app-version {
+        color: $gray-500;
+        font-size: .85rem;
+        margin: .5rem 0 1rem;
+        text-align: center;
+    }
+
+    .android-app-points {
+        display: grid;
+        gap: .75rem;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        list-style: none;
+        padding: 0;
+
+        li {
+            display: flex;
+            gap: .75rem;
+        }
+
+        .fas {
+            color: $primary;
+            font-size: 1.3rem;
+            margin-top: .15rem;
+            text-align: center;
+            width: 1.6rem;
+        }
+
+        strong {
+            display: block;
+        }
+    }
+
+    .android-app-steps {
+        padding-left: 1.25rem;
+    }
+
+    .android-app-hash {
+        word-break: break-all;
+    }
+}

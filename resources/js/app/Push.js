@@ -1,3 +1,5 @@
+import Native from './Native';
+
 /**
  * The app on the device and its push messages. The choice belongs to the
  * device, so it is stored in the browser together with the player.
@@ -32,6 +34,15 @@ export default {
     listeners: [],
 
     start(url) {
+        // Nobody should get the messages of a player who has left.
+        document.addEventListener('click', event => this.logout(event));
+
+        if (Native.isApp()) {
+            this.startNative();
+
+            return;
+        }
+
         if (!('serviceWorker' in navigator)) {
             return;
         }
@@ -45,9 +56,13 @@ export default {
         });
 
         window.addEventListener('appinstalled', () => this.setInstallEvent(undefined));
+    },
 
-        // Nobody should get the messages of a player who has left.
-        document.addEventListener('click', event => this.logout(event));
+    /**
+     * The Android app has the files and shows the messages without a worker.
+     */
+    startNative() {
+        Native.updatePermission().then(() => this.restore()).catch(() => {});
     },
 
     setInstallEvent(event) {
@@ -66,7 +81,8 @@ export default {
     },
 
     isApp() {
-        return window.navigator.standalone === true
+        return Native.isApp()
+            || window.navigator.standalone === true
             || window.matchMedia('(display-mode: standalone)').matches;
     },
 
@@ -81,11 +97,20 @@ export default {
     },
 
     isSupported() {
-        return !!this.registration && 'PushManager' in window && 'Notification' in window;
+        return Native.isApp()
+            || (!!this.registration && 'PushManager' in window && 'Notification' in window);
     },
 
     permission() {
+        if (Native.isApp()) {
+            return Native.permission;
+        }
+
         return this.isSupported() ? Notification.permission : 'denied';
+    },
+
+    requestPermission() {
+        return Native.isApp() ? Native.requestPermission() : Notification.requestPermission();
     },
 
     /**
@@ -114,6 +139,10 @@ export default {
     },
 
     async subscription() {
+        if (Native.isApp()) {
+            return Native.subscription();
+        }
+
         const registration = await this.registration;
 
         return registration.pushManager.getSubscription();
@@ -123,6 +152,19 @@ export default {
      * Send the address of this device to the game.
      */
     async enable(types) {
+        const subscription = Native.isApp()
+            ? await Native.subscribe(window.PUSH.key)
+            : await this.subscribe();
+
+        await axios.put(window.PUSH.url, { ...subscription, types }, OPTIONS);
+
+        this.save({ user: window.PUSH.user, types });
+    },
+
+    /**
+     * Get the address of this browser.
+     */
+    async subscribe() {
         await this.registration;
         const registration = await navigator.serviceWorker.ready;
         let subscription = await registration.pushManager.getSubscription();
@@ -138,16 +180,11 @@ export default {
             applicationServerKey: toBytes(window.PUSH.key)
         }));
 
-        await axios.put(window.PUSH.url, {
+        return {
             endpoint: subscription.endpoint,
             public_key: toText(subscription.getKey('p256dh')),
-            auth_token: toText(subscription.getKey('auth')),
-            types
-        }, OPTIONS);
-
-        this.save({ user: window.PUSH.user, types });
-
-        return subscription;
+            auth_token: toText(subscription.getKey('auth'))
+        };
     },
 
     async test() {
@@ -164,7 +201,7 @@ export default {
         const subscription = await this.subscription();
 
         if (subscription) {
-            await subscription.unsubscribe();
+            await this.unsubscribe(subscription);
         }
 
         return this.enable(types);
@@ -178,10 +215,14 @@ export default {
                 ...OPTIONS,
                 data: { endpoint: subscription.endpoint }
             });
-            await subscription.unsubscribe();
+            await this.unsubscribe(subscription);
         }
 
         this.save(undefined);
+    },
+
+    unsubscribe(subscription) {
+        return Native.isApp() ? Native.unsubscribe() : subscription.unsubscribe();
     },
 
     /**

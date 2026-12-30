@@ -66,7 +66,7 @@ export default {
                 const isNew = !this.isActive;
 
                 // Safari only asks directly after the click.
-                if (isNew && await Notification.requestPermission() !== 'granted') {
+                if (isNew && await Push.requestPermission() !== 'granted') {
                     return Push.permission() === 'denied' ? '' : 'dismissed';
                 }
 

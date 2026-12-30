@@ -1,0 +1,422 @@
+/**
+ * The programs for the graphics card. All positions are measured in the pixels
+ * of the largest zoom level of the map, y goes down like on the screen.
+ */
+const HEAD = `#version 300 es
+precision highp float;
+precision highp sampler2DArray;
+uniform vec2 u_center;
+uniform vec2 u_view;
+uniform float u_scale;
+uniform float u_ratio;
+uniform float u_time;
+#define PI 3.14159265
+`;
+
+const PLACE = `
+vec4 place(vec2 pixel) {
+    return vec4(pixel / u_view * vec2(2., -2.), 0., 1.);
+}
+vec2 screen(vec2 world) {
+    return (world - u_center) * u_scale;
+}
+`;
+
+const SKY_VERTEX = `${HEAD}
+in vec2 a_corner;
+out vec2 v_pixel;
+void main() {
+    v_pixel = a_corner * u_view * .5;
+    gl_Position = vec4(a_corner.x, -a_corner.y, 0., 1.);
+}`;
+
+/** Two clouds of gas in a different depth and the whole galaxy from far away. */
+const SKY = `${HEAD}
+uniform sampler2D u_nebula;
+uniform sampler2D u_spiral;
+uniform vec2 u_offset;
+uniform vec3 u_galaxy;
+in vec2 v_pixel;
+out vec4 color;
+void main() {
+    vec2 flow = vec2(sin(u_time * .021), cos(u_time * .017)) * 9.;
+    vec3 back = texture(u_nebula, (v_pixel + u_offset * .05 + flow) / 1150.).rgb;
+    vec3 front = texture(u_nebula, (v_pixel.yx * vec2(-1., 1.) + u_offset.yx * vec2(-.11, .11)
+        - flow * 1.7) / 1700. + .37).rgb;
+    float breath = .9 + .1 * sin(u_time * .12 + v_pixel.x * .004);
+    vec3 sky = back * back * 1.05 + back * .12 + front * front * .95 * breath;
+    // Strong colors, a grey fog looks dull.
+    sky = max(vec3(0.), mix(vec3(dot(sky, vec3(.3, .5, .2))), sky, 1.35));
+    if (u_galaxy.z > .001) {
+        vec2 q = v_pixel / u_scale + u_center - u_galaxy.xy;
+        float turn = u_time * .003;
+        q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * q / (u_galaxy.x * 3.1);
+        if (max(abs(q.x), abs(q.y)) < .5) {
+            vec3 arms = texture(u_spiral, q + .5).rgb;
+            arms = arms / (1. + arms * .75);
+            // Old and warm in the middle, young and blue outside.
+            vec3 tint = mix(vec3(1.2, .92, .66), vec3(.3, .55, 1.3), smoothstep(.01, .15, length(q)));
+            arms = mix(vec3(dot(arms, vec3(.4, .4, .2))), arms, .35);
+            arms *= arms * tint * 1.7;
+            sky = mix(sky, sky * .14 + arms, u_galaxy.z);
+        } else {
+            sky *= 1. - .86 * u_galaxy.z;
+        }
+    }
+    float edge = length(v_pixel / u_view);
+    color = vec4(sky * (1. - edge * .55), 1.);
+}`;
+
+const STAR_VERTEX = `${HEAD}${PLACE}
+uniform vec2 u_offset;
+in vec4 a_star;
+in vec3 a_tint;
+out vec3 v_color;
+out float v_size;
+void main() {
+    vec2 area = max(u_view, vec2(700.));
+    vec2 pixel = mod(a_star.xy * area - u_offset * a_star.z, area) - area * .5;
+    float twinkle = .72 + .28 * sin(u_time * (1. + a_tint.x * 2.3) + a_star.x * 90.);
+    v_size = a_star.w;
+    v_color = a_tint * twinkle;
+    gl_PointSize = max(1.5, a_star.w * u_ratio * (a_star.w > 5. ? 2.4 : 1.));
+    gl_Position = place(pixel);
+}`;
+
+const STAR = `${HEAD}
+in vec3 v_color;
+in float v_size;
+out vec4 color;
+void main() {
+    vec2 p = gl_PointCoord * 2. - 1.;
+    float r = length(p);
+    float light = pow(max(0., 1. - r), 2.2);
+    if (v_size > 5.) {
+        // The near ones have rays like in a telescope.
+        light = exp(-r * 9.) * 1.6 + max(0., 1. - r) * (
+            exp(-abs(p.x) * 34.) + exp(-abs(p.y) * 34.)) * .5;
+    }
+    color = vec4(v_color * light, 0.);
+}`;
+
+/** Suns and planets from far away. */
+const DOT_VERTEX = `${HEAD}${PLACE}
+uniform float u_size;
+uniform float u_alpha;
+in vec4 a_place;
+in vec4 a_look;
+out vec4 v_color;
+const vec3 PLANETS[8] = vec3[8](vec3(1.), vec3(.55, .8, .25), vec3(.3, .6, 1.), vec3(1., .7, .35),
+    vec3(.75), vec3(1., .35, .15), vec3(.2, .9, .9), vec3(.75, .45, 1.));
+const vec3 SUNS[5] = vec3[5](vec3(1., .62, .25), vec3(1., .8, .42), vec3(1., .4, .22),
+    vec3(.62, .8, 1.), vec3(1., .95, .85));
+void main() {
+    bool isSun = u_size > 3.;
+    int kind = int(a_place.w + .5);
+    float seed = a_look.x;
+    float twinkle = isSun ? .8 + .2 * sin(u_time * (1. + seed * 2.) + seed * 60.) : .8;
+    v_color = vec4((isSun ? SUNS[kind] : PLANETS[kind]) * twinkle * u_alpha, seed);
+    gl_PointSize = max(2., (u_size * (.7 + .6 * seed) + a_place.z * u_scale * (isSun ? 3. : 1.)) * u_ratio);
+    gl_Position = place(screen(a_place.xy));
+}`;
+
+const DOT = `${HEAD}
+in vec4 v_color;
+out vec4 color;
+void main() {
+    float r = length(gl_PointCoord * 2. - 1.);
+    float light = max(0., 1. - r);
+    color = vec4(v_color.rgb * light * light + vec3(1.) * v_color.g * pow(light, 9.), 0.);
+}`;
+
+const SUN_VERTEX = `${HEAD}${PLACE}
+in vec2 a_corner;
+in vec4 a_place;
+in vec4 a_look;
+out vec2 v_p;
+flat out float v_seed;
+flat out int v_kind;
+flat out float v_pixel;
+void main() {
+    float radius = a_place.z * u_scale;
+    v_p = a_corner * 3.6;
+    v_seed = a_look.x;
+    v_kind = int(a_place.w + .5);
+    v_pixel = 1. / (radius * u_ratio);
+    gl_Position = place(screen(a_place.xy) + v_p * radius);
+}`;
+
+const SUN = `${HEAD}
+uniform sampler2D u_plasma;
+in vec2 v_p;
+flat in float v_seed;
+flat in int v_kind;
+flat in float v_pixel;
+out vec4 color;
+const vec3 DEEP[5] = vec3[5](vec3(.62, .09, .0), vec3(.75, .24, .02), vec3(.4, .02, .0),
+    vec3(.05, .16, .75), vec3(.62, .38, .2));
+const vec3 WARM[5] = vec3[5](vec3(1., .42, .05), vec3(1., .66, .16), vec3(.95, .2, .05),
+    vec3(.3, .58, 1.), vec3(.92, .72, .5));
+const vec3 HOT[5] = vec3[5](vec3(1., .9, .58), vec3(1., .97, .8), vec3(1., .66, .36),
+    vec3(.9, .97, 1.), vec3(.98, .97, .92));
+void main() {
+    float r = length(v_p);
+    float time = u_time + v_seed * 300.;
+    vec3 deep = DEEP[v_kind];
+    vec3 warm = WARM[v_kind];
+    vec3 hot = HOT[v_kind];
+    vec3 light = vec3(0.);
+    float alpha = 0.;
+    float detail = log2(max(1., v_pixel * 150.));
+
+    if (r < 1. + v_pixel) {
+        float z = sqrt(max(0., 1. - r * r));
+        // The surface of the ball turns slowly and boils.
+        vec2 q = v_p / (.55 + .75 * z) * .42 + vec2(time * .0042, v_seed * 7.);
+        vec2 flow = textureLod(u_plasma, q * .55 + time * .0031, detail).gb - .5;
+        float cells = textureLod(u_plasma, q * 1.15 + flow * .16 - time * .0023, detail).r;
+        float fine = textureLod(u_plasma, q * 2.9 - flow * .1 + time * .005, detail + 1.).r;
+        float spots = textureLod(u_plasma, q * .5 - time * .0012, detail).g;
+        float heat = cells * .62 + fine * .4 + (spots - .5) * .5;
+        heat = smoothstep(.2, 1.08, heat);
+        light = mix(deep, warm, smoothstep(0., .55, heat));
+        light = mix(light, hot, smoothstep(.5, 1., heat));
+        light *= mix(1., .45, smoothstep(.3, .14, spots) * smoothstep(.9, .5, r));
+        light *= (.74 + .5 * z) * (v_kind == 4 ? .8 : 1.);
+        light += warm * pow(1. - z, 3.) * .95 + hot * pow(heat, 5.) * (v_kind == 4 ? .12 : .5);
+        alpha = smoothstep(1. + v_pixel, 1. - v_pixel, r);
+        light *= alpha;
+    }
+
+    // The corona. A direction is no angle, so it has no seam.
+    vec2 way = v_p / max(r, .001);
+    float outside = max(0., r - 1.);
+    float rays = texture(u_plasma, way * .34 + vec2(v_seed, time * .006)).g;
+    float thin = texture(u_plasma, way * .93 + vec2(-time * .009, v_seed + outside * .05)).b;
+    float flame = texture(u_plasma, way * .6 + vec2(v_seed * 3., -outside * .55 + time * .02)).r;
+    float pulse = 1. + .06 * sin(time * .7) + .04 * sin(time * 1.9);
+    float fade = smoothstep(3.6, 1.6, r);
+    float corona = exp(-outside * 6.5) * .85 + exp(-outside * 2.3) * (.12 + .5 * rays * rays);
+    corona += exp(-outside * 1.5) * smoothstep(.45, .95, rays * .65 + thin * .5) * .3;
+    float tongue = smoothstep(.62, 1., flame + rays * .35 - outside * 1.25)
+        * smoothstep(.55, .0, outside);
+    vec3 glow = (warm * corona + hot * exp(-outside * 13.) * .55 + mix(warm, hot, .35) * tongue * .55)
+        * pulse * fade;
+    color = vec4(light + glow * (1. - alpha * .75), alpha);
+}`;
+
+const PLANET_VERTEX = `${HEAD}${PLACE}
+in vec2 a_corner;
+in vec4 a_place;
+in vec4 a_look;
+out vec2 v_p;
+flat out vec4 v_look;
+flat out int v_kind;
+flat out float v_pixel;
+flat out float v_ring;
+void main() {
+    float radius = a_place.z * u_scale;
+    v_kind = int(a_place.w + .5);
+    v_ring = (v_kind == 3 && a_look.x > .35) || a_look.x > .93 ? 1. : 0.;
+    v_look = a_look;
+    v_pixel = 1. / (radius * u_ratio);
+    v_p = a_corner * (v_ring > .5 ? 2.35 : 1.5);
+    gl_Position = place(screen(a_place.xy) + v_p * radius);
+}`;
+
+const PLANET = `${HEAD}
+uniform sampler2DArray u_surface;
+uniform sampler2DArray u_data;
+uniform sampler2D u_extra;
+in vec2 v_p;
+flat in vec4 v_look;
+flat in int v_kind;
+flat in float v_pixel;
+flat in float v_ring;
+out vec4 color;
+const vec3 AIR[8] = vec3[8](vec3(1.), vec3(.5, .85, .35), vec3(.32, .62, 1.), vec3(1., .72, .38),
+    vec3(.45, .48, .55), vec3(1., .3, .08), vec3(.15, .95, .95), vec3(.72, .4, 1.));
+const float AIR_POWER[8] = float[8](1., 1., 1.15, .8, .25, .8, 1., 1.);
+const vec3 CLOUD[8] = vec3[8](vec3(1.), vec3(1., 1., .94), vec3(1.), vec3(1., .93, .8),
+    vec3(1.), vec3(.32, .25, .24), vec3(.75, 1., .97), vec3(1., .88, 1.));
+const vec3 GLOW[8] = vec3[8](vec3(0.), vec3(0.), vec3(0.), vec3(0.), vec3(0.),
+    vec3(1.5, .5, .1), vec3(.1, 1.1, .9), vec3(1., .5, 1.2));
+const float SLOPE = .33;
+const vec3 RING_AXIS = vec3(0., .9496, .3134);
+
+float ringAt(float r) {
+    float t = (r - 1.32) / .98;
+    return t < 0. || t > 1. ? 0. : textureLod(u_extra, vec2(t, .5), clamp(log2(v_pixel * 900.), 0., 6.)).g;
+}
+
+void main() {
+    float seed = v_look.x;
+    float layer = float(v_kind - 1);
+    float tilt = (seed * 7.3 - floor(seed * 7.3) - .5) * 1.1;
+    mat2 turn = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt));
+    vec2 q = turn * vec2(v_p.x, -v_p.y);
+    vec3 sun = normalize(vec3(turn * vec2(v_look.y, -v_look.z) * .95, .52));
+    float r = length(q);
+    vec3 light = vec3(0.);
+    float alpha = 0.;
+    vec3 air = AIR[v_kind];
+
+    if (r < 1. + v_pixel) {
+        float z = sqrt(max(0.0004, 1. - r * r));
+        vec3 n = normalize(vec3(q, z));
+        float spin = u_time * (.018 + .02 * seed) * (seed > .5 ? 1. : -1.) + seed * 40.;
+        vec2 uv = vec2((atan(n.x, n.z) + spin) / (2. * PI), acos(clamp(n.y, -1., 1.)) / PI);
+        float lod = max(0., log2(v_pixel * 163. / max(z, .22)));
+        vec3 ground = textureLod(u_surface, vec3(uv, layer), lod).rgb;
+        vec3 data = textureLod(u_data, vec3(uv, layer), lod).rgb;
+
+        // The mountains.
+        float e = max(1.2, exp2(lod)) / 1024.;
+        float east = textureLod(u_data, vec3(uv + vec2(e, 0.), layer), lod).r - data.r;
+        float south = textureLod(u_data, vec3(uv + vec2(0., e * 2.), layer), lod).r - data.r;
+        vec3 t = normalize(vec3(n.z, 0., -n.x));
+        vec3 b = cross(t, n);
+        float steep = 2.6 / (1. + lod * .8) * (v_kind == 3 ? .3 : 1.)
+            * (v_kind < 3 ? 1. - data.b * .95 : 1.);
+        vec3 bumped = normalize(n - (t * east + b * south) * steep * 2.2);
+
+        float day = dot(n, sun);
+        float lit = max(0., dot(bumped, sun)) * smoothstep(-.12, .2, day);
+        float night = 1. - smoothstep(-.18, .16, day);
+
+        if (v_ring > .5) {
+            float s = -dot(n, RING_AXIS) / dot(sun, RING_AXIS);
+            if (s > 0.) {
+                lit *= 1. - .62 * ringAt(length(n + sun * s));
+            }
+        }
+
+        light = ground * (.035 + 1.55 * lit);
+
+        if (v_kind < 3) {
+            // The sun in the ocean.
+            float shine = pow(max(0., dot(reflect(-sun, n), vec3(0., 0., 1.))), 26.);
+            light += vec3(1., .93, .8) * shine * data.b * .75 * smoothstep(0., .3, day);
+        } else {
+            float beat = .82 + .18 * sin(u_time * .8 + uv.x * 40. + seed * 20.);
+            light += GLOW[v_kind] * data.b * beat * (.3 + .75 * night);
+        }
+
+        float drift = u_time * .0016 * (1. + seed);
+        float cloud = textureLod(u_data, vec3(uv + vec2(drift, 0.), layer), lod).g;
+        float shade = textureLod(u_data, vec3(uv + vec2(drift, 0.)
+            + vec2(-dot(t, sun), dot(b, -sun)) * .006, layer), lod + .7).g;
+        light *= 1. - .5 * shade * smoothstep(0., .3, day);
+        light = mix(light, CLOUD[v_kind] * (.03 + 1.3 * max(0., day * .92 + .08) * smoothstep(-.15, .25, day)),
+            cloud * .92);
+
+        // The lights of the people.
+        float land = v_kind < 3 ? 1. - data.b : (v_kind == 3 ? .12 : .6);
+        light += vec3(1., .72, .32) * textureLod(u_extra, uv, lod).r * v_look.w * night * land
+            * (1. - cloud * .7) * 2.4;
+
+        float rim = pow(1. - z, 2.6);
+        light += air * AIR_POWER[v_kind] * rim * (smoothstep(-.25, .7, day) * 1.25 + .06);
+        light = mix(light, air * light * 1.2 + air * .06 * max(0., day), .16 * AIR_POWER[v_kind]);
+        light = light / (1. + max(0., max(light.r, max(light.g, light.b)) - .75) * .45);
+        alpha = smoothstep(1. + v_pixel, 1. - v_pixel, r);
+        light *= alpha;
+    }
+
+    // The air shines on the side of the sun.
+    float outside = max(0., r - 1.);
+    float side = .5 + .5 * dot(q / max(r, .001), normalize(sun.xy + .0001));
+    float halo = (exp(-outside * 17.) * .6 + exp(-outside * 6.) * .2) * smoothstep(1.5, 1.15, r);
+    light += air * AIR_POWER[v_kind] * halo * (.12 + side * side) * (1. - alpha);
+
+    if (v_ring > .5) {
+        vec2 flat2 = vec2(q.x, q.y / SLOPE);
+        float ring = ringAt(length(flat2));
+        bool isFront = q.y < 0.;
+        if (ring > .003 && (isFront || r > 1. - v_pixel)) {
+            vec3 at = vec3(q, -q.y / SLOPE * .9496);
+            float depth = dot(at, sun);
+            float away = length(at - sun * depth);
+            float shadow = depth < 0. ? smoothstep(.93, 1.03, away) : 1.;
+            vec3 dust = mix(vec3(.93, .8, .62), air, .3) * (.55 + .6 * ring) * (.08 + .92 * shadow);
+            float cover = ring * .88 * (isFront ? 1. : 1. - alpha);
+            light = mix(light, dust, cover);
+            alpha = max(alpha, cover);
+        }
+    }
+
+    color = vec4(light, alpha);
+}`;
+
+/** Stones which fly around some suns. */
+const ROCK_VERTEX = `${HEAD}${PLACE}
+in vec4 a_rock;
+in vec4 a_place;
+in vec4 a_look;
+out float v_light;
+void main() {
+    float seed = a_look.x;
+    float radius = a_place.z * u_scale * (1.75 + a_rock.y * .75);
+    float angle = a_rock.x + u_time * .05 / (1. + a_rock.y) * (seed > .5 ? 1. : -1.);
+    float tilt = seed * 19.;
+    vec2 p = vec2(cos(angle), sin(angle) * .36);
+    float size = (.5 + a_rock.z * a_rock.z * 1.9) * a_place.z * u_scale * .019;
+    bool isHidden = seed < .55 || (p.y < 0. && length(p) * (1.75 + a_rock.y * .75) < 1.);
+    p = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * p * radius;
+    v_light = (.55 + .45 * a_rock.w) * clamp(size, .25, 1.);
+    gl_PointSize = max(1.3, size) * 2. * u_ratio;
+    gl_Position = isHidden ? vec4(3., 3., 0., 1.) : place(screen(a_place.xy) + p);
+}`;
+
+const ROCK = `${HEAD}
+in float v_light;
+out vec4 color;
+void main() {
+    vec2 p = gl_PointCoord * 2. - 1.;
+    float r = dot(p, p);
+    float alpha = smoothstep(1., .55, r) * min(1., v_light * 1.3);
+    color = vec4(vec3(.95, .74, .52) * (v_light * (.9 - .45 * r)) * alpha, alpha);
+}`;
+
+/** Comets, meteors and the lights of the traders, from the head to the tail. */
+const STREAK_VERTEX = `${HEAD}${PLACE}
+in vec2 a_corner;
+in vec4 a_line;
+in vec4 a_paint;
+out vec2 v_p;
+out vec4 v_paint;
+void main() {
+    vec2 way = a_line.xy - a_line.zw;
+    float len = max(length(way), .001);
+    vec2 along = way / len;
+    vec2 side = vec2(-along.y, along.x);
+    float width = a_paint.w;
+    v_p = vec2(a_corner.x * .5 + .5, a_corner.y);
+    v_paint = vec4(a_paint.rgb, len / width);
+    vec2 pixel = mix(a_line.zw, a_line.xy + along * width, v_p.x) + side * width * a_corner.y;
+    gl_Position = place(pixel);
+}`;
+
+const STREAK = `${HEAD}
+in vec2 v_p;
+in vec4 v_paint;
+out vec4 color;
+void main() {
+    float total = v_paint.a + 1.;
+    vec2 head = vec2((v_p.x * total - v_paint.a), v_p.y);
+    float open = mix(.14, 1., pow(1. - v_p.x, .7)) * (v_paint.a > 16. ? 1. : .3);
+    float tail = pow(v_p.x, 2.2) * exp(-abs(v_p.y) / open * 3.2) * smoothstep(1., .6, abs(v_p.y))
+        * step(head.x, 0.);
+    float core = exp(-dot(head, head) * 9.) * 1.5;
+    color = vec4(v_paint.rgb * (tail * .75 + core) + vec3(core * core * .4), 0.);
+}`;
+
+export default {
+    sky: [SKY_VERTEX, SKY],
+    stars: [STAR_VERTEX, STAR],
+    dots: [DOT_VERTEX, DOT],
+    suns: [SUN_VERTEX, SUN],
+    planets: [PLANET_VERTEX, PLANET],
+    rocks: [ROCK_VERTEX, ROCK],
+    streaks: [STREAK_VERTEX, STREAK]
+};

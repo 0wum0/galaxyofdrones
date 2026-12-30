@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0b0e14</color>
+    <color name="primary">#3c84db</color>
+
+    <style name="Theme.Galaxy" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:colorPrimary">@color/background</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+
+    <style name="Theme.Galaxy.Start" parent="Theme.SplashScreen">
+        <item name="postSplashScreenTheme">@style/Theme.Galaxy</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenBackground">@color/background</item>
+    </style>
+</resources>

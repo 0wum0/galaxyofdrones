@@ -1,5 +1,6 @@
 import { EventBus } from '../event-bus';
 import BattleScene, { DURATION } from './BattleScene';
+import Native from './Native';
 import Sound from './Sound';
 
 /**
@@ -297,6 +298,12 @@ export default {
         },
 
         save() {
+            if (Native.isApp()) {
+                Native.save(this.film).catch(() => {});
+
+                return;
+            }
+
             const link = document.createElement('a');
 
             link.href = URL.createObjectURL(this.film);
