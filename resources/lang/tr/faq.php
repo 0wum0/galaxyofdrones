@@ -161,6 +161,7 @@ return [
                 ],
                 ['Uydular nedir?', 'Uydu, bir gezegen için yapılan büyük bir savaşın enkazından oluşur. Ne kadar çok gemi yok edilirse şans o kadar büyür. Uydu, gezegenin sahibine ait olur. Gezegenin sahibi yoksa, savaş dronlarıyla ilk inen onun sahibi olur.'],
                 ['Uydu ne işe yarar?', 'Üzerine dört bina kurabilirsin: Maden ve reaktör tüm gezegenlerine yardım eder, radar yabancı filoları görür, kale ise uyduyu savunur. Orada nöbetçi bırak, çünkü başkaları onu ele geçirebilir.'],
+                ['Ay tutulması nedir?', 'Yaklaşık iki haftada bir tüm aylar birkaç saat kırmızı parlar. O zaman iki kat güçlü olurlar: maden, reaktör, radar ve kale. Yeni bir ay oluşma şansı da iki katına çıkar. Bir gün önce ekranın kenarında duyurusunu görürsün.'],
             ],
         ],
         'planets' => [
@@ -228,6 +229,10 @@ return [
                 [
                     'Savaşı izleyebilir miyim?',
                     'Evet. Posta kutusunda savaş raporlarını aç ve İzle’ye dokun. Orada bir savaşı başkalarıyla da paylaşabilirsin.',
+                ],
+                [
+                    'Savaşımı video olarak gönderebilir miyim?',
+                    'Evet. Savaşı izle ve sonunda Video olarak düğmesine dokun. Oyun, gönderebileceğin veya kaydedebileceğin kısa bir film çeker. Rakibinin adı filmde görünmez.',
                 ],
                 [
                     'Komutanlar nedir?',
@@ -464,6 +469,10 @@ return [
                 [
                     'Turnuva nedir?',
                     'Her hafta yeni bir hedef vardır, örneğin korsan yenmek ya da bina kurmak. Ulaştığın her kademe için ödül alırsın ve en iyi oyuncular kupa kazanır. Sol menüde Oyuncular altında bulursun.',
+                ],
+                [
+                    'Gezegenim nasıl haftanın en güzeli olur?',
+                    'Diğer oyuncular gezegenini ziyaret eder ve ona kalp verir. Herkesin haftada beş kalbi vardır. Pazartesi günü en çok kalp alan üç gezegen Solarion kazanır. Gezegenini anıt, ışıklar ve bayrakla süsle ki dikkat çeksin. Hepsini soldaki menüde Oyuncu altında bulursun.',
                 ],
                 [
                     'Hikâye nedir?',

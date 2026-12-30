@@ -10,6 +10,12 @@ const MAX_SHIPS = { high: 26, low: 16, off: 12 };
 const MAX_PARTICLES = { high: 420, low: 160, off: 70 };
 const TIMES = { arrive: 2.6, fight: 9.5, end: 3 };
 const MAX_BUILDINGS = 5;
+// The big moments are slower and nearer.
+const HIGHLIGHT = { time: 1.3, speed: 0.32, pause: 2.2 };
+const CAPTION_TIME = 1.8;
+const CREDITS_TIME = 2.6;
+// The longest side of a video, more would be too much for a phone.
+const MAX_FILM_SIZE = 1280;
 const MISSILE_SUPPLY = 8;
 
 // The colors of the skins, like the filters in the styles.
@@ -70,11 +76,14 @@ export default class BattleScene {
      * @param sides the own side and the other one, each with units
      */
     constructor(canvas, {
-        id, sides, buildings, enemy, imagePath
+        id, sides, buildings, enemy, imagePath, texts, background
     }) {
         this.canvas = canvas;
         this.context = canvas.getContext('2d');
         this.imagePath = imagePath;
+        this.texts = texts;
+        this.background = background;
+        this.font = window.getComputedStyle(document.body).fontFamily;
         this.id = id;
         this.sides = sides;
         this.buildings = buildings;
@@ -113,6 +122,13 @@ export default class BattleScene {
         this.random = createRandom(this.id + 7);
         this.time = 0;
         this.shake = 0;
+        // The clock of the spectator does not know the slow motion.
+        this.clock = 0;
+        this.credits = 0;
+        this.highlight = undefined;
+        this.caption = undefined;
+        this.told = [];
+        this.camera = { x: this.width / 2, y: this.height / 2, zoom: 1 };
         this.shots = [];
         this.particles = [];
         this.ships = _.flatMap(this.sides, (side, index) => this.createFleet(side, index));
@@ -230,12 +246,24 @@ export default class BattleScene {
     }
 
     resize() {
-        const ratio = Math.min(2, window.devicePixelRatio || 1);
+        // The size of a video must not change.
+        if (this.film && this.film.isReady) {
+            return;
+        }
 
         this.width = this.canvas.clientWidth;
         this.height = this.canvas.clientHeight;
-        this.canvas.width = this.width * ratio;
-        this.canvas.height = this.height * ratio;
+
+        const ratio = Math.min(
+            2,
+            this.film
+                ? MAX_FILM_SIZE / Math.max(this.width, this.height)
+                : window.devicePixelRatio || 1
+        );
+
+        // A video needs even numbers.
+        this.canvas.width = Math.floor((this.width * ratio) / 2) * 2;
+        this.canvas.height = Math.floor((this.height * ratio) / 2) * 2;
         this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
         this.isPortrait = this.height > this.width;
         this.unit = Math.min(this.width, this.height)
@@ -276,7 +304,25 @@ export default class BattleScene {
     }
 
     get isFinished() {
-        return this.time >= DURATION;
+        return this.time >= DURATION && (!this.film || this.credits >= CREDITS_TIME);
+    }
+
+    /**
+     * Everything has to be in the picture for a video, also the names.
+     */
+    async startFilm(film) {
+        this.film = film;
+        this.pictures.background = await load(this.background);
+        this.pictures.logo = await load(`${this.imagePath}/logo.png`);
+        this.resize();
+        film.isReady = true;
+        this.reset();
+    }
+
+    stopFilm() {
+        this.film = undefined;
+        this.resize();
+        this.draw();
     }
 
     /**
@@ -296,9 +342,19 @@ export default class BattleScene {
     }
 
     update(seconds) {
-        const step = Math.min(0.05, seconds) * this.speed;
+        const real = Math.min(0.05, seconds) * this.speed;
+        const isSlow = this.highlight && this.clock < this.highlight.end;
+        const step = real * (isSlow ? HIGHLIGHT.speed : 1);
 
+        this.clock += real;
         this.time += step;
+        this.credits += this.time >= DURATION ? real : 0;
+
+        if (this.time > TIMES.arrive) {
+            this.tell('fire');
+        }
+
+        this.moveCamera(real);
         this.shake = Math.max(0, this.shake - step * 22);
 
         [...this.ships, ...this.sites].forEach(item => {
@@ -315,6 +371,84 @@ export default class BattleScene {
         this.ships.forEach(ship => { ship.hit = Math.max(0, ship.hit - step * 2.6); });
         this.moveShots(step);
         this.moveParticles(step);
+    }
+
+    /**
+     * Every title is only shown once.
+     */
+    tell(name, item) {
+        if (!this.texts || this.told.includes(name)) {
+            return;
+        }
+
+        this.told.push(name);
+        this.caption = { text: this.texts[name], start: this.clock };
+
+        const isTooSoon = this.highlight && this.clock < this.highlight.end + HIGHLIGHT.pause;
+
+        if (item && !Effects.isOff() && (!isTooSoon || item.isBig)) {
+            this.highlight = {
+                ...this.itemPosition(item),
+                zoom: item.isBig ? 1.3 : 1.75,
+                end: this.clock + HIGHLIGHT.time
+            };
+        }
+    }
+
+    /**
+     * Which title fits to the item which was just destroyed?
+     */
+    tellLoss(item) {
+        const isShip = !!item.picture;
+
+        if (item.isBig) {
+            this.tell('giant', item);
+        } else if (isShip && !_.some(this.ships, { side: item.side, isDead: false })) {
+            this.tell('last', item);
+        } else {
+            this.tell(isShip ? 'first' : 'site', item);
+        }
+    }
+
+    /**
+     * It shows both fleets first and later the big moments.
+     */
+    cameraTarget() {
+        const middle = { x: this.width / 2, y: this.height / 2, zoom: 1 };
+
+        if (Effects.isOff()) {
+            return middle;
+        }
+
+        if (this.clock < TIMES.arrive * 0.85) {
+            const side = this.clock < TIMES.arrive * 0.42 ? 0 : 1;
+
+            return { ...this.position(0.3, 0.5, side), zoom: 1.4 };
+        }
+
+        return this.highlight && this.clock < this.highlight.end ? this.highlight : middle;
+    }
+
+    moveCamera(seconds) {
+        const target = this.cameraTarget();
+        const share = Math.min(1, seconds * 4.5);
+
+        ['x', 'y', 'zoom'].forEach(key => {
+            this.camera[key] += (target[key] - this.camera[key]) * share;
+        });
+    }
+
+    /**
+     * The picture never ends inside the screen.
+     */
+    applyCamera() {
+        const { x, y, zoom } = this.camera;
+        const move = (value, size) => Math.min(
+            0, Math.max(size - size * zoom, size / 2 - value * zoom)
+        );
+
+        this.context.translate(move(x, this.width), move(y, this.height));
+        this.context.scale(zoom, zoom);
     }
 
     itemPosition(item) {
@@ -445,6 +579,7 @@ export default class BattleScene {
         const isHigh = Effects.isHigh();
 
         item.isDead = true;
+        this.tellLoss(item);
         Sound.boom(size);
         this.shake = isHigh ? Math.max(this.shake, 4 * size) : 0;
 
@@ -514,7 +649,9 @@ export default class BattleScene {
         const { context } = this;
 
         context.clearRect(0, 0, this.width, this.height);
+        this.drawBackground();
         context.save();
+        this.applyCamera();
 
         if (this.shake > 0.2) {
             context.translate(
@@ -530,6 +667,173 @@ export default class BattleScene {
         this.shots.forEach(shot => this.drawShot(shot));
         this.drawParticles(false);
         context.restore();
+        this.drawTitles();
+    }
+
+    /**
+     * On the page it is a style, but a video needs it here.
+     */
+    drawBackground() {
+        const { film, context } = this;
+        const { background } = this.pictures;
+
+        if (!film || !background) {
+            return;
+        }
+
+        const scale = Math.max(
+            this.width / background.naturalWidth, this.height / background.naturalHeight
+        ) * (1 + (this.camera.zoom - 1) * 0.2);
+        const width = background.naturalWidth * scale;
+        const height = background.naturalHeight * scale;
+
+        const x = (this.width - width) / 2;
+        const y = (this.height - height) / 2;
+
+        context.drawImage(background, x, y, width, height);
+    }
+
+    write(text, x, y, size, {
+        color = '#ffffff', align = 'center', alpha = 1, maxWidth = this.width * 0.9
+    } = {}) {
+        const { context } = this;
+
+        context.save();
+        context.globalAlpha = alpha;
+        context.font = `700 ${size}px ${this.font}`;
+        context.textAlign = align;
+        context.textBaseline = 'middle';
+        context.shadowColor = 'rgba(0, 0, 0, .9)';
+        context.shadowBlur = size * 0.3;
+        context.fillStyle = color;
+        context.fillText(text, x, y, maxWidth);
+        context.restore();
+    }
+
+    /**
+     * The bars of a cinema, the names, the big moments and the end.
+     */
+    drawTitles() {
+        const { context, film } = this;
+        const size = Math.min(this.width, this.height) * 0.075;
+        const middle = this.height / 2;
+
+        if (!this.texts) {
+            return;
+        }
+
+        const intro = Math.max(0, Math.min(1, (TIMES.arrive - this.clock) / 0.5));
+
+        if (intro > 0) {
+            const bar = this.height * 0.11 * intro;
+            const alpha = Math.min(intro, this.clock / 0.4);
+
+            context.fillStyle = '#000000';
+            context.fillRect(0, 0, this.width, bar);
+            context.fillRect(0, this.height - bar, this.width, bar);
+
+            const [own, foe] = this.names();
+
+            this.write(own, this.width / 2, middle - size * 1.3, size, { color: '#62d0ff', alpha });
+            this.write(this.texts.versus, this.width / 2, middle, size * 0.6, { alpha });
+            this.write(foe, this.width / 2, middle + size * 1.3, size, { color: '#ff7b60', alpha });
+        }
+
+        if (this.caption) {
+            const age = this.clock - this.caption.start;
+
+            if (age < CAPTION_TIME) {
+                const alpha = Math.min(1, age / 0.2, (CAPTION_TIME - age) / 0.5);
+
+                this.write(
+                    this.caption.text,
+                    this.width / 2,
+                    this.height * 0.8,
+                    size * (0.85 + 0.25 * Math.max(0, 1 - age / 0.25)),
+                    { color: '#ffe08a', alpha }
+                );
+            }
+        }
+
+        if (film) {
+            this.drawBars(size * 0.55);
+            this.drawCredits(size);
+        }
+    }
+
+    /**
+     * A video goes to other people, so it does not tell who the opponent was.
+     */
+    names() {
+        return this.sides.map((side, index) => (
+            index && this.film && !this.enemy ? this.texts.foe : side.name
+        ));
+    }
+
+    drawBars(size) {
+        const { context } = this;
+        const names = this.names();
+        const border = size;
+        const width = this.width * 0.4;
+
+        this.sides.forEach((side, index) => {
+            const share = index && this.enemy
+                ? this.enemyShare()
+                : 1 - (side.losses * this.progress(index)) / Math.max(1, side.total);
+            const x = index ? this.width - border - width : border;
+            const color = index ? '#ff7b60' : '#62d0ff';
+
+            this.write(names[index], index ? this.width - border : border, border * 1.4, size, {
+                color, align: index ? 'right' : 'left', maxWidth: width
+            });
+            context.fillStyle = 'rgba(255, 255, 255, .2)';
+            context.fillRect(x, border * 2.3, width, size * 0.3);
+            context.fillStyle = color;
+            context.fillRect(
+                index ? x + width * (1 - share) : x, border * 2.3, width * share, size * 0.3
+            );
+        });
+    }
+
+    enemyShare() {
+        const { damage, health } = this.enemy;
+
+        return (health + damage * (1 - this.damage())) / Math.max(1, damage + health);
+    }
+
+    drawCredits(size) {
+        const { context, film } = this;
+        const alpha = Math.min(1, this.credits / 0.6);
+
+        if (!alpha) {
+            return;
+        }
+
+        context.save();
+        context.globalAlpha = alpha * 0.72;
+        context.fillStyle = '#02050c';
+        context.fillRect(0, 0, this.width, this.height);
+        context.restore();
+
+        const { logo } = this.pictures;
+        const middle = this.height / 2;
+
+        if (logo) {
+            const width = Math.min(this.width * 0.62, size * 7);
+            const height = (width / logo.naturalWidth) * logo.naturalHeight;
+
+            context.save();
+            context.globalAlpha = alpha;
+            context.drawImage(
+                logo, (this.width - width) / 2, middle - size * 1.6 - height, width, height
+            );
+            context.restore();
+        }
+
+        this.write(film.result, this.width / 2, middle, size * 1.5, {
+            color: film.isWon ? '#7fe8a0' : '#ff7b60', alpha
+        });
+        this.write(film.address, this.width / 2, middle + size * 1.8, size * 0.8, { alpha });
     }
 
     /**

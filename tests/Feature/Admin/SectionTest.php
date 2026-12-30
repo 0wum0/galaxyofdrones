@@ -28,7 +28,9 @@ use App\Models\Mission;
 use App\Models\MissionLog;
 use App\Models\Movement;
 use App\Models\News;
+use App\Models\Pass;
 use App\Models\Planet;
+use App\Models\PlanetHeart;
 use App\Models\Population;
 use App\Models\Purchase;
 use App\Models\Referral;
@@ -38,7 +40,6 @@ use App\Models\Sector;
 use App\Models\Shield;
 use App\Models\Star;
 use App\Models\Stock;
-use App\Models\Pass;
 use App\Models\Titan;
 use App\Models\Tournament;
 use App\Models\Unit;
@@ -124,6 +125,8 @@ class SectionTest extends AdminTestCase
         Referral::create($user + ['friend_id' => $other->id]);
         ChatMessage::create($user + ['message' => 'Hallo']);
         BattleShare::create(['battle_log_id' => BattleLog::first()->id, 'user_id' => $this->player->id, 'token' => 'abc']);
+
+        PlanetHeart::create($user + ['week' => $time->toDateString(), 'planet_id' => $other->capital_id ?: $this->player->capital_id, 'owner_id' => $other->id]);
 
         AllianceWar::create([
             'attacker_id' => 1, 'attacker_name' => '[STB] Sternenbund', 'defender_name' => '[ABC] Gegner', 'started_at' => $time, 'ended_at' => $time->copy()->addDay(),

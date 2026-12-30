@@ -87,6 +87,7 @@
         @include('partials.house-ad')
         @include('partials.task')
         @include('partials.tournament')
+        @includeWhen(App\Game\BeautyManager::isEnabled(), 'partials.beauty')
         @include('partials.trophy')
         @include('partials.unit-progress')
     </section>

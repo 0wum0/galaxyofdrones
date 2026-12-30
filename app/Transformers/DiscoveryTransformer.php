@@ -261,12 +261,13 @@ class DiscoveryTransformer extends Transformer
             'max_count' => (int) config('game.moon.max_per_player'),
             'energy' => (int) $user->energy,
             'moon_type' => (int) $moon->type,
+            'is_eclipse' => $manager->power() > 1,
             'building' => $isOwn ? $moon->building : null,
             'buildings' => collect(MoonManager::BUILDINGS)->map(function ($value, $type) use ($manager, $moon) {
                 $level = $moon->{$type};
                 $isDone = $level >= MoonManager::MAX_LEVEL;
                 $effect = fn ($level) => trans("messages.moon.types.{$type}.effect", ['value' => Language::number(
-                    $type === Moon::FORTRESS ? $manager->defense((clone $moon)->forceFill([$type => $level, 'user_id' => $moon->user_id ?: 1])) : $level * $value
+                    $type === Moon::FORTRESS ? $manager->defense((clone $moon)->forceFill([$type => $level, 'user_id' => $moon->user_id ?: 1])) : round($level * $value * $manager->power(), 1)
                 )]);
 
                 return [

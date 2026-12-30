@@ -1,19 +1,39 @@
 import { EventBus } from '../event-bus';
 import BattleScene, { DURATION } from './BattleScene';
+import Sound from './Sound';
 
 /**
  * Shows a battle of the logbook as a film over the whole screen.
  */
 const SPEEDS = [1, 2, 4];
 
+// The messengers like the first ones most.
+const FORMATS = [
+    'video/mp4;codecs=avc1.640028,mp4a.40.2',
+    'video/mp4;codecs=avc1.42E028,mp4a.40.2',
+    'video/mp4;codecs=avc1.640028,opus',
+    'video/webm;codecs=vp9,opus',
+    'video/webm',
+    'video/mp4'
+];
+
+const findFormat = () => (window.MediaRecorder && HTMLCanvasElement.prototype.captureStream
+    ? _.find(FORMATS, format => window.MediaRecorder.isTypeSupported(format))
+    : undefined);
+
 export default {
-    props: ['imagePath'],
+    props: ['imagePath', 'background', 'texts'],
 
     data() {
         return {
             battle: undefined,
             isFinished: false,
             isWon: false,
+            canRecord: !!findFormat(),
+            isRecording: false,
+            isRecordFailed: false,
+            // The finished video.
+            film: undefined,
             sides: [],
             speed: 1,
             time: 0
@@ -57,6 +77,8 @@ export default {
             this.isWon = battle.winner === own;
             this.battle = battle;
             this.speed = 1;
+            this.film = undefined;
+            this.isRecordFailed = false;
 
             await this.$nextTick();
 
@@ -69,7 +91,10 @@ export default {
                 sides: this.sides,
                 buildings: battle.buildings,
                 imagePath: this.imagePath,
+                background: this.background,
+                texts: this.texts,
                 enemy: battle.enemy && {
+                    damage: battle.enemy.damage,
                     health: battle.enemy.health,
                     picture: `battle-${['pirate', 'boss', 'nest', 'boss'][battle.enemy.type] || 'pirate'}.webp`
                 }
@@ -125,6 +150,7 @@ export default {
 
             if (this.isFinished) {
                 cancelAnimationFrame(this.frame);
+                this.stopRecording();
             }
         },
 
@@ -161,6 +187,126 @@ export default {
             }
         },
 
+        /**
+         * Play the battle again and make a video of it.
+         */
+        async record() {
+            const format = findFormat();
+            const { scene } = this;
+
+            this.isRecording = true;
+            this.isRecordFailed = false;
+            this.isFinished = false;
+            cancelAnimationFrame(this.frame);
+
+            try {
+                await scene.startFilm({
+                    isWon: this.isWon,
+                    result: this.isWon ? this.texts.won : this.texts.lost,
+                    address: window.location.host
+                });
+
+                // It was closed in the meantime.
+                if (this.scene !== scene || !this.isRecording) {
+                    return;
+                }
+
+                const stream = this.$refs.canvas.captureStream(30);
+                const sound = Sound.capture();
+                const chunks = [];
+
+                if (sound) {
+                    stream.addTrack(sound.track);
+                }
+
+                const recorder = new MediaRecorder(stream, {
+                    mimeType: format, videoBitsPerSecond: 4500000
+                });
+
+                recorder.ondataavailable = ({ data }) => data.size && chunks.push(data);
+                recorder.onstop = () => {
+                    const type = format.split(';')[0];
+
+                    stream.getTracks().forEach(track => track.stop());
+
+                    if (sound) {
+                        sound.stop();
+                    }
+
+                    if (this.scene === scene && !recorder.isCanceled) {
+                        const name = `galaxy-of-drones-${this.battle.id}.${type.split('/')[1]}`;
+
+                        this.film = new File(chunks, name, { type });
+                    }
+                };
+                this.recorder = recorder;
+                this.speed = 1;
+                recorder.start(1000);
+                document.addEventListener('visibilitychange', this.pauseRecording);
+                this.replay();
+            } catch (error) {
+                this.isRecordFailed = true;
+                this.stopRecording(true);
+                this.isFinished = true;
+            }
+        },
+
+        // The browser does not paint anything while the page is hidden.
+        pauseRecording() {
+            if (this.recorder && this.recorder.state !== 'inactive') {
+                this.recorder[document.hidden ? 'pause' : 'resume']();
+            }
+        },
+
+        stopRecording(isCanceled = false) {
+            if (!this.isRecording) {
+                return;
+            }
+
+            const { recorder } = this;
+
+            document.removeEventListener('visibilitychange', this.pauseRecording);
+            this.isRecording = false;
+            this.recorder = undefined;
+
+            if (recorder && recorder.state !== 'inactive') {
+                recorder.isCanceled = isCanceled;
+                recorder.stop();
+            }
+
+            if (this.scene) {
+                this.scene.stopFilm();
+            }
+        },
+
+        cancelRecording() {
+            cancelAnimationFrame(this.frame);
+            this.stopRecording(true);
+            this.isFinished = true;
+        },
+
+        canSend() {
+            return !!navigator.canShare && navigator.canShare({ files: [this.film] });
+        },
+
+        send() {
+            // The promise is also rejected if the player closes the dialog.
+            navigator.share({
+                files: [this.film], text: `${this.texts.share_text} ${window.location.origin}`
+            }).catch(() => {});
+        },
+
+        save() {
+            const link = document.createElement('a');
+
+            link.href = URL.createObjectURL(this.film);
+            link.download = this.film.name;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        },
+
         share() {
             const { battle } = this;
 
@@ -171,6 +317,7 @@ export default {
         close() {
             document.removeEventListener('keydown', this.keydown, true);
             cancelAnimationFrame(this.frame);
+            this.stopRecording(true);
 
             if (this.scene) {
                 this.scene.destroy();

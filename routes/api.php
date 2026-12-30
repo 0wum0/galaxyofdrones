@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AwayController;
 use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BattleShareController;
+use App\Http\Controllers\Api\BeautyController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\CampaignController;
@@ -49,6 +50,7 @@ use App\Http\Controllers\Api\RankController;
 use App\Http\Controllers\Api\ReferralController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ResearchController;
+use App\Http\Controllers\Api\ReturnController;
 use App\Http\Controllers\Api\ScoutController;
 use App\Http\Controllers\Api\SeasonController;
 use App\Http\Controllers\Api\SettingController;
@@ -62,9 +64,8 @@ use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\TechnologyController;
-use App\Http\Controllers\Api\TicketController;
-use App\Http\Controllers\Api\ReturnController;
 use App\Http\Controllers\Api\TerritoryController;
+use App\Http\Controllers\Api\TicketController;
 use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
@@ -608,6 +609,13 @@ Route::prefix('pass')->group(function () {
     Route::get('/', [PassController::class, 'index'])->name('pass');
     Route::post('/', [PassController::class, 'store'])->name('pass_store');
     Route::post('claim', [PassController::class, 'claim'])->name('pass_claim');
+});
+
+Route::group([
+    'prefix' => 'beauty',
+], function () {
+    Route::get('/', [BeautyController::class, 'index'])->name('beauty');
+    Route::post('{planet}', [BeautyController::class, 'toggle'])->name('beauty_toggle')->whereNumber('planet');
 });
 
 Route::group([

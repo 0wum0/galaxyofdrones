@@ -36,7 +36,7 @@
                     <p v-if="!data.entries.length" class="mb-0">{{ __('messages.away.nothing') }}</p>
                     <ul v-else class="away-list">
                         <li v-for="entry in data.entries" :key="entry.id">
-                            <i class="fas fa-fw highlight-success" :class="entry.type === 'research' ? 'fa-flask' : 'fa-hammer'"></i>
+                            <i class="fas fa-fw" :class="{research: 'fa-flask highlight-success', heart: 'fa-heart highlight-danger'}[entry.type] || 'fa-hammer highlight-success'"></i>
                             <span><strong>@{{ entry.title }}</strong> @{{ entry.text }}</span>
                         </li>
                         <li v-if="data.entry_count > data.entries.length"

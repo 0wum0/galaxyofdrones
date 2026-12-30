@@ -161,6 +161,7 @@ return [
                 ],
                 ['Czym są księżyce?', 'Księżyc powstaje ze szczątków po wielkiej bitwie o planetę. Im więcej statków zostanie zniszczonych, tym większa szansa. Należy do właściciela planety. Jeśli planeta go nie ma, księżyc dostaje ten, kto pierwszy wyląduje tam z dronami bojowymi.'],
                 ['Co daje księżyc?', 'Możesz postawić na nim cztery budynki: kopalnia i reaktor pomagają wszystkim twoim planetom, radar widzi obce floty, a twierdza broni księżyca. Zostaw tam strażników, bo inni mogą go zdobyć.'],
+                ['Co to jest zaćmienie księżyca?', 'Mniej więcej co dwa tygodnie wszystkie księżyce świecą przez kilka godzin na czerwono. Są wtedy dwa razy silniejsze: kopalnia, reaktor, radar i forteca. Szansa na nowy księżyc też jest dwa razy większa. Dzień wcześniej widzisz zapowiedź na brzegu ekranu.'],
             ],
         ],
         'planets' => [
@@ -228,6 +229,10 @@ return [
                 [
                     'Czy mogę obejrzeć bitwę?',
                     'Tak. Otwórz raporty z bitew w skrzynce i dotknij Obejrzyj. Tam możesz też udostępnić bitwę innym.',
+                ],
+                [
+                    'Czy mogę wysłać moją bitwę jako wideo?',
+                    'Tak. Obejrzyj bitwę i na końcu dotknij Jako wideo. Gra nakręci krótki film, który możesz wysłać albo zapisać. Nazwa przeciwnika nie jest w nim widoczna.',
                 ],
                 [
                     'Kim są dowódcy?',
@@ -464,6 +469,10 @@ return [
                 [
                     'Co to jest turniej?',
                     'Co tydzień jest nowy cel, na przykład pokonać piratów lub stawiać budynki. Za każdy etap dostajesz nagrodę, a najlepsi zdobywają puchary. Znajdziesz go w menu po lewej w Gracze.',
+                ],
+                [
+                    'Jak moja planeta może zostać najpiękniejszą w tygodniu?',
+                    'Inni gracze odwiedzają twoją planetę i dają jej serce. Każdy ma pięć serc na tydzień. W poniedziałek trzy planety z największą liczbą serc dostają Solarion. Ozdób swoją planetę pomnikiem, światłami i flagą, a będzie się wyróżniać. Wszystko znajdziesz po lewej w menu, w sekcji Gracze.',
                 ],
                 [
                     'Co to jest historia?',

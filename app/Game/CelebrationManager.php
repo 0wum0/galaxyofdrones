@@ -20,6 +20,7 @@ class CelebrationManager
     const CHAPTER = 'chapter';
     const WAR = 'war';
     const CUP = 'cup';
+    const BEAUTY = 'beauty';
     const COMMANDER_LEVEL = 'commander_level';
 
     /**
@@ -85,6 +86,14 @@ class CelebrationManager
             'place' => $place,
             'name' => $name,
         ], ['image' => NewsManager::image("cup-{$place}")]);
+    }
+
+    /**
+     * A planet of the player is one of the most beautiful ones of the week.
+     */
+    public function beauty(User $user, $place, $planet)
+    {
+        $this->celebrate($user, static::BEAUTY, ['place' => $place, 'planet' => $planet], ['image' => NewsManager::image('beauty')]);
     }
 
     /**

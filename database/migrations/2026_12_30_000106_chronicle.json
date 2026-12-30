@@ -1,0 +1,96 @@
+{
+ "entries": [
+  {
+   "image": "beauty",
+   "badge": "new",
+   "target": "beauty",
+   "title": "Der schönste Planet der Woche",
+   "text": "Gib anderen Planeten ein Herz. Die drei schönsten gewinnen Solarion.",
+   "detail": "Besuche einen Planeten und tippe unten auf „Herz geben“. Du hast fünf Herzen in der Woche und kannst sie auch wieder zurücknehmen. Unter „Schönster Planet“ siehst du die Rangliste und Planeten, die einen Besuch wert sind. Jeden Montag wird gezählt.",
+   "chapter": "Ganz neu",
+   "chapter_image": "banner-planet"
+  },
+  {
+   "image": "battle-film",
+   "badge": "new",
+   "target": null,
+   "title": "Deine Schlacht als Kinofilm",
+   "text": "Mit Kamerafahrten und Zeitlupe, und als Video zum Verschicken.",
+   "detail": "Öffne im Postfach einen Kampfbericht und tippe auf „Ansehen“. Die Kamera fliegt jetzt zu den spannendsten Momenten. Am Ende tippst du auf „Als Video“, und das Spiel dreht einen kurzen Film für deine Freunde. Den Namen deines Gegners sieht man darin nicht.",
+   "chapter": "Ganz neu",
+   "chapter_image": "banner-planet"
+  },
+  {
+   "image": "event-eclipse",
+   "badge": "new",
+   "target": null,
+   "title": "Die Mondfinsternis",
+   "text": "Alle Monde leuchten rot und sind doppelt so stark.",
+   "detail": "Etwa alle zwei Wochen beginnt am Abend eine Mondfinsternis. Sie dauert sechs Stunden. Mondmine, Reaktor, Radar und Mondfestung wirken dann doppelt so stark, und aus den Trümmern großer Schlachten entsteht doppelt so leicht ein neuer Mond. Die Ankündigung siehst du mindestens einen Tag vorher.",
+   "chapter": "Ganz neu",
+   "chapter_image": "banner-planet"
+  }
+ ],
+ "translations": {
+  "en": {
+   "Ganz neu": "Brand new",
+   "Der schönste Planet der Woche": "The most beautiful planet of the week",
+   "Gib anderen Planeten ein Herz. Die drei schönsten gewinnen Solarion.": "Give other planets a heart. The three most beautiful ones win solarion.",
+   "Besuche einen Planeten und tippe unten auf „Herz geben“. Du hast fünf Herzen in der Woche und kannst sie auch wieder zurücknehmen. Unter „Schönster Planet“ siehst du die Rangliste und Planeten, die einen Besuch wert sind. Jeden Montag wird gezählt.": "Visit a planet and tap “Give a heart” at the bottom. You have five hearts a week and can also take them back. Under “Most beautiful planet” you see the ranking and planets that are worth a visit. They are counted every Monday.",
+   "Deine Schlacht als Kinofilm": "Your battle as a movie",
+   "Mit Kamerafahrten und Zeitlupe, und als Video zum Verschicken.": "With camera moves and slow motion, and as a video to send.",
+   "Öffne im Postfach einen Kampfbericht und tippe auf „Ansehen“. Die Kamera fliegt jetzt zu den spannendsten Momenten. Am Ende tippst du auf „Als Video“, und das Spiel dreht einen kurzen Film für deine Freunde. Den Namen deines Gegners sieht man darin nicht.": "Open a battle report in the mailbox and tap “Watch”. The camera now flies to the most exciting moments. At the end you tap “As video”, and the game makes a short film for your friends. The name of your opponent is not shown.",
+   "Die Mondfinsternis": "The lunar eclipse",
+   "Alle Monde leuchten rot und sind doppelt so stark.": "All moons glow red and are twice as strong.",
+   "Etwa alle zwei Wochen beginnt am Abend eine Mondfinsternis. Sie dauert sechs Stunden. Mondmine, Reaktor, Radar und Mondfestung wirken dann doppelt so stark, und aus den Trümmern großer Schlachten entsteht doppelt so leicht ein neuer Mond. Die Ankündigung siehst du mindestens einen Tag vorher.": "About every two weeks a lunar eclipse begins in the evening. It lasts six hours. Moon mine, reactor, radar and moon fortress are then twice as strong, and the debris of big battles forms a new moon twice as easily. You see the announcement at least one day before."
+  },
+  "tr": {
+   "Ganz neu": "Yepyeni",
+   "Der schönste Planet der Woche": "Haftanın en güzel gezegeni",
+   "Gib anderen Planeten ein Herz. Die drei schönsten gewinnen Solarion.": "Başka gezegenlere kalp ver. En güzel üçü Solarion kazanır.",
+   "Besuche einen Planeten und tippe unten auf „Herz geben“. Du hast fünf Herzen in der Woche und kannst sie auch wieder zurücknehmen. Unter „Schönster Planet“ siehst du die Rangliste und Planeten, die einen Besuch wert sind. Jeden Montag wird gezählt.": "Bir gezegeni ziyaret et ve aşağıdaki “Kalp ver” düğmesine dokun. Haftada beş kalbin var ve onları geri de alabilirsin. “En güzel gezegen” bölümünde sıralamayı ve ziyarete değer gezegenleri görürsün. Kalpler her pazartesi sayılır.",
+   "Deine Schlacht als Kinofilm": "Savaşın bir sinema filmi",
+   "Mit Kamerafahrten und Zeitlupe, und als Video zum Verschicken.": "Kamera hareketleri ve ağır çekimle, gönderilebilir video olarak.",
+   "Öffne im Postfach einen Kampfbericht und tippe auf „Ansehen“. Die Kamera fliegt jetzt zu den spannendsten Momenten. Am Ende tippst du auf „Als Video“, und das Spiel dreht einen kurzen Film für deine Freunde. Den Namen deines Gegners sieht man darin nicht.": "Posta kutunda bir savaş raporu aç ve izle. Kamera artık en heyecanlı anlara gider. Sonunda “Video olarak” düğmesine dokunursan oyun arkadaşların için kısa bir film çeker. Rakibinin adı görünmez.",
+   "Die Mondfinsternis": "Ay tutulması",
+   "Alle Monde leuchten rot und sind doppelt so stark.": "Tüm aylar kırmızı parlar ve iki kat güçlüdür.",
+   "Etwa alle zwei Wochen beginnt am Abend eine Mondfinsternis. Sie dauert sechs Stunden. Mondmine, Reaktor, Radar und Mondfestung wirken dann doppelt so stark, und aus den Trümmern großer Schlachten entsteht doppelt so leicht ein neuer Mond. Die Ankündigung siehst du mindestens einen Tag vorher.": "Yaklaşık iki haftada bir akşam ay tutulması başlar ve altı saat sürer. Ay madeni, reaktör, radar ve ay kalesi o zaman iki kat güçlüdür, büyük savaşların enkazından yeni bir ay iki kat daha kolay oluşur. Duyuruyu en az bir gün önce görürsün."
+  },
+  "es": {
+   "Ganz neu": "Lo más nuevo",
+   "Der schönste Planet der Woche": "El planeta más bonito de la semana",
+   "Gib anderen Planeten ein Herz. Die drei schönsten gewinnen Solarion.": "Da un corazón a otros planetas. Los tres más bonitos ganan Solarion.",
+   "Besuche einen Planeten und tippe unten auf „Herz geben“. Du hast fünf Herzen in der Woche und kannst sie auch wieder zurücknehmen. Unter „Schönster Planet“ siehst du die Rangliste und Planeten, die einen Besuch wert sind. Jeden Montag wird gezählt.": "Visita un planeta y toca abajo «Dar un corazón». Tienes cinco corazones por semana y también puedes retirarlos. En «El planeta más bonito» ves la clasificación y planetas que merecen una visita. Se cuentan cada lunes.",
+   "Deine Schlacht als Kinofilm": "Tu batalla como película",
+   "Mit Kamerafahrten und Zeitlupe, und als Video zum Verschicken.": "Con movimientos de cámara y cámara lenta, y como vídeo para enviar.",
+   "Öffne im Postfach einen Kampfbericht und tippe auf „Ansehen“. Die Kamera fliegt jetzt zu den spannendsten Momenten. Am Ende tippst du auf „Als Video“, und das Spiel dreht einen kurzen Film für deine Freunde. Den Namen deines Gegners sieht man darin nicht.": "Abre un informe de batalla en el buzón y míralo. La cámara vuela ahora a los momentos más emocionantes. Al final tocas «Como vídeo» y el juego rueda una película corta para tus amigos. El nombre de tu rival no se ve.",
+   "Die Mondfinsternis": "El eclipse lunar",
+   "Alle Monde leuchten rot und sind doppelt so stark.": "Todas las lunas brillan en rojo y son el doble de fuertes.",
+   "Etwa alle zwei Wochen beginnt am Abend eine Mondfinsternis. Sie dauert sechs Stunden. Mondmine, Reaktor, Radar und Mondfestung wirken dann doppelt so stark, und aus den Trümmern großer Schlachten entsteht doppelt so leicht ein neuer Mond. Die Ankündigung siehst du mindestens einen Tag vorher.": "Más o menos cada dos semanas empieza por la tarde un eclipse lunar. Dura seis horas. La mina lunar, el reactor, el radar y la fortaleza son entonces el doble de fuertes, y de los escombros de las grandes batallas nace una luna nueva con el doble de facilidad. Ves el aviso al menos un día antes."
+  },
+  "fr": {
+   "Ganz neu": "Tout nouveau",
+   "Der schönste Planet der Woche": "La plus belle planète de la semaine",
+   "Gib anderen Planeten ein Herz. Die drei schönsten gewinnen Solarion.": "Offre un cœur à d’autres planètes. Les trois plus belles gagnent du Solarion.",
+   "Besuche einen Planeten und tippe unten auf „Herz geben“. Du hast fünf Herzen in der Woche und kannst sie auch wieder zurücknehmen. Unter „Schönster Planet“ siehst du die Rangliste und Planeten, die einen Besuch wert sind. Jeden Montag wird gezählt.": "Visite une planète et touche « Offrir un cœur » en bas. Tu as cinq cœurs par semaine et tu peux aussi les reprendre. Sous « Plus belle planète », tu vois le classement et des planètes qui méritent une visite. On compte chaque lundi.",
+   "Deine Schlacht als Kinofilm": "Ta bataille au cinéma",
+   "Mit Kamerafahrten und Zeitlupe, und als Video zum Verschicken.": "Avec mouvements de caméra et ralentis, et en vidéo à envoyer.",
+   "Öffne im Postfach einen Kampfbericht und tippe auf „Ansehen“. Die Kamera fliegt jetzt zu den spannendsten Momenten. Am Ende tippst du auf „Als Video“, und das Spiel dreht einen kurzen Film für deine Freunde. Den Namen deines Gegners sieht man darin nicht.": "Ouvre un rapport de combat dans ta messagerie et regarde-le. La caméra vole maintenant vers les moments les plus forts. À la fin, touche « En vidéo » et le jeu tourne un petit film pour tes amis. Le nom de ton adversaire n’apparaît pas.",
+   "Die Mondfinsternis": "L’éclipse lunaire",
+   "Alle Monde leuchten rot und sind doppelt so stark.": "Toutes les lunes brillent en rouge et sont deux fois plus fortes.",
+   "Etwa alle zwei Wochen beginnt am Abend eine Mondfinsternis. Sie dauert sechs Stunden. Mondmine, Reaktor, Radar und Mondfestung wirken dann doppelt so stark, und aus den Trümmern großer Schlachten entsteht doppelt so leicht ein neuer Mond. Die Ankündigung siehst du mindestens einen Tag vorher.": "Environ toutes les deux semaines, une éclipse lunaire commence le soir. Elle dure six heures. Mine lunaire, réacteur, radar et forteresse sont alors deux fois plus forts, et les débris des grandes batailles forment deux fois plus facilement une nouvelle lune. Tu vois l’annonce au moins un jour avant."
+  },
+  "pl": {
+   "Ganz neu": "Najnowsze",
+   "Der schönste Planet der Woche": "Najpiękniejsza planeta tygodnia",
+   "Gib anderen Planeten ein Herz. Die drei schönsten gewinnen Solarion.": "Daj serce innym planetom. Trzy najpiękniejsze wygrywają Solarion.",
+   "Besuche einen Planeten und tippe unten auf „Herz geben“. Du hast fünf Herzen in der Woche und kannst sie auch wieder zurücknehmen. Unter „Schönster Planet“ siehst du die Rangliste und Planeten, die einen Besuch wert sind. Jeden Montag wird gezählt.": "Odwiedź planetę i dotknij na dole „Daj serce”. Masz pięć serc na tydzień i możesz je też cofnąć. W oknie „Najpiękniejsza planeta” zobaczysz ranking i planety warte odwiedzin. Liczymy w każdy poniedziałek.",
+   "Deine Schlacht als Kinofilm": "Twoja bitwa jak film",
+   "Mit Kamerafahrten und Zeitlupe, und als Video zum Verschicken.": "Z ruchem kamery i zwolnionym tempem, także jako wideo do wysłania.",
+   "Öffne im Postfach einen Kampfbericht und tippe auf „Ansehen“. Die Kamera fliegt jetzt zu den spannendsten Momenten. Am Ende tippst du auf „Als Video“, und das Spiel dreht einen kurzen Film für deine Freunde. Den Namen deines Gegners sieht man darin nicht.": "Otwórz raport z bitwy w skrzynce i obejrzyj go. Kamera leci teraz do najciekawszych momentów. Na końcu dotknij „Jako wideo”, a gra nakręci krótki film dla twoich znajomych. Nazwy przeciwnika w nim nie widać.",
+   "Die Mondfinsternis": "Zaćmienie księżyca",
+   "Alle Monde leuchten rot und sind doppelt so stark.": "Wszystkie księżyce świecą na czerwono i są dwa razy silniejsze.",
+   "Etwa alle zwei Wochen beginnt am Abend eine Mondfinsternis. Sie dauert sechs Stunden. Mondmine, Reaktor, Radar und Mondfestung wirken dann doppelt so stark, und aus den Trümmern großer Schlachten entsteht doppelt so leicht ein neuer Mond. Die Ankündigung siehst du mindestens einen Tag vorher.": "Mniej więcej co dwa tygodnie wieczorem zaczyna się zaćmienie księżyca. Trwa sześć godzin. Kopalnia, reaktor, radar i forteca są wtedy dwa razy silniejsze, a z wraków wielkich bitew dwa razy łatwiej powstaje nowy księżyc. Zapowiedź widzisz co najmniej dzień wcześniej."
+  }
+ }
+}

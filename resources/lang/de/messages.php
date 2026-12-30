@@ -112,6 +112,7 @@ return [
             'friends' => ['name' => 'Freunde', 'hint' => 'Helfen und beschenken'],
             'trophy' => ['name' => 'Rangliste', 'short' => 'Rangliste', 'hint' => 'Die stärksten Spieler'],
             'tournament' => ['name' => 'Turnier', 'hint' => 'Jede Woche Pokale gewinnen'],
+            'beauty' => ['name' => 'Schönster Planet', 'short' => 'Schönheit', 'hint' => 'Herzen verteilen und gewinnen'],
             'news' => ['name' => 'Zeitung', 'hint' => 'Was in der Galaxie passiert'],
             'season' => ['name' => 'Saisons', 'hint' => 'Neue Galaxie, alle starten neu'],
             'referral' => ['name' => 'Einladen', 'hint' => 'Freunde holen, Belohnung kassieren'],
@@ -263,6 +264,21 @@ return [
         'replay' => 'Noch einmal',
         'speed' => 'Geschwindigkeit',
         'close' => 'Schließen',
+        'versus' => 'gegen',
+        'fire' => 'Feuer frei!',
+        'first' => 'Der erste Treffer sitzt!',
+        'site' => 'Ein Gebäude ist getroffen!',
+        'last' => 'Die letzte Drohne fällt!',
+        'giant' => 'Der Koloss zerbricht!',
+        'foe' => 'Gegner',
+        'record' => 'Als Video',
+        'recording' => 'Dein Film wird gedreht …',
+        'record_help' => 'Lass das Spiel offen, bis der Film fertig ist.',
+        'send' => 'Video verschicken',
+        'save' => 'Video speichern',
+        'cancel' => 'Abbrechen',
+        'record_failed' => 'Das Video hat auf diesem Gerät nicht geklappt.',
+        'share_text' => 'Schau dir meine Schlacht in Galaxy of Drones an!',
     ],
 
     'battle_share' => [
@@ -1640,6 +1656,10 @@ return [
         'starts' => 'Beginnt',
         'message' => "Ereignis: :name\n\n:description\n\nEs läuft bis :time Uhr.",
         'types' => [
+            'eclipse' => [
+                'name' => 'Mondfinsternis',
+                'description' => 'Alle Monde leuchten rot und wirken :bonus % stärker: Mondmine, Reaktor, Radar und Mondfestung. Genauso steigt die Chance, dass aus Trümmern ein neuer Mond entsteht.',
+            ],
             'mining' => [
                 'name' => 'Rohstoffrausch',
                 'description' => 'Alle Planeten bauen :bonus % mehr Rohstoffe ab.',
@@ -2800,6 +2820,14 @@ return [
                     ':user hat für den Planeten :planet eine Ausrichtung gewählt: „:focus“.',
                 ],
             ],
+            'beauty' => [
+                'title' => [
+                    'Der schönste Planet der Woche: :planet',
+                ],
+                'body' => [
+                    ':user hat die Besucher verzaubert. Herzen für den Planeten: :count. Schau ihn dir selbst an!',
+                ],
+            ],
             'monument' => [
                 'title' => [
                     'Neues Denkmal auf :planet',
@@ -3354,6 +3382,11 @@ return [
             'text' => 'Du hast beim Turnier „:name“ alle Erwartungen übertroffen. Der Pokal steht jetzt auf deiner Spielerkarte.',
             'voice' => 'Glückwunsch, Commander! Du hast einen Pokal gewonnen.',
         ],
+        'beauty' => [
+            'title' => 'Platz :place: :planet ist wunderschön!',
+            'text' => 'Die Besucher haben entschieden. Dein Planet gehört zu den schönsten der Woche.',
+            'voice' => 'Glückwunsch, Commander! Dein Planet gehört zu den schönsten der Galaxie.',
+        ],
         'war' => [
             'title' => 'Der Krieg ist gewonnen!',
             'text' => 'Deine Allianz hat :name besiegt. Die Beute gehört euch.',
@@ -3594,6 +3627,35 @@ return [
         'profile' => 'Spieler ansehen',
         'secret' => 'Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher. Verteidigung ist getarnt.',
         'failed' => 'Dieser Planet kann gerade nicht besucht werden.',
+    ],
+
+    'beauty' => [
+        'message' => "Glückwunsch! Dein Planet „:planet“ ist auf Platz :place der schönsten Planeten der Woche.\n\nHerzen: :count\nDein Gewinn: :solarion Solarion",
+        'title' => 'Schönster Planet',
+        'banner' => 'Wer hat den schönsten Planeten?',
+        'intro' => 'Besuche andere Planeten und verteile Herzen. Jeden Montag gewinnen die drei schönsten.',
+        'ends' => 'Auswertung',
+        'now' => 'Rangliste',
+        'discover' => 'Entdecken',
+        'history' => 'Sieger',
+        'left' => 'Deine Herzen',
+        'own' => 'Herzen für deine Planeten',
+        'own_empty' => 'Noch keine in dieser Woche. Schmücke deine Planeten, damit sie auffallen!',
+        'empty' => 'In dieser Woche hat noch niemand ein Herz bekommen. Vergib das erste!',
+        'discover_help' => 'Diese Planeten freuen sich über Besuch.',
+        'discover_empty' => 'Gerade gibt es hier nichts Neues zu entdecken. Auf der Sternenkarte kannst du jeden Planeten besuchen, der einem Spieler gehört.',
+        'history_empty' => 'Am Montag stehen hier die ersten Sieger.',
+        'give' => 'Herz geben',
+        'given' => 'Dein Herz ist hier',
+        'rest' => 'noch :count übrig',
+        'best' => 'Schönster Planet der letzten Woche',
+        'top' => 'Unter den schönsten der letzten Woche',
+        'failed' => 'Das hat nicht geklappt. Versuche es gleich noch einmal.',
+        'gone' => 'Diesem Planeten kannst du kein Herz geben.',
+        'own_planet' => 'Das ist dein eigener Planet.',
+        'linked' => 'Von diesem Gerät spielt auch das andere Konto. Deshalb zählt hier kein Herz.',
+        'limit' => 'Du hast in dieser Woche schon alle :count Herzen vergeben. Nimm eins zurück oder warte bis Montag.',
+        'away' => 'Ein Herz für :planet',
     ],
 
     'speedup' => [

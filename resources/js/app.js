@@ -10,6 +10,7 @@ import Announcement from './app/Announcement';
 import Away from './app/Away';
 import BattleShare from './app/BattleShare';
 import BattleView from './app/BattleView';
+import Beauty from './app/Beauty';
 import Bookmark from './app/Bookmark';
 import Celebration from './app/Celebration';
 import Chat from './app/Chat';
@@ -148,6 +149,7 @@ const app = new Vue({
         Away,
         BattleShare,
         BattleView,
+        Beauty,
         Bookmark,
         Celebration,
         Construction,

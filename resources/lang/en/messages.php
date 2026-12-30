@@ -112,6 +112,7 @@ return [
             'friends' => ['name' => 'Friends', 'hint' => 'Help and send gifts'],
             'trophy' => ['name' => 'Leaderboard', 'short' => 'Ranking', 'hint' => 'The strongest players'],
             'tournament' => ['name' => 'Tournament', 'hint' => 'Win cups every week'],
+            'beauty' => ['name' => 'Most beautiful planet', 'short' => 'Beauty', 'hint' => 'Give hearts and win'],
             'news' => ['name' => 'Newspaper', 'hint' => 'What happens in the galaxy'],
             'season' => ['name' => 'Seasons', 'hint' => 'New galaxy, everyone starts again'],
             'referral' => ['name' => 'Invite', 'hint' => 'Bring friends, get a reward'],
@@ -263,6 +264,21 @@ return [
         'replay' => 'Once more',
         'speed' => 'Speed',
         'close' => 'Close',
+        'versus' => 'versus',
+        'fire' => 'Open fire!',
+        'first' => 'First kill!',
+        'site' => 'A building is hit!',
+        'last' => 'The last drone falls!',
+        'giant' => 'The giant breaks apart!',
+        'foe' => 'Opponent',
+        'record' => 'As video',
+        'recording' => 'Your film is being made …',
+        'record_help' => 'Keep the game open until the film is ready.',
+        'send' => 'Send video',
+        'save' => 'Save video',
+        'cancel' => 'Cancel',
+        'record_failed' => 'The video did not work on this device.',
+        'share_text' => 'Watch my battle in Galaxy of Drones!',
     ],
 
     'battle_share' => [
@@ -1640,6 +1656,10 @@ return [
         'starts' => 'Starts',
         'message' => "Event: :name\n\n:description\n\nIt runs until :time.",
         'types' => [
+            'eclipse' => [
+                'name' => 'Lunar eclipse',
+                'description' => 'All moons glow red and are :bonus% stronger: moon mine, reactor, radar and moon fortress. The chance that a new moon forms out of debris rises just as much.',
+            ],
             'mining' => [
                 'name' => 'Resource Rush',
                 'description' => 'All planets mine :bonus% more resources.',
@@ -2800,6 +2820,14 @@ return [
                     ':user has chosen a focus for the planet :planet: “:focus”.',
                 ],
             ],
+            'beauty' => [
+                'title' => [
+                    'The most beautiful planet of the week: :planet',
+                ],
+                'body' => [
+                    ':user has enchanted the visitors. Hearts for the planet: :count. See it for yourself!',
+                ],
+            ],
             'monument' => [
                 'title' => [
                     'A new monument on :planet',
@@ -3354,6 +3382,11 @@ return [
             'text' => 'You did great in the tournament “:name”. The cup is now on your player card.',
             'voice' => 'Congratulations, Commander! You have won a cup.',
         ],
+        'beauty' => [
+            'title' => 'Place :place: :planet is beautiful!',
+            'text' => 'The visitors have decided. Your planet is one of the most beautiful of the week.',
+            'voice' => 'Congratulations, Commander! Your planet is one of the most beautiful in the galaxy.',
+        ],
         'war' => [
             'title' => 'The war is won!',
             'text' => 'Your alliance has defeated :name. The loot is yours.',
@@ -3594,6 +3627,35 @@ return [
         'profile' => 'Show player',
         'secret' => 'Only a scout shows you exact levels, drones and stocks. Defenses are camouflaged.',
         'failed' => 'This planet can not be visited right now.',
+    ],
+
+    'beauty' => [
+        'message' => "Congratulations! Your planet “:planet” took place :place among the most beautiful planets of the week.\n\nHearts: :count\nYour prize: :solarion Solarion",
+        'title' => 'Most beautiful planet',
+        'banner' => 'Who has the most beautiful planet?',
+        'intro' => 'Visit other planets and give hearts. Every Monday the three most beautiful ones win.',
+        'ends' => 'Results',
+        'now' => 'Ranking',
+        'discover' => 'Discover',
+        'history' => 'Winners',
+        'left' => 'Your hearts',
+        'own' => 'Hearts for your planets',
+        'own_empty' => 'None this week yet. Decorate your planets so that they stand out!',
+        'empty' => 'Nobody has got a heart this week yet. Give the first one!',
+        'discover_help' => 'These planets are happy about a visit.',
+        'discover_empty' => 'There is nothing new to discover right now. On the star map you can visit every planet that belongs to a player.',
+        'history_empty' => 'The first winners will be here on Monday.',
+        'give' => 'Give a heart',
+        'given' => 'Your heart is here',
+        'rest' => 'left: :count',
+        'best' => 'Most beautiful planet of last week',
+        'top' => 'Among the most beautiful of last week',
+        'failed' => 'That did not work. Please try again.',
+        'gone' => 'You cannot give a heart to this planet.',
+        'own_planet' => 'This is your own planet.',
+        'linked' => 'The other account also plays on this device. That is why no heart counts here.',
+        'limit' => 'You have already given all :count hearts this week. Take one back or wait until Monday.',
+        'away' => 'A heart for :planet',
     ],
 
     'speedup' => [

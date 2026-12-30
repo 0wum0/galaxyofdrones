@@ -29,7 +29,7 @@ class AwayManager
      */
     const TOUCH_INTERVAL = 60;
 
-    const TYPES = ['build', 'research'];
+    const TYPES = ['build', 'research', 'heart'];
 
     const LIMIT = 12;
 

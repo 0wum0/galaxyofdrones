@@ -79,6 +79,7 @@ return [
                 ['Where do I see my fleets?', 'They fly as small symbols on the star map. Tap on Fleet in the menu on the left and then on Fleets. There you see what is flying right now and when it arrives.'],
                 ['What are moons?', 'A moon is formed from the debris of a big battle for a planet. The more ships are destroyed, the bigger the chance. It belongs to the owner of the planet. If the planet has none, the moon belongs to whoever lands there first with combat drones.'],
                 ['What is a moon good for?', 'You can build four buildings on it: the mine and the reactor help all your planets, the radar sees foreign fleets, and the fortress defends the moon. Leave guards there, because others can conquer it.'],
+                ['What is a lunar eclipse?', 'About every two weeks all moons glow red for a few hours. Then they are twice as strong: mine, reactor, radar and fortress. The chance for a new moon is also twice as high. One day before, you see the announcement at the edge of the screen.'],
             ],
         ],
         'planets' => [
@@ -105,6 +106,7 @@ return [
                 ['What does a victory bring?', 'Your drones take resources with them, as many as they can carry. You also get experience.'],
                 ['Why can I not attack some players?', 'Newcomers and much weaker players are protected. That keeps the game fair. Look for a target of your own strength, or fight against pirates.'],
                 ['Can I watch the battle?', 'Yes. Open the battle reports in the mailbox and tap on Watch. There you can also share a battle with others.'],
+                ['Can I send my battle as a video?', 'Yes. Watch the battle and tap As video at the end. The game then makes a short film that you can send or save. The name of your opponent is not shown in it.'],
                 ['What are commanders?', 'They are figures with their own abilities. One makes your fleet faster, another one makes it stronger. The first one is a present.'],
                 ['How do I get new commanders?', 'You need traces. You find them on missions, expeditions, with pirates, bosses and every daily visit. With enough of them you can recruit somebody.'],
                 ['How do I send a commander with a fleet?', 'When you send a fleet, choose a face below the question who leads it. The commander learns in every battle and becomes stronger.'],
@@ -191,6 +193,7 @@ return [
                 ['How do I level up?', 'You get experience for almost everything: building, researching, fighting and missions. When the bar at the top right is full, you reach the next level.'],
                 ['What are achievements?', 'Goals which you reach along the way. You get titles for them which everybody can see in your profile.'],
                 ['What is the tournament?', 'Every week there is a new goal, for example defeating pirates or constructing buildings. You get a reward for every stage you reach, and the best players win cups. You find it in the menu on the left under Players.'],
+                ['How does my planet become the most beautiful of the week?', 'Other players visit your planet and give it a heart. Everybody has five hearts a week. On Monday the three planets with the most hearts get solarion. Decorate your planet with a monument, lights and a flag, so it stands out. You find everything on the left in the menu under Players.'],
                 ['What is the story?', 'An adventure in several chapters, with Commander Voss and me. Tap on Empire in the menu on the left and then on Story.'],
                 ['What is a season?', 'A fast round in a galaxy of its own. Everybody starts from zero there. Your main game goes on as usual.'],
             ],

@@ -40,6 +40,7 @@ class MenuManager
             'friends' => ['fa-user-friends', 'banner-friends'],
             'trophy' => ['fa-trophy', 'banner-fame'],
             'tournament' => ['fa-medal', 'banner-tournament'],
+            'beauty' => ['fa-heart', 'banner-beauty'],
             'news' => ['fa-newspaper', 'banner-news'],
             'season' => ['fa-hourglass-half', 'banner-season'],
             'referral' => ['fa-user-plus', 'banner-invite'],
@@ -96,6 +97,7 @@ class MenuManager
     protected function isEnabled($name)
     {
         return match ($name) {
+            'beauty' => BeautyManager::isEnabled(),
             'campaign' => CampaignManager::isEnabled(),
             'commanders' => (bool) config('game.commander.is_enabled'),
             'friends' => (bool) config('game.friend.is_enabled'),

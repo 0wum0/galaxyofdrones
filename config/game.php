@@ -240,6 +240,10 @@ return [
         'interval' => 172800,
         'duration' => 86400,
         'bonus' => 50,
+        // The eclipse is rare, so it has its own calendar. Zero turns it off.
+        'eclipse_days' => 14,
+        'eclipse_duration' => 21600,
+        'eclipse_bonus' => 100,
     ],
 
     /*
@@ -432,6 +436,12 @@ return [
     // A look at the surface of other players.
     'visit' => [
         'is_enabled' => true,
+    ],
+    'beauty' => [
+        'is_enabled' => true,
+        // The hearts which everybody can give in one week.
+        'hearts' => 5,
+        'reward_factor' => 1.0,
     ],
     'decor' => [
         'is_enabled' => true,

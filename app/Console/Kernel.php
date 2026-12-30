@@ -47,6 +47,7 @@ class Kernel extends ConsoleKernel
             $this->scheduleCommand($schedule, 'return:run')->everyFiveMinutes();
             $this->scheduleCommand($schedule, 'titan:run')->everyMinute();
             $this->scheduleCommand($schedule, 'tournament:run')->everyMinute();
+            $this->scheduleCommand($schedule, 'beauty:run')->everyMinute();
             $this->scheduleCommand($schedule, 'vacation:run')->everyMinute();
             $this->scheduleCommand($schedule, 'war:run')->everyMinute();
             $this->scheduleCommand($schedule, 'watch:run')->everyFiveMinutes();

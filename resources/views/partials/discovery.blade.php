@@ -117,7 +117,7 @@
                         <p v-else>{{ __('messages.discovery.wreck_banner') }}</p>
                     </div>
                     <div v-else-if="isMoon">
-                        <div class="moon-surface" :class="`moon-surface-${data.moon_type}`" style="background-image: url('{{ mix('images/moon-surface.webp') }}')">
+                        <div class="moon-surface" :class="[`moon-surface-${data.moon_type}`, {'is-eclipse': data.is_eclipse}]" style="background-image: url('{{ mix('images/moon-surface.webp') }}')">
                             @foreach (array_keys(App\Game\MoonManager::BUILDINGS) as $type)
                                 <button type="button"
                                         class="moon-site moon-site-{{ $type }}"

@@ -7,6 +7,7 @@ use App\Admin\Section;
 use App\Game\TournamentManager;
 use App\Models\Pass;
 use App\Models\PassScore;
+use App\Models\PlanetHeart;
 use App\Models\Titan;
 use App\Models\TitanScore;
 use App\Models\Tournament;
@@ -34,6 +35,7 @@ class Tournaments
             static::passScores(),
             static::titans(),
             static::titanScores(),
+            static::hearts(),
         ];
     }
 
@@ -173,6 +175,36 @@ class Tournaments
                 Field::int('points', 'Punkte', 0),
                 Field::int('stage', 'Abgeholte Etappen')->readonly(),
                 Field::int('place', 'Platz')->readonly(),
+            ],
+        );
+    }
+
+    protected static function hearts()
+    {
+        return new Section(
+            key: 'herzen',
+            group: static::GROUP,
+            title: 'Herzen für Planeten',
+            singular: 'Herz',
+            icon: 'fa-heart',
+            model: PlanetHeart::class,
+            canCreate: false,
+            search: ['user.username', 'owner.username'],
+            filters: ['planet_id', 'user_id', 'owner_id'],
+            sort: ['id', 'desc'],
+            with: ['planet', 'owner', 'user'],
+            help: 'Jeden Montag gewinnen die drei Planeten mit den meisten Herzen. Hat jemand betrogen, kannst du die Herzen hier vorher löschen. Anzahl und Belohnung stehen unter „Einstellungen“.',
+            columns: [
+                'Woche ab' => fn ($heart) => Carbon::parse($heart->week)->format('d.m.Y'),
+                'Planet' => fn ($heart) => $heart->planet->display_name,
+                'Besitzer' => fn ($heart) => $heart->owner->username,
+                'Herz von' => fn ($heart) => $heart->user->username,
+                'Ausgezählt' => 'is_counted',
+            ],
+            fields: [
+                Field::relation('planet_id', 'Planet', 'planeten')->readonly(),
+                Field::relation('owner_id', 'Besitzer', 'spieler')->readonly(),
+                Field::relation('user_id', 'Herz von', 'spieler')->readonly(),
             ],
         );
     }

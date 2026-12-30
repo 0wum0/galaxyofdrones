@@ -5,7 +5,9 @@ namespace Tests\Feature\Api;
 use App\Game\CompletionManager;
 use App\Game\MoonManager;
 use App\Game\SensorManager;
+use App\Game\TechnologyManager;
 use App\Models\BattleLog;
+use App\Models\GalaxyEvent;
 use App\Models\Message;
 use App\Models\Moon;
 use App\Models\Movement;
@@ -14,6 +16,7 @@ use App\Models\Planet;
 use App\Models\Population;
 use App\Models\Unit;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 use Tests\Feature\Admin\AdminTestCase;
@@ -210,5 +213,42 @@ class MoonTest extends AdminTestCase
         $this->getJson($url)->assertNotFound();
         $this->artisan('discovery:run')->assertSuccessful();
         $this->assertSame(Movement::TYPE_SUPPORT, Movement::sole()->type);
+    }
+
+    public function testEclipse()
+    {
+        $this->moon->update(['user_id' => $this->player->id, 'mine' => 5, 'radar' => 1, 'fortress' => 1]);
+        app(TechnologyManager::class)->sync($this->player->id);
+
+        $manager = app(MoonManager::class);
+        $rate = fn () => $this->player->capital->fresh()->mining_rate;
+        $values = fn () => [$manager->bonus($this->player, Moon::MINE), $manager->radars($this->player)[0]['range'], $manager->defense($this->moon->fresh())];
+        [$before, $normal] = [$rate(), $values()];
+
+        config(['game.event.is_enabled' => true]);
+        $this->artisan('galaxy:run');
+        $this->artisan('galaxy:run');
+
+        $event = GalaxyEvent::where('type', 'eclipse')->sole();
+        $this->assertGreaterThanOrEqual(24, Carbon::now()->diffInHours($event->starts_at));
+        $this->assertSame('18:00', $event->starts_at->copy()->setTimezone(config('game.admin_timezone'))->format('H:i'));
+        $this->assertSame($normal, $values());
+
+        $this->travelTo($event->starts_at->copy()->addMinute());
+        $this->artisan('galaxy:run');
+        $this->assertEqualsWithDelta([2 * $normal[0], 2 * $normal[1], 2 * $normal[2]], $values(), 1);
+        $this->assertGreaterThanOrEqual($before, $rate());
+        $this->by($this->player)->getJson("/api/discovery/moon/{$this->moon->id}")->assertOk()->assertJsonPath('is_eclipse', true);
+
+        $this->travelTo($event->ended_at->copy()->addMinute());
+        $this->artisan('galaxy:run');
+        $this->assertSame($normal, $values());
+        $this->assertSame($before, $rate());
+
+        // The next one comes two weeks later.
+        $this->assertSame(1, GalaxyEvent::where('type', 'eclipse')->count());
+        $this->travel(13)->days();
+        $this->artisan('galaxy:run');
+        $this->assertSame(2, GalaxyEvent::where('type', 'eclipse')->count());
     }
 }

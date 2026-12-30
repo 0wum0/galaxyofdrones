@@ -79,6 +79,7 @@ return [
                 ['Wo sehe ich meine Flotten?', 'Auf der Sternenkarte fliegen sie als kleine Symbole. Tippe links im Menü auf Flotte und dann auf Flotten. Dort steht, was gerade fliegt und wann es ankommt.'],
                 ['Was sind Monde?', 'Ein Mond entsteht aus den Trümmern einer großen Schlacht um einen Planeten. Je mehr Schiffe zerstört werden, desto größer ist die Chance. Er gehört dem Besitzer des Planeten. Hat der Planet keinen, gehört der Mond dem, der zuerst mit Kampfdrohnen landet.'],
                 ['Was bringt mir ein Mond?', 'Du kannst vier Gebäude darauf bauen: Die Mine und der Reaktor helfen allen deinen Planeten, das Radar sieht fremde Flotten, und die Festung verteidigt den Mond. Lass Wachen dort, denn andere können ihn erobern.'],
+                ['Was ist eine Mondfinsternis?', 'Etwa alle zwei Wochen leuchten alle Monde für ein paar Stunden rot. Dann wirken sie doppelt so stark: Mine, Reaktor, Radar und Festung. Auch die Chance auf einen neuen Mond ist doppelt so hoch. Einen Tag vorher siehst du die Ankündigung am Bildschirmrand.'],
             ],
         ],
         'planets' => [
@@ -105,6 +106,7 @@ return [
                 ['Was bringt ein Sieg?', 'Deine Drohnen nehmen Rohstoffe mit, so viele, wie sie tragen können. Dazu bekommst du Erfahrung.'],
                 ['Warum darf ich manche Spieler nicht angreifen?', 'Neulinge und viel schwächere Spieler sind geschützt. So bleibt das Spiel fair. Such dir ein Ziel auf Augenhöhe, oder kämpfe gegen Piraten.'],
                 ['Kann ich den Kampf ansehen?', 'Ja. Öffne im Postfach die Kampfberichte und tippe auf Ansehen. Du kannst eine Schlacht dort auch mit anderen teilen.'],
+                ['Kann ich meine Schlacht als Video verschicken?', 'Ja. Sieh dir die Schlacht an und tippe am Ende auf Als Video. Das Spiel dreht dann einen kurzen Film, den du verschicken oder speichern kannst. Der Name deines Gegners ist darin nicht zu sehen.'],
                 ['Was sind Kommandanten?', 'Das sind Figuren mit eigenen Fähigkeiten. Einer macht deine Flotte schneller, ein anderer stärker. Den ersten bekommst du geschenkt.'],
                 ['Wie bekomme ich neue Kommandanten?', 'Du brauchst Spuren. Die findest du bei Missionen, Expeditionen, Piraten, Bossen und jedem täglichen Besuch. Hast du genug, kannst du jemanden anheuern.'],
                 ['Wie schicke ich einen Kommandanten mit?', 'Wähle beim Losschicken unter der Frage, wer die Flotte anführt, ein Gesicht aus. Nach jedem Kampf lernt der Kommandant dazu und wird stärker.'],
@@ -191,6 +193,7 @@ return [
                 ['Wie steige ich auf?', 'Für fast alles bekommst du Erfahrung: bauen, forschen, kämpfen und Missionen. Ist der Balken oben rechts voll, steigst du eine Stufe auf.'],
                 ['Was sind Erfolge?', 'Ziele, die du nebenbei erreichst. Du bekommst dafür Titel, die alle in deinem Profil sehen können.'],
                 ['Was ist das Turnier?', 'Jede Woche gibt es ein neues Ziel, zum Beispiel Piraten besiegen oder Gebäude bauen. Für jede geschaffte Stufe bekommst du eine Belohnung, und die Besten gewinnen Pokale. Du findest es links im Menü unter Spieler.'],
+                ['Wie wird mein Planet der schönste der Woche?', 'Andere Spieler besuchen deinen Planeten und geben ihm ein Herz. Jeder hat fünf Herzen in der Woche. Am Montag bekommen die drei Planeten mit den meisten Herzen Solarion. Schmücke deinen Planeten mit Denkmal, Lichtern und Flagge, dann fällt er auf. Du findest alles links im Menü unter Spieler.'],
                 ['Was ist die Geschichte?', 'Ein Abenteuer in mehreren Kapiteln, mit Kommandantin Voss und mir. Tippe links im Menü auf Reich und dann auf Geschichte.'],
                 ['Was ist eine Saison?', 'Eine schnelle Runde in einer eigenen Galaxie. Alle fangen dort bei null an. Dein Hauptspiel läuft daneben ganz normal weiter.'],
             ],

@@ -25,7 +25,7 @@ class EventTest extends AdminTestCase
         parent::setUp();
 
         Carbon::setTestNow(Carbon::parse('2026-12-28 12:00:00'));
-        config(['game.event.is_enabled' => false]);
+        config(['game.event.is_enabled' => false, 'game.event.eclipse_days' => 0]);
         User::whereKey($this->player->id)->toBase()->update(['last_login' => Carbon::now()]);
     }
 

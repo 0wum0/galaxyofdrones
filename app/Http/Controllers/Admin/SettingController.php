@@ -696,6 +696,10 @@ class SettingController extends Controller
                     Field::int('game.event.interval', 'Pause zwischen zwei Ereignissen (Sekunden)', 0, 31536000)->help('172800 = zwei Tage'),
                     Field::int('game.event.duration', 'Dauer (Sekunden)', 600, 2592000)->help('86400 = ein Tag'),
                     Field::int('game.event.bonus', 'Bonus in Prozent', 1, 900)->help('50 = anderthalbmal so viel, 100 = doppelt so viel'),
+                    Field::int('game.event.eclipse_days', 'Tage zwischen zwei Mondfinsternissen', 0, 365)
+                        ->help('0 = keine von selbst. Sie wird mindestens einen Tag vorher angekündigt und beginnt um 18 Uhr.'),
+                    Field::int('game.event.eclipse_duration', 'Dauer der Mondfinsternis (Sekunden)', 600, 2592000)->help('21600 = sechs Stunden'),
+                    Field::int('game.event.eclipse_bonus', 'Stärke der Monde während der Finsternis (Prozent mehr)', 1, 900)->help('100 = doppelt so stark'),
                 ],
             ],
             'allianzen' => [
@@ -851,6 +855,16 @@ class SettingController extends Controller
                     Field::bool('game.tournament.is_enabled', 'Jede Woche beginnt von selbst ein Turnier')
                         ->help('Ein laufendes Turnier geht auch ausgeschaltet normal zu Ende.'),
                     Field::decimal('game.tournament.reward_factor', 'Belohnungen', 0, 1000)
+                        ->help('1 = normal, 2 = doppelt so viel'),
+                ],
+            ],
+            'herzen' => [
+                'title' => 'Schönster Planet',
+                'fields' => [
+                    Field::bool('game.beauty.is_enabled', 'Besucher können Planeten ein Herz geben')
+                        ->help('Jeden Montag gewinnen die drei schönsten Planeten 10, 6 und 3 Solarion. Dafür müssen Spieler fremde Planeten besuchen dürfen.'),
+                    Field::int('game.beauty.hearts', 'So viele Herzen kann jeder in einer Woche geben', 1, 100),
+                    Field::decimal('game.beauty.reward_factor', 'Belohnungen', 0, 1000)
                         ->help('1 = normal, 2 = doppelt so viel'),
                 ],
             ],

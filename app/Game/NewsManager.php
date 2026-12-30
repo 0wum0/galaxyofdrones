@@ -14,6 +14,7 @@ use App\Models\Megastructure;
 use App\Models\Moon;
 use App\Models\News;
 use App\Models\Planet;
+use App\Models\PlanetAward;
 use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
@@ -298,6 +299,14 @@ class NewsManager
         if (! $planet->user->is_bot) {
             $this->write('monument', in_array($type, DecorManager::EPIC, true) ? 'monument-epic' : 'decor', $this->place($planet) + ['monument' => ["messages.decor.names.monument.{$type}"]]);
         }
+    }
+
+    /**
+     * The visitors have chosen the most beautiful planet of the week.
+     */
+    public function beauty(PlanetAward $award)
+    {
+        $this->write('beauty', 'beauty', $this->place($award->planet) + ['count' => (int) $award->hearts]);
     }
 
     /**

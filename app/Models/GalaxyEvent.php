@@ -42,7 +42,13 @@ class GalaxyEvent extends Model
         $forget = fn () => app(EventManager::class)->forget();
 
         static::saved($forget);
-        static::deleted($forget);
+        static::deleted(function (self $event) use ($forget) {
+            $forget();
+
+            if ($event->type === EventManager::ECLIPSE && $event->state === static::STATE_RUNNING) {
+                app(EventManager::class)->syncMoons();
+            }
+        });
     }
 
     /**

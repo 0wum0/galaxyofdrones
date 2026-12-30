@@ -76,6 +76,16 @@ class MoonManager
     }
 
     /**
+     * Get the factor of everything the moons do. An eclipse makes it bigger.
+     *
+     * @return float
+     */
+    public function power()
+    {
+        return app(EventManager::class)->factor(EventManager::ECLIPSE);
+    }
+
+    /**
      * Get the bonus of all moons of the player, for example 0.1.
      *
      * @return float
@@ -83,7 +93,7 @@ class MoonManager
     public function bonus(?User $user, $building)
     {
         return $user && $this->isEnabled()
-            ? Moon::where('user_id', $user->id)->sum($building) * static::BUILDINGS[$building] / 100
+            ? Moon::where('user_id', $user->id)->sum($building) * static::BUILDINGS[$building] / 100 * $this->power()
             : 0;
     }
 
@@ -115,7 +125,7 @@ class MoonManager
                 'id' => "moon-{$moon->id}",
                 'x' => $moon->x,
                 'y' => $moon->y,
-                'range' => $moon->radar * static::BUILDINGS[Moon::RADAR],
+                'range' => (int) round($moon->radar * static::BUILDINGS[Moon::RADAR] * $this->power()),
             ])->toBase()
             : new Collection();
     }
@@ -127,7 +137,7 @@ class MoonManager
      */
     public function defense(Moon $moon)
     {
-        return $moon->user_id ? (int) round(config('game.moon.defense') * static::GROWTH ** $moon->fortress) : 0;
+        return $moon->user_id ? (int) round(config('game.moon.defense') * static::GROWTH ** $moon->fortress * $this->power()) : 0;
     }
 
     /**
@@ -558,7 +568,7 @@ class MoonManager
      */
     public function chance($value)
     {
-        return min(config('game.moon.max_chance'), $value / max(1, config('game.moon.chance_value')));
+        return min(100, min(config('game.moon.max_chance'), $value / max(1, config('game.moon.chance_value'))) * $this->power());
     }
 
     protected function refresh(?User $user)

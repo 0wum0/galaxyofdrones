@@ -63,6 +63,7 @@ class VoiceTexts extends Command
             ...array_values(trans('messages.voice.simple')),
             ...array_map(fn ($key) => trans("messages.voice.{$key}"), ['test_text', 'raid', 'siege', 'moon', 'message']),
             trans('messages.celebration.war.voice'),
+            trans('messages.celebration.beauty.voice'),
         ];
 
         foreach (Building::orderBy('id')->get() as $building) {

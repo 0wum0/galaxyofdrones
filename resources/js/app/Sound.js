@@ -197,6 +197,33 @@ export default {
     },
 
     /**
+     * The sounds of a battle also belong to its video.
+     */
+    battleOutput() {
+        if (!this.battleGain) {
+            this.battleGain = this.context.createGain();
+            this.battleGain.connect(this.context.destination);
+        }
+
+        return this.battleGain;
+    },
+
+    capture() {
+        if (!this.isRunning() || !this.context.createMediaStreamDestination) {
+            return undefined;
+        }
+
+        const target = this.context.createMediaStreamDestination();
+
+        this.battleOutput().connect(target);
+
+        return {
+            track: target.stream.getAudioTracks()[0],
+            stop: () => this.battleOutput().disconnect(target)
+        };
+    },
+
+    /**
      * The sounds of a battle, many shots at once are only heard once.
      */
     laser(side) {
@@ -215,7 +242,7 @@ export default {
         oscillator.frequency.exponentialRampToValueAtTime(pitch / 5, now + 0.16);
         gain.gain.setValueAtTime(Math.max(0.0002, this.volume(0.07)), now);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
-        oscillator.connect(gain).connect(this.context.destination);
+        oscillator.connect(gain).connect(this.battleOutput());
         oscillator.start(now);
         oscillator.stop(now + 0.18);
     },
@@ -244,7 +271,7 @@ export default {
         filter.frequency.setValueAtTime(900, now);
         filter.frequency.exponentialRampToValueAtTime(70, now + length);
         gain.gain.value = this.volume(Math.min(1, 0.45 + size * 0.2));
-        source.connect(filter).connect(gain).connect(this.context.destination);
+        source.connect(filter).connect(gain).connect(this.battleOutput());
         source.start(now);
     },
 

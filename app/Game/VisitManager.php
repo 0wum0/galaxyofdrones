@@ -49,6 +49,7 @@ class VisitManager
             'is_friend' => $isFriend,
             'focus' => FocusManager::badge($planet),
             'decor' => DecorManager::of($planet),
+            'heart' => app(BeautyManager::class)->heart($visitor, $planet),
             'grids' => $planet->grids()->with('building')->get()->map(fn (Grid $grid) => $this->grid($grid, $isFriend))->all(),
         ];
     }

@@ -1,0 +1,269 @@
+$heart: #ff4f6d;
+
+.beauty {
+    &-prizes {
+        align-items: stretch;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 2fr repeat(3, 1fr);
+        margin-bottom: 12px;
+        text-align: center;
+
+        > div {
+            align-items: center;
+            background: $attribute-bg;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+            padding: 6px 4px;
+        }
+        img {
+            border-radius: 6px;
+            height: 34px;
+            width: 34px;
+        }
+        span {
+            color: $white;
+            font-size: .9rem;
+            white-space: nowrap;
+        }
+    }
+
+    &-hearts {
+        color: $heart;
+        line-height: 1.3;
+
+        i {
+            margin: 0 1px;
+        }
+    }
+
+    &-grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+
+    &-card {
+        background: rgba($primary, .08);
+        border: 1px solid rgba($primary, .3);
+        border-radius: 10px;
+        color: inherit;
+        min-width: 0;
+        padding: 6px 6px 8px;
+        text-align: center;
+        transition: border-color .2s, transform .2s;
+
+        &:hover {
+            border-color: $heart;
+            transform: translateY(-2px);
+        }
+        strong,
+        small {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        strong {
+            color: $white;
+        }
+        .postcard.is-thumb {
+            margin: 0;
+        }
+        @each $place, $color in (1: #ffc83d, 2: #cfd8e3, 3: #d99058) {
+            &.is-#{$place} {
+                border-color: $color;
+                box-shadow: 0 0 14px rgba($color, .35);
+
+                b {
+                    background: $color;
+                    color: #10141c;
+                }
+            }
+        }
+    }
+
+    &-picture {
+        display: block;
+        margin-bottom: 6px;
+        position: relative;
+
+        b,
+        em {
+            background: rgba(#0a1220, .88);
+            border-radius: 12px;
+            color: $white;
+            font-size: .85rem;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 24px;
+            min-width: 24px;
+            padding: 0 7px;
+            position: absolute;
+            top: 4px;
+        }
+        b {
+            left: 4px;
+        }
+        em {
+            right: 4px;
+
+            i {
+                color: rgba($heart, .75);
+            }
+            &.is-given {
+                box-shadow: 0 0 0 1px $heart;
+
+                i {
+                    color: $heart;
+                }
+            }
+        }
+    }
+
+    &-own {
+        background: $attribute-bg;
+        border-radius: 10px;
+        margin-top: 14px;
+        padding: 10px 14px;
+
+        p {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            margin: 0;
+        }
+        span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+}
+
+.visit-heart {
+    display: flex;
+    gap: 8px;
+    grid-column: 1 / -1;
+    position: relative;
+
+    button {
+        background: rgba($heart, .12);
+        border: 1px solid $heart;
+        border-radius: 8px;
+        color: $white;
+        flex: 1;
+        min-width: 0;
+        padding: 6px 10px;
+
+        i {
+            color: $heart;
+        }
+        &.is-given {
+            background: rgba($heart, .35);
+        }
+        &.is-given > i {
+            animation: heart-beat 1.6s ease-in-out infinite;
+            display: inline-block;
+        }
+        &:disabled {
+            opacity: .6;
+        }
+        small {
+            opacity: .8;
+        }
+    }
+
+    > span {
+        align-self: center;
+        color: $white;
+        font-weight: 700;
+        white-space: nowrap;
+
+        i {
+            color: $heart;
+        }
+    }
+
+    // Some hearts fly away after the click.
+    > i {
+        animation: heart-fly 1.5s ease-out forwards;
+        bottom: 60%;
+        color: $heart;
+        font-size: 1.3rem;
+        pointer-events: none;
+        position: absolute;
+        text-shadow: 0 0 10px $heart;
+
+        @for $i from 1 through 7 {
+            &:nth-of-type(#{$i}) {
+                animation-delay: $i * .08s;
+                left: 6% + $i * 11%;
+            }
+        }
+    }
+}
+
+.visit-title {
+    color: $warning;
+    font-size: .85rem;
+    grid-column: 1 / -1;
+}
+
+@keyframes heart-beat {
+    0%,
+    40%,
+    100% {
+        transform: scale(1);
+    }
+    20% {
+        transform: scale(1.25);
+    }
+}
+
+@keyframes heart-fly {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(.6);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-170px) scale(1.4) rotate(14deg);
+    }
+}
+
+// The moons and the sky are red, but the light must not cost anything.
+.is-eclipse {
+    .leaflet-icon-discovery.moon img {
+        box-shadow: 0 0 16px 3px rgba(#ff3b24, .85);
+        filter: sepia(1) saturate(5) hue-rotate(-38deg) brightness(.85);
+    }
+    &:after {
+        background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(#a01408, .34) 100%);
+        bottom: 0;
+        content: '';
+        left: 0;
+        pointer-events: none;
+        position: fixed;
+        right: 0;
+        top: 0;
+        z-index: 2;
+    }
+}
+
+.moon-surface.is-eclipse:after {
+    background: linear-gradient(rgba(#ff2a12, .42), rgba(#5a0800, .3));
+    position: absolute;
+    z-index: 1;
+}
+
+[data-effects='off'] {
+    .visit-heart i {
+        animation: none;
+    }
+    .visit-heart > i {
+        display: none;
+    }
+}

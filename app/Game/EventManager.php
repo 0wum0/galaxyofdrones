@@ -4,6 +4,7 @@ namespace App\Game;
 
 use App\Models\GalaxyEvent;
 use App\Models\Message;
+use App\Models\Moon;
 use App\Models\Planet;
 use App\Models\User;
 use App\Notifications\MessageSended;
@@ -29,6 +30,13 @@ class EventManager
     const MISSION = 'mission';
 
     /**
+     * The moons are stronger. It has its own calendar.
+     */
+    const ECLIPSE = 'eclipse';
+
+    const ECLIPSE_HOUR = 18;
+
+    /**
      * The types with their icons.
      */
     const TYPES = [
@@ -38,6 +46,7 @@ class EventManager
         self::FLEET => 'fa-rocket',
         self::HUNT => 'fa-skull-crossbones',
         self::MISSION => 'fa-star',
+        self::ECLIPSE => 'fa-moon',
     ];
 
     /**
@@ -115,6 +124,9 @@ class EventManager
                 'icon' => static::TYPES[$event->type] ?? 'fa-star',
                 'image' => NewsManager::image("event-{$event->type}"),
                 'is_running' => $event->isRunning(),
+                'is_eclipse' => $event->type === static::ECLIPSE,
+                // Everybody can prepare for it.
+                'is_note' => $event->type === static::ECLIPSE,
                 'starts_at' => $event->starts_at->toDateTimeString(),
                 'ended_at' => $event->ended_at->toDateTimeString(),
             ])
@@ -132,6 +144,7 @@ class EventManager
             $this->forget();
 
             $this->createRand();
+            $this->createEclipse();
 
             $started = GalaxyEvent::where('state', GalaxyEvent::STATE_PLANNED)
                 ->where('starts_at', '<=', Carbon::now())
@@ -144,6 +157,10 @@ class EventManager
 
             $started->each->update(['state' => GalaxyEvent::STATE_RUNNING]);
             $finished->each->update(['state' => GalaxyEvent::STATE_FINISHED]);
+
+            if ($started->merge($finished)->contains('type', static::ECLIPSE)) {
+                $this->syncMoons();
+            }
 
             if ($started->isNotEmpty() || $finished->isNotEmpty()) {
                 $this->refresh();
@@ -163,13 +180,13 @@ class EventManager
             return;
         }
 
-        $last = GalaxyEvent::orderByDesc('ended_at')->first();
+        $last = GalaxyEvent::where('type', '!=', static::ECLIPSE)->orderByDesc('ended_at')->first();
 
         if ($last && $last->ended_at->copy()->addSeconds(config('game.event.interval')) > Carbon::now()) {
             return;
         }
 
-        $types = array_diff(array_keys(static::TYPES), [$last?->type]);
+        $types = array_diff(array_keys(static::TYPES), [static::ECLIPSE, $last?->type]);
 
         GalaxyEvent::create([
             'type' => $types[array_rand($types)],
@@ -177,6 +194,44 @@ class EventManager
             'starts_at' => Carbon::now(),
             'ended_at' => Carbon::now()->addSeconds(config('game.event.duration')),
         ]);
+    }
+
+    /**
+     * Plan the next eclipse. It begins in the evening after at least one day.
+     */
+    protected function createEclipse()
+    {
+        $days = config('game.event.eclipse_days');
+
+        if (! config('game.event.is_enabled') || ! $days || ! app(MoonManager::class)->isEnabled()) {
+            return;
+        }
+
+        $last = GalaxyEvent::where('type', static::ECLIPSE)->max('ended_at');
+
+        if ($last && Carbon::parse($last)->addDays($days) > Carbon::now()->addDay()) {
+            return;
+        }
+
+        $start = Carbon::now(config('game.admin_timezone'))->addDay();
+        $evening = $start->copy()->setTime(static::ECLIPSE_HOUR, 0);
+        $start = ($evening < $start ? $evening->addDay() : $evening)->utc();
+
+        GalaxyEvent::create([
+            'type' => static::ECLIPSE,
+            'bonus' => config('game.event.eclipse_bonus'),
+            'starts_at' => $start,
+            'ended_at' => $start->copy()->addSeconds(config('game.event.eclipse_duration')),
+        ]);
+    }
+
+    /**
+     * The planets save the bonus of the moons.
+     */
+    public function syncMoons()
+    {
+        Moon::whereNotNull('user_id')->distinct()->pluck('user_id')
+            ->each(fn ($userId) => app(TechnologyManager::class)->sync($userId));
     }
 
     /**

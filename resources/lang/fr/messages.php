@@ -168,6 +168,7 @@ return [
                 'name' => 'Tournoi',
                 'hint' => 'Gagne des coupes chaque semaine',
             ],
+            'beauty' => ['name' => 'Plus belle planète', 'short' => 'Beauté', 'hint' => 'Offre des cœurs et gagne'],
             'news' => [
                 'name' => 'Journal',
                 'hint' => 'Ce qui se passe dans la galaxie',
@@ -343,6 +344,21 @@ return [
         'replay' => 'Encore une fois',
         'speed' => 'Vitesse',
         'close' => 'Fermer',
+        'versus' => 'contre',
+        'fire' => 'Feu à volonté !',
+        'first' => 'Premier coup fatal !',
+        'site' => 'Un bâtiment est touché !',
+        'last' => 'Le dernier drone tombe !',
+        'giant' => 'Le colosse se brise !',
+        'foe' => 'Adversaire',
+        'record' => 'En vidéo',
+        'recording' => 'Ton film est en tournage …',
+        'record_help' => 'Garde le jeu ouvert jusqu’à la fin du film.',
+        'send' => 'Envoyer la vidéo',
+        'save' => 'Enregistrer la vidéo',
+        'cancel' => 'Annuler',
+        'record_failed' => 'La vidéo n’a pas fonctionné sur cet appareil.',
+        'share_text' => 'Regarde ma bataille dans Galaxy of Drones !',
     ],
     'battle_share' => [
         'help' => 'Avec ce lien, tout le monde peut regarder ta bataille, même sans compte. Les planètes et les ressources ne sont pas montrées, et les invités ne voient pas le nom de ton adversaire.',
@@ -1745,6 +1761,10 @@ return [
         'starts' => 'Début',
         'message' => "Événement : :name\n\n:description\n\nJusqu’à : :time.",
         'types' => [
+            'eclipse' => [
+                'name' => 'Éclipse lunaire',
+                'description' => 'Toutes les lunes brillent en rouge et sont :bonus % plus fortes : mine lunaire, réacteur, radar et forteresse lunaire. La chance qu’une nouvelle lune naisse des débris augmente d’autant.',
+            ],
             'mining' => [
                 'name' => 'Ruée sur les ressources',
                 'description' => 'Toutes les planètes extraient :bonus% de ressources en plus.',
@@ -3034,6 +3054,14 @@ return [
                     ':user a choisi une orientation pour la planète :planet : « :focus ».',
                 ],
             ],
+            'beauty' => [
+                'title' => [
+                    'La plus belle planète de la semaine : :planet',
+                ],
+                'body' => [
+                    ':user a enchanté les visiteurs. Cœurs pour la planète : :count. Va la voir !',
+                ],
+            ],
             'monument' => [
                 'title' => [
                     'Nouveau monument sur :planet',
@@ -3582,6 +3610,11 @@ return [
             'text' => 'Tu as été super au tournoi « :name ». La coupe est maintenant sur ta carte de joueur.',
             'voice' => 'Bravo, commandant ! Tu as gagné une coupe.',
         ],
+        'beauty' => [
+            'title' => 'Place :place : :planet est magnifique !',
+            'text' => 'Les visiteurs ont décidé. Ta planète est l’une des plus belles de la semaine.',
+            'voice' => 'Félicitations, Commandant ! Ta planète est l’une des plus belles de la galaxie.',
+        ],
         'war' => [
             'title' => 'La guerre est gagnée !',
             'text' => 'Ton alliance a vaincu :name. Le butin est à vous.',
@@ -3815,6 +3848,35 @@ return [
         'profile' => 'Voir le joueur',
         'secret' => 'Seul un éclaireur te montre les niveaux exacts, les drones et les réserves. La défense est camouflée.',
         'failed' => 'Cette planète ne peut pas être visitée pour le moment.',
+    ],
+
+    'beauty' => [
+        'message' => "Félicitations ! Ta planète « :planet » est à la place :place des plus belles planètes de la semaine.\n\nCœurs : :count\nTon prix : :solarion Solarion",
+        'title' => 'La plus belle planète',
+        'banner' => 'Qui a la plus belle planète ?',
+        'intro' => 'Visite d’autres planètes et offre des cœurs. Chaque lundi, les trois plus belles gagnent.',
+        'ends' => 'Résultats',
+        'now' => 'Classement',
+        'discover' => 'Découvrir',
+        'history' => 'Gagnants',
+        'left' => 'Tes cœurs',
+        'own' => 'Cœurs pour tes planètes',
+        'own_empty' => 'Aucun cette semaine. Décore tes planètes pour qu’elles se remarquent !',
+        'empty' => 'Personne n’a encore reçu de cœur cette semaine. Offre le premier !',
+        'discover_help' => 'Ces planètes attendent ta visite.',
+        'discover_empty' => 'Rien de nouveau à découvrir pour l’instant. Sur la carte des étoiles, tu peux visiter chaque planète qui appartient à un joueur.',
+        'history_empty' => 'Les premiers gagnants seront ici lundi.',
+        'give' => 'Offrir un cœur',
+        'given' => 'Ton cœur est ici',
+        'rest' => 'il en reste :count',
+        'best' => 'La plus belle planète de la semaine dernière',
+        'top' => 'Parmi les plus belles de la semaine dernière',
+        'failed' => 'Cela n’a pas marché. Réessaie.',
+        'gone' => 'Tu ne peux pas offrir de cœur à cette planète.',
+        'own_planet' => 'C’est ta propre planète.',
+        'linked' => 'L’autre compte joue aussi sur cet appareil. C’est pourquoi aucun cœur ne compte ici.',
+        'limit' => 'Tu as déjà offert tes :count cœurs cette semaine. Reprends-en un ou attends lundi.',
+        'away' => 'Un cœur pour :planet',
     ],
 
     'speedup' => [

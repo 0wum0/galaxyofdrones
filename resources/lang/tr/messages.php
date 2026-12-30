@@ -168,6 +168,7 @@ return [
                 'name' => 'Turnuva',
                 'hint' => 'Her hafta kupa kazan',
             ],
+            'beauty' => ['name' => 'En güzel gezegen', 'short' => 'Güzellik', 'hint' => 'Kalp ver ve kazan'],
             'news' => [
                 'name' => 'Gazete',
                 'hint' => 'Galakside neler oluyor',
@@ -343,6 +344,21 @@ return [
         'replay' => 'Bir daha',
         'speed' => 'Hız',
         'close' => 'Kapat',
+        'versus' => 'karşı',
+        'fire' => 'Ateş serbest!',
+        'first' => 'İlk isabet!',
+        'site' => 'Bir bina vuruldu!',
+        'last' => 'Son drone düşüyor!',
+        'giant' => 'Dev parçalanıyor!',
+        'foe' => 'Rakip',
+        'record' => 'Video olarak',
+        'recording' => 'Filmin çekiliyor …',
+        'record_help' => 'Film hazır olana kadar oyunu açık tut.',
+        'send' => 'Videoyu gönder',
+        'save' => 'Videoyu kaydet',
+        'cancel' => 'İptal',
+        'record_failed' => 'Video bu cihazda çalışmadı.',
+        'share_text' => 'Galaxy of Drones savaşımı izle!',
     ],
     'battle_share' => [
         'help' => 'Bu bağlantıyla herkes savaşını izleyebilir, hesabı olmasa bile. Gezegenler ve kaynaklar görünmez, misafirler rakibinin adını görmez.',
@@ -1745,6 +1761,10 @@ return [
         'starts' => 'Başlangıç',
         'message' => "Etkinlik: :name\n\n:description\n\nBitiş zamanı: :time.",
         'types' => [
+            'eclipse' => [
+                'name' => 'Ay tutulması',
+                'description' => 'Tüm aylar kırmızı parlar ve %:bonus daha güçlüdür: ay madeni, reaktör, radar ve ay kalesi. Enkazdan yeni bir ay oluşma şansı da aynı oranda artar.',
+            ],
             'mining' => [
                 'name' => 'Kaynak Bolluğu',
                 'description' => 'Tüm gezegenler %:bonus daha fazla kaynak çıkarır.',
@@ -3034,6 +3054,14 @@ return [
                     ':user, :planet gezegeni için bir odak seçti: “:focus”.',
                 ],
             ],
+            'beauty' => [
+                'title' => [
+                    'Haftanın en güzel gezegeni: :planet',
+                ],
+                'body' => [
+                    ':user ziyaretçileri büyüledi. Gezegene verilen kalpler: :count. Kendin gör!',
+                ],
+            ],
             'monument' => [
                 'title' => [
                     ':planet: yeni bir anıt',
@@ -3582,6 +3610,11 @@ return [
             'text' => '“:name” turnuvasında harikaydın. Kupa artık oyuncu kartında.',
             'voice' => 'Tebrikler, Komutan! Bir kupa kazandın.',
         ],
+        'beauty' => [
+            'title' => 'Sıra :place: :planet çok güzel!',
+            'text' => 'Ziyaretçiler karar verdi. Gezegenin haftanın en güzellerinden biri.',
+            'voice' => 'Tebrikler, Komutan! Gezegenin galaksinin en güzellerinden biri.',
+        ],
         'war' => [
             'title' => 'Savaş kazanıldı!',
             'text' => 'İttifakın :name ittifakını yendi. Ganimet sizin.',
@@ -3815,6 +3848,35 @@ return [
         'profile' => 'Oyuncuyu gör',
         'secret' => 'Kesin seviyeleri, dronları ve stokları yalnızca bir gözcü gösterir. Savunma kamufle edilmiştir.',
         'failed' => 'Bu gezegen şu anda ziyaret edilemez.',
+    ],
+
+    'beauty' => [
+        'message' => "Tebrikler! “:planet” gezegenin haftanın en güzel gezegenleri arasında :place. sırada.\n\nKalpler: :count\nÖdülün: :solarion Solarion",
+        'title' => 'En güzel gezegen',
+        'banner' => 'En güzel gezegen kimin?',
+        'intro' => 'Başka gezegenleri ziyaret et ve kalp ver. Her pazartesi en güzel üç gezegen kazanır.',
+        'ends' => 'Sonuçlar',
+        'now' => 'Sıralama',
+        'discover' => 'Keşfet',
+        'history' => 'Kazananlar',
+        'left' => 'Kalplerin',
+        'own' => 'Gezegenlerine verilen kalpler',
+        'own_empty' => 'Bu hafta henüz yok. Dikkat çekmeleri için gezegenlerini süsle!',
+        'empty' => 'Bu hafta henüz kimse kalp almadı. İlkini sen ver!',
+        'discover_help' => 'Bu gezegenler ziyaretini bekliyor.',
+        'discover_empty' => 'Şu anda keşfedilecek yeni bir şey yok. Yıldız haritasında bir oyuncuya ait her gezegeni ziyaret edebilirsin.',
+        'history_empty' => 'İlk kazananlar pazartesi burada olacak.',
+        'give' => 'Kalp ver',
+        'given' => 'Kalbin burada',
+        'rest' => 'kalan: :count',
+        'best' => 'Geçen haftanın en güzel gezegeni',
+        'top' => 'Geçen haftanın en güzelleri arasında',
+        'failed' => 'Olmadı. Lütfen tekrar dene.',
+        'gone' => 'Bu gezegene kalp veremezsin.',
+        'own_planet' => 'Bu senin kendi gezegenin.',
+        'linked' => 'Diğer hesap da bu cihazda oynuyor. Bu yüzden burada kalp sayılmaz.',
+        'limit' => 'Bu hafta :count kalbin hepsini verdin. Birini geri al ya da pazartesiyi bekle.',
+        'away' => 'Bir kalp: :planet',
     ],
 
     'speedup' => [

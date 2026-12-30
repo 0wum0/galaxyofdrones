@@ -161,6 +161,7 @@ return [
                 ],
                 ['Que sont les lunes ?', 'Une lune naît des débris d’une grande bataille pour une planète. Plus il y a de vaisseaux détruits, plus la chance est grande. Elle appartient au propriétaire de la planète. Si la planète n’en a pas, la lune est au premier qui y atterrit avec des drones de combat.'],
                 ['À quoi sert une lune ?', 'Tu peux y construire quatre bâtiments : la mine et le réacteur aident toutes tes planètes, le radar voit les flottes étrangères et la forteresse défend la lune. Laisse des gardes là-bas, car d’autres peuvent la conquérir.'],
+                ['Qu’est-ce qu’une éclipse lunaire ?', 'Environ toutes les deux semaines, toutes les lunes brillent en rouge pendant quelques heures. Elles sont alors deux fois plus fortes : mine, réacteur, radar et forteresse. La chance d’obtenir une nouvelle lune double aussi. Un jour avant, tu vois l’annonce au bord de l’écran.'],
             ],
         ],
         'planets' => [
@@ -228,6 +229,10 @@ return [
                 [
                     'Puis-je regarder la bataille ?',
                     'Oui. Ouvre les rapports de bataille dans la boîte aux lettres et touche Regarder. Tu peux aussi y partager une bataille.',
+                ],
+                [
+                    'Puis-je envoyer ma bataille en vidéo ?',
+                    'Oui. Regarde la bataille et touche En vidéo à la fin. Le jeu tourne alors un petit film que tu peux envoyer ou enregistrer. Le nom de ton adversaire n’y apparaît pas.',
                 ],
                 [
                     'Que sont les commandants ?',
@@ -464,6 +469,10 @@ return [
                 [
                     'Qu’est-ce que le tournoi ?',
                     'Chaque semaine, il y a un nouveau but, par exemple vaincre des pirates ou construire des bâtiments. Tu reçois une récompense à chaque étape, et les meilleurs gagnent des coupes. Il est dans le menu de gauche sous Joueurs.',
+                ],
+                [
+                    'Comment ma planète devient-elle la plus belle de la semaine ?',
+                    'D’autres joueurs visitent ta planète et lui offrent un cœur. Chacun a cinq cœurs par semaine. Le lundi, les trois planètes avec le plus de cœurs reçoivent du Solarion. Décore ta planète avec un monument, des lumières et un drapeau pour qu’elle se remarque. Tu trouves tout à gauche dans le menu, sous Joueurs.',
                 ],
                 [
                     'Qu’est-ce que l’histoire ?',
