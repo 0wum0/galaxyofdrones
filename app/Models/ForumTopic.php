@@ -70,6 +70,14 @@ class ForumTopic extends Model
     }
 
     /**
+     * Get the page with everything that is new, if it is this topic.
+     */
+    public function chronicle()
+    {
+        return $this->hasOne(Announcement::class);
+    }
+
+    /**
      * Count the posts again.
      */
     public function recount()

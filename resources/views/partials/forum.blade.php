@@ -186,7 +186,8 @@
                                 </div>
                             </form>
                             <template v-else>
-                                <div class="forum-text" v-html="post.body"></div>
+                                <template v-if="post.chronicle">@include('partials.forum-chronicle')</template>
+                                <div v-else class="forum-text" v-html="post.body"></div>
                                 <div class="forum-actions">
                                     <button type="button" class="btn btn-sm" :class="post.is_liked ? 'btn-success' : 'btn-outline-primary'"
                                             :disabled="post.is_own" :aria-pressed="post.is_liked ? 'true' : 'false'"
@@ -194,7 +195,7 @@
                                         <i class="fas fa-thumbs-up"></i> @{{ post.like_count | number }}
                                         <span class="sr-only">{{ __('messages.forum.like') }}</span>
                                     </button>
-                                    <button v-if="topic.topic.can_reply" type="button" class="btn btn-sm btn-link" title="{{ __('messages.forum.quote') }}" @click="quote(post)">
+                                    <button v-if="topic.topic.can_reply && !post.chronicle" type="button" class="btn btn-sm btn-link" title="{{ __('messages.forum.quote') }}" @click="quote(post)">
                                         <i class="fas fa-quote-right"></i> <span>{{ __('messages.forum.quote') }}</span>
                                     </button>
                                     <button v-if="post.can_edit" type="button" class="btn btn-sm btn-link" title="{{ __('messages.forum.edit') }}" @click="edit(post)">

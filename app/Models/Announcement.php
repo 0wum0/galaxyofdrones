@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property \Illuminate\Support\Carbon|null $published_at
  * @property string|null                     $mail_scope
  * @property \Illuminate\Support\Carbon|null $mailed_at
+ * @property int|null                        $forum_topic_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  */
@@ -36,4 +37,13 @@ class Announcement extends Model
         'published_at' => 'datetime',
         'mailed_at' => 'datetime',
     ];
+
+    /**
+     * Get the topic of the forum. It has everything that was ever new and is
+     * never published as news.
+     */
+    public function topic()
+    {
+        return $this->belongsTo(ForumTopic::class, 'forum_topic_id');
+    }
 }

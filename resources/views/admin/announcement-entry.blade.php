@@ -4,6 +4,12 @@
 <fieldset class="panel update-entry" data-entry>
     @include('admin.image-picker', ['name' => "{$field}[image]", 'value' => $entry['image'] ?? '', 'label' => 'Bild auswählen'])
     <div class="update-fields">
+        @if ($isChronicle)
+            <div class="field">
+                <label>Hier beginnt ein neues Kapitel <input class="form-control" name="{{ $field }}[chapter]" value="{{ $entry['chapter'] ?? '' }}" maxlength="60" placeholder="Leer lassen, wenn der Punkt zum Kapitel darüber gehört"></label>
+                <input type="hidden" name="{{ $field }}[chapter_image]" value="{{ $entry['chapter_image'] ?? '' }}">
+            </div>
+        @endif
         <div class="fields">
             <div class="field">
                 <label class="required">Name <input class="form-control" name="{{ $field }}[title]" value="{{ $entry['title'] ?? '' }}" maxlength="60" required></label>

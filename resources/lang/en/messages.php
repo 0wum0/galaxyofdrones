@@ -183,6 +183,8 @@ return [
         ],
     ],
     'updates' => [
+        'recent' => 'Recently added',
+        'chapters' => 'Chapters',
         'title' => 'What\'s new',
         'badges' => [
             'new' => 'New',

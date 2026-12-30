@@ -40,7 +40,7 @@ class ForumManager
         $counts = ForumTopic::whereIn('category_id', $ids)->groupBy('category_id')
             ->selectRaw('category_id, count(*) as topics, sum(post_count) as posts, max(last_post_id) as last_id')
             ->get()->keyBy('category_id');
-        $last = ForumPost::with(['user', 'topic'])->whereKey($counts->pluck('last_id'))->get()->keyBy('id');
+        $last = ForumPost::with(['user', 'topic.chronicle'])->whereKey($counts->pluck('last_id'))->get()->keyBy('id');
         $unread = $this->unread($user, $ids)->groupBy('category_id')->selectRaw('category_id, count(*) as total')->pluck('total', 'category_id');
 
         $items = $categories->map(function (ForumCategory $category) use ($user, $counts, $last, $unread) {
@@ -54,7 +54,7 @@ class ForumManager
                 'unread_count' => (int) $unread->get($category->id, 0),
                 'last' => $post ? [
                     'topic_id' => $post->topic_id,
-                    'title' => $post->topic->title,
+                    'title' => $this->title($post->topic),
                     'author' => $this->author($post)['name'],
                     'created_at' => $post->created_at->toDateTimeString(),
                 ] : null,
@@ -76,7 +76,7 @@ class ForumManager
      */
     public function topics(User $user, ?ForumCategory $category = null, $search = '')
     {
-        $query = ForumTopic::with(['user', 'category', 'lastPost.user'])
+        $query = ForumTopic::with(['user', 'category', 'chronicle', 'lastPost.user'])
             ->withCount(['posts as like_count' => fn ($query) => $query->join('forum_likes', 'forum_likes.post_id', '=', 'forum_posts.id')])
             ->whereIn('category_id', $category ? [$category->id] : $this->categories($user)->modelKeys());
 
@@ -134,13 +134,14 @@ class ForumManager
             'id' => $post->id,
             'text' => $post->body,
             'body' => $this->format($post->body),
+            'chronicle' => $topic->chronicle && $post->id === $firstId ? app(AnnouncementManager::class)->chronicle($topic->chronicle) : null,
             'author' => $this->author($post),
             'is_new' => $post->id > $readId && $post->user_id !== $user->id,
             'is_own' => $post->user_id === $user->id,
             'is_blocked' => in_array($post->user_id, $blockedIds),
             'like_count' => (int) $post->likes_count,
             'is_liked' => (bool) $post->is_liked,
-            'can_edit' => $this->canEdit($user, $post, $topic),
+            'can_edit' => $this->canEdit($user, $post, $topic) && ! ($topic->chronicle && $post->id === $firstId),
             'can_delete' => $this->canDelete($user, $post, $topic, $firstId),
             'edited_at' => $post->edited_at?->toDateTimeString(),
             'created_at' => $post->created_at->toDateTimeString(),
@@ -497,7 +498,7 @@ class ForumManager
             'id' => $topic->id,
             'category_id' => $topic->category_id,
             'category' => $topic->category->translation('name'),
-            'title' => $topic->title,
+            'title' => $this->title($topic),
             'status' => $topic->status,
             'is_pinned' => $topic->is_pinned,
             'is_closed' => $topic->is_closed,
@@ -505,6 +506,16 @@ class ForumManager
             'author' => $this->author($topic),
             'created_at' => $topic->created_at->toDateTimeString(),
         ];
+    }
+
+    /**
+     * Get the title, the page with everything that is new has translations.
+     *
+     * @return string
+     */
+    protected function title(ForumTopic $topic)
+    {
+        return $topic->chronicle?->translations[app()->getLocale()][$topic->title] ?? $topic->title;
     }
 
     /**

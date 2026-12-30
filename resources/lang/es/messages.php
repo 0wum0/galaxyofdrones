@@ -265,6 +265,8 @@ return [
         ],
     ],
     'updates' => [
+        'recent' => 'Lo más reciente',
+        'chapters' => 'Capítulos',
         'title' => 'Novedades',
         'badges' => [
             'new' => 'Nuevo',

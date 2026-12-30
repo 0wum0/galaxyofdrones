@@ -40,7 +40,7 @@ class AnnouncementController extends Controller
     public function index()
     {
         return view('admin.announcements', [
-            'announcements' => Announcement::orderByDesc('id')->get(),
+            'announcements' => Announcement::orderByRaw('forum_topic_id is null')->orderByDesc('id')->get(),
             'latestId' => $this->manager->latest()?->id,
             'seen' => User::where('is_bot', false)->whereNotNull('announcement_id')->groupBy('announcement_id')
                 ->selectRaw('announcement_id, COUNT(*) as total')->toBase()->pluck('total', 'announcement_id'),
@@ -78,6 +78,10 @@ class AnnouncementController extends Controller
      */
     public function preview(Request $request, Announcement $announcement)
     {
+        if ($announcement->forum_topic_id) {
+            return redirect()->route('home', ['thema' => $announcement->forum_topic_id]);
+        }
+
         // The message shows the texts of now, so an old copy is replaced.
         Message::where('announcement_id', $announcement->id)->where('recipient_id', $request->user()->id)->delete();
         $this->manager->send($request->user(), $announcement, false);
@@ -156,6 +160,7 @@ class AnnouncementController extends Controller
     {
         // Without it the messages would only show the first lines.
         Message::where('announcement_id', $announcement->id)->delete();
+        $announcement->topic?->delete();
         $announcement->delete();
 
         return redirect()->route('admin_announcements')->with('admin_success', 'Die Neuigkeit und ihre Nachrichten sind gelöscht.');
@@ -170,17 +175,20 @@ class AnnouncementController extends Controller
             'title' => 'required|string|max:80',
             'intro' => 'required|string|max:600',
             'outro' => 'nullable|string|max:600',
-            'entries' => 'required|array|min:1|max:'.AnnouncementManager::MAX_ENTRIES,
+            'entries' => 'required|array|min:1|max:'.$this->maxEntries($announcement),
             'entries.*.image' => ['required', Rule::in($images)],
             'entries.*.badge' => ['required', Rule::in(AnnouncementManager::BADGES)],
             'entries.*.target' => ['nullable', Rule::in(array_keys($this->manager->targets()))],
             'entries.*.title' => 'required|string|max:60',
             'entries.*.text' => 'required|string|max:160',
             'entries.*.detail' => 'nullable|string|max:1200',
+            'entries.*.chapter' => 'nullable|string|max:60',
+            'entries.*.chapter_image' => ['nullable', Rule::in($images)],
         ], [], [
             'image' => 'Kopfbild', 'title' => 'Überschrift', 'intro' => 'Begrüßung', 'outro' => 'Schluss', 'entries' => 'Punkte',
             'entries.*.image' => 'Bild', 'entries.*.badge' => 'Art', 'entries.*.target' => 'Knopf',
             'entries.*.title' => 'Name', 'entries.*.text' => 'Kurztext', 'entries.*.detail' => 'Erklärung',
+            'entries.*.chapter' => 'Kapitel', 'entries.*.chapter_image' => 'Bild des Kapitels',
         ]);
 
         // The browser sends other line breaks than the translations have.
@@ -196,7 +204,10 @@ class AnnouncementController extends Controller
                 'title' => $clean($entry['title']),
                 'text' => $clean($entry['text']),
                 'detail' => $clean($entry['detail'] ?? ''),
-            ], $data['entries'])),
+            ] + (empty($entry['chapter']) ? [] : [
+                'chapter' => $clean($entry['chapter']),
+                'chapter_image' => $entry['chapter_image'] ?? null,
+            ]), $data['entries'])),
         ];
 
         $announcement->fill([
@@ -204,8 +215,14 @@ class AnnouncementController extends Controller
             'content' => $content,
             'translations' => $this->manager->clean($announcement->translations ?? [], $content),
         ])->save();
+        $this->manager->syncTopic($announcement);
 
         return redirect()->route('admin_announcements_edit', $announcement)->with('admin_success', 'Gespeichert.');
+    }
+
+    protected function maxEntries(Announcement $announcement)
+    {
+        return $announcement->forum_topic_id ? AnnouncementManager::MAX_CHRONICLE_ENTRIES : AnnouncementManager::MAX_ENTRIES;
     }
 
     protected function form(Announcement $announcement)
@@ -215,6 +232,8 @@ class AnnouncementController extends Controller
         return view('admin.announcement', [
             'announcement' => $announcement,
             'badges' => static::BADGES,
+            'isChronicle' => (bool) $announcement->forum_topic_id,
+            'maxEntries' => $this->maxEntries($announcement),
             'images' => $this->images(),
             'targets' => $this->manager->targets(),
             'languages' => $announcement->exists

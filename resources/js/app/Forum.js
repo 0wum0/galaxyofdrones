@@ -36,6 +36,15 @@ export default Modal.extend({
         EventBus.$on('forum-click', this.open);
     },
 
+    mounted() {
+        // A link to a topic.
+        const id = parseInt(new URLSearchParams(window.location.search).get('thema'), 10);
+
+        if (id) {
+            this.open(id);
+        }
+    },
+
     computed: {
         data() {
             return {
@@ -349,6 +358,14 @@ export default Modal.extend({
 
         report(post) {
             this.openAfterHidden(() => EventBus.$emit('report-click', 'post', post.id, post.author.name));
+        },
+
+        openChapter(index) {
+            this.$el.querySelector(`[data-chapter="${index}"]`).scrollIntoView({ block: 'start', behavior: 'smooth' });
+        },
+
+        openWindow(event) {
+            this.openAfterHidden(() => EventBus.$emit(event));
         },
 
         openUser(username) {

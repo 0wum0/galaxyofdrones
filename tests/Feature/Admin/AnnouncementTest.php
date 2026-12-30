@@ -5,10 +5,12 @@ namespace Tests\Feature\Admin;
 use App\Game\AnnouncementManager;
 use App\Mail\Letter;
 use App\Models\Announcement;
+use App\Models\ForumTopic;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Laravel\Passport\Passport;
 use RuntimeException;
 
 class AnnouncementTest extends AdminTestCase
@@ -172,6 +174,69 @@ class AnnouncementTest extends AdminTestCase
         $own = Announcement::whereNull('published_at')->sole();
         $this->assertCount(1, $own->content['entries']);
         $this->assertSame([], app(AnnouncementManager::class)->missing($own, 'fr'));
+    }
+
+    public function testChronicle()
+    {
+        $migration = require database_path('migrations/2026_12_30_000100_add_chronicle.php');
+        $migration->up();
+        $migration->up();
+
+        $chronicle = Announcement::whereNotNull('forum_topic_id')->sole();
+        $manager = app(AnnouncementManager::class);
+        $url = self::URL."/{$chronicle->id}";
+
+        foreach (['en', 'tr', 'es', 'fr', 'pl'] as $locale) {
+            $this->assertSame([], $manager->missing($chronicle, $locale));
+        }
+
+        foreach ($chronicle->content['entries'] as $entry) {
+            $this->assertFileExists(public_path("images/art/{$entry['image']}.jpg"));
+            $this->assertArrayHasKey($entry['target'] ?? 'task', $manager->targets());
+        }
+
+        // It is not a piece of news.
+        $this->assertNull($manager->latest());
+        $this->assertNull($manager->publish($chronicle));
+        $this->get(self::URL)->assertOk()->assertSee('Thema im Forum');
+        $this->get($url)->assertOk()->assertSee('Im Forum ansehen')->assertDontSee('Veröffentlichen</button>', false);
+        $this->post("{$url}/vorschau")->assertRedirect(route('home', ['thema' => $chronicle->forum_topic_id]));
+
+        Passport::actingAs($this->player);
+        $topic = fn ($locale = 'de') => $this->withHeader('Accept-Language', $locale)->getJson("/api/forum/topic/{$chronicle->forum_topic_id}")->assertOk()->json();
+        $page = $topic()['posts']['data'][0]['chronicle'];
+        $this->assertCount(10, $page['chapters']);
+        $this->assertCount(count($chronicle->content['entries']), collect($page['chapters'])->flatMap(fn ($chapter) => $chapter['entries']));
+        $this->assertFalse($topic()['posts']['data'][0]['can_edit']);
+
+        // The answers are normal posts.
+        $this->postJson("/api/forum/topic/{$chronicle->forum_topic_id}", ['body' => 'Toll!'])->assertSuccessful();
+        $this->assertNull($topic()['posts']['data'][1]['chronicle']);
+
+        // New news are added by themselves.
+        $this->actingAs($this->admin, 'web');
+        auth()->shouldUse('web');
+        $news = $this->save($this->data());
+        $manager->publish($news);
+        $this->assertSame('Erster', $topic()['posts']['data'][0]['chronicle']['chapters'][0]['entries'][0]['title']);
+
+        app()->setLocale('fr');
+        $this->assertSame($chronicle->translations['fr'][$chronicle->content['title']], $manager->chronicle($chronicle)['title']);
+        app()->setLocale('de');
+
+        // The administrator can change it.
+        $this->actingAs($this->admin, 'web');
+        auth()->shouldUse('web');
+        $content = $chronicle->content;
+        $content['title'] = 'Alles Neue';
+        $content['entries'] = array_slice($content['entries'], 0, 30);
+        $this->post($url, ['image' => $chronicle->image] + $content)->assertSessionHas('admin_success');
+        $this->assertSame('Alles Neue', $chronicle->refresh()->topic->title);
+        $this->assertSame($content['entries'][0]['chapter'], $chronicle->content['entries'][0]['chapter']);
+
+        $this->delete($url);
+        $this->assertNull(ForumTopic::find($chronicle->forum_topic_id));
+        $this->assertNull(Announcement::find($chronicle->id));
     }
 
     public function testTranslate()

@@ -14,7 +14,9 @@
             <li>
                 <a href="{{ route('admin_announcements_edit', $announcement) }}">
                     <span class="updates-image" style="background-image: url('{{ App\Game\NewsManager::image($announcement->image) }}')">
-                        @if (! $announcement->published_at)
+                        @if ($announcement->forum_topic_id)
+                            <b>Thema im Forum</b>
+                        @elseif (! $announcement->published_at)
                             <b class="is-draft">Entwurf</b>
                         @else
                             <b>{{ $announcement->id === $latestId ? 'Im Spiel sichtbar' : 'Veröffentlicht' }}</b>
@@ -23,7 +25,9 @@
                     <strong>{{ $announcement->content['title'] }}</strong>
                     <small>
                         {{ count($announcement->content['entries']) }} Punkte ·
-                        @if ($announcement->published_at)
+                        @if ($announcement->forum_topic_id)
+                            steht angeheftet unter „News“
+                        @elseif ($announcement->published_at)
                             {{ $announcement->published_at->format('d.m.Y H:i') }} Uhr
                             @if ($announcement->id === $latestId) · {{ $seen[$announcement->id] ?? 0 }} Spieler haben das Fenster gesehen @endif
                         @else

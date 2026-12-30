@@ -11,6 +11,7 @@ use App\Support\Language;
 use App\Support\LanguageModel;
 use App\Support\Universe;
 use Carbon\Carbon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -25,6 +26,13 @@ class AnnouncementManager
     const BADGES = ['new', 'better', 'look'];
 
     const MAX_ENTRIES = 24;
+
+    /**
+     * The topic of the forum has all of them.
+     */
+    const MAX_CHRONICLE_ENTRIES = 80;
+
+    const MAX_RECENT = 10;
 
     /**
      * Other windows than the ones of the menu.
@@ -130,6 +138,63 @@ TEXT;
     }
 
     /**
+     * Get the topic of the forum with everything that is new. The published
+     * news which are younger than it are always at the top.
+     *
+     * @return array
+     */
+    public function chronicle(Announcement $announcement)
+    {
+        $data = $this->show($announcement);
+        $texts = $announcement->translations[app()->getLocale()] ?? [];
+        $chapters = [];
+
+        $recent = Announcement::whereNotNull('published_at')->whereNull('forum_topic_id')->where('id', '>', $announcement->id)
+            ->orderByDesc('published_at')->limit(static::MAX_RECENT)->get();
+
+        if ($recent->isNotEmpty()) {
+            $chapters[] = [
+                'name' => trans('messages.updates.recent'),
+                'image' => NewsManager::image($recent->first()->image),
+                'entries' => $recent->flatMap(fn ($item) => $this->show($item)['entries'])->all(),
+            ];
+        }
+
+        $isFirst = true;
+
+        foreach ($announcement->content['entries'] as $index => $entry) {
+            if ($isFirst || ! empty($entry['chapter'])) {
+                $name = ($entry['chapter'] ?? null) ?: $announcement->content['title'];
+                $chapters[] = [
+                    'name' => $texts[$name] ?? $name,
+                    'image' => NewsManager::image(($entry['chapter_image'] ?? null) ?: $entry['image']),
+                    'entries' => [],
+                ];
+                $isFirst = false;
+            }
+
+            $chapters[count($chapters) - 1]['entries'][] = $data['entries'][$index];
+        }
+
+        return ['chapters' => $chapters] + Arr::only($data, ['image', 'title', 'intro', 'outro']);
+    }
+
+    /**
+     * Use the new texts for the topic, too.
+     */
+    public function syncTopic(Announcement $announcement)
+    {
+        if (! $announcement->topic) {
+            return;
+        }
+
+        $announcement->topic->update(['title' => $announcement->content['title']]);
+        $announcement->topic->posts()->orderBy('id')->first()?->update([
+            'body' => implode("\n", [$announcement->content['intro'], '', ...array_column($announcement->content['entries'], 'title')]),
+        ]);
+    }
+
+    /**
      * Show it to everybody and put the explanations into the mailboxes.
      *
      * @return int|null the number of the players or nothing if it was published before
@@ -138,7 +203,7 @@ TEXT;
     {
         $now = Carbon::now();
 
-        if (! Announcement::whereKey($announcement->id)->whereNull('published_at')->update(['published_at' => $now])) {
+        if (! Announcement::whereKey($announcement->id)->whereNull('forum_topic_id')->whereNull('published_at')->update(['published_at' => $now])) {
             return null;
         }
 
@@ -460,7 +525,7 @@ TEXT;
         $texts = [$content['title'], $content['intro'], $content['outro'] ?? ''];
 
         foreach ($content['entries'] as $entry) {
-            array_push($texts, $entry['title'], $entry['text'], $entry['detail']);
+            array_push($texts, $entry['chapter'] ?? null, $entry['title'], $entry['text'], $entry['detail']);
         }
 
         return array_values(array_unique(array_filter($texts, fn ($text) => $text !== null && $text !== '')));
