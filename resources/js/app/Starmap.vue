@@ -489,7 +489,7 @@ export default {
          * The server has painted these pictures of the suns and planets.
          */
         showTiles() {
-            L.tileLayer(this.tileUrl, {
+            const layer = L.tileLayer(this.tileUrl, {
                 noWrap: true,
                 bounds: L.latLngBounds(this.southWest(), this.northEast()),
                 maxNativeZoom: this.maxZoom,
@@ -497,9 +497,33 @@ export default {
                 // Phones would wait until the finger is gone.
                 updateWhenIdle: false,
                 keepBuffer: 3
-            }).addTo(this.map);
+            });
+
+            layer.on('tileerror', this.repeatTile);
+            layer.addTo(this.map);
 
             this.starField = new StarField(this.$el);
+        },
+
+        /**
+         * The server paints only a few pictures at once, the others have to wait.
+         */
+        repeatTile({ tile }) {
+            const count = Number(tile.dataset.repeats || 0);
+            const { src } = tile;
+
+            if (count >= 12) {
+                return;
+            }
+
+            tile.dataset.repeats = count + 1;
+
+            setTimeout(() => {
+                // The map has already moved on.
+                if (tile.parentNode) {
+                    tile.src = src;
+                }
+            }, 400 + Math.random() * 300 * (count + 2));
         },
 
         /**

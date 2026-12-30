@@ -58,7 +58,7 @@ export default Modal.extend({
 
         handleError(error) {
             this.isSubmitted = false;
-            this.errors = error.response.data.errors;
+            this.errors = _.get(error.response, 'data.errors') || {};
         }
     }
 });

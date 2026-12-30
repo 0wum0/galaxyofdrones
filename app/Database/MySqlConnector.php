@@ -28,7 +28,7 @@ class MySqlConnector extends BaseMySqlConnector
             try {
                 return parent::createConnection($dsn, $config, $options);
             } catch (Throwable $e) {
-                if (! $this->isTemporary($e)) {
+                if (! static::isTemporary($e)) {
                     throw $e;
                 }
 
@@ -44,7 +44,7 @@ class MySqlConnector extends BaseMySqlConnector
      *
      * @return bool
      */
-    protected function isTemporary(Throwable $e)
+    public static function isTemporary(Throwable $e)
     {
         return Str::contains($e->getMessage(), [
             '[2002] Operation not permitted',

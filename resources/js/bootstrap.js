@@ -77,6 +77,13 @@ require('perfect-scrollbar');
  * We will register the global error handling.
  */
 
+const isFull = (response, { method }) => {
+    const { status, headers = {} } = response || {};
+
+    return (status === 503 && !!headers['x-repeat'])
+        || (method === 'get' && [502, 503, 504, 508].includes(status));
+};
+
 window.axios.interceptors.response.use(response => {
     // Show the result of an action immediately.
     if (response.config.method !== 'get') {
@@ -87,6 +94,7 @@ window.axios.interceptors.response.use(response => {
 }, error => {
     const status = _.get(error.response, 'status');
     const config = error.config || {};
+    const isBroken = [500, 502, 503, 504, 508].includes(status);
 
     ErrorLog.addRequest(status, config);
 
@@ -96,9 +104,19 @@ window.axios.interceptors.response.use(response => {
             .then(() => window.axios({ ...config, isRepeated: true }));
     }
 
+    // The server has no room for a moment and nothing has happened yet.
+    const repeats = config.repeats || 0;
+
+    if (repeats < 4 && isFull(error.response, config)) {
+        const delay = 700 * (repeats + 1) + Math.random() * 500;
+
+        return new Promise(resolve => setTimeout(resolve, delay))
+            .then(() => window.axios({ ...config, repeats: repeats + 1 }));
+    }
+
     if (status === 401 || status === 403) {
         window.location.reload();
-    } else if (status === 500 && !_.get(error.config, 'isSilent')) {
+    } else if (isBroken && !config.isSilent) {
         Swal.fire({
             icon: 'error',
             title: Translations.error.whoops,

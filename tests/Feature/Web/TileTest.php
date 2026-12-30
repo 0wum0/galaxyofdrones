@@ -3,6 +3,7 @@
 namespace Tests\Feature\Web;
 
 use App\Models\Star;
+use App\Starmap\RenderSlot;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
@@ -51,6 +52,21 @@ class TileTest extends TestCase
 
         $this->assertSame(1, getimagesizefromstring($content)[0]);
         $this->assertFileDoesNotExist("{$this->dir}/9/5/5.png");
+    }
+
+    public function testWaitsWhenManyTilesArePainted()
+    {
+        $slots = [];
+
+        for ($i = 0; $i < RenderSlot::COUNT; ++$i) {
+            $slots[] = RenderSlot::acquire();
+        }
+
+        $this->get('/tile/9/0/0.png')->assertStatus(503)->assertHeader('Retry-After', '1');
+
+        fclose($slots[0]);
+
+        $this->get('/tile/9/0/0.png')->assertStatus(200);
     }
 
     public function testInvalidTile()
