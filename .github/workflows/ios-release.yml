@@ -47,7 +47,7 @@ jobs:
       run:
         working-directory: ios
     env:
-      TEAM: ${{ vars.APPLE_TEAM }}
+      TEAM: ${{ vars.APPLE_TEAM || secrets.APPLE_TEAM }}
       ADMOB_APP: ${{ vars.ADMOB_IOS_APP }}
     steps:
       - uses: actions/checkout@v4
