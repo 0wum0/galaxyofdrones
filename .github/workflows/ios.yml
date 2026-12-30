@@ -9,7 +9,7 @@ on:
 
 # There are only a few Macs, so an old run makes room for the new one.
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios
   cancel-in-progress: true
 
 jobs:

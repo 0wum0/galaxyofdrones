@@ -8,8 +8,9 @@ on:
       - '.github/workflows/ios-game.yml'
   workflow_dispatch:
 
+# The branch and the main branch get the same commit, one Mac is enough.
 concurrency:
-  group: ios-game-${{ github.ref }}
+  group: ios-game
   cancel-in-progress: true
 
 jobs:
