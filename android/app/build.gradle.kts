@@ -20,8 +20,8 @@ android {
         applicationId = "eu.galaxyofdrones.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         buildConfigField("String", "GAME_URL", "\"https://galaxyofdrones.eu\"")
         manifestPlaceholders["gameHost"] = "galaxyofdrones.eu"
         // The number of the Play Games project, it is no secret. Without it they stay off.
