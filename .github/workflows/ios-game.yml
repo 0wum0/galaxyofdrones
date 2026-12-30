@@ -8,6 +8,10 @@ on:
       - '.github/workflows/ios-game.yml'
   workflow_dispatch:
 
+concurrency:
+  group: ios-game-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pictures:
     runs-on: macos-26

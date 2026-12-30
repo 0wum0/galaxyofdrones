@@ -3,7 +3,7 @@
  * planet and every way between two neighbours radiates, and the border is where
  * the radiation gets weaker than the limit.
  */
-const CELL = 160;
+export const CELL = 160;
 const LIMIT = 0.25;
 const PLANET_REACH = 1050;
 const WAY_REACH = 680;
@@ -184,8 +184,8 @@ const isInside = ([x, y], ring) => ring.reduce((inside, [ax, ay], index) => {
 }, false);
 
 /**
- * Get the areas of all alliances: `{ id, rings, top }`, where the top is a good
- * place for the name.
+ * Get the areas of all alliances: `{ id, rings, top, cells }`, where the top is a
+ * good place for the name and the cells have the strength inside of the area.
  */
 export default ({ size, territories }) => {
     const planets = {};
@@ -222,6 +222,7 @@ export default ({ size, territories }) => {
         // The holes turn the other way round.
         return rings.filter(ring => Math.sign(area(ring)) === direction).map(ring => ({
             id,
+            cells: own,
             rings: [ring].concat(rings.filter(
                 hole => Math.sign(area(hole)) !== direction && isInside(hole[0], ring)
             )),

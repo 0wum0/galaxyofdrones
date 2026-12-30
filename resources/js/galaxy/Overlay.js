@@ -1,9 +1,9 @@
 /**
- * The borders of the alliances, the range of the sensors and the ways of the
+ * The areas of the alliances, the range of the sensors and the ways of the
  * fleets. The graphics card paints them together with the galaxy, so they never
  * end at the edge of the screen while the player moves the map.
  */
-const NUMBERS = 10;
+const NUMBERS = 8;
 const MAX_CIRCLES = 400;
 const COLORS = {
     own: [0.25, 0.6, 1],
@@ -21,38 +21,78 @@ const parse = color => {
 };
 
 /**
- * One line has the start, the end, the color, the width of the border and the
- * length up to its start. A width of zero is a way.
+ * One line has the start, the end, the color and the length up to its start.
  */
-const pushLine = (data, points, color, width) => {
+const pushLine = (data, points, color) => {
     let length = 0;
 
     for (let i = 1; i < points.length; i += 1) {
         const [ax, ay] = points[i - 1];
         const [bx, by] = points[i];
 
-        data.push(ax, ay, bx, by, ...color, width, length, 0);
+        data.push(ax, ay, bx, by, ...color, length);
         length += Math.hypot(bx - ax, by - ay);
     }
 };
 
 export default class Overlay {
     constructor() {
-        this.borders = [];
+        this.areas = undefined;
+        this.areaVersion = 0;
         this.ways = [];
         this.circles = new Float32Array(0);
         this.version = 0;
     }
 
     /**
-     * @param {Array} areas the color and the closed lines of every alliance
+     * Every cell of the map becomes one point of a small picture. It has the color
+     * of the alliance, and the alpha is the strength inside of the area.
+     *
+     * @param {Array} areas the color and the cells of every alliance
+     * @param {number} size how large one cell is
      */
-    setBorders(areas) {
-        this.borders = [];
-        areas.forEach(({ color, rings }) => rings.forEach(
-            ring => pushLine(this.borders, ring.concat([ring[0]]), parse(color), 1)
+    setAreas(areas, size) {
+        const points = [];
+
+        areas.forEach(({ color, cells }) => {
+            const ink = parse(color);
+
+            cells.forEach((strength, key) => {
+                if (strength > 0) {
+                    points.push([...key.split(',').map(Number), Math.min(1, strength), ink]);
+                }
+            });
+        });
+
+        this.areas = undefined;
+        this.areaVersion += 1;
+
+        if (!points.length) {
+            return;
+        }
+
+        const range = index => points.reduce(([low, high], point) => [
+            Math.min(low, point[index]), Math.max(high, point[index])
+        ], [Infinity, -Infinity]);
+        const [[left, right], [top, bottom]] = [range(0), range(1)];
+
+        // An empty border, so nothing leaks to the other side.
+        const width = right - left + 5;
+        const height = bottom - top + 5;
+        const pixels = new Uint8Array(width * height * 4);
+
+        points.forEach(([x, y, strength, ink]) => pixels.set(
+            [...ink, 1].map(value => Math.round(value * strength * 255)),
+            ((y - top + 2) * width + x - left + 2) * 4
         ));
-        this.pack();
+
+        this.areas = {
+            width,
+            height,
+            pixels,
+            // The middle of a point is the corner of the cell.
+            place: [(left - 2.5) * size, (top - 2.5) * size, width * size, height * size]
+        };
     }
 
     update(features) {
@@ -69,9 +109,9 @@ export default class Overlay {
                 const strength = STRENGTHS[status] || 1;
                 const color = (COLORS[status] || COLORS.neutral).map(value => value * strength);
 
-                properties.path.forEach(part => pushLine(this.ways, part, color, 0));
+                properties.path.forEach(part => pushLine(this.ways, part, color));
             } else if (geometry.type === 'LineString') {
-                pushLine(this.ways, geometry.coordinates, COLORS.expedition, 0);
+                pushLine(this.ways, geometry.coordinates, COLORS.expedition);
             }
         });
 
@@ -80,7 +120,7 @@ export default class Overlay {
     }
 
     pack() {
-        this.lines = new Float32Array(this.borders.concat(this.ways));
+        this.lines = new Float32Array(this.ways);
         this.version += 1;
     }
 

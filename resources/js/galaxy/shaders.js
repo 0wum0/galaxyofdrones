@@ -100,6 +100,87 @@ void main() {
     color = vec4(sky * (1. - edge * .4), 1.);
 }`;
 
+/**
+ * The areas of the alliances are clouds like in the sky, but they belong to the
+ * map: they move and grow together with the planets.
+ */
+const AREA_VERTEX = `${HEAD}${PLACE}
+uniform vec4 u_area;
+in vec2 a_corner;
+out vec2 v_world;
+void main() {
+    v_world = u_area.xy + (a_corner * .5 + .5) * u_area.zw;
+    gl_Position = place(screen(v_world));
+}`;
+
+const AREA = `${HEAD}
+uniform sampler2D u_areas;
+uniform sampler2D u_nebula;
+uniform sampler2D u_plasma;
+uniform vec4 u_area;
+uniform vec2 u_cells;
+in vec2 v_world;
+out vec4 color;
+// Four soft steps, so the cells are never visible.
+vec4 area(vec2 world) {
+    vec2 p = (world - u_area.xy) / u_area.zw * u_cells - .5;
+    vec2 f = fract(p);
+    p -= f;
+    vec2 f2 = f * f;
+    vec2 f3 = f2 * f;
+    vec2 a = (1. - 3. * f + 3. * f2 - f3) / 6.;
+    vec2 b = (4. - 6. * f2 + 3. * f3) / 6.;
+    vec2 d = f3 / 6.;
+    vec2 c = 1. - a - b - d;
+    vec2 low = (p - .5 + b / (a + b)) / u_cells;
+    vec2 high = (p + 1.5 + d / (c + d)) / u_cells;
+    vec2 side = c + d;
+    return mix(mix(textureLod(u_areas, low, 0.), textureLod(u_areas, vec2(high.x, low.y), 0.), side.x),
+        mix(textureLod(u_areas, vec2(low.x, high.y), 0.), textureLod(u_areas, high, 0.), side.x), side.y);
+}
+float cloud(vec2 p, float period) {
+    float lod = max(0., log2(1024. / (period * u_scale * u_ratio)));
+    return dot(textureLod(u_nebula, p / period, lod).rgb, vec3(.45, .55, .5));
+}
+vec3 gas(vec2 p, float period) {
+    float lod = max(0., log2(float(textureSize(u_plasma, 0).x) / (period * u_scale * u_ratio)));
+    return textureLod(u_plasma, p / period, lod).rgb;
+}
+void main() {
+    vec2 flow = vec2(sin(u_time * .021), cos(u_time * .017)) * 14.;
+    vec3 wind = gas(v_world + flow, 2300.);
+    // The wind tears the edge into threads.
+    vec4 at = area(v_world + (wind.gb - .5) * 420.);
+    if (at.a < .02) {
+        discard;
+    }
+    vec3 ink = at.rgb / at.a;
+    ink = ink / max(.2, max(ink.r, max(ink.g, ink.b)));
+    vec3 fine3 = gas(v_world - flow * 1.6 + wind.gb * 300., 1050.);
+    float thin = gas(v_world + flow * 2. + wind.br * 120., 330.).r;
+    float back = cloud(v_world + wind.gb * 190. + flow, 1700.);
+    float front = cloud(v_world.yx * vec2(-1., 1.) + wind.br * 240. - flow, 1150.);
+    float fine = mix(fine3.r, thin, .22);
+    float strength = at.a + (fine - .45) * .15 + (back - .3) * .14;
+    float inside = smoothstep(.04, .5, strength) * smoothstep(.02, .14, at.a);
+    float edge = strength - .3;
+    float rim = exp(-edge * edge * 75.) * smoothstep(.02, .14, at.a);
+    float body = smoothstep(.1, .62, back + wind.r * .36);
+    float veil = smoothstep(.1, .68, front + fine * .3) * (.92 + .08 * sin(u_time * .12 + v_world.x * .004));
+    float thread = pow(fine, 2.4) * veil;
+    // The same color in many tones: deep in the back, bright in the front.
+    vec3 low = mix(ink * ink, ink.brg * .55, .2) * .95 + .015;
+    vec3 high = mix(ink, ink.gbr, .16) + .06;
+    vec3 light = low * (.16 + body * (.4 + .8 * back));
+    light += high * veil * (.2 + .55 * front) + mix(high, vec3(1.), .4) * thread * .55;
+    light *= 1. - .45 * smoothstep(.55, .9, fine3.g) * (1. - thread);
+    light += mix(high, vec3(1.), .35) * pow(front * body, 2.) * .8;
+    light = light * inside + mix(ink, vec3(1.), .25) * rim * (.16 + .66 * fine * (.4 + front));
+    light = light / (1. + max(light.r, max(light.g, light.b)) * .5);
+    float vignette = 1. - length(gl_FragCoord.xy / (u_view * u_ratio) - .5) * .4;
+    color = vec4(light * vignette, inside * .84);
+}`;
+
 /** Other galaxies, very far away. */
 const ISLAND_VERTEX = `${HEAD}${PLACE}
 uniform vec2 u_offset;
@@ -242,15 +323,15 @@ void main() {
         + vec3(.25, .65, 1.) * range.g * .1, 0.);
 }`;
 
-/** The borders of the alliances and the ways of the fleets. */
+/** The ways of the fleets. */
 const LINE_VERTEX = `${HEAD}${PLACE}
 in vec2 a_corner;
 in vec4 a_ends;
-in vec4 a_ink;
-in vec2 a_length;
+in vec3 a_ink;
+in float a_length;
 out vec2 v_pixel;
-flat out vec2 v_end;
-flat out vec4 v_ink;
+flat out float v_end;
+flat out vec3 v_ink;
 flat out float v_start;
 void main() {
     vec2 start = screen(a_ends.xy);
@@ -258,34 +339,28 @@ void main() {
     vec2 way = end - start;
     float len = max(length(way), .0001);
     vec2 along = way / len;
-    float reach = a_ink.w > .5 ? 16. : 5.;
+    float reach = 5.;
     float at = a_corner.x > 0. ? len + reach : -reach;
     v_pixel = vec2(at, a_corner.y * reach);
-    v_end = vec2(len, reach);
+    v_end = len;
     v_ink = a_ink;
-    v_start = a_length.x * u_scale;
+    v_start = a_length * u_scale;
     gl_Position = place(start + along * at + vec2(-along.y, along.x) * v_pixel.y);
 }`;
 
 const LINE = `${HEAD}
 in vec2 v_pixel;
-flat in vec2 v_end;
-flat in vec4 v_ink;
+flat in float v_end;
+flat in vec3 v_ink;
 flat in float v_start;
 out vec4 color;
 void main() {
-    float x = clamp(v_pixel.x, 0., v_end.x);
+    float x = clamp(v_pixel.x, 0., v_end);
     float r = length(v_pixel - vec2(x, 0.));
-    float light;
-    if (v_ink.w > .5) {
-        float flow = .8 + .2 * sin((v_start + x) * .012 - u_time * 1.4);
-        light = (exp(-r * r * .7) * .85 + exp(-r * .28) * .3 * flow) * smoothstep(v_end.y, v_end.y * .5, r);
-    } else {
-        // The dots fly to the destination.
-        float at = fract((v_start + x) / 11. - u_time * .8) - .5;
-        light = exp(-(at * at * 60. + r * r * .75)) * .95 + exp(-r * r * .6) * .16;
-    }
-    color = vec4(v_ink.rgb * light, 0.);
+    // The dots fly to the destination.
+    float at = fract((v_start + x) / 11. - u_time * .8) - .5;
+    float light = exp(-(at * at * 60. + r * r * .75)) * .95 + exp(-r * r * .6) * .16;
+    color = vec4(v_ink * light, 0.);
 }`;
 
 const STAR_VERTEX = `${HEAD}${PLACE}
@@ -634,6 +709,7 @@ void main() {
 
 export default {
     sky: [SKY_VERTEX, SKY],
+    areas: [AREA_VERTEX, AREA],
     islands: [ISLAND_VERTEX, ISLAND],
     stars: [STAR_VERTEX, STAR],
     glow: [GLOW_VERTEX, GLOW],

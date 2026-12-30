@@ -7,10 +7,15 @@ on:
       - '.github/workflows/ios.yml'
   workflow_dispatch:
 
+# There are only a few Macs, so an old run makes room for the new one.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: ios
@@ -52,22 +57,10 @@ jobs:
           name: pictures
           path: ios/build/*.png
 
-  # The same build as for the App Store, only without a signature.
-  release:
-    runs-on: macos-26
-    timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: ios
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build
+      # The same build as for the App Store, only without a signature.
+      - name: Archive
+        if: always()
         run: |
-          brew install --quiet xcodegen
-          mkdir -p build
-          python3 Tools/site.py
-          xcodegen --quiet
           xcodebuild archive -project GalaxyOfDrones.xcodeproj -scheme GalaxyOfDrones -destination "generic/platform=iOS" \
             -archivePath build/App.xcarchive -derivedDataPath build/data CODE_SIGNING_ALLOWED=NO \
             > build/archive.log 2>&1 || { grep -E "error" -A3 build/archive.log | head -80; exit 1; }

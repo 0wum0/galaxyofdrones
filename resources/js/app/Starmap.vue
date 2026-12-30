@@ -7,13 +7,14 @@ import Effects from './Effects';
 import image from './Image';
 import radarBeam from './RadarBeam';
 import StarField from './StarField';
-import territoryShapes from './TerritoryShapes';
+import territoryNebula, { loadGas } from './TerritoryNebula';
+import territoryShapes, { CELL } from './TerritoryShapes';
 
 const FLEET_INTERVAL = 20000;
 const TERRITORY_INTERVAL = 300000;
 // The name of an alliance needs some space.
 const TERRITORY_NAME_ZOOM = 5;
-// From the glow outside to the bright line.
+// Only for browsers without the clouds: from the glow outside to the bright line.
 const TERRITORY_LINES = [
     {
         weight: 18, opacity: 0.1, fill: true, fillOpacity: 0.1
@@ -31,14 +32,20 @@ const SMALL_PADDING = 0.25;
 const MIN_PADDING = 0.4;
 const MAX_WIDE_AREA = 600000;
 const MOVE_INTERVAL = 500;
-const FLEET_SIZE = 72;
-const MIN_FLEET_SIZE = 32;
+// A whole formation is smaller than the smallest planet.
+const FLEET_SIZE = 24;
+const MIN_FLEET_SIZE = 13;
+// From far away a fleet is only a light with a tail.
+const FLEET_LIGHT_SIZE = 7;
+const MAX_FLEET_MULTIPLIER = 2;
+// The finger needs more space than the ships.
+const FLEET_TOUCH_SIZE = 34;
 // The places of the ships in a formation, measured in their size.
 const FORMATION = [
     [0, -0.35], [-0.55, 0.12], [0.55, 0.12], [-1.1, 0.6], [1.1, 0.6], [-0.42, 0.75], [0.42, 0.75]
 ];
 const FORMATION_SCALES = {
-    1: 1, 3: 0.72, 5: 0.62, 7: 0.58
+    1: 1, 3: 0.6, 5: 0.48, 7: 0.42
 };
 // A bigger beam would cost the phones too much.
 const MAX_RADAR_SIZE = 1600;
@@ -537,8 +544,7 @@ export default {
         },
 
         /**
-         * The areas wrap around the planets of their alliance. The glow is made of
-         * wide lines, because a filter would be too slow for the phones.
+         * The areas wrap around the planets of their alliance.
          */
         drawTerritories(data) {
             const { size, territories, alliances } = data;
@@ -548,16 +554,20 @@ export default {
             const shapes = territoryShapes(data);
 
             if (this.galaxy) {
-                this.galaxy.setBorders(shapes.map(({ id, rings }) => ({
-                    rings, color: alliances[id].color
-                })));
+                this.galaxy.setAreas(_.uniqBy(shapes, 'id').map(({ id, cells }) => ({
+                    cells, color: alliances[id].color
+                })), CELL);
+            } else {
+                this.drawNebulas(shapes, alliances);
             }
 
             this.territoryNames = shapes.map(({ id, rings, top }) => {
                 const { color, tag, name } = alliances[id];
                 const shape = rings.map(ring => ring.map(point));
 
-                (this.galaxy ? [] : TERRITORY_LINES).forEach(style => layers.push(L.polygon(shape, {
+                const lines = this.hasNoGas ? TERRITORY_LINES : [];
+
+                lines.forEach(style => layers.push(L.polygon(shape, {
                     fill: false,
                     smoothFactor: 0.3,
                     ...style,
@@ -600,6 +610,43 @@ export default {
             this.nameTerritories();
         },
 
+        /**
+         * Paint one picture for every area, but only if it has changed.
+         */
+        drawNebulas(shapes, alliances) {
+            this.gas = this.gas || loadGas(`${this.imagePath}/galaxy/nebula.webp`);
+
+            this.gas.then(gas => {
+                if (!this.map || this.galaxy) {
+                    return;
+                }
+
+                const before = this.nebulas || {};
+
+                this.nebulas = {};
+                shapes.forEach(shape => {
+                    const { color } = alliances[shape.id];
+                    const key = `${color}-${shape.rings[0].join()}`;
+
+                    this.nebulas[key] = before[key]
+                        || this.nebula(territoryNebula(shape, color, gas));
+                });
+                Object.keys(before).filter(key => !this.nebulas[key])
+                    .forEach(key => before[key].remove());
+            }).catch(() => {
+                if (this.map && !this.hasNoGas) {
+                    this.hasNoGas = true;
+                    this.fetchTerritories();
+                }
+            });
+        },
+
+        nebula({ url, bounds }) {
+            return L.imageOverlay(url, L.latLngBounds(
+                bounds.map(corner => this.map.unproject(corner, this.maxZoom))
+            ), { pane: 'territory', className: 'leaflet-nebula', interactive: false }).addTo(this.map);
+        },
+
         nameTerritories() {
             if (!this.territoryNameLayer) {
                 return;
@@ -632,6 +679,7 @@ export default {
             this.map = undefined;
             this.territoryLayer = undefined;
             this.territoryNameLayer = undefined;
+            this.nebulas = undefined;
         },
 
         /**
@@ -797,7 +845,11 @@ export default {
 
         fleetMarker(latLng, coordsToLatLng, geoJsonPoint) {
             const { properties } = geoJsonPoint;
-            const size = Math.max(MIN_FLEET_SIZE, FLEET_SIZE / this.multiplier());
+            const isDistant = this.multiplier() > MAX_FLEET_MULTIPLIER;
+            const size = isDistant
+                ? FLEET_LIGHT_SIZE
+                : Math.max(MIN_FLEET_SIZE, FLEET_SIZE / this.multiplier());
+            const touchSize = Math.max(FLEET_TOUCH_SIZE, size * 1.5);
 
             L.FleetMarker = L.FleetMarker || L.Marker.extend({
                 onAdd(map) {
@@ -814,7 +866,7 @@ export default {
             });
 
             const name = _.escape(properties.username);
-            const ship = this.formation(properties);
+            const ship = this.formation(properties, size, isDistant);
 
             const marker = new L.FleetMarker(latLng, {
                 title: properties.username,
@@ -823,8 +875,10 @@ export default {
                 zIndexOffset: 1000,
                 icon: L.divIcon({
                     className: `leaflet-icon-fleet ${properties.status}`,
-                    iconSize: [size, size],
-                    html: this.map.getZoom() >= 8 ? `${ship}<span>${name}</span>` : ship
+                    iconSize: [touchSize, touchSize],
+                    html: this.map.getZoom() >= 8
+                        ? `${ship}<span style="margin-top: ${Math.round(size * 0.9 + 6)}px">${name}</span>`
+                        : ship
                 })
             });
 
@@ -919,7 +973,13 @@ export default {
         /**
          * A big fleet flies as a wedge behind its leader.
          */
-        formation(properties) {
+        formation(properties, size, isDistant) {
+            const style = `height: ${size}px; width: ${size}px; transform: ${this.fleetTransform(properties)}`;
+
+            if (isDistant) {
+                return `<i class="fleet-formation" style="${style}"><i class="fleet-light"></i></i>`;
+            }
+
             const ships = _.isEmpty(properties.ships) ? [properties.unit_id] : properties.ships;
             const scale = FORMATION_SCALES[ships.length] || 1;
 
@@ -927,12 +987,12 @@ export default {
 
             const items = ships.map((id, index) => {
                 const [x, y] = ships.length > 1 ? FORMATION[index] : [0, 0];
-                const style = `transform: translate(${x * scale * 100}%, ${y * scale * 100}%) scale(${scale})`;
+                const place = `transform: translate(${x * scale * 100}%, ${y * scale * 100}%) scale(${scale})`;
 
-                return `<i style="${style}"><i class="fleet-trail"></i><i class="fleet-ship unit-${image('unit', id)}${skin}"></i></i>`;
+                return `<i style="${place}"><i class="fleet-trail"></i><i class="fleet-ship unit-${image('unit', id)}${skin}"></i></i>`;
             });
 
-            return `<i class="fleet-formation" style="transform: ${this.fleetTransform(properties)}">${items.join('')}</i>`;
+            return `<i class="fleet-formation" style="${style}">${items.join('')}</i>`;
         },
 
         // The ships are seen from above, their nose is at the top of the image.

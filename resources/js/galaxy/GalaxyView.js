@@ -169,8 +169,8 @@ export default class GalaxyView {
         }
     }
 
-    setBorders(areas) {
-        this.overlay.setBorders(areas);
+    setAreas(areas, size) {
+        this.overlay.setAreas(areas, size);
     }
 
     prepare() {
@@ -205,6 +205,8 @@ export default class GalaxyView {
         this.circles = this.buffer();
         this.range = undefined;
         this.overlayVersion = undefined;
+        this.areas = undefined;
+        this.areaVersion = undefined;
         this.rocks = this.buffer(Float32Array.from({ length: ROCK_COUNT * 4 }, (value, index) => (
             index % 4 ? Math.random() : Math.random() * Math.PI * 2
         )));
@@ -624,6 +626,7 @@ export default class GalaxyView {
         this.bind(program, 'u_plasma', this.textures.plasma, 2);
         this.attributes(program, this.corners, [['a_corner', 2]]);
         this.paint(gl.TRIANGLE_STRIP, 4);
+        this.drawAreas();
 
         if (isFar < 1) {
             const islands = this.use('islands');
@@ -650,11 +653,66 @@ export default class GalaxyView {
             gl.bufferData(gl.ARRAY_BUFFER, overlay.circles, gl.DYNAMIC_DRAW);
         }
 
+        if (this.areaVersion !== overlay.areaVersion) {
+            this.areaVersion = overlay.areaVersion;
+            this.uploadAreas();
+        }
+
         this.hasRange = overlay.circleCount > 0;
 
         if (this.hasRange) {
             this.drawRange(overlay.circleCount);
         }
+    }
+
+    uploadAreas() {
+        const { gl } = this;
+        const { areas } = this.overlay;
+
+        if (this.areas) {
+            gl.deleteTexture(this.areas);
+            this.areas = undefined;
+        }
+
+        if (!areas) {
+            return;
+        }
+
+        this.areas = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.areas);
+        gl.texImage2D(
+            gl.TEXTURE_2D, 0, gl.RGBA8, areas.width, areas.height, 0,
+            gl.RGBA, gl.UNSIGNED_BYTE, areas.pixels
+        );
+        [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(
+            name => gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR)
+        );
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(
+            name => gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE)
+        );
+    }
+
+    /**
+     * The alliances live in clouds of their own color.
+     */
+    drawAreas() {
+        const { gl } = this;
+
+        if (!this.areas) {
+            return;
+        }
+
+        const program = this.use('areas');
+        const { width, height, place } = this.overlay.areas;
+
+        gl.uniform4f(program.uniforms.u_area, ...place);
+        gl.uniform2f(program.uniforms.u_cells, width, height);
+        this.bind(program, 'u_areas', this.areas, 0);
+        this.bind(program, 'u_nebula', this.textures.nebula, 1);
+        this.bind(program, 'u_plasma', this.textures.plasma, 2);
+        this.attributes(program, this.corners, [['a_corner', 2]]);
+        this.paint(gl.TRIANGLE_STRIP, 4);
     }
 
     /**
@@ -734,7 +792,7 @@ export default class GalaxyView {
             gl.blendEquation(gl.MAX);
             this.attributes(program, this.corners, [['a_corner', 2]]);
             this.attributes(program, this.lines, [
-                ['a_ends', 4], ['a_ink', 4], ['a_length', 2]
+                ['a_ends', 4], ['a_ink', 3], ['a_length', 1]
             ], 1);
             this.paint(gl.TRIANGLE_STRIP, 4, overlay.lineCount);
             gl.blendEquation(gl.FUNC_ADD);
