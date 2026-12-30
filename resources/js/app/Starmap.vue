@@ -42,7 +42,10 @@ const FORMATION_SCALES = {
 };
 // A bigger beam would cost the phones too much.
 const MAX_RADAR_SIZE = 1600;
-const DISCOVERY_SIZES = { wormhole: 150, wreck: 72, works: 130 };
+const DISCOVERY_SIZES = {
+    wormhole: 150, wreck: 72, works: 130, moon: 30
+};
+const MIN_DISCOVERY_SIZES = { moon: 12 };
 const MIN_DISCOVERY_SIZE = 32;
 const SECTOR_ICON_SIZE = 32;
 const SECTOR_OPACITY = 0.45;
@@ -755,14 +758,18 @@ export default {
         discoveryMarker(latLng, coordsToLatLng, geoJsonPoint) {
             const { properties, geometry } = geoJsonPoint;
             const url = `${this.imagePath}/discovery-${properties.image}.webp`;
-            const name = this.map.getZoom() >= 8 ? `<span>${_.escape(properties.name)}</span>` : '';
+            const isNamed = this.map.getZoom() >= 8 && properties.kind !== 'moon';
+            const name = isNamed ? `<span>${_.escape(properties.name)}</span>` : '';
             const isSector = _.includes(['sector', 'core'], properties.kind);
             const multiplier = this.multiplier();
             const secret = properties.is_secret ? 'secret' : '';
 
             const size = isSector
                 ? SECTOR_ICON_SIZE
-                : Math.max(MIN_DISCOVERY_SIZE, DISCOVERY_SIZES[properties.kind] / multiplier);
+                : Math.max(
+                    MIN_DISCOVERY_SIZES[properties.kind] || MIN_DISCOVERY_SIZE,
+                    DISCOVERY_SIZES[properties.kind] / multiplier
+                );
 
             const marker = L.marker(latLng, {
                 title: properties.name,

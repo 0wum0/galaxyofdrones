@@ -151,6 +151,8 @@ return [
                     'Gdzie widzę swoje floty?',
                     'Lecą jako małe symbole na mapie gwiazd. Dotknij Flota w menu po lewej, a potem Floty. Tam widzisz, co leci i kiedy dotrze.',
                 ],
+                ['Czym są księżyce?', 'Księżyc powstaje ze szczątków po wielkiej bitwie o planetę. Im więcej statków zostanie zniszczonych, tym większa szansa. Należy do właściciela planety. Jeśli planeta go nie ma, księżyc dostaje ten, kto pierwszy wyląduje tam z dronami bojowymi.'],
+                ['Co daje księżyc?', 'Możesz postawić na nim cztery budynki: kopalnia i reaktor pomagają wszystkim twoim planetom, radar widzi obce floty, a twierdza broni księżyca. Zostaw tam strażników, bo inni mogą go zdobyć.'],
             ],
         ],
         'planets' => [

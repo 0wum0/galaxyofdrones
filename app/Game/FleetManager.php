@@ -122,7 +122,7 @@ class FleetManager
     {
         $companions = $user->companions()->pluck('id')->all();
 
-        $query = fn () => Movement::with('start.user', 'end.user', 'user.alliance', 'commander', 'units', 'resources', 'target.end.user', 'target.user', 'guarded.user', 'megastructure')
+        $query = fn () => Movement::with('start.user', 'end.user', 'user.alliance', 'commander', 'units', 'resources', 'target.end.user', 'target.user', 'guarded.user', 'megastructure', 'moon.planet')
             ->withCount('partners')
             ->where('movements.ended_at', '>', Carbon::now())
             ->orderBy('movements.ended_at')
@@ -277,6 +277,10 @@ class FleetManager
 
         if ($movement->type == Movement::TYPE_SIEGE) {
             return app(SiegeManager::class)->isThreat($user, $movement);
+        }
+
+        if ($movement->type == Movement::TYPE_MOON) {
+            return app(MoonManager::class)->isThreat($user, $movement);
         }
 
         if ($movement->type == Movement::TYPE_JOIN) {

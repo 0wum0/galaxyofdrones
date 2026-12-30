@@ -7,6 +7,8 @@ use App\Game\EnemyManager;
 use App\Game\EspionageManager;
 use App\Game\FairnessManager;
 use App\Game\InvasionManager;
+use App\Game\MoonManager;
+use App\Game\NewsManager;
 use App\Game\WarManager;
 use App\Models\Grid;
 use App\Models\Planet;
@@ -79,9 +81,26 @@ class PlanetShowTransformer extends Transformer
             'is_infested' => app(InvasionManager::class)->isInfested($item->x, $item->y),
             'post' => $this->post($item),
             'is_artifact' => Universe::isArtifact($item),
+            'moon' => $this->moon($item),
             'has_world' => app(DiscoveryManager::class)->isEnabled(),
             'sector' => app(DiscoveryManager::class)->sectorAt($item->x, $item->y)?->type,
         ];
+    }
+
+    /**
+     * Get the moon of the planet.
+     *
+     * @return array|null
+     */
+    protected function moon(Planet $planet)
+    {
+        $moon = $this->user() ? app(MoonManager::class)->moons()->where('planet_id', $planet->id)->first() : null;
+
+        return $moon ? [
+            'id' => $moon->id,
+            'image' => NewsManager::image("moon-{$moon->type}"),
+            'username' => $moon->user?->username,
+        ] : null;
     }
 
     /**

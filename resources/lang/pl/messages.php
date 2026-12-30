@@ -346,6 +346,22 @@ return [
                 'Megastruktura uszkodzona: :end',
                 'Obrona upadła',
             ],
+            'moon_won' => [
+                'Księżyc zdobyty',
+                'Zwycięstwo: :end',
+            ],
+            'moon_lost' => [
+                'Lądowanie nieudane',
+                'Atak na księżyc odparty',
+            ],
+            'moonguard_won' => [
+                'Księżyc obroniony',
+                ':end zostaje nasz',
+            ],
+            'moonguard_lost' => [
+                'Księżyc stracony',
+                ':end padł',
+            ],
             'enemy_won' => [
                 ':defender pokonany',
                 'Koniec zagrożenia',
@@ -397,6 +413,14 @@ return [
             'siege_defense' => [
                 ':attacker atakuje naszą megastrukturę. Nasi strażnicy: :own.',
                 'Alarm przy megastrukturze! :attacker otwiera ogień. Na straży: :own.',
+            ],
+            'moon_attack' => [
+                'Księżyc w zasięgu wzroku: :end. Nasi napastnicy: :own.',
+                'Zaczynamy lądowanie. W akcji: :own.',
+            ],
+            'moon_defense' => [
+                ':attacker chce nasz księżyc. Nasi strażnicy: :own.',
+                'Alarm na księżycu! :attacker atakuje. Na straży: :own.',
             ],
             'enemy_attack' => [
                 'Cel wykryty: :defender przy :end. W akcji z :start: :own.',
@@ -541,6 +565,22 @@ return [
                 'Megastruktura jest uszkodzona. Naprawa trwa.',
                 ':attacker przełamuje naszą obronę.',
             ],
+            'moon_won' => [
+                'Księżyc jest teraz nasz.',
+                'Nasza flota wylądowała, baza na księżycu jest nasza.',
+            ],
+            'moon_lost' => [
+                'Księżyc zostaje w obcych rękach.',
+                'Nasza flota nie przebiła tej obrony.',
+            ],
+            'moonguard_won' => [
+                'Księżyc jest bezpieczny.',
+                ':attacker pokonany, baza na księżycu stoi.',
+            ],
+            'moonguard_lost' => [
+                'Księżyc stracony. Odbijemy go!',
+                ':attacker przejął naszą bazę na księżycu.',
+            ],
             'enemy_won' => [
                 ':defender zniszczony. Okolica znów jest bezpieczna.',
                 'Zagrożenie przy :end usunięte.',
@@ -599,6 +639,7 @@ return [
     ],
     'building' => [
         'new_look' => 'Na następnym poziomie ten budynek dostanie nowy, większy wygląd.',
+        'golden_look' => 'Na następnym poziomie ten budynek będzie ukończony i zalśni złotem!',
         'name_with_level' => ':name (Poziom :level)',
     ],
     'coordinate' => [
@@ -732,6 +773,7 @@ return [
             'Straż przy megastrukturze',
             'Flota strażnicza u sojusznika',
             'Wspólny atak',
+            'Lot na księżyc',
         ],
         'on_mothership' => 'Na statku-matce',
         'on_capital' => 'W stolicy',
@@ -2205,6 +2247,75 @@ return [
         'message_lost' => 'Wasza megastruktura „:name” straciła poziom. Teraz ma poziom :level.',
         'message_loot' => 'Zwycięstwo przy megastrukturze „:name”! Twój łup: :energy energii.',
     ],
+    'moon' => [
+        'name' => 'Księżyc: :planet',
+        'list' => 'Księżyce w pobliżu',
+        'own' => 'Twoje księżyce',
+        'how' => 'Księżyce powstają ze szczątków: im większa bitwa o planetę, tym większa szansa, że szczątki utworzą księżyc (najwyżej :chance %).',
+        'help_free' => 'Ten księżyc jest niczyj. Wyślij drony bojowe: kto pierwszy wyląduje, ten go ma.',
+        'help_own' => 'Ten księżyc jest twój. Rozbuduj go i zostaw tu strażników, bo inni mogą go zdobyć.',
+        'help_foreign' => 'Pokonaj działa i strażników, a księżyc będzie twój. Każdy budynek traci w walce jeden poziom.',
+        'owner' => 'Właściciel',
+        'free' => 'Wolny',
+        'free_now' => 'Jeszcze wolny!',
+        'buildings' => 'Budynki na księżycu',
+        'build' => 'Rozbuduj',
+        'is_building' => 'W budowie',
+        'energy_cost' => 'Koszt',
+        'no_guards' => 'Nikt nie pilnuje tego księżyca!',
+        'land' => 'Wyląduj na księżycu',
+        'land_button' => 'Wyląduj',
+        'guard' => 'Pilnuj',
+        'attack' => 'Zaatakuj księżyc',
+        'sent' => [
+            'land' => 'Twoja flota jest w drodze. Po lądowaniu księżyc będzie twój.',
+            'guard' => 'Twoi strażnicy są w drodze. Zostaną, aż ich odwołasz.',
+            'attack' => 'Twoja flota jest w drodze. Właściciel dostał ostrzeżenie.',
+        ],
+        'leave' => 'Porzuć księżyc',
+        'leave_ask' => 'Na pewno chcesz porzucić ten księżyc? Budynki dostanie następny, kto tu wyląduje.',
+        'limit' => 'Księżyce: :count z najwyżej :max',
+        'has_moon' => 'Ta planeta ma księżyc!',
+        'open' => 'Na księżyc',
+        'gone' => 'Tego księżyca już nie ma albo nie jest twój.',
+        'busy' => 'Na tym księżycu już trwa budowa.',
+        'done' => 'Najwyższy poziom osiągnięty',
+        'energy' => 'Masz za mało energii.',
+        'reason_full' => 'Masz już tyle księżyców, ile wolno. Najpierw porzuć jeden.',
+        'reason_protected' => 'Ten księżyc został właśnie zdobyty. Tarcza nie wpuszcza żadnych napastników.',
+        'reason_newcomer_own' => 'Dopóki masz ochronę początkujących, możesz zajmować tylko wolne księżyce.',
+        'reason_newcomer' => 'Właściciel jest początkujący i chroniony.',
+        'reason_vacation' => 'Właściciel jest na urlopie. Do tego czasu księżyc jest chroniony.',
+        'reason_weaker' => 'Właściciel jest dużo słabszy od ciebie. Znajdź równego przeciwnika!',
+        'reason_truce' => 'W sektorze centralnym trwa rozejm.',
+        'warning_title' => 'Atak na cel: „:name”',
+        'message_warning' => ':user chce ci odebrać „:name”! Przylot: :time. Wyślij strażników albo przechwyć flotę.',
+        'message_formed' => 'Ze szczątków po bitwie powstał księżyc: „:name”! Właściciel: :owner.',
+        'message_landed' => 'Twoja flota wylądowała: „:name” jest teraz twój! Postaw tam pierwsze budynki.',
+        'message_canceled' => 'Twoja flota nie mogła wylądować na księżycu i zawraca.',
+        'message_won' => '„:name” obroniony! Atak gracza :user się nie udał.',
+        'message_lost' => ':user odebrał ci „:name”. Odbij go!',
+        'message_taken' => 'Zwycięstwo! „:name” jest teraz twój.',
+        'types' => [
+            'mine' => [
+                'name' => 'Kopalnia na księżycu',
+                'effect' => '+:value % wydobycia na wszystkich twoich planetach',
+            ],
+            'reactor' => [
+                'name' => 'Reaktor na księżycu',
+                'effect' => '+:value % energii na wszystkich twoich planetach',
+            ],
+            'radar' => [
+                'name' => 'Radar na księżycu',
+                'effect' => 'Widzi obce floty w zasięgu :value jednostek',
+            ],
+            'fortress' => [
+                'name' => 'Twierdza na księżycu',
+                'effect' => 'Obrona księżyca: :value',
+            ],
+        ],
+    ],
+
     'council' => [
         'title' => 'Rada galaktyczna',
         'banner' => 'Wasz głos decyduje o całej galaktyce.',
@@ -2798,6 +2909,14 @@ return [
                 ],
                 'body' => [
                     'Sojusz „:alliance” ukończył poziom :level megastruktury „:structure”.',
+                ],
+            ],
+            'moon' => [
+                'title' => [
+                    'Nowy księżyc!',
+                ],
+                'body' => [
+                    'Po wielkiej bitwie szczątki połączyły się w całość. Planeta :planet ma teraz księżyc.',
                 ],
             ],
             'siege' => [
@@ -3397,6 +3516,7 @@ return [
         'attack' => 'Uwaga! Wroga flota zbliża się do :planet.',
         'raid' => 'Uwaga! Ktoś przechwytuje twoją flotę.',
         'siege' => 'Uwaga! Ktoś atakuje strukturę twojego sojuszu.',
+        'moon' => 'Uwaga! Jeden z twoich księżyców jest atakowany.',
         'message' => 'Masz nową wiadomość.',
         'message_from' => 'Nowa wiadomość: :name.',
     ],

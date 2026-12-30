@@ -4,6 +4,7 @@ namespace App\Game;
 
 use App\Events\PlanetUpdated;
 use App\Models\Construction;
+use App\Models\Moon;
 use App\Models\Research;
 use App\Models\Resource;
 use App\Models\Training;
@@ -98,6 +99,10 @@ class SpeedupManager
             return Research::where('user_id', $user->id)
                 ->where('researchable_type', static::RESEARCHES[$type])
                 ->where('researchable_id', (int) $id);
+        }
+
+        if ($type === 'moon') {
+            return Moon::where('user_id', $user->id)->whereKey((int) $id)->whereNotNull('ended_at');
         }
 
         abort_unless($type === 'technology', 404);

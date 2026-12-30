@@ -4,12 +4,24 @@ import { levelTier } from './Sprites';
 
 // Without a language the numbers look like in English.
 const UNITS = {
-    de: { k: 'k', m: ' Mio.', b: ' Mrd.', t: ' Bio.' },
-    en: { k: 'k', m: 'm', b: 'b', t: 't' },
-    tr: { k: ' B', m: ' Mn', b: ' Mr', t: ' Tn' },
-    es: { k: 'k', m: ' M', b: 'k M', t: ' B' },
-    fr: { k: 'k', m: ' M', b: ' Md', t: ' Bn' },
-    pl: { k: 'k', m: ' mln', b: ' mld', t: ' bln' }
+    de: {
+        k: 'k', m: ' Mio.', b: ' Mrd.', t: ' Bio.'
+    },
+    en: {
+        k: 'k', m: 'm', b: 'b', t: 't'
+    },
+    tr: {
+        k: ' B', m: ' Mn', b: ' Mr', t: ' Tn'
+    },
+    es: {
+        k: 'k', m: ' M', b: 'k M', t: ' B'
+    },
+    fr: {
+        k: 'k', m: ' M', b: ' Md', t: ' Bn'
+    },
+    pl: {
+        k: 'k', m: ' mln', b: ' mld', t: ' bln'
+    }
 };
 
 const language = (document.documentElement.lang || 'en').slice(0, 2);

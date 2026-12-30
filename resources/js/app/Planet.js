@@ -79,6 +79,12 @@ export default Modal.extend({
             );
         },
 
+        openMoon() {
+            const { id } = this.data.moon;
+
+            this.openAfterHidden(() => EventBus.$emit('discovery-click', { kind: 'moon', id }));
+        },
+
         openContract() {
             this.openAfterHidden(() => EventBus.$emit('contract-click', {
                 id: this.properties.id,

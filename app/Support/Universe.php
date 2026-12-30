@@ -64,6 +64,7 @@ class Universe
         'game.discovery.wreck_interval',
         'game.discovery.wreck_lifetime',
         'game.megastructure.protection',
+        'game.moon.protection',
     ];
 
     /**

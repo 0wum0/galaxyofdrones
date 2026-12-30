@@ -61,7 +61,7 @@ class VoiceTexts extends Command
     {
         $texts = [
             ...array_values(trans('messages.voice.simple')),
-            ...array_map(fn ($key) => trans("messages.voice.{$key}"), ['test_text', 'raid', 'siege', 'message']),
+            ...array_map(fn ($key) => trans("messages.voice.{$key}"), ['test_text', 'raid', 'siege', 'moon', 'message']),
             trans('messages.celebration.war.voice'),
         ];
 

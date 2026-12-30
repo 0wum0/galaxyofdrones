@@ -127,9 +127,20 @@
             }
         }
     }
+    // The golden images fill the free places of the sheet.
+    &.building-2-tier-4:not(.item-sm):before {
+        background-position: -8px -1200px;
+    }
+    $cells: (1: 2 4, 3: 3 4, 4: 4 4, 5: 5 4, 6: 6 4, 7: 7 4, 8: 7 5, 9: 7 0, 10: 7 1);
+
+    @each $building, $cell in $cells {
+        &.building-#{$building}-tier-4:not(.item-sm):before {
+            background-position: (-256px * nth($cell, 1) - 8px) (-240px * nth($cell, 2));
+        }
+    }
     &[class*='-tier-']:not(.item-sm):before {
         background-image: url('../images/building-level.webp?v=#{$cache-buster}');
-        background-size: 2048px 1200px;
+        background-size: 2048px 1440px;
     }
     &.star:before {
         background-position: 0 -1200px;

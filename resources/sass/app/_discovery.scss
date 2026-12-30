@@ -54,6 +54,19 @@
             border-color: $success;
             box-shadow: 0 0 12px rgba($success, .7);
         }
+        &.moon img {
+            border: 2px solid transparent;
+            border-radius: 50%;
+        }
+        &.moon.own img {
+            border-color: $success;
+        }
+        &.moon.ally img {
+            border-color: $info;
+        }
+        &.moon.foreign img {
+            border-color: $danger;
+        }
         &.core {
             color: #7fe8c8;
         }
@@ -116,6 +129,150 @@
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
+    }
+}
+
+.planet-moon {
+    margin-bottom: 1rem;
+    width: 100%;
+
+    > span:not(.btn) {
+        flex-grow: 1;
+    }
+}
+
+.moon {
+    // The sites stand on the plain in the middle, the front ones cover the others.
+    &-surface {
+        aspect-ratio: 4 / 3;
+        background: center / cover;
+        max-height: 60vh;
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+
+        &:before {
+            bottom: 0;
+            content: '';
+            left: 0;
+            mix-blend-mode: overlay;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+    }
+    &-help {
+        padding: 10px 15px;
+
+        p {
+            margin: 0;
+        }
+    }
+    @each $type, $color in (1: #4f8fd0, 2: #d0603a, 3: #9a58d8) {
+        &-surface-#{$type}:before {
+            background: rgba($color, 0.55);
+        }
+    }
+    &-site {
+        background: none;
+        border: 0;
+        height: 38%;
+        padding: 0;
+        position: absolute;
+        width: 30%;
+
+        &:before {
+            background: rgba(#7fe8c8, 0.08);
+            border: 2px solid rgba(#7fe8c8, 0.35);
+            border-radius: 50%;
+            bottom: 0;
+            content: '';
+            height: 42%;
+            left: 5%;
+            position: absolute;
+            right: 5%;
+        }
+        &.active:before {
+            background: rgba(#7fe8c8, 0.25);
+            border-color: #7fe8c8;
+        }
+        img {
+            bottom: 10%;
+            height: 90%;
+            left: 0;
+            object-fit: contain;
+            object-position: bottom;
+            position: absolute;
+            transform-origin: bottom;
+            width: 100%;
+        }
+        &.empty img {
+            filter: grayscale(1) brightness(1.4);
+            opacity: 0.35;
+        }
+        b,
+        i {
+            color: #fff;
+            position: absolute;
+            text-shadow: 0 0 4px #000, 0 0 4px #000;
+        }
+        b {
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+        i {
+            color: $warning;
+            right: 8%;
+            top: 8%;
+        }
+    }
+    &-site-mine {
+        left: 35%;
+        top: 4%;
+    }
+    &-site-reactor {
+        left: 9%;
+        top: 24%;
+    }
+    &-site-radar {
+        left: 61%;
+        top: 24%;
+    }
+    &-site-fortress {
+        left: 35%;
+        top: 44%;
+    }
+    &-building {
+        border: 1px solid $blue-dark;
+        display: flex;
+        gap: 10px;
+        min-width: 0;
+        padding: 8px;
+
+        .art {
+            align-self: flex-start;
+            flex-shrink: 0;
+            height: 84px;
+            width: 84px;
+        }
+        > div {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        strong,
+        small {
+            display: block;
+        }
+        .btn {
+            margin-top: 6px;
+        }
+    }
+    &-cost {
+        display: block;
+        font-size: 80%;
+        text-transform: none;
+        white-space: nowrap;
     }
 }
 

@@ -153,6 +153,13 @@ class Movement extends Model
     const TYPE_JOIN = 14;
 
     /**
+     * The fleet lands on a moon, attacks it or keeps watch there.
+     *
+     * @var int
+     */
+    const TYPE_MOON = 15;
+
+    /**
      * These fleets fly between two planets and can use a wormhole.
      *
      * @var int[]
@@ -218,6 +225,16 @@ class Movement extends Model
     }
 
     /**
+     * Get the moon where the fleet lands, fights or keeps watch.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function moon()
+    {
+        return $this->belongsTo(Moon::class);
+    }
+
+    /**
      * Get the planet of the ally which the fleet protects.
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -255,7 +272,7 @@ class Movement extends Model
      */
     public function isHostile()
     {
-        return $this->isAttack() || in_array($this->type, [static::TYPE_SIEGE, static::TYPE_JOIN]);
+        return $this->isAttack() || in_array($this->type, [static::TYPE_SIEGE, static::TYPE_JOIN, static::TYPE_MOON]);
     }
 
     /**

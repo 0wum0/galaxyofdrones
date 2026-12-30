@@ -276,6 +276,27 @@ class DiscoveryManager
             ]));
         }
 
+        $moonManager = app(MoonManager::class);
+
+        $moons = $moonManager->moons()
+            ->whereBetween('x', [$bounds->minX(), $bounds->maxX()])
+            ->whereBetween('y', [$bounds->minY(), $bounds->maxY()])
+            ->limit(150)
+            ->get();
+
+        foreach ($moons as $moon) {
+            $features->push($feature('moon', $moon, $moon->x, $moon->y, [
+                'name' => $moon->name,
+                'image' => "moon-{$moon->type}",
+                'status' => match (true) {
+                    ! $moon->user_id => 'free',
+                    $moon->user_id == $user->id => 'own',
+                    $user->isCompanionOf($moon->user) => 'ally',
+                    default => 'foreign',
+                },
+            ]));
+        }
+
         foreach ($this->wormholes() as $wormhole) {
             foreach ([[$wormhole->x, $wormhole->y], [$wormhole->end_x, $wormhole->end_y]] as [$x, $y]) {
                 if ($isInside($x, $y)) {
@@ -315,6 +336,7 @@ class DiscoveryManager
         Wreck::where('ended_at', '<=', Carbon::now())->delete();
         $this->forget();
         app(SiegeManager::class)->run();
+        app(MoonManager::class)->run();
 
         $count = 0;
 
@@ -594,7 +616,13 @@ class DiscoveryManager
         $value = $battleLog->attackerUnits()->get()->concat($battleLog->defenderUnits()->get())
             ->sum(fn (Unit $unit) => $unit->pivot->losses * $unit->getRawOriginal('train_cost'));
 
-        return $this->debris($value, $x, $y);
+        $wreck = $this->debris($value, $x, $y);
+
+        if ($wreck) {
+            app(MoonManager::class)->form($battleLog, $value);
+        }
+
+        return $wreck;
     }
 
     /**

@@ -346,6 +346,22 @@ return [
                 'Megaestructura dañada: :end',
                 'La defensa ha caído',
             ],
+            'moon_won' => [
+                'Luna conquistada',
+                'Victoria: :end',
+            ],
+            'moon_lost' => [
+                'Aterrizaje fallido',
+                'Ataque a la luna rechazado',
+            ],
+            'moonguard_won' => [
+                'Luna defendida',
+                ':end sigue siendo nuestra',
+            ],
+            'moonguard_lost' => [
+                'Luna perdida',
+                ':end ha caído',
+            ],
             'enemy_won' => [
                 ':defender ha sido derrotado',
                 'Fin de una amenaza',
@@ -397,6 +413,14 @@ return [
             'siege_defense' => [
                 ':attacker ataca nuestra megaestructura. Nuestros guardias: :own.',
                 '¡Alarma en la megaestructura! :attacker abre fuego. De guardia: :own.',
+            ],
+            'moon_attack' => [
+                'La luna está a la vista: :end. Nuestros atacantes: :own.',
+                'Empieza el aterrizaje. En acción: :own.',
+            ],
+            'moon_defense' => [
+                ':attacker quiere nuestra luna. Nuestros guardias: :own.',
+                '¡Alarma en la luna! :attacker ataca. De guardia: :own.',
             ],
             'enemy_attack' => [
                 'Objetivo fijado: :defender en :end. En acción desde :start: :own.',
@@ -541,6 +565,22 @@ return [
                 'La megaestructura está dañada. La reparación está en marcha.',
                 ':attacker ha roto nuestra defensa.',
             ],
+            'moon_won' => [
+                'La luna ya es nuestra.',
+                'Nuestra flota ha aterrizado, la base lunar es nuestra.',
+            ],
+            'moon_lost' => [
+                'La luna sigue en manos ajenas.',
+                'Nuestra flota no pudo con esta defensa.',
+            ],
+            'moonguard_won' => [
+                'La luna está a salvo.',
+                ':attacker está vencido, la base lunar sigue en pie.',
+            ],
+            'moonguard_lost' => [
+                'La luna está perdida. ¡La recuperaremos!',
+                ':attacker ha tomado nuestra base lunar.',
+            ],
             'enemy_won' => [
                 ':defender ha sido destruido. La zona vuelve a ser segura.',
                 'La amenaza en :end ha terminado.',
@@ -599,6 +639,7 @@ return [
     ],
     'building' => [
         'new_look' => 'En el próximo nivel este edificio recibe un aspecto nuevo y más grande.',
+        'golden_look' => '¡Con el próximo nivel este edificio estará completo y brillará en oro!',
         'name_with_level' => ':name (Nivel :level)',
     ],
     'coordinate' => [
@@ -732,6 +773,7 @@ return [
             'Guardia de una megaestructura',
             'Flota de guardia con un aliado',
             'Ataque conjunto',
+            'Vuelo a una luna',
         ],
         'on_mothership' => 'En la nave nodriza',
         'on_capital' => 'En la capital',
@@ -2205,6 +2247,75 @@ return [
         'message_lost' => 'Vuestra megaestructura “:name” ha perdido un nivel. Ahora está en el nivel :level.',
         'message_loot' => '¡Victoria en la megaestructura “:name”! Tu botín: :energy de energía.',
     ],
+    'moon' => [
+        'name' => 'Luna de :planet',
+        'list' => 'Lunas cerca de ti',
+        'own' => 'Tus lunas',
+        'how' => 'Las lunas nacen de los restos: cuanto mayor es la batalla por un planeta, más probable es que los restos formen una luna (como máximo :chance %).',
+        'help_free' => 'Esta luna no es de nadie. Envía drones de combate: quien aterriza primero se la queda.',
+        'help_own' => 'Esta luna es tuya. Constrúyela y deja guardias aquí, porque otros pueden conquistarla.',
+        'help_foreign' => 'Vence a los cañones y a los guardias y la luna será tuya. Cada edificio pierde un nivel en la batalla.',
+        'owner' => 'Dueño',
+        'free' => 'Libre',
+        'free_now' => '¡Todavía libre!',
+        'buildings' => 'Edificios lunares',
+        'build' => 'Mejorar',
+        'is_building' => 'En construcción',
+        'energy_cost' => 'Coste',
+        'no_guards' => '¡Nadie vigila esta luna!',
+        'land' => 'Aterrizar en la luna',
+        'land_button' => 'Aterrizar',
+        'guard' => 'Vigilar',
+        'attack' => 'Atacar la luna',
+        'sent' => [
+            'land' => 'Tu flota está en camino. Después del aterrizaje la luna es tuya.',
+            'guard' => 'Tus guardias están en camino. Se quedan hasta que los llames.',
+            'attack' => 'Tu flota está en camino. El dueño ha sido avisado.',
+        ],
+        'leave' => 'Abandonar la luna',
+        'leave_ask' => '¿De verdad quieres abandonar esta luna? El próximo que aterrice aquí se queda con los edificios.',
+        'limit' => 'Lunas: :count de :max como máximo',
+        'has_moon' => '¡Este planeta tiene una luna!',
+        'open' => 'A la luna',
+        'gone' => 'Esta luna ya no existe o no es tuya.',
+        'busy' => 'En esta luna ya se está construyendo.',
+        'done' => 'Nivel máximo alcanzado',
+        'energy' => 'No tienes suficiente energía.',
+        'reason_full' => 'Ya tienes todas las lunas que puedes poseer. Abandona una primero.',
+        'reason_protected' => 'Esta luna acaba de ser conquistada. Un escudo aleja a todos los atacantes.',
+        'reason_newcomer_own' => 'Mientras tengas protección de principiante, solo puedes tomar lunas libres.',
+        'reason_newcomer' => 'El dueño es principiante y está protegido.',
+        'reason_vacation' => 'El dueño está de vacaciones. La luna está protegida hasta entonces.',
+        'reason_weaker' => 'El dueño es mucho más débil que tú. ¡Busca un rival a tu altura!',
+        'reason_truce' => 'En el sector central hay una tregua.',
+        'warning_title' => 'Ataque a ":name"',
+        'message_warning' => '¡:user quiere quitarte ":name"! Llegada: :time. Envía guardias o intercepta la flota.',
+        'message_formed' => 'De los restos de la batalla ha nacido una luna: ":name". Dueño: :owner.',
+        'message_landed' => 'Tu flota ha aterrizado: ¡":name" ya es tuya! Construye allí los primeros edificios.',
+        'message_canceled' => 'Tu flota no pudo aterrizar en la luna y da la vuelta.',
+        'message_won' => '¡":name" está defendida! El ataque de :user ha fracasado.',
+        'message_lost' => ':user te ha quitado ":name". ¡Recupérala!',
+        'message_taken' => '¡Victoria! ":name" ya es tuya.',
+        'types' => [
+            'mine' => [
+                'name' => 'Mina lunar',
+                'effect' => '+:value % de extracción en todos tus planetas',
+            ],
+            'reactor' => [
+                'name' => 'Reactor lunar',
+                'effect' => '+:value % de energía en todos tus planetas',
+            ],
+            'radar' => [
+                'name' => 'Radar lunar',
+                'effect' => 'Ve flotas ajenas a :value unidades a la redonda',
+            ],
+            'fortress' => [
+                'name' => 'Fortaleza lunar',
+                'effect' => 'Defensa de la luna: :value',
+            ],
+        ],
+    ],
+
     'council' => [
         'title' => 'Consejo galáctico',
         'banner' => 'Vuestro voto decide sobre toda la galaxia.',
@@ -2798,6 +2909,14 @@ return [
                 ],
                 'body' => [
                     'La alianza “:alliance” ha terminado el nivel :level de la megaestructura “:structure”.',
+                ],
+            ],
+            'moon' => [
+                'title' => [
+                    '¡Una luna nueva!',
+                ],
+                'body' => [
+                    'Después de una gran batalla, los restos se han unido. El planeta :planet tiene ahora una luna.',
                 ],
             ],
             'siege' => [
@@ -3397,6 +3516,7 @@ return [
         'attack' => '¡Atención! Una flota hostil se acerca a :planet.',
         'raid' => '¡Atención! Están interceptando tu flota.',
         'siege' => '¡Atención! Atacan una estructura de tu alianza.',
+        'moon' => '¡Atención! Una de tus lunas está siendo atacada.',
         'message' => 'Tienes un mensaje nuevo.',
         'message_from' => 'Mensaje nuevo de :name.',
     ],

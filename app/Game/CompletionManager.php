@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Models\Construction;
+use App\Models\Moon;
 use App\Models\Movement;
 use App\Models\Research;
 use App\Models\Training;
@@ -34,6 +35,7 @@ class CompletionManager
         Training::class => TrainingManager::class,
         Research::class => ResearchManager::class,
         UserTechnology::class => TechnologyManager::class,
+        Moon::class => MoonManager::class,
         Movement::class => MovementManager::class,
     ];
 

@@ -5,8 +5,13 @@ const LEVEL_SIZE = { width: 320, height: 300, columns: 8 };
 const MINE = 2;
 const OTHERS = [1, 3, 4, 5, 6, 7, 8, 9, 10];
 
-// From this level on the building has the bigger image.
-export const LEVELS = [8, 4];
+// From this level on the building has the bigger image, the highest one is golden.
+export const LEVELS = [10, 8, 4];
+
+// The golden images fill the free places of the sheet.
+const GOLD = 4;
+const GOLD_MINE_ROW = 5;
+const GOLD_CELLS = [[2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [7, 5], [7, 0], [7, 1]];
 
 export const levelTier = level => {
     const index = LEVELS.findIndex(minimum => level >= minimum);
@@ -26,11 +31,17 @@ export const levelCell = (building, level, resource = 1) => {
     }
 
     if (Number(building) === MINE) {
-        return { column: resource - 1, row: tier - 2 };
+        return { column: resource - 1, row: tier === GOLD ? GOLD_MINE_ROW : tier - 2 };
     }
 
     if (index < 0) {
         return undefined;
+    }
+
+    if (tier === GOLD) {
+        const [column, row] = GOLD_CELLS[index];
+
+        return { column, row };
     }
 
     const place = index + (tier - 2) * OTHERS.length;

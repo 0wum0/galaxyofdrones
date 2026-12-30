@@ -54,7 +54,7 @@ class FleetTransformer extends Transformer
                 'username' => $item->target->user->username,
             ] : null,
             'guarded' => $item->type == Movement::TYPE_STATION && $item->guarded ? $this->planet($item->guarded) : null,
-            'structure' => $item->megastructure?->name,
+            'structure' => $item->megastructure?->name ?? $item->moon?->name,
             'is_salvage' => $item->type == Movement::TYPE_SALVAGE,
             'has_passage' => (bool) $item->passage(),
             'is_joined' => $item->is_joined,

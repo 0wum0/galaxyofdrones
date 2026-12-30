@@ -50,6 +50,10 @@ class BattleReporter
         'siege_lost' => ['log-defeat', 'bad'],
         'guard_won' => ['megastructure-guard', 'good'],
         'guard_lost' => ['megastructure-damaged', 'bad'],
+        'moon_won' => ['moon-fortress', 'good'],
+        'moon_lost' => ['log-defeat', 'bad'],
+        'moonguard_won' => ['moon-radar', 'good'],
+        'moonguard_lost' => ['log-defeat', 'bad'],
         'enemy_won' => ['log-victory', 'good'],
         'enemy_lost' => ['news-boss', 'enemy'],
     ];
@@ -162,6 +166,10 @@ class BattleReporter
             return ($isAttacker ? 'siege' : 'guard')."_{$suffix}";
         }
 
+        if ($battleLog->type == BattleLog::TYPE_MOON) {
+            return ($isAttacker ? 'moon' : 'moonguard')."_{$suffix}";
+        }
+
         if ($battleLog->type == BattleLog::TYPE_SPACE) {
             return ($isAttacker ? 'space' : 'convoy')."_{$suffix}";
         }
@@ -190,6 +198,7 @@ class BattleReporter
             BattleLog::TYPE_OCCUPY => 'occupy',
             BattleLog::TYPE_SPACE => 'space',
             BattleLog::TYPE_SIEGE => 'siege',
+            BattleLog::TYPE_MOON => 'moon',
         ][$battleLog->type];
 
         return "start.{$type}_".($isAttacker ? 'attack' : 'defense');

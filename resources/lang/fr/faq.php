@@ -151,6 +151,8 @@ return [
                     'Où voir mes flottes ?',
                     'Elles volent comme petits symboles sur la carte des étoiles. Touche Flotte dans le menu de gauche puis Flottes. Tu y vois ce qui vole et quand cela arrive.',
                 ],
+                ['Que sont les lunes ?', 'Une lune naît des débris d’une grande bataille pour une planète. Plus il y a de vaisseaux détruits, plus la chance est grande. Elle appartient au propriétaire de la planète. Si la planète n’en a pas, la lune est au premier qui y atterrit avec des drones de combat.'],
+                ['À quoi sert une lune ?', 'Tu peux y construire quatre bâtiments : la mine et le réacteur aident toutes tes planètes, le radar voit les flottes étrangères et la forteresse défend la lune. Laisse des gardes là-bas, car d’autres peuvent la conquérir.'],
             ],
         ],
         'planets' => [

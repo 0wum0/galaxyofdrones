@@ -151,6 +151,8 @@ return [
                     'Filolarımı nerede görürüm?',
                     'Yıldız haritasında küçük simgeler olarak uçarlar. Sol menüde Filo’ya, sonra Filolar’a dokun. Orada şu an ne uçtuğunu ve ne zaman varacağını görürsün.',
                 ],
+                ['Uydular nedir?', 'Uydu, bir gezegen için yapılan büyük bir savaşın enkazından oluşur. Ne kadar çok gemi yok edilirse şans o kadar büyür. Uydu, gezegenin sahibine ait olur. Gezegenin sahibi yoksa, savaş dronlarıyla ilk inen onun sahibi olur.'],
+                ['Uydu ne işe yarar?', 'Üzerine dört bina kurabilirsin: Maden ve reaktör tüm gezegenlerine yardım eder, radar yabancı filoları görür, kale ise uyduyu savunur. Orada nöbetçi bırak, çünkü başkaları onu ele geçirebilir.'],
             ],
         ],
         'planets' => [

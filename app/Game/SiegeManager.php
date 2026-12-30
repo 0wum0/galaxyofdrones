@@ -7,6 +7,7 @@ use App\Models\Alliance;
 use App\Models\BattleLog;
 use App\Models\Megastructure;
 use App\Models\Message;
+use App\Models\Moon;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Unit;
@@ -164,8 +165,10 @@ class SiegeManager
 
     /**
      * Get the planets of the user with their combat ships.
+     *
+     * @param Megastructure|Moon $structure
      */
-    public function hangars(User $user, Megastructure $structure)
+    public function hangars(User $user, $structure)
     {
         $user->loadMissing('units');
 
@@ -188,7 +191,7 @@ class SiegeManager
             ->values();
     }
 
-    protected function seconds(Planet $planet, Megastructure $structure, $speed)
+    protected function seconds(Planet $planet, $structure, $speed)
     {
         $distance = hypot($planet->x - $structure->x, $planet->y - $structure->y);
 
@@ -210,43 +213,13 @@ class SiegeManager
                 $this->fail("reason_{$reason}");
             }
 
-            $planet = $user->planets()->whereKey($planetId)->first() ?: $this->fail('no_ships');
-            $planet->setRelation('user', $user);
-            $units = Unit::findAllByIds($quantities->keys());
-
-            if ($units->isEmpty() || $units->count() != $quantities->count()) {
-                $this->fail('no_ships');
-            }
-
-            foreach ($units as $unit) {
-                if (! in_array($unit->type, FleetManager::COMBAT_TYPES)
-                    || ! $this->storageManager->hasPopulation($planet, $unit, $quantities->get($unit->id))) {
-                    $this->fail('no_ships');
-                }
-            }
-
-            $this->technologyManager->tune($user, $units);
-
             $partners = $action === 'siege' ? $this->partners($user, $structure) : collect();
-            $endedAt = $partners->pluck('ended_at')
-                ->push(Carbon::now()->addSeconds($this->seconds($planet, $structure, $units->min('speed'))))
-                ->max()->copy();
 
-            $movement = Movement::create([
-                'start_id' => $planet->id,
-                'end_id' => $planet->id,
-                'user_id' => $user->id,
+            $movement = $this->depart($user, $structure, $planetId, $quantities, [
                 'type' => $action === 'siege' ? Movement::TYPE_SIEGE : Movement::TYPE_GUARD,
                 'megastructure_id' => $structure->id,
-                'end_x' => $structure->x,
-                'end_y' => $structure->y,
-                'ended_at' => $endedAt,
-            ]);
-
-            foreach ($units as $unit) {
-                $this->storageManager->decrementPopulation($planet, $unit, $quantities->get($unit->id));
-                $movement->units()->attach($unit->id, ['quantity' => $quantities->get($unit->id)]);
-            }
+            ], $partners);
+            $endedAt = $movement->ended_at;
 
             // The fleets of an alliance wait for each other and strike together.
             foreach ($partners as $partner) {
@@ -258,11 +231,59 @@ class SiegeManager
                 $this->warn($user, $structure, $endedAt);
             }
 
-            app(MovementManager::class)->launch($movement);
             $this->refresh($structure->alliance);
 
             return $movement;
         });
+    }
+
+    /**
+     * Take the ships of the planet and send them to a place in space.
+     *
+     * @param Megastructure|Moon $place
+     * @param array              $values   the values of the movement
+     * @param Collection|null    $partners the fleet waits for these ones
+     *
+     * @return Movement
+     */
+    public function depart(User $user, $place, $planetId, Collection $quantities, array $values, ?Collection $partners = null)
+    {
+        $planet = $user->planets()->whereKey($planetId)->first() ?: $this->fail('no_ships');
+        $planet->setRelation('user', $user);
+        $units = Unit::findAllByIds($quantities->keys());
+
+        if ($units->isEmpty() || $units->count() != $quantities->count()) {
+            $this->fail('no_ships');
+        }
+
+        foreach ($units as $unit) {
+            if (! in_array($unit->type, FleetManager::COMBAT_TYPES)
+                || ! $this->storageManager->hasPopulation($planet, $unit, $quantities->get($unit->id))) {
+                $this->fail('no_ships');
+            }
+        }
+
+        $this->technologyManager->tune($user, $units);
+
+        $movement = Movement::create($values + [
+            'start_id' => $planet->id,
+            'end_id' => $planet->id,
+            'user_id' => $user->id,
+            'end_x' => $place->x,
+            'end_y' => $place->y,
+            'ended_at' => ($partners ?? collect())->pluck('ended_at')
+                ->push(Carbon::now()->addSeconds($this->seconds($planet, $place, $units->min('speed'))))
+                ->max()->copy(),
+        ]);
+
+        foreach ($units as $unit) {
+            $this->storageManager->decrementPopulation($planet, $unit, $quantities->get($unit->id));
+            $movement->units()->attach($unit->id, ['quantity' => $quantities->get($unit->id)]);
+        }
+
+        app(MovementManager::class)->launch($movement);
+
+        return $movement;
     }
 
     protected function partners(User $user, Megastructure $structure)

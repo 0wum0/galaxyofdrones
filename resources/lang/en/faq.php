@@ -75,6 +75,8 @@ return [
                 ['How long does a flight take?', 'It depends on the distance and on how fast your drones are. The slowest drone sets the pace. You see the arrival time before the start.'],
                 ['What else can I discover there?', 'Asteroids with ore, wrecks with loot, secret caches and wormholes. Through a wormhole your fleets reach the other end much faster.'],
                 ['Where do I see my fleets?', 'They fly as small symbols on the star map. Tap on Fleet in the menu on the left and then on Fleets. There you see what is flying right now and when it arrives.'],
+                ['What are moons?', 'A moon is formed from the debris of a big battle for a planet. The more ships are destroyed, the bigger the chance. It belongs to the owner of the planet. If the planet has none, the moon belongs to whoever lands there first with combat drones.'],
+                ['What is a moon good for?', 'You can build four buildings on it: the mine and the reactor help all your planets, the radar sees foreign fleets, and the fortress defends the moon. Leave guards there, because others can conquer it.'],
             ],
         ],
         'planets' => [

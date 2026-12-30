@@ -86,6 +86,13 @@ class BattleLog extends Model
     const TYPE_SIEGE = 4;
 
     /**
+     * The moon type. Somebody wants to have the moon of a planet.
+     *
+     * @var int
+     */
+    const TYPE_MOON = 5;
+
+    /**
      * The winner is attacker.
      *
      * @var int

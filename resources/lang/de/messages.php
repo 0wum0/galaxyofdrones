@@ -272,6 +272,22 @@ return [
                 'Großbau beschädigt: :end',
                 'Die Verteidigung ist gefallen',
             ],
+            'moon_won' => [
+                'Mond erobert',
+                'Sieg: :end',
+            ],
+            'moon_lost' => [
+                'Landung gescheitert',
+                'Angriff auf den Mond abgewehrt',
+            ],
+            'moonguard_won' => [
+                'Mond verteidigt',
+                ':end bleibt unser',
+            ],
+            'moonguard_lost' => [
+                'Mond verloren',
+                ':end ist gefallen',
+            ],
             'enemy_won' => [
                 ':defender besiegt',
                 'Ende einer Bedrohung',
@@ -323,6 +339,14 @@ return [
             'siege_defense' => [
                 ':attacker greift unseren Großbau an. Unsere Wachen: :own.',
                 'Alarm am Großbau! :attacker eröffnet das Feuer. Auf Wache: :own.',
+            ],
+            'moon_attack' => [
+                'Der Mond ist in Sicht: :end. Unsere Angreifer: :own.',
+                'Landeanflug beginnt. Im Einsatz: :own.',
+            ],
+            'moon_defense' => [
+                ':attacker will unseren Mond. Unsere Wachen: :own.',
+                'Alarm auf dem Mond! :attacker greift an. Auf Wache: :own.',
             ],
             'enemy_attack' => [
                 'Ziel erfasst: :defender bei :end. Von :start aus im Einsatz: :own.',
@@ -467,6 +491,22 @@ return [
                 'Der Großbau ist beschädigt. Die Reparatur läuft.',
                 ':attacker hat unsere Verteidigung durchbrochen.',
             ],
+            'moon_won' => [
+                'Der Mond gehört jetzt uns.',
+                'Unsere Flotte ist gelandet, die Mondbasis ist unser.',
+            ],
+            'moon_lost' => [
+                'Der Mond bleibt in fremder Hand.',
+                'Gegen diese Verteidigung kam unsere Flotte nicht an.',
+            ],
+            'moonguard_won' => [
+                'Der Mond ist sicher.',
+                ':attacker ist geschlagen, die Mondbasis steht.',
+            ],
+            'moonguard_lost' => [
+                'Der Mond ist verloren. Wir holen ihn zurück!',
+                ':attacker hat unsere Mondbasis übernommen.',
+            ],
             'enemy_won' => [
                 ':defender ist vernichtet. Die Umgebung ist wieder sicher.',
                 'Die Bedrohung bei :end ist beseitigt.',
@@ -529,6 +569,7 @@ return [
 
     'building' => [
         'new_look' => 'Mit der nächsten Stufe bekommt dieses Gebäude ein neues, größeres Aussehen.',
+        'golden_look' => 'Mit der nächsten Stufe ist dieses Gebäude voll ausgebaut und glänzt golden!',
         'name_with_level' => ':name (Stufe :level)',
     ],
 
@@ -674,6 +715,7 @@ return [
             12 => 'Wache an einem Großbau',
             13 => 'Schutzflotte bei Verbündeten',
             14 => 'Angriff im Verband',
+            15 => 'Flug zu einem Mond',
         ],
         'on_mothership' => 'Im Mutterschiff',
         'on_capital' => 'Auf dem Hauptplaneten',
@@ -2054,6 +2096,75 @@ return [
         'message_loot' => 'Sieg am Großbau „:name“! Deine Beute: :energy Energie.',
     ],
 
+    'moon' => [
+        'name' => 'Mond von :planet',
+        'list' => 'Monde in deiner Nähe',
+        'own' => 'Deine Monde',
+        'how' => 'Monde entstehen aus Trümmern: Je größer die Schlacht um einen Planeten, desto eher ballen sich die Trümmer zu einem Mond zusammen (höchstens :chance %).',
+        'help_free' => 'Dieser Mond gehört niemandem. Schick Kampfdrohnen hin: Wer zuerst landet, dem gehört er.',
+        'help_own' => 'Dieser Mond gehört dir. Baue ihn aus und lass Wachen hier, denn andere können ihn erobern.',
+        'help_foreign' => 'Besiege die Geschütze und die Wachen, dann gehört der Mond dir. Jedes Gebäude verliert dabei eine Stufe.',
+        'owner' => 'Besitzer',
+        'free' => 'Frei',
+        'free_now' => 'Noch frei!',
+        'buildings' => 'Mondgebäude',
+        'build' => 'Ausbauen',
+        'is_building' => 'Wird gebaut',
+        'energy_cost' => 'Kosten',
+        'no_guards' => 'Niemand bewacht diesen Mond!',
+        'land' => 'Auf dem Mond landen',
+        'land_button' => 'Landen',
+        'guard' => 'Bewachen',
+        'attack' => 'Mond angreifen',
+        'sent' => [
+            'land' => 'Deine Flotte ist unterwegs. Nach der Landung gehört der Mond dir.',
+            'guard' => 'Deine Wachen sind unterwegs. Sie bleiben, bis du sie zurückrufst.',
+            'attack' => 'Deine Flotte ist unterwegs. Der Besitzer wurde gewarnt.',
+        ],
+        'leave' => 'Mond aufgeben',
+        'leave_ask' => 'Willst du diesen Mond wirklich aufgeben? Die Gebäude bekommt der Nächste, der hier landet.',
+        'limit' => 'Monde: :count von höchstens :max',
+        'has_moon' => 'Dieser Planet hat einen Mond!',
+        'open' => 'Zum Mond',
+        'gone' => 'Diesen Mond gibt es nicht mehr, oder er gehört dir nicht.',
+        'busy' => 'Auf diesem Mond wird schon gebaut.',
+        'done' => 'Höchste Stufe erreicht',
+        'energy' => 'Dafür hast du nicht genug Energie.',
+        'reason_full' => 'Du hast schon so viele Monde, wie du besitzen darfst. Gib zuerst einen auf.',
+        'reason_protected' => 'Dieser Mond wurde gerade erobert. Ein Schutzschild hält alle Angreifer fern.',
+        'reason_newcomer_own' => 'Solange du unter Neulingsschutz stehst, kannst du nur freie Monde nehmen.',
+        'reason_newcomer' => 'Der Besitzer ist ein Neuling und geschützt.',
+        'reason_vacation' => 'Der Besitzer ist im Urlaub. Der Mond ist so lange geschützt.',
+        'reason_weaker' => 'Der Besitzer ist viel schwächer als du. Such dir ein Ziel auf Augenhöhe!',
+        'reason_truce' => 'Im Kernsektor gilt gerade Waffenstillstand.',
+        'warning_title' => 'Angriff auf ":name"',
+        'message_warning' => ':user will dir ":name" wegnehmen! Ankunft: :time. Schick Wachen oder fange die Flotte ab.',
+        'message_formed' => 'Aus den Trümmern der Schlacht ist ein Mond entstanden: ":name"! Besitzer: :owner.',
+        'message_landed' => 'Deine Flotte ist gelandet: ":name" gehört jetzt dir! Baue dort die ersten Gebäude.',
+        'message_canceled' => 'Deine Flotte konnte nicht auf dem Mond landen und kehrt um.',
+        'message_won' => '":name" ist verteidigt! Der Angriff von :user ist gescheitert.',
+        'message_lost' => ':user hat dir ":name" abgenommen. Hol ihn dir zurück!',
+        'message_taken' => 'Sieg! ":name" gehört jetzt dir.',
+        'types' => [
+            'mine' => [
+                'name' => 'Mondmine',
+                'effect' => '+:value % Rohstoffabbau auf allen deinen Planeten',
+            ],
+            'reactor' => [
+                'name' => 'Mondreaktor',
+                'effect' => '+:value % Energie auf allen deinen Planeten',
+            ],
+            'radar' => [
+                'name' => 'Mondradar',
+                'effect' => 'Sieht fremde Flotten in :value Einheiten Umkreis',
+            ],
+            'fortress' => [
+                'name' => 'Mondfestung',
+                'effect' => 'Verteidigung des Mondes: :value',
+            ],
+        ],
+    ],
+
     'council' => [
         'title' => 'Galaktischer Rat',
         'banner' => 'Eure Stimme entscheidet über die ganze Galaxie.',
@@ -2568,6 +2679,14 @@ return [
                 ],
                 'body' => [
                     'Die Allianz „:alliance“ hat den Großbau „:structure“ auf Stufe :level fertiggestellt.',
+                ],
+            ],
+            'moon' => [
+                'title' => [
+                    'Ein neuer Mond!',
+                ],
+                'body' => [
+                    'Nach einer großen Schlacht haben sich die Trümmer zusammengeballt. Der Planet :planet hat jetzt einen Mond.',
                 ],
             ],
             'siege' => [
@@ -3175,6 +3294,7 @@ return [
         'attack' => 'Warnung! Feindliche Flotte im Anflug auf :planet.',
         'raid' => 'Warnung! Deine Flotte wird abgefangen.',
         'siege' => 'Warnung! Ein Bauwerk deiner Allianz wird angegriffen.',
+        'moon' => 'Achtung! Einer deiner Monde wird angegriffen.',
         'message' => 'Du hast eine neue Nachricht.',
         'message_from' => 'Neue Nachricht von :name.',
     ],

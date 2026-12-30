@@ -4,7 +4,7 @@ import Modal from './Modal';
 import Producer from './Producer';
 import Scout from './Scout';
 import Trader from './Trader';
-import { levelTier } from './Sprites';
+import { LEVELS, levelTier } from './Sprites';
 import Trainer from './Trainer';
 
 export default Modal.extend({
@@ -74,6 +74,10 @@ export default Modal.extend({
             const { level } = this.data.building;
 
             return !!this.data.upgrade && levelTier(level + 1) > levelTier(level);
+        },
+
+        hasGoldenLook() {
+            return this.data.building.level + 1 === LEVELS[0];
         },
 
         building() {

@@ -10,6 +10,7 @@ use App\Models\GalaxyEvent;
 use App\Models\Invasion;
 use App\Models\MarketSale;
 use App\Models\Megastructure;
+use App\Models\Moon;
 use App\Models\News;
 use App\Models\Resource;
 use App\Models\Unit;
@@ -181,6 +182,14 @@ class NewsManager
             'alliance' => $alliance->name,
             'structure' => ["messages.megastructure.types.{$structure->type}.name"],
         ]);
+    }
+
+    /**
+     * The debris of a battle has formed a moon.
+     */
+    public function moon(Moon $moon)
+    {
+        $this->write('moon', "moon-{$moon->type}", ['planet' => $moon->planet->display_name]);
     }
 
     /**

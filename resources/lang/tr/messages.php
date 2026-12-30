@@ -346,6 +346,22 @@ return [
                 'Mega yapı hasar gördü: :end',
                 'Savunma düştü',
             ],
+            'moon_won' => [
+                'Uydu ele geçirildi',
+                'Zafer: :end',
+            ],
+            'moon_lost' => [
+                'İniş başarısız',
+                'Uydu saldırısı püskürtüldü',
+            ],
+            'moonguard_won' => [
+                'Uydu savunuldu',
+                ':end bizim kalıyor',
+            ],
+            'moonguard_lost' => [
+                'Uydu kaybedildi',
+                ':end düştü',
+            ],
             'enemy_won' => [
                 ':defender yenildi',
                 'Bir tehdidin sonu',
@@ -397,6 +413,14 @@ return [
             'siege_defense' => [
                 ':attacker mega yapımıza saldırıyor. Nöbetçilerimiz: :own.',
                 'Mega yapıda alarm! :attacker ateş açıyor. Nöbette: :own.',
+            ],
+            'moon_attack' => [
+                'Uydu göründü: :end. Saldırganlarımız: :own.',
+                'İnişe geçiyoruz. Görevde: :own.',
+            ],
+            'moon_defense' => [
+                ':attacker uydumuzu istiyor. Nöbetçilerimiz: :own.',
+                'Uyduda alarm! :attacker saldırıyor. Nöbette: :own.',
             ],
             'enemy_attack' => [
                 'Hedef belirlendi: :end konumunda :defender. :start çıkışlı görevde: :own.',
@@ -541,6 +565,22 @@ return [
                 'Mega yapı hasar gördü. Onarım sürüyor.',
                 ':attacker savunmamızı yardı.',
             ],
+            'moon_won' => [
+                'Uydu artık bizim.',
+                'Filomuz indi, uydu üssü bizim.',
+            ],
+            'moon_lost' => [
+                'Uydu yabancı ellerde kalıyor.',
+                'Filomuz bu savunmayı aşamadı.',
+            ],
+            'moonguard_won' => [
+                'Uydu güvende.',
+                ':attacker yenildi, uydu üssü ayakta.',
+            ],
+            'moonguard_lost' => [
+                'Uydu kaybedildi. Onu geri alacağız!',
+                ':attacker uydu üssümüzü ele geçirdi.',
+            ],
             'enemy_won' => [
                 ':defender yok edildi. Bölge yine güvenli.',
                 ':end tehdidi ortadan kalktı.',
@@ -599,6 +639,7 @@ return [
     ],
     'building' => [
         'new_look' => 'Sonraki seviyede bu bina yeni ve daha büyük bir görünüm kazanır.',
+        'golden_look' => 'Sonraki seviyede bu bina tamamlanır ve altın gibi parlar!',
         'name_with_level' => ':name (Seviye :level)',
     ],
     'coordinate' => [
@@ -732,6 +773,7 @@ return [
             'Mega yapı nöbeti',
             'Müttefikte koruma filosu',
             'Ortak saldırı',
+            'Uyduya uçuş',
         ],
         'on_mothership' => 'Ana gemide',
         'on_capital' => 'Ana gezegende',
@@ -2205,6 +2247,75 @@ return [
         'message_lost' => '“:name” mega yapınız bir seviye kaybetti. Artık :level. seviyede.',
         'message_loot' => '“:name” mega yapısında zafer! Ganimetin: :energy enerji.',
     ],
+    'moon' => [
+        'name' => 'Uydu: :planet',
+        'list' => 'Yakınındaki uydular',
+        'own' => 'Uyduların',
+        'how' => 'Uydular enkazdan oluşur: Bir gezegen için yapılan savaş ne kadar büyükse, enkazın bir uyduya dönüşme şansı o kadar yüksektir (en fazla %:chance).',
+        'help_free' => 'Bu uydunun sahibi yok. Savaş dronları gönder: İlk inen onun sahibi olur.',
+        'help_own' => 'Bu uydu senin. Onu geliştir ve burada nöbetçi bırak, çünkü başkaları onu ele geçirebilir.',
+        'help_foreign' => 'Topları ve nöbetçileri yen, uydu senin olsun. Savaşta her bina bir seviye kaybeder.',
+        'owner' => 'Sahibi',
+        'free' => 'Boş',
+        'free_now' => 'Henüz boş!',
+        'buildings' => 'Uydu binaları',
+        'build' => 'Yükselt',
+        'is_building' => 'İnşa ediliyor',
+        'energy_cost' => 'Maliyet',
+        'no_guards' => 'Bu uyduyu kimse korumuyor!',
+        'land' => 'Uyduya in',
+        'land_button' => 'İn',
+        'guard' => 'Koru',
+        'attack' => 'Uyduya saldır',
+        'sent' => [
+            'land' => 'Filon yolda. İnişten sonra uydu senin olur.',
+            'guard' => 'Nöbetçilerin yolda. Geri çağırana kadar kalırlar.',
+            'attack' => 'Filon yolda. Sahibi uyarıldı.',
+        ],
+        'leave' => 'Uyduyu bırak',
+        'leave_ask' => 'Bu uyduyu gerçekten bırakmak istiyor musun? Binalar buraya inen bir sonraki oyuncuya kalır.',
+        'limit' => 'Uydular: :count / en fazla :max',
+        'has_moon' => 'Bu gezegenin bir uydusu var!',
+        'open' => 'Uyduya git',
+        'gone' => 'Bu uydu artık yok ya da senin değil.',
+        'busy' => 'Bu uyduda zaten inşaat var.',
+        'done' => 'En yüksek seviye',
+        'energy' => 'Yeterli enerjin yok.',
+        'reason_full' => 'Sahip olabileceğin kadar uydun var. Önce birini bırak.',
+        'reason_protected' => 'Bu uydu az önce ele geçirildi. Bir kalkan saldırganları uzak tutuyor.',
+        'reason_newcomer_own' => 'Yeni oyuncu koruması altındayken yalnızca boş uyduları alabilirsin.',
+        'reason_newcomer' => 'Sahibi yeni bir oyuncu ve korunuyor.',
+        'reason_vacation' => 'Sahibi tatilde. Uydu o zamana kadar korunuyor.',
+        'reason_weaker' => 'Sahibi senden çok daha zayıf. Dengin bir hedef bul!',
+        'reason_truce' => 'Çekirdek sektörde ateşkes var.',
+        'warning_title' => 'Saldırı: ":name"',
+        'message_warning' => ':user senden ":name" uydusunu almak istiyor! Varış: :time. Nöbetçi gönder ya da filoyu durdur.',
+        'message_formed' => 'Savaşın enkazından bir uydu oluştu: ":name"! Sahibi: :owner.',
+        'message_landed' => 'Filon indi: ":name" artık senin! İlk binaları orada kur.',
+        'message_canceled' => 'Filon uyduya inemedi ve geri dönüyor.',
+        'message_won' => '":name" savunuldu! :user adlı oyuncunun saldırısı başarısız oldu.',
+        'message_lost' => ':user senden ":name" uydusunu aldı. Onu geri al!',
+        'message_taken' => 'Zafer! ":name" artık senin.',
+        'types' => [
+            'mine' => [
+                'name' => 'Uydu madeni',
+                'effect' => 'Tüm gezegenlerinde %:value daha fazla hammadde',
+            ],
+            'reactor' => [
+                'name' => 'Uydu reaktörü',
+                'effect' => 'Tüm gezegenlerinde %:value daha fazla enerji',
+            ],
+            'radar' => [
+                'name' => 'Uydu radarı',
+                'effect' => ':value birim içindeki yabancı filoları görür',
+            ],
+            'fortress' => [
+                'name' => 'Uydu kalesi',
+                'effect' => 'Uydunun savunması: :value',
+            ],
+        ],
+    ],
+
     'council' => [
         'title' => 'Galaksi konseyi',
         'banner' => 'Oyunuz tüm galaksi hakkında karar verir.',
@@ -2798,6 +2909,14 @@ return [
                 ],
                 'body' => [
                     '“:alliance” ittifakı “:structure” mega yapısının :level. seviyesini tamamladı.',
+                ],
+            ],
+            'moon' => [
+                'title' => [
+                    'Yeni bir uydu!',
+                ],
+                'body' => [
+                    'Büyük bir savaştan sonra enkaz bir araya toplandı. :planet gezegeninin artık bir uydusu var.',
                 ],
             ],
             'siege' => [
@@ -3397,6 +3516,7 @@ return [
         'attack' => 'Dikkat! :planet gezegenine düşman filosu yaklaşıyor.',
         'raid' => 'Dikkat! Filon durduruluyor.',
         'siege' => 'Dikkat! İttifakının bir yapısı saldırı altında.',
+        'moon' => 'Dikkat! Uydularından biri saldırı altında.',
         'message' => 'Yeni bir mesajın var.',
         'message_from' => 'Yeni mesaj, gönderen: :name.',
     ],

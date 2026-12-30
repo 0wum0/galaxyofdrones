@@ -77,6 +77,7 @@ class FleetRowTransformer extends Transformer
                 : null,
             $item->type == Movement::TYPE_SALVAGE => trans('messages.discovery.wreck'),
             $item->megastructure_id !== null => $item->megastructure?->name,
+            $item->moon_id !== null => $item->moon?->name,
             default => $item->end->display_name,
         };
     }

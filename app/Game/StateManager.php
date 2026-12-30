@@ -45,6 +45,8 @@ class StateManager
             $attributes['production_rate'] = (int) round($attributes['production_rate'] * (1 + $dyson));
         }
 
+        $attributes = app(MoonManager::class)->apply($planet, $attributes);
+
         $planet->update(
             app(InvasionManager::class)->apply($planet, app(TerritoryManager::class)->apply(
                 $planet, app(DiscoveryManager::class)->apply($planet, $attributes)

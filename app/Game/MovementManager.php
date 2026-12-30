@@ -481,6 +481,14 @@ class MovementManager
                 }
 
                 break;
+            case Movement::TYPE_MOON:
+                if (! app(MoonManager::class)->arrive($movement)) {
+                    $this->dispatchEvents($movement);
+
+                    return;
+                }
+
+                break;
             case Movement::TYPE_STATION:
                 if (! app(StationManager::class)->arrive($movement)) {
                     $this->dispatchEvents($movement);

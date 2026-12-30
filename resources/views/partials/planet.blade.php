@@ -111,6 +111,15 @@
                                 <img class="art" src="{{ App\Game\NewsManager::image('swarm-nest') }}" alt="">
                                 <p class="highlight-warning">{{ __('messages.invasion.infested', ['value' => config('game.invasion.mining_penalty')]) }}</p>
                             </div>
+                            <button v-if="data.moon" type="button" class="discovery-item planet-moon" @click="openMoon()">
+                                <img class="art" :src="data.moon.image" alt="">
+                                <span>
+                                    <strong>{{ __('messages.moon.has_moon') }}</strong>
+                                    <small v-if="data.moon.username">{{ __('messages.moon.owner') }}: @{{ data.moon.username }}</small>
+                                    <small v-else class="highlight-success">{{ __('messages.moon.free_now') }}</small>
+                                </span>
+                                <span class="btn btn-sm btn-primary">{{ __('messages.moon.open') }}</span>
+                            </button>
                             <div v-if="data.has_world" class="planet-traits">
                                 @foreach (App\Game\DiscoveryManager::WORLDS as $id => $effects)
                                     <p v-if="data.resource_id === {{ $id }}">

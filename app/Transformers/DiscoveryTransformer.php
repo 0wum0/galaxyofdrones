@@ -4,9 +4,11 @@ namespace App\Transformers;
 
 use App\Game\CouncilManager;
 use App\Game\DiscoveryManager;
+use App\Game\MoonManager;
 use App\Game\NewsManager;
 use App\Game\SiegeManager;
 use App\Models\Megastructure;
+use App\Models\Moon;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Resource;
@@ -15,6 +17,7 @@ use App\Models\Unit;
 use App\Models\Wormhole;
 use App\Models\Wreck;
 use App\Support\Bounds;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Support\Arr;
@@ -25,6 +28,11 @@ class DiscoveryTransformer extends Transformer
      * The list shows the discoveries in this distance.
      */
     const RANGE = 8000;
+
+    /**
+     * There are many moons, so only the next ones are interesting.
+     */
+    const MOON_RANGE = 2500;
 
     public function __construct(protected Auth $auth, protected DiscoveryManager $manager)
     {
@@ -44,8 +52,17 @@ class DiscoveryTransformer extends Transformer
             ->take($count)
             ->values();
 
+        $moonManager = app(MoonManager::class);
+
         return [
             'is_enabled' => $this->manager->isEnabled(),
+            'own_moons' => $moonManager->moons()->where('user_id', $user->id)->orderBy('id')->get()->map(fn (Moon $moon) => $this->base($moon)),
+            'moons' => $near($moonManager->moons()
+                ->where(fn ($query) => $query->whereNull('user_id')->orWhere('user_id', '!=', $user->id))
+                ->whereBetween('x', [$user->current->x - static::MOON_RANGE, $user->current->x + static::MOON_RANGE])
+                ->whereBetween('y', [$user->current->y - static::MOON_RANGE, $user->current->y + static::MOON_RANGE])
+                ->get()
+                ->map(fn (Moon $moon) => $this->base($moon)), 12),
             'wrecks' => $near($this->manager->wrecks($user)
                 ->whereBetween('x', [$user->current->x - static::RANGE, $user->current->x + static::RANGE])
                 ->whereBetween('y', [$user->current->y - static::RANGE, $user->current->y + static::RANGE])
@@ -60,7 +77,7 @@ class DiscoveryTransformer extends Transformer
     /**
      * {@inheritdoc}
      *
-     * @param Sector|Wormhole|Wreck|Megastructure $item
+     * @param Sector|Wormhole|Wreck|Megastructure|Moon $item
      */
     public function transform($item)
     {
@@ -76,6 +93,10 @@ class DiscoveryTransformer extends Transformer
 
         if ($item instanceof Megastructure) {
             return $base + $this->works($item);
+        }
+
+        if ($item instanceof Moon) {
+            return $base + $this->moon($item);
         }
 
         $user = $this->auth->guard()->user();
@@ -153,6 +174,20 @@ class DiscoveryTransformer extends Transformer
             ];
         }
 
+        if ($item instanceof Moon) {
+            $user = $this->auth->guard()->user();
+
+            return $values + [
+                'kind' => 'moon',
+                'name' => $item->name,
+                'image' => NewsManager::image("moon-{$item->type}"),
+                'username' => $item->user?->username,
+                'is_own' => $item->user_id == $user->id,
+                'is_friend' => $item->user_id && $user->isCompanionOf($item->user),
+                'level' => $item->mine + $item->reactor + $item->radar + $item->fortress,
+            ];
+        }
+
         $values['remaining'] = max(0, (int) Carbon::now()->diffInSeconds($item->ended_at, false));
 
         if ($item instanceof Wreck) {
@@ -185,10 +220,84 @@ class DiscoveryTransformer extends Transformer
         $isOwn = $structure->alliance_id == $user->alliance_id;
         [$action, $reason] = $manager->action($user, $structure);
 
-        $fleet = fn (Movement $movement) => [
+        return [
+            'remaining' => max(0, (int) Carbon::now()->diffInSeconds($structure->protected_until ?? Carbon::now(), false)),
+            'defense' => $manager->defense($structure),
+            'action' => $action,
+            'reason' => $reason,
+            'guards' => $isOwn ? $manager->guards($structure, false)->map(fn (Movement $movement) => $this->fleet($movement)) : [],
+            'sieges' => $manager->sieges($structure)
+                ->filter(fn (Movement $movement) => $isOwn || $movement->user_id == $user->id || $user->isCompanionOf($movement->user))
+                ->map(fn (Movement $movement) => Arr::except($this->fleet($movement), 'units'))
+                ->values(),
+            'hangars' => $action ? $manager->hangars($user, $structure) : [],
+        ];
+    }
+
+    /**
+     * Get the buildings and the defense of the moon. Only friends know the guards.
+     *
+     * @return array
+     */
+    protected function moon(Moon $moon)
+    {
+        $user = $this->auth->guard()->user();
+        $manager = app(MoonManager::class);
+        $isOwn = $moon->user_id == $user->id;
+        $isKnown = $isOwn || ($moon->user_id && $user->isCompanionOf($moon->user));
+        [$action, $reason] = $manager->action($user, $moon);
+        $fleets = $manager->fleets($moon);
+        $isGuard = fn (Movement $movement) => $movement->is_joined || ($isKnown && ! $manager->isThreat($user, $movement));
+        $protection = max(0, (int) Carbon::now()->diffInSeconds($moon->protected_until ?? Carbon::now(), false));
+
+        return [
+            // There is only one clock: the construction or the shield.
+            'remaining' => $isOwn && $moon->building ? $moon->remaining : $protection,
+            'protection' => $protection,
+            'defense' => $manager->defense($moon),
+            'action' => $action,
+            'reason' => $reason,
+            'count' => Moon::where('user_id', $user->id)->count(),
+            'max_count' => (int) config('game.moon.max_per_player'),
+            'energy' => (int) $user->energy,
+            'moon_type' => (int) $moon->type,
+            'building' => $isOwn ? $moon->building : null,
+            'buildings' => collect(MoonManager::BUILDINGS)->map(function ($value, $type) use ($manager, $moon) {
+                $level = $moon->{$type};
+                $isDone = $level >= MoonManager::MAX_LEVEL;
+                $effect = fn ($level) => trans("messages.moon.types.{$type}.effect", ['value' => Language::number(
+                    $type === Moon::FORTRESS ? $manager->defense((clone $moon)->forceFill([$type => $level, 'user_id' => $moon->user_id ?: 1])) : $level * $value
+                )]);
+
+                return [
+                    'type' => $type,
+                    'name' => trans("messages.moon.types.{$type}.name"),
+                    'image' => NewsManager::image("moon-{$type}"),
+                    'level' => $level,
+                    'max_level' => MoonManager::MAX_LEVEL,
+                    'effect' => $level ? $effect($level) : null,
+                    'next_effect' => $isDone ? null : $effect($level + 1),
+                    'cost' => $isDone ? null : $manager->cost($level + 1),
+                ];
+            })->values(),
+            'guards' => $isKnown ? $fleets->filter($isGuard)->map(fn (Movement $movement) => $this->fleet($movement))->values() : [],
+            'sieges' => $fleets->reject($isGuard)
+                ->filter(fn (Movement $movement) => $isKnown || $movement->user_id == $user->id || $user->isCompanionOf($movement->user))
+                ->map(fn (Movement $movement) => Arr::except($this->fleet($movement), 'units'))
+                ->values(),
+            'hangars' => $action ? app(SiegeManager::class)->hangars($user, $moon) : [],
+        ];
+    }
+
+    /**
+     * @return array
+     */
+    protected function fleet(Movement $movement)
+    {
+        return [
             'id' => $movement->id,
             'username' => $movement->user->username,
-            'is_own' => $movement->user_id == $user->id,
+            'is_own' => $movement->user_id == $this->auth->guard()->user()->id,
             'is_joined' => $movement->is_joined,
             'remaining' => $movement->is_joined ? 0 : $movement->remaining,
             'units' => $movement->units->sortBy('sort_order')->map(fn (Unit $unit) => [
@@ -196,19 +305,6 @@ class DiscoveryTransformer extends Transformer
                 'name' => $unit->translation('name'),
                 'quantity' => $unit->pivot->quantity,
             ])->values(),
-        ];
-
-        return [
-            'remaining' => max(0, (int) Carbon::now()->diffInSeconds($structure->protected_until ?? Carbon::now(), false)),
-            'defense' => $manager->defense($structure),
-            'action' => $action,
-            'reason' => $reason,
-            'guards' => $isOwn ? $manager->guards($structure, false)->map($fleet) : [],
-            'sieges' => $manager->sieges($structure)
-                ->filter(fn (Movement $movement) => $isOwn || $movement->user_id == $user->id || $user->isCompanionOf($movement->user))
-                ->map(fn (Movement $movement) => Arr::except($fleet($movement), 'units'))
-                ->values(),
-            'hangars' => $action ? $manager->hangars($user, $structure) : [],
         ];
     }
 

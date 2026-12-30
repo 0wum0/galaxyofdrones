@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\DiscoveryManager;
+use App\Game\MoonManager;
 use App\Game\SiegeManager;
 use App\Http\Controllers\Controller;
 use App\Models\Movement;
@@ -11,7 +12,7 @@ use Illuminate\Http\Request;
 
 class DiscoveryController extends Controller
 {
-    public function __construct(protected DiscoveryManager $manager, protected SiegeManager $siegeManager)
+    public function __construct(protected DiscoveryManager $manager, protected SiegeManager $siegeManager, protected MoonManager $moonManager)
     {
         $this->middleware('auth:api');
         $this->middleware('verified');
@@ -43,6 +44,7 @@ class DiscoveryController extends Controller
             'sector' => $this->manager->sectors()->firstWhere('id', $discovery),
             'wormhole' => $this->manager->wormholes()->firstWhere('id', $discovery),
             'works' => $this->siegeManager->structures()->whereKey($discovery)->first(),
+            'moon' => $this->moonManager->moons()->whereKey($discovery)->first(),
             'wreck' => $this->manager->wrecks($request->user())->whereKey($discovery)->first(),
         };
 
@@ -79,6 +81,46 @@ class DiscoveryController extends Controller
     public function recall(Request $request, $structure)
     {
         $this->siegeManager->recall($request->user()->fresh(), $structure);
+    }
+
+    /**
+     * Send ships to a moon.
+     *
+     * @return mixed|\Illuminate\Http\Response
+     */
+    public function storeMoon(Request $request, $moon)
+    {
+        return $this->movement($this->moonManager->send($request->user()->fresh(), $moon, ...$this->fleet($request)));
+    }
+
+    /**
+     * Build the next level of a building on an own moon.
+     *
+     * @return mixed|\Illuminate\Http\Response
+     */
+    public function buildMoon(Request $request, $moon, $building)
+    {
+        $this->moonManager->build($request->user()->fresh(), $moon, $building);
+    }
+
+    /**
+     * Call the own guards of a moon back.
+     *
+     * @return mixed|\Illuminate\Http\Response
+     */
+    public function recallMoon(Request $request, $moon)
+    {
+        $this->moonManager->recall($request->user()->fresh(), $moon);
+    }
+
+    /**
+     * Give an own moon up.
+     *
+     * @return mixed|\Illuminate\Http\Response
+     */
+    public function leaveMoon(Request $request, $moon)
+    {
+        $this->moonManager->leave($request->user()->fresh(), $moon);
     }
 
     /**

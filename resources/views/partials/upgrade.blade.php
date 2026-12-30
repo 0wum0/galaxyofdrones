@@ -18,7 +18,8 @@
                     @include('partials.building')
                     <p v-if="hasNewLook" class="highlight-warning text-center mb-0">
                         <i class="fas fa-star"></i>
-                        {{ __('messages.building.new_look') }}
+                        <span v-if="hasGoldenLook">{{ __('messages.building.golden_look') }}</span>
+                        <span v-else>{{ __('messages.building.new_look') }}</span>
                     </p>
                 </div>
                 <div v-if="data.queue.length || canQueue" class="modal-body separator queue">

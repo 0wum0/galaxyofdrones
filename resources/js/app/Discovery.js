@@ -7,6 +7,9 @@ export default Modal.extend({
         'url',
         'storeUrl',
         'worksUrl',
+        'moonUrl',
+        'buildUrl',
+        'moonGuardsUrl',
         'translations'
     ],
 
@@ -18,6 +21,7 @@ export default Modal.extend({
             isSubmitted: false,
             planetId: undefined,
             quantity: {},
+            moonType: 'mine',
             notice: '',
             error: ''
         };
@@ -29,7 +33,7 @@ export default Modal.extend({
 
     computed: {
         isEmpty() {
-            return _.every(['works', 'wrecks', 'wormholes', 'sectors'], key => !this.list[key].length);
+            return _.every(['own_moons', 'moons', 'works', 'wrecks', 'wormholes', 'sectors'], key => !this.list[key].length);
         },
 
         planet() {
@@ -52,9 +56,28 @@ export default Modal.extend({
             return _.get(this.data, 'kind') === 'works';
         },
 
+        isMoon() {
+            return _.get(this.data, 'kind') === 'moon';
+        },
+
+        // The building which is selected on the surface of the moon.
+        moonBuilding() {
+            return _.find(this.data.buildings, { type: this.moonType });
+        },
+
+        // Only combat ships fly to these places.
+        isBattle() {
+            return this.isWorks || this.isMoon;
+        },
+
+        // The time until the shield is gone.
+        protection() {
+            return Math.max(0, this.data.protection - (this.data.remaining - this.remaining));
+        },
+
         // The strength of the selected ships at the megastructure.
         strength() {
-            const key = this.data.action === 'siege' ? 'attack' : 'defense';
+            const key = this.data.action === 'guard' ? 'defense' : 'attack';
 
             return _.sumBy(this.selectedUnits, unit => unit[key] * this.quantity[unit.id]) || 0;
         },
@@ -64,7 +87,7 @@ export default Modal.extend({
         },
 
         isLate() {
-            return !this.isWorks && this.seconds >= this.remaining;
+            return !this.isBattle && this.seconds >= this.remaining;
         },
 
         canSend() {
@@ -153,17 +176,19 @@ export default Modal.extend({
             this.notice = '';
             this.error = '';
 
-            const url = this.isWorks
-                ? this.worksUrl.replace('__structure__', this.data.id)
-                : this.storeUrl.replace('__wreck__', this.data.id);
+            const { action, id } = this.data;
+            const texts = this.isMoon ? this.translations.moon : this.translations;
+
+            const url = {
+                works: this.worksUrl.replace('__structure__', id),
+                moon: this.moonUrl.replace('__moon__', id)
+            }[this.data.kind] || this.storeUrl.replace('__wreck__', id);
 
             axios.post(url, {
                 planet_id: this.planetId,
                 quantity: _.pickBy(this.quantity)
             }).then(() => {
-                this.notice = this.isWorks
-                    ? this.translations[this.data.action]
-                    : this.translations.sent;
+                this.notice = this.isBattle ? texts[action] : this.translations.sent;
                 this.quantity = {};
             }).catch(error => {
                 this.error = _.get(error.response, 'data.errors.discovery.0', this.translations.failed);
@@ -174,16 +199,51 @@ export default Modal.extend({
         },
 
         recall() {
+            const url = this.isMoon
+                ? this.moonGuardsUrl.replace('__moon__', this.data.id)
+                : this.worksUrl.replace('__structure__', this.data.id);
+
+            this.change(axios.delete(url), this.translations.recalled);
+        },
+
+        change(request, notice = '') {
             this.isSubmitted = true;
+            this.notice = '';
             this.error = '';
 
-            axios.delete(this.worksUrl.replace('__structure__', this.data.id)).then(() => {
-                this.notice = this.translations.recalled;
-            }).catch(() => {
-                this.error = this.translations.failed;
+            request.then(() => {
+                this.notice = notice;
+            }).catch(error => {
+                this.error = _.get(error.response, 'data.errors.discovery.0', this.translations.failed);
             }).then(() => {
                 this.isSubmitted = false;
                 this.fetchData(this.data);
+            });
+        },
+
+        moonLevel(type) {
+            return _.get(_.find(this.data.buildings, { type }), 'level', 0);
+        },
+
+        build(type) {
+            const url = this.buildUrl.replace('__moon__', this.data.id).replace('__building__', type);
+
+            this.change(axios.post(url));
+        },
+
+        leave() {
+            const { moon } = this.translations;
+
+            Swal.fire({
+                icon: 'warning',
+                text: moon.leave_ask,
+                showCancelButton: true,
+                confirmButtonText: moon.leave,
+                cancelButtonText: moon.cancel
+            }).then(result => {
+                if (result.value) {
+                    this.change(axios.delete(this.moonUrl.replace('__moon__', this.data.id)));
+                }
             });
         },
 

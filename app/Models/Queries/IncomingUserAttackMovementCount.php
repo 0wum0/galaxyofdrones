@@ -30,6 +30,12 @@ trait IncomingUserAttackMovementCount
         })->orWhere(function (Builder $query) {
             $query->where('type', Movement::TYPE_INTERCEPT)
                 ->whereHas('target', fn (Builder $query) => $query->where('user_id', $this->id));
+        })->orWhere(function (Builder $query) {
+            $query->where('type', Movement::TYPE_MOON)
+                ->where('is_joined', false)
+                ->where('user_id', '!=', $this->id)
+                ->whereNotIn('user_id', $this->companions()->select('id'))
+                ->whereHas('moon', fn (Builder $query) => $query->where('user_id', $this->id));
         })->when($this->alliance_id, fn (Builder $query) => $query->orWhere(function (Builder $query) {
             $query->where('type', Movement::TYPE_SIEGE)
                 ->whereHas('megastructure', fn (Builder $query) => $query->where('alliance_id', $this->alliance_id));

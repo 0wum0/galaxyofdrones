@@ -151,6 +151,8 @@ return [
                     '¿Dónde veo mis flotas?',
                     'Vuelan como pequeños símbolos en el mapa estelar. Toca Flota en el menú de la izquierda y luego Flotas. Allí ves qué vuela ahora y cuándo llega.',
                 ],
+                ['¿Qué son las lunas?', 'Una luna nace de los restos de una gran batalla por un planeta. Cuantas más naves se destruyen, mayor es la probabilidad. Pertenece al dueño del planeta. Si el planeta no tiene dueño, la luna es de quien aterriza allí primero con drones de combate.'],
+                ['¿Para qué sirve una luna?', 'Puedes construir cuatro edificios en ella: la mina y el reactor ayudan a todos tus planetas, el radar ve flotas ajenas y la fortaleza defiende la luna. Deja guardias allí, porque otros pueden conquistarla.'],
             ],
         ],
         'planets' => [

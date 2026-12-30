@@ -272,6 +272,22 @@ return [
                 'Megastructure damaged: :end',
                 'The defense has fallen',
             ],
+            'moon_won' => [
+                'Moon conquered',
+                'Victory: :end',
+            ],
+            'moon_lost' => [
+                'Landing failed',
+                'Attack on the moon repelled',
+            ],
+            'moonguard_won' => [
+                'Moon defended',
+                ':end stays ours',
+            ],
+            'moonguard_lost' => [
+                'Moon lost',
+                ':end has fallen',
+            ],
             'enemy_won' => [
                 ':defender defeated',
                 'End of a threat',
@@ -323,6 +339,14 @@ return [
             'siege_defense' => [
                 ':attacker is attacking our megastructure. Our guards: :own.',
                 'Alarm at the megastructure! :attacker opens fire. On guard: :own.',
+            ],
+            'moon_attack' => [
+                'The moon is in sight: :end. Our attackers: :own.',
+                'We start the landing. In action: :own.',
+            ],
+            'moon_defense' => [
+                ':attacker wants our moon. Our guards: :own.',
+                'Alarm on the moon! :attacker is attacking. On guard: :own.',
             ],
             'enemy_attack' => [
                 'Target acquired: :defender at :end. In action from :start: :own.',
@@ -467,6 +491,22 @@ return [
                 'The megastructure is damaged. Repairs are running.',
                 ':attacker has broken through our defense.',
             ],
+            'moon_won' => [
+                'The moon is ours now.',
+                'Our fleet has landed, the moon base is ours.',
+            ],
+            'moon_lost' => [
+                'The moon stays in foreign hands.',
+                'Our fleet could not beat this defense.',
+            ],
+            'moonguard_won' => [
+                'The moon is safe.',
+                ':attacker is beaten, the moon base stands.',
+            ],
+            'moonguard_lost' => [
+                'The moon is lost. We will get it back!',
+                ':attacker has taken over our moon base.',
+            ],
             'enemy_won' => [
                 ':defender is destroyed. The area is safe again.',
                 'The threat at :end is removed.',
@@ -529,6 +569,7 @@ return [
 
     'building' => [
         'new_look' => 'With the next level this building gets a new, bigger look.',
+        'golden_look' => 'With the next level this building is complete and shines in gold!',
         'name_with_level' => ':name (Level :level)',
     ],
 
@@ -674,6 +715,7 @@ return [
             12 => 'Guard of a megastructure',
             13 => 'Guard fleet at an ally',
             14 => 'Joint attack',
+            15 => 'Flight to a moon',
         ],
         'on_mothership' => 'On the mothership',
         'on_capital' => 'On the capital',
@@ -2054,6 +2096,75 @@ return [
         'message_loot' => 'Victory at the megastructure ":name"! Your loot: :energy energy.',
     ],
 
+    'moon' => [
+        'name' => 'Moon of :planet',
+        'list' => 'Moons near you',
+        'own' => 'Your moons',
+        'how' => 'Moons are made of debris: the bigger the battle for a planet, the more likely the debris forms a moon (at most :chance %).',
+        'help_free' => 'This moon belongs to nobody. Send combat drones: whoever lands first owns it.',
+        'help_own' => 'This moon belongs to you. Build on it and leave guards here, because others can conquer it.',
+        'help_foreign' => 'Defeat the guns and the guards, then the moon is yours. Every building loses a level in the fight.',
+        'owner' => 'Owner',
+        'free' => 'Free',
+        'free_now' => 'Still free!',
+        'buildings' => 'Moon buildings',
+        'build' => 'Upgrade',
+        'is_building' => 'Under construction',
+        'energy_cost' => 'Cost',
+        'no_guards' => 'Nobody guards this moon!',
+        'land' => 'Land on the moon',
+        'land_button' => 'Land',
+        'guard' => 'Guard',
+        'attack' => 'Attack the moon',
+        'sent' => [
+            'land' => 'Your fleet is on the way. After the landing the moon is yours.',
+            'guard' => 'Your guards are on the way. They stay until you call them back.',
+            'attack' => 'Your fleet is on the way. The owner has been warned.',
+        ],
+        'leave' => 'Give up the moon',
+        'leave_ask' => 'Do you really want to give up this moon? The next one who lands here gets the buildings.',
+        'limit' => 'Moons: :count of at most :max',
+        'has_moon' => 'This planet has a moon!',
+        'open' => 'To the moon',
+        'gone' => 'This moon does not exist anymore or it is not yours.',
+        'busy' => 'Something is already being built on this moon.',
+        'done' => 'Highest level reached',
+        'energy' => 'You do not have enough energy.',
+        'reason_full' => 'You already have as many moons as you may own. Give one up first.',
+        'reason_protected' => 'This moon has just been conquered. A shield keeps all attackers away.',
+        'reason_newcomer_own' => 'You can only take free moons while you are under newcomer protection.',
+        'reason_newcomer' => 'The owner is a newcomer and protected.',
+        'reason_vacation' => 'The owner is on vacation. The moon is protected until then.',
+        'reason_weaker' => 'The owner is much weaker than you. Find a target at eye level!',
+        'reason_truce' => 'There is a truce in the core sector.',
+        'warning_title' => 'Attack on ":name"',
+        'message_warning' => ':user wants to take ":name" from you! Arrival: :time. Send guards or intercept the fleet.',
+        'message_formed' => 'The debris of the battle has formed a moon: ":name"! Owner: :owner.',
+        'message_landed' => 'Your fleet has landed: ":name" is yours now! Build the first buildings there.',
+        'message_canceled' => 'Your fleet could not land on the moon and is turning around.',
+        'message_won' => '":name" has been defended! The attack of :user has failed.',
+        'message_lost' => ':user has taken ":name" from you. Get it back!',
+        'message_taken' => 'Victory! ":name" is yours now.',
+        'types' => [
+            'mine' => [
+                'name' => 'Moon mine',
+                'effect' => '+:value % mining on all your planets',
+            ],
+            'reactor' => [
+                'name' => 'Moon reactor',
+                'effect' => '+:value % energy on all your planets',
+            ],
+            'radar' => [
+                'name' => 'Moon radar',
+                'effect' => 'Sees foreign fleets within :value units',
+            ],
+            'fortress' => [
+                'name' => 'Moon fortress',
+                'effect' => 'Defense of the moon: :value',
+            ],
+        ],
+    ],
+
     'council' => [
         'title' => 'Galactic council',
         'banner' => 'Your vote decides about the whole galaxy.',
@@ -2568,6 +2679,14 @@ return [
                 ],
                 'body' => [
                     'The alliance ":alliance" has finished level :level of the megastructure ":structure".',
+                ],
+            ],
+            'moon' => [
+                'title' => [
+                    'A new moon!',
+                ],
+                'body' => [
+                    'After a big battle the debris has come together. The planet :planet now has a moon.',
                 ],
             ],
             'siege' => [
@@ -3175,6 +3294,7 @@ return [
         'attack' => 'Warning! Hostile fleet approaching :planet.',
         'raid' => 'Warning! Your fleet is being intercepted.',
         'siege' => 'Warning! A structure of your alliance is under attack.',
+        'moon' => 'Warning! One of your moons is under attack.',
         'message' => 'You have a new message.',
         'message_from' => 'New message from :name.',
     ],

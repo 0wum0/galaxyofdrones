@@ -77,7 +77,8 @@ class SensorManager
                 'y' => $planet->y,
                 'range' => $this->range($user, $this->level($planet), $this->sentries($planet, $user)),
             ])
-            ->toBase();
+            ->toBase()
+            ->merge(app(MoonManager::class)->radars($user));
     }
 
     /**

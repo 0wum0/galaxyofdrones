@@ -995,7 +995,7 @@ Route::group([
 
     Route::get('{kind}/{discovery}', [DiscoveryController::class, 'show'])
         ->name('discovery_show')
-        ->where('kind', 'sector|wormhole|wreck|core|works')
+        ->where('kind', 'sector|wormhole|wreck|core|works|moon')
         ->where('discovery', '\d+');
 
     Route::middleware('throttle:30,1,discovery')->post('wreck/{wreck}', [DiscoveryController::class, 'store'])
@@ -1009,4 +1009,21 @@ Route::group([
     Route::middleware('throttle:30,1,discovery')->delete('works/{structure}', [DiscoveryController::class, 'recall'])
         ->name('discovery_works_recall')
         ->where('structure', '\d+');
+
+    Route::middleware('throttle:30,1,discovery')->post('moon/{moon}', [DiscoveryController::class, 'storeMoon'])
+        ->name('discovery_moon_store')
+        ->where('moon', '\d+');
+
+    Route::middleware('throttle:30,1,discovery')->post('moon/{moon}/{building}', [DiscoveryController::class, 'buildMoon'])
+        ->name('discovery_moon_build')
+        ->where('moon', '\d+')
+        ->where('building', implode('|', array_keys(App\Game\MoonManager::BUILDINGS)));
+
+    Route::middleware('throttle:30,1,discovery')->delete('moon/{moon}/guards', [DiscoveryController::class, 'recallMoon'])
+        ->name('discovery_moon_recall')
+        ->where('moon', '\d+');
+
+    Route::middleware('throttle:30,1,discovery')->delete('moon/{moon}', [DiscoveryController::class, 'leaveMoon'])
+        ->name('discovery_moon_leave')
+        ->where('moon', '\d+');
 });

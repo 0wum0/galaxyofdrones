@@ -339,6 +339,18 @@ return [
         'loot_share' => 5,
         'protection' => 28800,
     ],
+
+    'moon' => [
+        'is_enabled' => true,
+        // The destroyed energy for one percent.
+        'chance_value' => 2500,
+        'max_chance' => 25,
+        'max_per_player' => 3,
+        'defense' => 500,
+        'cost_factor' => 1.0,
+        'protection' => 43200,
+    ],
+
     'invasion' => [
         'is_enabled' => true,
         'interval' => 345600,

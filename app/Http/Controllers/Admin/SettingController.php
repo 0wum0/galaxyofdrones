@@ -814,6 +814,22 @@ class SettingController extends Controller
                         ->help('1 = normal, 2 = doppelt so viel'),
                 ],
             ],
+            'monde' => [
+                'title' => 'Monde',
+                'fields' => [
+                    Field::bool('game.moon.is_enabled', 'Planeten können Monde haben')
+                        ->help('Ausgeschaltet verschwinden sie von der Sternenkarte, wirken nicht mehr, und die Wachen fliegen nach Hause.'),
+                    Field::int('game.moon.chance_value', 'Zerstörter Wert für 1 Prozent Chance auf einen Mond (Energie)', 1, 4000000000)
+                        ->help('Nach jeder großen Schlacht um einen Planeten können die Trümmer einen Mond bilden.'),
+                    Field::int('game.moon.max_chance', 'Höchste Chance auf einen Mond in Prozent', 0, 100),
+                    Field::int('game.moon.max_per_player', 'So viele Monde darf ein Spieler besitzen', 1, 100),
+                    Field::int('game.moon.defense', 'Verteidigung eines Mondes ohne Mondfestung', 0, 1000000000)
+                        ->help('Jede Stufe der Mondfestung verteidigt ihn 80 % stärker.'),
+                    Field::decimal('game.moon.cost_factor', 'Kosten der Mondgebäude', 0.01, 1000)
+                        ->help('1 = normal, 2 = doppelt so teuer'),
+                    Field::int('game.moon.protection', 'Schutz nach der Eroberung (Sekunden)', 0, 31536000),
+                ],
+            ],
             'grossprojekte' => [
                 'title' => 'Großbauten, Schwarm und Rat',
                 'fields' => [

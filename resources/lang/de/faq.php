@@ -75,6 +75,8 @@ return [
                 ['Wie lange dauert ein Flug?', 'Das hängt von der Entfernung ab und davon, wie schnell deine Drohnen sind. Die langsamste Drohne bestimmt das Tempo. Die Ankunftszeit siehst du vor dem Start.'],
                 ['Was kann ich dort noch entdecken?', 'Asteroiden mit Erz, Trümmerfelder mit Beute, geheime Verstecke und Wurmlöcher. Durch ein Wurmloch kommen deine Flotten viel schneller ans andere Ende.'],
                 ['Wo sehe ich meine Flotten?', 'Auf der Sternenkarte fliegen sie als kleine Symbole. Tippe links im Menü auf Flotte und dann auf Flotten. Dort steht, was gerade fliegt und wann es ankommt.'],
+                ['Was sind Monde?', 'Ein Mond entsteht aus den Trümmern einer großen Schlacht um einen Planeten. Je mehr Schiffe zerstört werden, desto größer ist die Chance. Er gehört dem Besitzer des Planeten. Hat der Planet keinen, gehört der Mond dem, der zuerst mit Kampfdrohnen landet.'],
+                ['Was bringt mir ein Mond?', 'Du kannst vier Gebäude darauf bauen: Die Mine und der Reaktor helfen allen deinen Planeten, das Radar sieht fremde Flotten, und die Festung verteidigt den Mond. Lass Wachen dort, denn andere können ihn erobern.'],
             ],
         ],
         'planets' => [

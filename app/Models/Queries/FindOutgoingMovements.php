@@ -18,7 +18,7 @@ trait FindOutgoingMovements
         return $this->outgoingMovements()
             ->with('start', 'end')
             ->where('user_id', $this->user_id)
-            ->whereNot(fn ($query) => $query->whereIn('type', [Movement::TYPE_GUARD, Movement::TYPE_STATION])->where('is_joined', true))
+            ->whereNot(fn ($query) => $query->whereIn('type', [Movement::TYPE_GUARD, Movement::TYPE_STATION, Movement::TYPE_MOON])->where('is_joined', true))
             ->get($columns);
     }
 }
