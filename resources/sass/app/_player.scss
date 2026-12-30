@@ -19,8 +19,10 @@
         font-size: .875rem;
         height: 32px;
         line-height: 32px;
-        padding: 0 15px;
+        gap: 6px;
+        padding: 0 10px;
         justify-content: space-between;
+        white-space: nowrap;
         top: 102px;
     }
     &-solarion {

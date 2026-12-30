@@ -81,6 +81,22 @@ export default {
         return Math.round(value);
     },
 
+    /**
+     * Three digits are enough where only a little space is left.
+     */
+    compact(value) {
+        const abs = Math.abs(value);
+        const step = [[12, 't'], [9, 'b'], [6, 'm'], [3, 'k']].find(([power]) => abs >= 10 ** power);
+
+        if (abs < 10 ** 4) {
+            return Math.round(value);
+        }
+
+        const short = value / (10 ** step[0]);
+
+        return shorten(short, step[1], Math.max(0, 3 - String(Math.trunc(Math.abs(short))).length));
+    },
+
     percent(value) {
         return `${(value * 100).toFixed(0)}%`;
     },

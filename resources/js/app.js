@@ -91,6 +91,7 @@ require('./bootstrap');
  */
 
 Vue.filter('bracket', Filters.bracket);
+Vue.filter('compact', Filters.compact);
 Vue.filter('fromNow', Filters.fromNow);
 Vue.filter('item', Filters.item);
 Vue.filter('number', Filters.number);

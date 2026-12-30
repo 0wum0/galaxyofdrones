@@ -13,6 +13,32 @@ const GOLD = 4;
 const GOLD_MINE_ROW = 5;
 const GOLD_CELLS = [[2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [7, 5], [7, 0], [7, 1]];
 
+// Where the building is in its image: left, top, right and bottom. The shadow is
+// not part of it. A new image needs new numbers here.
+const BODIES = [
+    [...Array(7).fill([44, 47, 198, 282]), [40, 60, 268, 294]],
+    [...Array(7).fill([23, 25, 255, 292]), [40, 71, 259, 292]],
+    [
+        [43, 77, 275, 283], [43, 125, 276, 283], [44, 131, 274, 283], [48, 142, 272, 283],
+        [88, 6, 230, 257], [70, 59, 250, 270], [42, 51, 278, 283], [67, 100, 210, 270]
+    ],
+    [
+        [67, 145, 221, 266], [26, 59, 294, 291], [23, 72, 255, 291], [23, 119, 281, 291],
+        [59, 133, 293, 290], [94, 14, 226, 256], [51, 82, 228, 279], [22, 23, 298, 290]
+    ],
+    [
+        [50, 60, 259, 279], [50, 71, 250, 278], [16, 56, 304, 295], [13, 72, 264, 295],
+        [14, 119, 289, 295], [48, 133, 303, 295], [83, 14, 235, 265], [41, 82, 237, 292]
+    ],
+    [...Array(7).fill([13, 25, 264, 295]), [12, 23, 307, 295]]
+];
+
+// A building may not be bigger than this, otherwise it stands in the next field.
+const MAX_BODY = { width: 216, height: 190 };
+const CENTER = { x: 160, y: 122 };
+
+const HIT_AREA = [0, 120, 160, 40, 320, 120, 160, 200];
+
 export const levelTier = level => {
     const index = LEVELS.findIndex(minimum => level >= minimum);
 
@@ -56,8 +82,31 @@ export default {
     width: 1920,
     levelWidth: LEVEL_SIZE.width * LEVEL_SIZE.columns,
 
-    // The higher images begin over the tile.
-    levelLift: LEVEL_SIZE.height - 200,
+    /**
+     * Get the size and the place of the image, so that the building stands in
+     * the middle of its tile.
+     */
+    levelPlace({ column, row }) {
+        const [left, top, right, bottom] = BODIES[row][column];
+        const scale = Math.min(
+            MAX_BODY.width / (right - left), MAX_BODY.height / (bottom - top), 1
+        );
+        // The ground of a building is half as deep as it is wide.
+        const ground = CENTER.y + ((right - left) * scale) / 4;
+        const x = CENTER.x - ((left + right) / 2) * scale;
+        const y = ground - bottom * scale;
+
+        return {
+            scale,
+            x,
+            y,
+            top: y + top * scale,
+            // The tile is still the place to tap.
+            hitArea: new Polygon(HIT_AREA.map(
+                (value, index) => (value - (index % 2 ? y : x)) / scale
+            ))
+        };
+    },
 
     levelFrame({ column, row }) {
         return new Rectangle(
@@ -68,12 +117,7 @@ export default {
         );
     },
 
-    hitArea: new Polygon([
-        0, 120,
-        160, 40,
-        320, 120,
-        160, 200
-    ]),
+    hitArea: new Polygon(HIT_AREA),
 
     plain: new Rectangle(0, 0, 320, 200),
 

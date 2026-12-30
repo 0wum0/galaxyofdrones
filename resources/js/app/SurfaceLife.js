@@ -346,7 +346,7 @@ export default class SurfaceLife {
             } else {
                 _.forEach(SMOKE[site.image], ([x, y]) => {
                     if (Math.random() < step * 6 * share) {
-                        const top = site.top === undefined ? y : site.top + 30;
+                        const top = site.top === undefined ? y : site.top + 14;
 
                         this.smoke(site.x + x, site.y + top);
                     }

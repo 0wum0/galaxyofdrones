@@ -343,14 +343,16 @@ export default {
          * What the effects have to know about the grid.
          */
         site(grid) {
+            const cell = this.levelCell(grid);
+
             return {
                 x: this.gridX(grid),
                 y: this.gridY(grid),
                 image: grid.construction || !grid.building_id
                     ? undefined
                     : image('building', grid.building_id),
-                // The higher buildings are bigger, so the light is higher too.
-                top: this.levelCell(grid) ? 8 - Sprites.levelLift / 2 : undefined,
+                // The higher buildings have an own image, so the light is at its top.
+                top: cell ? Sprites.levelPlace(cell).top : undefined,
                 isSite: !!(grid.construction || grid.upgrade)
             };
         },
@@ -533,15 +535,17 @@ export default {
         gridSprite(grid) {
             const sprite = new Sprite(this.gridTexture(grid));
 
+            const cell = this.levelCell(grid);
+            const place = cell
+                ? Sprites.levelPlace(cell)
+                : {
+                    x: 0, y: 0, scale: 1, hitArea: Sprites.hitArea
+                };
+
             sprite.interactive = true;
-            sprite.hitArea = Sprites.hitArea;
-
-            sprite.x = this.gridX(grid);
-            sprite.y = this.gridY(grid);
-
-            if (this.levelCell(grid)) {
-                sprite.anchor.y = Sprites.levelLift / sprite.height;
-            }
+            sprite.hitArea = place.hitArea;
+            sprite.scale.set(place.scale);
+            sprite.position.set(this.gridX(grid) + place.x, this.gridY(grid) + place.y);
 
             sprite.on('mouseover', () => this.gridOver(sprite));
             sprite.on('mouseout', () => this.gridOut(sprite));
@@ -701,8 +705,7 @@ export default {
             });
 
             text.position.x = this.gridX(grid) + (Sprites.plain.width - text.width) / 2;
-            text.position.y = this.gridY(grid) + Sprites.plain.height
-                - (this.levelCell(grid) ? 34 : 50);
+            text.position.y = this.gridY(grid) + Sprites.plain.height - 44;
 
             return this.labels.addChild(text);
         },
