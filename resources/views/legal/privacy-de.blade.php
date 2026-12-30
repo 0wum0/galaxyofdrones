@@ -271,6 +271,30 @@
     <a href="https://myadcenter.google.com/?hl=de" target="_blank" rel="noopener">Einstellungen für Werbung</a>.
 </p>
 
+<h2 id="app">Google in der Android-App</h2>
+<p>
+    Dieser Abschnitt gilt nur in unserer Android-App ab Version 1.1. Anbieter ist jeweils die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.
+</p>
+<p>
+    <strong>Werbung (Google AdMob):</strong> Sie läuft nur, wenn du auf „Werbung ansehen“ tippst. Google fragt dich dann in einem eigenen Fenster
+    nach deiner Zustimmung. Dafür und für die Anzeige bekommt Google deine IP-Adresse, Angaben zu Gerät und App, die Werbe-ID deines
+    Handys und welche Anzeige du gesehen hast. Ob die Werbung auf dich zugeschnitten ist, entscheidest du in dem Fenster. Rechtsgrundlage ist deine
+    Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 Abs. 1 TDDDG). Du änderst sie im Shop oder in den Einstellungen unter „Profil“. Die
+    Werbe-ID kannst du in den Einstellungen von Android löschen. Alles andere steht unter <a href="#werbung">Werbung von Google</a>.
+</p>
+<p>
+    <strong>Käufe (Google Play):</strong> Bezahlst du in der App, schließt du den Kauf über Google Play ab, zum Beispiel mit Google Pay. Deine
+    Zahlungsdaten sehen wir nie. Google bekommt von uns das Paket und zwei Kennungen ohne deinen Namen. Wir bekommen die
+    Bestellnummer und ob bezahlt wurde, und speichern beides mit Paket, Zeit und deiner Zustimmung zu deinem Konto (Art. 6 Abs. 1 Buchst. b und c DSGVO).
+    Beim Start fragt die App Google Play, ob noch ein bezahltes Paket offen ist.
+</p>
+<p>
+    <strong>Google Play Games:</strong> Hast du dort ein Profil, meldet dich Google beim Start der App von selbst an, sonst erst wenn du im Spiel auf
+    „Verbinden“ tippst. Dann übertragen wir deine Erfolge, deine Erfahrung, deine gewonnenen Schlachten und die Zahl deiner Planeten. Wer das sehen kann,
+    stellst du in Google Play Games ein. Rechtsgrundlage ist unser Interesse, die üblichen Funktionen von Android-Spielen anzubieten (Art. 6 Abs. 1 Buchst. f DSGVO).
+    Ausschalten kannst du es in den Einstellungen von Google Play Games.
+</p>
+
 @if (config('game.shop.is_enabled'))
     <h2>Käufe im Shop</h2>
     <p>

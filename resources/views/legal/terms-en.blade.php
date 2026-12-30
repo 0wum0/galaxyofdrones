@@ -29,6 +29,10 @@
     concluded in German or English, depending on your setting. You get it by email, and we store the details of the purchase.
 </p>
 <p>
+    If you buy in the app through Google Play, Google shows you the price and the confirmation and sends you the receipt. The terms of Google Play then
+    also apply to the payment and to refunds.
+</p>
+<p>
     All prices are final prices in euros.
     @if (config('game.shop.tax'))
         {{ __('messages.shop.tax.'.config('game.shop.tax')) }}

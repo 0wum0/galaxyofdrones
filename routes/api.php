@@ -55,6 +55,7 @@ use App\Http\Controllers\Api\ScoutController;
 use App\Http\Controllers\Api\SeasonController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\ShieldController;
+use App\Http\Controllers\Api\PlayGamesController;
 use App\Http\Controllers\Api\ShopController;
 use App\Http\Controllers\Api\SkinController;
 use App\Http\Controllers\Api\StarController;
@@ -160,6 +161,9 @@ Route::get('progress', [ProgressController::class, 'index'])
 Route::post('speedup/{type}/{id}', [ShopController::class, 'speedup'])
     ->name('speedup');
 
+Route::get('play-games', [PlayGamesController::class, 'index'])
+    ->name('play_games');
+
 Route::group([
     'prefix' => 'shop',
 ], function () {
@@ -168,6 +172,9 @@ Route::group([
 
     Route::post('/', [ShopController::class, 'buy'])
         ->name('shop_buy');
+
+    Route::post('google', [ShopController::class, 'google'])
+        ->name('shop_google');
 
     Route::post('ad', [ShopController::class, 'startAd'])
         ->name('shop_ad');

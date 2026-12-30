@@ -122,6 +122,11 @@ return [
         'is_enabled' => false,
         'client' => '',
         'is_test' => false,
+        // The ads of AdMob inside the Android app. Only the administrator sees tests.
+        'app_enabled' => true,
+        'app_is_test' => true,
+        'app_id' => '',
+        'app_unit' => '',
         'reward' => 1,
         'daily_limit' => 10,
     ],
@@ -209,6 +214,14 @@ return [
         // The key of the app, so its links open directly in it.
         'package' => 'eu.galaxyofdrones.app',
         'fingerprint' => env('GAME_ANDROID_FINGERPRINT', 'DB:87:BA:87:27:7D:3D:53:38:7D:4A:6C:86:AF:44:EC:40:5D:75:78:62:42:1B:FF:3A:7A:98:F4:48:59:F4:74'),
+    ],
+    'play' => [
+        // The key of the server for the purchases, a JSON file of Google.
+        'service_account' => '',
+        // Google Play signs the app with its own key.
+        'fingerprint' => '',
+        // The resources of Play Games with the numbers of the achievements.
+        'games_ids' => '',
     ],
     'push' => [
         'is_enabled' => true,

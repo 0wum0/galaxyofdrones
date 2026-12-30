@@ -3703,6 +3703,9 @@ return [
     ],
 
     'ad' => [
+        'app_info' => 'Google asks you for your consent in the app itself. You can change it here at any time.',
+        'app_options' => 'Open ad settings',
+        'app_none' => 'There is nothing to set for you right now.',
         'label' => 'Ad',
         'skip' => 'Cancel',
         'wait' => 'Reward in',
@@ -3725,7 +3728,17 @@ return [
         'unavailable' => 'There is no ad right now. Maybe your browser blocks it. Try again later.',
     ],
 
+    'play_games' => [
+        'title' => 'Google Play Games',
+        'text' => 'Show your achievements in Google Play Games, too, and compare yourself with friends there.',
+        'connect' => 'Connect',
+        'achievements' => 'Achievements',
+        'scores' => 'Leaderboards',
+        'failed' => 'Google Play Games does not answer right now. Please try again later.',
+    ],
     'shop' => [
+        'google' => 'Google Play: Google Pay, card and more',
+        'message_google' => 'Thank you for your purchase! You got :count Solarion. Your purchase number is :number. Google sends you the receipt by email.',
         'title' => 'Shop',
         'open' => 'To the shop',
         'banner' => 'Skip waiting time with Solarion. You can reach everything in the game without a purchase, too.',

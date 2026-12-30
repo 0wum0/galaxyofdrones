@@ -24,6 +24,9 @@ cd android
 ./gradlew assembleRelease bundleRelease -Pkeystore=/pfad/zu/keystore.properties
 ```
 
+Für Google Play Games kommt die Projekt-ID aus der Play Console dazu: `-PplayGamesId=123456789012`. Ohne sie bleiben sie aus.
+Werbung und Käufe stellt man im Admin-Bereich ein.
+
 Die Tests der App: `./gradlew testDebugUnitTest -PgameUrl=http://localhost:8099`
 
 Der Schlüssel gehört nicht ins Repository. Die fertige APK liegt auf dem Server zusammen mit `android.json` (`file`,

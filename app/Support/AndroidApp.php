@@ -20,6 +20,11 @@ class AndroidApp
     const NAME = 'GalaxyOfDronesApp';
 
     /**
+     * The first version with the payments, ads and games of Google.
+     */
+    const WITH_GOOGLE = 2;
+
+    /**
      * The folders which belong to the app. They only have files for everybody.
      */
     const FOLDERS = ['css', 'fonts', 'images', 'js', 'videos', 'voice'];
@@ -45,6 +50,17 @@ class AndroidApp
     public static function isRequest()
     {
         return static::version() > 0;
+    }
+
+    /**
+     * Was the app installed by Google Play? Then its rules for payments and
+     * updates apply.
+     *
+     * @return bool
+     */
+    public static function isFromPlay()
+    {
+        return static::isRequest() && str_contains((string) request()->userAgent(), ' GooglePlay');
     }
 
     /**
@@ -78,7 +94,7 @@ class AndroidApp
      */
     public static function isOutdated()
     {
-        return ($version = static::version()) && $version < (static::release()['version_code'] ?? 0);
+        return ! static::isFromPlay() && ($version = static::version()) && $version < (static::release()['version_code'] ?? 0);
     }
 
     /**

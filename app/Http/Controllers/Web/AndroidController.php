@@ -45,16 +45,20 @@ class AndroidController extends Controller
      */
     public function links()
     {
-        $fingerprint = (string) config('game.android.fingerprint');
+        // Google Play signs the app with another key.
+        $fingerprints = array_values(array_filter(
+            [config('game.android.fingerprint'), config('game.play.fingerprint')],
+            fn ($fingerprint) => preg_match('/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/D', (string) $fingerprint)
+        ));
 
-        abort_unless(preg_match('/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/D', $fingerprint), 404);
+        abort_unless($fingerprints, 404);
 
         return response()->json([[
             'relation' => ['delegate_permission/common.handle_all_urls'],
             'target' => [
                 'namespace' => 'android_app',
                 'package_name' => config('game.android.package'),
-                'sha256_cert_fingerprints' => [$fingerprint],
+                'sha256_cert_fingerprints' => $fingerprints,
             ],
         ]], 200, [], JSON_UNESCAPED_SLASHES);
     }

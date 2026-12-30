@@ -2,6 +2,7 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 import BugReport from './app/BugReport';
 import AdConsent from './app/AdConsent';
+import PlayGames from './app/PlayGames';
 import Advice from './app/Advice';
 import Alliance from './app/Alliance';
 import PictureChooser from './app/Picture';
@@ -135,12 +136,13 @@ Vue.component('visit', Visit);
 Vue.component('planet-style', PlanetStyle);
 Vue.component('postcard', Postcard);
 Vue.component('chat', Chat);
+Vue.component('ad-consent', AdConsent);
+Vue.component('play-games', PlayGames);
 
 const app = new Vue({
     router,
 
     components: {
-        AdConsent,
         Advice,
         Alliance,
         PictureChooser,

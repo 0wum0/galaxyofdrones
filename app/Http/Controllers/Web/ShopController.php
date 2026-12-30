@@ -44,7 +44,10 @@ class ShopController extends Controller
      */
     public function ads()
     {
-        $client = (string) config('game.ads.client');
+        // The app has the same account in front of its number.
+        $client = request()->is('app-ads.txt')
+            ? preg_replace('/^ca-app-(pub-\d+)~\d+$/', 'ca-$1', (string) config('game.ads.app_id'))
+            : (string) config('game.ads.client');
 
         abort_unless(preg_match('/^ca-(pub-\d{10,20})$/', $client, $matches), 404);
 

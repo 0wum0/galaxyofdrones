@@ -46,12 +46,27 @@ class ShopController extends Controller
         ]);
 
         try {
-            return ['url' => $this->manager->buy(auth()->user(), $data['pack'], $data['provider'])];
+            return $this->manager->buy(auth()->user(), $data['pack'], $data['provider']);
         } catch (RequestException|ConnectionException $e) {
             report($e);
 
             return response()->json(['message' => trans('messages.shop.unavailable')], 503);
         }
+    }
+
+    /**
+     * The app brings receipts of Google Play.
+     *
+     * @return array
+     */
+    public function google(Request $request)
+    {
+        $data = $request->validate([
+            'receipts' => 'required|array|max:20',
+            'receipts.*' => 'required|string|max:2000',
+        ]);
+
+        return ['count' => $this->manager->deliver($data['receipts'])] + $this->manager->state(auth()->user()->fresh());
     }
 
     /**

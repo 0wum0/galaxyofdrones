@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.SystemClock
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var frame: FrameLayout
     private lateinit var view: WebView
     private lateinit var start: StartView
+    private lateinit var bridge: Bridge
     private val game = Uri.parse(BuildConfig.GAME_URL)
     private var film: View? = null
     private var filmClosed: WebChromeClient.CustomViewCallback? = null
@@ -68,6 +70,8 @@ class MainActivity : ComponentActivity() {
         onAnswer?.invoke()
         onAnswer = null
     }
+
+    private val googleWindow = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
     private val network = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = runOnUiThread {
@@ -131,6 +135,11 @@ class MainActivity : ComponentActivity() {
             setGeolocationEnabled(false)
             setSupportMultipleWindows(false)
             userAgentString += " ${SiteFiles.USER_AGENT}/${BuildConfig.VERSION_CODE}"
+
+            // Google Play has its own rules for payments and updates.
+            if (isFromPlay()) {
+                userAgentString += " GooglePlay"
+            }
         }
 
         CookieManager.getInstance().setAcceptThirdPartyCookies(view, false)
@@ -138,7 +147,7 @@ class MainActivity : ComponentActivity() {
         view.webViewClient = Client()
         view.webChromeClient = Chrome()
         view.setDownloadListener { address, _, _, _, _ -> download(Uri.parse(address)) }
-        Bridge(this).connect(view)
+        bridge = Bridge(this).apply { connect(view) }
         frame.addView(view, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
@@ -265,6 +274,20 @@ class MainActivity : ComponentActivity() {
         runCatching { (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request) }
     }
 
+    private fun isFromPlay() = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            packageManager.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getInstallerPackageName(packageName)
+        }
+    }.getOrNull() == "com.android.vending"
+
+    /**
+     * The windows of Google want to know who has opened them.
+     */
+    fun openResult(intent: Intent) = googleWindow.launch(intent)
+
     fun wasAsked() = getPreferences(MODE_PRIVATE).getBoolean(ASKED, false)
 
     fun askForMessages(callback: () -> Unit) {
@@ -288,6 +311,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network) }
         chosen?.onReceiveValue(null)
+        bridge.close()
         frame.removeView(view)
         view.destroy()
         super.onDestroy()

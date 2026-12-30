@@ -2,6 +2,7 @@ package eu.galaxyofdrones.app
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -102,7 +103,7 @@ class AppTest {
         SiteFiles.get(context).refresh()
         assertArrayEquals(newStyle, answer("css/app.css")!!.data.readBytes())
         assertEquals(listOf("/android/files.json", "/css/app.css", "/android/files.json")
-            .map { "$it GalaxyOfDronesApp/1" }, requests)
+            .map { "$it GalaxyOfDronesApp/${BuildConfig.VERSION_CODE}" }, requests)
     }
 
     private fun texts(view: View): List<String> = when (view) {
@@ -125,8 +126,36 @@ class AppTest {
         val view = page(root)!!
 
         assertEquals("${BuildConfig.GAME_URL}/", shadowOf(view).lastLoadedUrl)
-        assertTrue(view.settings.userAgentString.endsWith("GalaxyOfDronesApp/1"))
+        assertTrue(view.settings.userAgentString.endsWith("GalaxyOfDronesApp/${BuildConfig.VERSION_CODE}"))
         assertTrue(texts(root).toString(), texts(root).any { it.startsWith("Galaxie wird geladen") })
+    }
+
+    @Test
+    fun googlePlayHasItsOwnRules() {
+        shadowOf(context.packageManager).setInstallSourceInfo(context.packageName, "com.android.vending", "com.android.vending")
+
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+
+        assertTrue(page(activity.window.decorView)!!.settings.userAgentString.endsWith(" GooglePlay"))
+    }
+
+    @Test
+    fun nothingOfGoogleIsNeeded() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        var state: Any? = null
+
+        // Without a project Play Games stays off, and the start asks nobody.
+        PlayGame(activity).state { answer, _ -> state = answer }
+        assertEquals(false, (state as JSONObject).getBoolean("is_configured"))
+
+        var result = ""
+
+        PlayAds(activity).show("", "", true) { result = it }
+        repeat(100) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (result.isEmpty()) Thread.sleep(50)
+        }
+        assertEquals("unavailable", result)
     }
 
     @Test

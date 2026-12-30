@@ -128,6 +128,9 @@ class AndroidTest extends TestCase
         $this->withHeader('User-Agent', static::AGENT)->get('/')->assertDontSee('id="install-app"', false);
         $this->release(4);
         $this->get('/')->assertSee(__('messages.android.update_text'));
+
+        // Google Play updates its apps itself.
+        $this->withHeader('User-Agent', static::AGENT.' GooglePlay')->get('/')->assertDontSee(__('messages.android.update_text'));
     }
 
     public function testLinks()
@@ -137,5 +140,8 @@ class AndroidTest extends TestCase
 
         config(['game.android.fingerprint' => implode(':', array_fill(0, 32, 'AB'))]);
         $this->get('/.well-known/assetlinks.json')->assertOk()->assertJsonPath('0.target.package_name', 'eu.galaxyofdrones.app');
+
+        config(['game.play.fingerprint' => $play = implode(':', array_fill(0, 32, 'CD'))]);
+        $this->get('/.well-known/assetlinks.json')->assertJsonPath('0.target.sha256_cert_fingerprints.1', $play);
     }
 }

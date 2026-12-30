@@ -106,26 +106,26 @@
                     <h5>{{ __('messages.shop.buy') }}</h5>
                     <p v-if="data.is_season" class="mb-0">{{ __('messages.shop.season') }}</p>
                     <template v-else>
-                        <p v-if="!data.providers.length">{{ __('messages.shop.closed') }}</p>
+                        <p v-if="!providers.length">{{ __('messages.shop.closed') }}</p>
                         <p v-if="data.is_test" class="highlight-warning">{{ __('messages.shop.test') }}</p>
                         <div class="shop-packs">
-                            <button v-for="pack in data.packs"
+                            <button v-for="pack in packs"
                                     :key="pack.key"
                                     type="button"
                                     class="shop-pack"
                                     :class="{active: selected && selected.key === pack.key, popular: pack.is_popular}"
-                                    :disabled="!data.providers.length"
+                                    :disabled="!providers.length"
                                     @click="select(pack)">
                                 <span v-if="pack.is_popular" class="shop-badge">{{ __('messages.shop.popular') }}</span>
                                 <img :src="pack.image" alt="" loading="lazy">
                                 <small>@{{ pack.name }}</small>
                                 <strong class="highlight-warning">@{{ pack.solarion }} {{ __('messages.solarion.name') }}</strong>
                                 <small v-if="pack.bonus > 0" class="highlight-success">@{{ pack.bonus }} % {{ __('messages.shop.bonus') }}</small>
-                                <strong class="shop-price">@{{ pack.price }}</strong>
+                                <strong class="shop-price">@{{ priceOf(pack) }}</strong>
                             </button>
                         </div>
                         @if (config('game.shop.tax'))
-                            <small class="d-block mt-2">{{ __('messages.shop.tax.'.config('game.shop.tax')) }}</small>
+                            <small v-if="!isGoogleOnly" class="d-block mt-2">{{ __('messages.shop.tax.'.config('game.shop.tax')) }}</small>
                         @endif
                     </template>
                     <div v-if="data.missing.length" class="mt-3">
@@ -142,7 +142,7 @@
                 <div v-if="selected" ref="order" class="modal-body">
                     <h5>{{ __('messages.shop.order') }}</h5>
                     <p class="mb-2">
-                        @{{ selected.solarion }} {{ __('messages.solarion.name') }}: <strong>@{{ selected.price }}</strong>.
+                        @{{ selected.solarion }} {{ __('messages.solarion.name') }}: <strong>@{{ priceOf(selected) }}</strong>.
                         {{ __('messages.shop.once') }}
                     </p>
                     <label class="shop-consent">
@@ -157,8 +157,8 @@
                     </p>
                     <p v-if="error" class="highlight-danger" role="alert">@{{ error }}</p>
                     <div class="shop-pay">
-                        @foreach (['stripe' => 'fas fa-credit-card', 'paypal' => 'fab fa-paypal'] as $provider => $icon)
-                            <button v-if="data.providers.includes('{{ $provider }}')"
+                        @foreach (['stripe' => 'fas fa-credit-card', 'paypal' => 'fab fa-paypal', 'google' => 'fab fa-google-play'] as $provider => $icon)
+                            <button v-if="providers.includes('{{ $provider }}')"
                                     type="button"
                                     class="btn btn-success"
                                     :disabled="!hasConsent || isSubmitted"

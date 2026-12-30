@@ -20,10 +20,12 @@ android {
         applicationId = "eu.galaxyofdrones.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         buildConfigField("String", "GAME_URL", "\"https://galaxyofdrones.eu\"")
         manifestPlaceholders["gameHost"] = "galaxyofdrones.eu"
+        // The number of the Play Games project, it is no secret. Without it they stay off.
+        resValue("string", "game_services_project_id", (findProperty("playGamesId") as String?) ?: "0")
     }
 
     androidResources {
@@ -57,6 +59,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        resValues = true
     }
 
     testOptions {
@@ -83,11 +86,23 @@ kotlin {
     }
 }
 
+// The push messages and the ads bring the same classes, one for servers and one for Android.
+configurations.configureEach {
+    exclude(group = "com.google.crypto.tink", module = "tink")
+}
+
 dependencies {
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
     implementation("androidx.activity:activity-ktx:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
+    // The windows of Google bring a very old one.
+    implementation("androidx.fragment:fragment:1.8.9")
     implementation("androidx.webkit:webkit:1.14.0")
+    implementation("com.android.billingclient:billing:9.2.1")
+    implementation("com.google.android.gms:play-services-games-v2:22.1.0")
+    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("org.unifiedpush.android:connector:3.3.6")
     implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
     testImplementation("junit:junit:4.13.2")

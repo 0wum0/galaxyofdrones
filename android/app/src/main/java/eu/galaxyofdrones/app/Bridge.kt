@@ -31,6 +31,9 @@ class Bridge(private val activity: MainActivity) : WebViewCompat.WebMessageListe
     private val folder = File(activity.cacheDir, "shared")
     private var file: File? = null
     private var type = ""
+    private val shop = PlayShop(activity)
+    private val ads = PlayAds(activity)
+    private val game = PlayGame(activity)
 
     fun connect(view: WebView) {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -101,9 +104,31 @@ class Bridge(private val activity: MainActivity) : WebViewCompat.WebMessageListe
                 Push.unsubscribe(activity)
                 answer(null, null)
             }
+            "shop-products" -> shop.load(strings(data, "products"), answer)
+            "shop-buy" -> shop.buy(
+                data.getString("product"), data.getString("account"), data.getString("token"), answer,
+            )
+            "shop-open" -> shop.open(answer)
+            "ad-show" -> ads.show(
+                data.getString("app"), data.getString("unit"), data.optBoolean("is_test"),
+            ) { answer(it, null) }
+            "ad-privacy" -> ads.showPrivacy(data.getString("app")) { answer(it, null) }
+            "games-state" -> game.state(answer)
+            "games-connect" -> game.connect(answer)
+            "games-sync" -> {
+                game.sync(data)
+                answer(null, null)
+            }
+            "games-achievements" -> game.showAchievements(answer)
+            "games-scores" -> game.showScores(answer)
             else -> answer(null, "NotSupportedError")
         }
     }
+
+    private fun strings(data: JSONObject, name: String) =
+        data.getJSONArray(name).let { list -> List(list.length()) { list.getString(it) } }
+
+    fun close() = shop.close()
 
     private fun share(intent: Intent, data: JSONObject) {
         intent.putExtra(Intent.EXTRA_TEXT, data.optString("text"))

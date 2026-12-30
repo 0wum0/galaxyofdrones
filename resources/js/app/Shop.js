@@ -1,6 +1,7 @@
 import { EventBus } from '../event-bus';
 import Ads from './Ads';
 import Modal from './Modal';
+import Native from './Native';
 
 /**
  * The shop and everything which costs Solarion or gives it for an ad.
@@ -18,11 +19,33 @@ export default Modal.extend({
     data() {
         return {
             data: undefined,
+            // The packs of Google Play with their price for this player.
+            prices: {},
             selected: undefined,
             hasConsent: false,
             isSubmitted: false,
             error: ''
         };
+    },
+
+    computed: {
+        hasGoogle() {
+            return this.data.providers.includes('google') && !_.isEmpty(this.prices);
+        },
+
+        providers() {
+            return this.data.providers.filter(provider => provider !== 'google' || this.hasGoogle);
+        },
+
+        isGoogleOnly() {
+            return this.hasGoogle && this.providers.length === 1;
+        },
+
+        packs() {
+            return this.isGoogleOnly
+                ? this.data.packs.filter(({ product }) => this.prices[product])
+                : this.data.packs;
+        }
     },
 
     created() {
@@ -38,6 +61,11 @@ export default Modal.extend({
         if (this.texts.results[shop]) {
             this.$router.replace({ query }).catch(() => {});
             this.notify(shop === 'paid' ? 'success' : 'info', this.texts.results[shop]);
+        }
+
+        if (Native.isApp()) {
+            // Something can be paid while the app was closed. Old apps do not know this.
+            setTimeout(() => Native.call('shop-open').then(this.deliver).catch(_.noop), 4000);
         }
     },
 
@@ -74,7 +102,29 @@ export default Modal.extend({
         },
 
         fetchData() {
-            return axios.get(this.url).then(({ data }) => { this.data = data; });
+            return axios.get(this.url).then(({ data }) => this.loadPrices(data));
+        },
+
+        /**
+         * Google knows the prices in the money of the player.
+         */
+        loadPrices(data) {
+            const products = data.packs.map(({ product }) => product);
+
+            if (!Native.isApp() || !data.providers.includes('google') || !_.isEmpty(this.prices)) {
+                this.data = data;
+
+                return undefined;
+            }
+
+            return Native.call('shop-products', { products }, 8000)
+                .then(prices => { this.prices = prices; })
+                .catch(_.noop)
+                .then(() => { this.data = data; });
+        },
+
+        priceOf({ price, product }) {
+            return (this.isGoogleOnly && this.prices[product]) || price;
         },
 
         select(pack) {
@@ -93,11 +143,53 @@ export default Modal.extend({
             this.error = '';
 
             axios.post(this.url, { pack: this.selected.key, provider, consent: this.hasConsent })
-                .then(({ data }) => { window.location.href = data.url; })
+                .then(({ data }) => {
+                    if (provider === 'google') {
+                        this.buyWithGoogle(data);
+                    } else {
+                        window.location.href = data.url;
+                    }
+                })
                 .catch(({ response }) => {
                     this.error = _.get(response, 'data.errors.pack[0]') || this.texts.unavailable;
                     this.isSubmitted = false;
                 });
+        },
+
+        buyWithGoogle(data) {
+            // The player needs time for it.
+            Native.call('shop-buy', data, 0)
+                .then(this.deliver)
+                .then(result => {
+                    this.selected = undefined;
+                    this.notify(result === 'paid' ? 'success' : 'info', this.texts.results[result]);
+                })
+                .catch(({ name }) => {
+                    this.error = name === 'AbortError'
+                        ? this.texts.results.cancelled
+                        : this.texts.unavailable;
+                })
+                .finally(() => { this.isSubmitted = false; });
+        },
+
+        /**
+         * The server asks Google about the receipts. If this fails, the app
+         * still has them at the next start.
+         */
+        deliver(items) {
+            const receipts = items.filter(item => item.is_paid).map(({ token }) => token);
+
+            if (!receipts.length) {
+                return 'pending';
+            }
+
+            return axios.post(`${this.url}/google`, { receipts }, { isSilent: true })
+                .then(({ data }) => {
+                    this.data = _.omit(data, 'count');
+
+                    return data.count ? 'paid' : 'pending';
+                })
+                .catch(() => 'pending');
         },
 
         /**
@@ -173,7 +265,8 @@ export default Modal.extend({
                 return;
             }
 
-            if (Ads.hasConsent()) {
+            // In the app Google asks for the consent.
+            if (this.data.ads.app || Ads.hasConsent()) {
                 this.showAd(callback);
 
                 return;
@@ -204,14 +297,14 @@ export default Modal.extend({
                 allowOutsideClick: false
             });
 
-            Ads.show({
+            const start = () => axios.post(this.adUrl).then(({ data }) => { token = data.token; });
+            const { app } = this.data.ads;
+
+            (app ? start().then(() => Native.call('ad-show', app, 0)).catch(() => 'unavailable') : Ads.show({
                 client: this.client,
                 isTest: this.isTest,
-                start: () => axios.post(this.adUrl).then(({ data }) => {
-                    token = data.token;
-                    Swal.close();
-                })
-            }).then(result => {
+                start: () => start().then(() => Swal.close())
+            })).then(result => {
                 // Google has nothing or is blocked.
                 if (result === 'unavailable' && this.data.ads.has_house) {
                     Swal.close();

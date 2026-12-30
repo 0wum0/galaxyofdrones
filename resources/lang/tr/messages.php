@@ -3923,6 +3923,9 @@ return [
         'failed' => 'Olmadı. Lütfen tekrar dene.',
     ],
     'ad' => [
+        'app_info' => 'Google, uygulamada onayını kendisi sorar. Onayını burada istediğin zaman değiştirebilirsin.',
+        'app_options' => 'Reklam ayarlarını aç',
+        'app_none' => 'Şu anda senin için ayarlanacak bir şey yok.',
         'label' => 'Reklam',
         'skip' => 'İptal',
         'wait' => 'Ödüle kalan',
@@ -3944,7 +3947,17 @@ return [
         'dismissed' => 'Reklam çok erken kapatıldı. Maalesef bunun için Solarion yok.',
         'unavailable' => 'Şu an reklam yok. Belki tarayıcın engelliyordur. Sonra tekrar dene.',
     ],
+    'play_games' => [
+        'title' => 'Google Play Games',
+        'text' => 'Başarılarını Google Play Games\'te de göster ve orada arkadaşlarınla karşılaştır.',
+        'connect' => 'Bağlan',
+        'achievements' => 'Başarılar',
+        'scores' => 'Skor tabloları',
+        'failed' => 'Google Play Games şu anda yanıt vermiyor. Lütfen daha sonra tekrar dene.',
+    ],
     'shop' => [
+        'google' => 'Google Play: Google Pay, kart ve daha fazlası',
+        'message_google' => 'Satın aldığın için teşekkürler! :count Solarion aldın. Satın alma numaran :number. Makbuzu Google sana e-postayla gönderir.',
         'title' => 'Mağaza',
         'open' => 'Mağazaya git',
         'banner' => 'Bekleme süresini Solarion ile atla. Oyundaki her şeye satın almadan da ulaşabilirsin.',

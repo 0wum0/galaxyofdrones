@@ -3703,6 +3703,9 @@ return [
     ],
 
     'ad' => [
+        'app_info' => 'Google fragt dich in der App selbst nach deiner Zustimmung. Du kannst sie hier jederzeit ändern.',
+        'app_options' => 'Werbe-Einstellungen öffnen',
+        'app_none' => 'Für dich gibt es gerade nichts einzustellen.',
         'label' => 'Anzeige',
         'skip' => 'Abbrechen',
         'wait' => 'Belohnung in',
@@ -3725,7 +3728,17 @@ return [
         'unavailable' => 'Gerade gibt es keine Werbung. Vielleicht blockiert dein Browser sie. Versuche es später noch einmal.',
     ],
 
+    'play_games' => [
+        'title' => 'Google Play Games',
+        'text' => 'Zeig deine Erfolge auch in Google Play Games und vergleiche dich dort mit Freunden.',
+        'connect' => 'Verbinden',
+        'achievements' => 'Erfolge',
+        'scores' => 'Bestenlisten',
+        'failed' => 'Google Play Games antwortet gerade nicht. Versuche es später noch einmal.',
+    ],
     'shop' => [
+        'google' => 'Google Play: Google Pay, Karte und mehr',
+        'message_google' => 'Danke für deinen Kauf! Du hast :count Solarion bekommen. Deine Kaufnummer ist :number. Die Quittung schickt dir Google per E-Mail.',
         'title' => 'Shop',
         'open' => 'Zum Shop',
         'banner' => 'Mit Solarion überspringst du Wartezeit. Alles im Spiel erreichst du auch ohne einen Kauf.',

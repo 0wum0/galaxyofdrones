@@ -3923,6 +3923,9 @@ return [
         'failed' => 'Nie udało się. Spróbuj jeszcze raz.',
     ],
     'ad' => [
+        'app_info' => 'W aplikacji Google samo pyta cię o zgodę. Możesz ją tutaj zmienić w każdej chwili.',
+        'app_options' => 'Otwórz ustawienia reklam',
+        'app_none' => 'W tej chwili nie masz nic do ustawienia.',
         'label' => 'Reklama',
         'skip' => 'Anuluj',
         'wait' => 'Nagroda za',
@@ -3944,7 +3947,17 @@ return [
         'dismissed' => 'Reklama została zamknięta za wcześnie. Dlatego nie ma Solarion.',
         'unavailable' => 'Teraz nie ma reklamy. Może blokuje ją przeglądarka. Spróbuj później.',
     ],
+    'play_games' => [
+        'title' => 'Google Play Games',
+        'text' => 'Pokaż swoje osiągnięcia także w Google Play Games i porównaj się tam ze znajomymi.',
+        'connect' => 'Połącz',
+        'achievements' => 'Osiągnięcia',
+        'scores' => 'Rankingi',
+        'failed' => 'Google Play Games teraz nie odpowiada. Spróbuj ponownie później.',
+    ],
     'shop' => [
+        'google' => 'Google Play: Google Pay, karta i inne',
+        'message_google' => 'Dziękujemy za zakup! Otrzymujesz :count Solarion. Numer zakupu to :number. Paragon wyśle ci Google e-mailem.',
         'title' => 'Sklep',
         'open' => 'Do sklepu',
         'banner' => 'Pomijaj czekanie za Solarion. Wszystko w grze zdobędziesz też bez kupowania.',

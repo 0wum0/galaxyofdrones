@@ -70,6 +70,26 @@
                     </div>
                 </template>
 
+                @if (App\Support\AndroidApp::version() >= App\Support\AndroidApp::WITH_GOOGLE && App\Game\PlayGamesManager::isEnabled())
+                    <play-games v-show="isSelectedTab('achievement')" url="{{ route('api_play_games') }}" inline-template>
+                        <div>
+                            <div v-if="isConfigured" class="modal-body separator shop-balance">
+                                <img src="{{ App\Game\NewsManager::image('achievement-level') }}" alt="" loading="lazy">
+                                <div>
+                                    <strong>{{ __('messages.play_games.title') }}</strong>
+                                    <p class="mb-1">{{ __('messages.play_games.text') }}</p>
+                                    <template v-if="isConnected">
+                                        <button type="button" class="btn btn-sm btn-success mr-1" @click="show('achievements')"><i class="fas fa-trophy"></i> {{ __('messages.play_games.achievements') }}</button>
+                                        <button type="button" class="btn btn-sm btn-primary" @click="show('scores')"><i class="fas fa-list-ol"></i> {{ __('messages.play_games.scores') }}</button>
+                                    </template>
+                                    <button v-else type="button" class="btn btn-sm btn-success" @click="connect()"><i class="fab fa-google-play"></i> {{ __('messages.play_games.connect') }}</button>
+                                    <p v-if="isFailed" class="highlight-danger mt-2 mb-0" role="alert">{{ __('messages.play_games.failed') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </play-games>
+                @endif
+
                 <template v-if="isSelectedTab('achievement')">
                     <div class="modal-body separator">
                         <p v-if="!data.achievements.length" class="text-center mb-0">{{ __('messages.achievement.disabled') }}</p>

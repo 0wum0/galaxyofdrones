@@ -3923,6 +3923,9 @@ return [
         'failed' => 'Ça n’a pas marché. Réessaie.',
     ],
     'ad' => [
+        'app_info' => 'Google te demande ton accord directement dans l’application. Tu peux le modifier ici à tout moment.',
+        'app_options' => 'Ouvrir les réglages des publicités',
+        'app_none' => 'Il n’y a rien à régler pour toi en ce moment.',
         'label' => 'Pub',
         'skip' => 'Annuler',
         'wait' => 'Récompense dans',
@@ -3944,7 +3947,17 @@ return [
         'dismissed' => 'La pub a été fermée trop tôt. Il n’y a donc pas de Solarion.',
         'unavailable' => 'Il n’y a pas de pub en ce moment. Peut-être que ton navigateur la bloque. Réessaie plus tard.',
     ],
+    'play_games' => [
+        'title' => 'Google Play Games',
+        'text' => 'Montre aussi tes succès dans Google Play Games et compare-toi à tes amis.',
+        'connect' => 'Connecter',
+        'achievements' => 'Succès',
+        'scores' => 'Classements',
+        'failed' => 'Google Play Games ne répond pas pour le moment. Réessaie plus tard.',
+    ],
     'shop' => [
+        'google' => 'Google Play : Google Pay, carte et plus',
+        'message_google' => 'Merci pour ton achat ! Tu as reçu :count Solarion. Ton numéro d’achat est :number. Google t’envoie le reçu par e-mail.',
         'title' => 'Boutique',
         'open' => 'Vers la boutique',
         'banner' => 'Saute l’attente avec du Solarion. Tout dans le jeu s’obtient aussi sans achat.',

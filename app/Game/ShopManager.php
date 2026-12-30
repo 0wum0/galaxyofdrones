@@ -8,7 +8,9 @@ use App\Models\Message;
 use App\Models\Purchase;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\AndroidApp;
 use App\Support\Language;
+use App\Support\Payments\GooglePlay;
 use App\Support\Payments\Payment;
 use App\Support\Payments\PayPal;
 use App\Support\Payments\Stripe;
@@ -33,7 +35,7 @@ class ShopManager
      */
     const POPULAR = 'crate';
 
-    const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class];
+    const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'google' => GooglePlay::class];
 
     const CURRENCY = 'EUR';
 
@@ -71,6 +73,7 @@ class ShopManager
             if ($solarion > 0 && $amount >= 50) {
                 $packs[$key] = [
                     'key' => $key,
+                    'product' => GooglePlay::product($key),
                     'name' => trans("messages.shop.packs.{$key}"),
                     'image' => NewsManager::image("shop-{$key}"),
                     'solarion' => $solarion,
@@ -102,6 +105,8 @@ class ShopManager
         }
 
         return array_values(array_filter(array_keys(static::PROVIDERS), fn ($name) => $this->provider($name)->isReady()
+            // Google Play does not allow other payments in its apps.
+            && ($name === 'google' ? $this->provider($name)->isUsable() : ! AndroidApp::isFromPlay())
             && (! $this->provider($name)->isTest() || $user->isAdmin())));
     }
 
@@ -125,14 +130,14 @@ class ShopManager
             'tax' => ! config('game.shop.tax'),
             'provider' => ! collect(array_keys(static::PROVIDERS))->contains(fn ($name) => $this->provider($name)->isReady()),
             'shop' => ! config('game.shop.is_enabled'),
-            'ads' => ! AdManager::isGoogleEnabled(),
+            'ads' => ! AdManager::hasGoogle(),
         ]));
     }
 
     /**
      * Start a purchase.
      *
-     * @return string the address of the payment page
+     * @return array the address of the payment page or everything the app needs
      */
     public function buy(User $user, $key, $name)
     {
@@ -162,13 +167,21 @@ class ShopManager
             'consented_at' => Carbon::now(),
         ]);
 
+        if ($name === 'google') {
+            return [
+                'product' => GooglePlay::product($pack['key']),
+                'account' => GooglePlay::name($user->id),
+                'token' => $purchase->token,
+            ];
+        }
+
         [$reference, $url] = $this->provider($name)->create(
             $purchase, $this->title($purchase), route('shop_return', $purchase->token), route('home', ['shop' => 'cancelled'])
         );
 
         $purchase->update(['reference' => $reference]);
 
-        return $url;
+        return ['url' => $url];
     }
 
     /**
@@ -186,6 +199,54 @@ class ShopManager
     }
 
     /**
+     * Deliver what was bought in the app. Google knows who has paid, so it does
+     * not matter who brings the receipt.
+     *
+     * @return int the number of the paid receipts
+     */
+    public function deliver(array $receipts)
+    {
+        /** @var GooglePlay $google */
+        $google = $this->provider('google');
+        $count = 0;
+
+        abort_unless($google->isReady(), 404);
+
+        foreach (array_unique($receipts) as $receipt) {
+            [$purchase, $payment] = rescue(fn () => $google->read($receipt)) ?: [null, null];
+
+            if ($payment?->status !== Purchase::STATUS_PAID) {
+                continue;
+            }
+
+            $this->apply('google', $payment);
+
+            // Not before it is saved. The app comes again if it fails.
+            if ($purchase->fresh()->status === Purchase::STATUS_PAID) {
+                rescue(fn () => $google->consume($purchase, $receipt));
+                ++$count;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Google does not tell us on its own if it has returned the money.
+     */
+    public function checkRefunds()
+    {
+        $google = $this->provider('google');
+
+        if ($google->isReady() && Purchase::where('provider', 'google')->where('status', Purchase::STATUS_PAID)
+            ->where('paid_at', '>=', Carbon::now()->subDays(60))->exists()) {
+            foreach ($google->refunds() as $payment) {
+                $this->apply('google', $payment);
+            }
+        }
+    }
+
+    /**
      * Use the message of the provider. It can come more than once.
      */
     public function apply($name, ?Payment $payment)
@@ -198,7 +259,7 @@ class ShopManager
     }
 
     /**
-     * @return Stripe|PayPal
+     * @return Stripe|PayPal|GooglePlay
      */
     public function provider($name)
     {
@@ -277,8 +338,18 @@ class ShopManager
         $user = $purchase->user;
         $values = ['count' => $purchase->solarion, 'price' => $purchase->price(), 'number' => $purchase->id];
 
-        $message = Message::create(['recipient_id' => $user->id, 'message' => trans('messages.shop.message', $values)]);
+        // Google sells it itself, so the price and the receipt come from there.
+        $isGoogle = $purchase->provider === 'google';
+
+        $message = Message::create([
+            'recipient_id' => $user->id,
+            'message' => trans('messages.shop.message'.($isGoogle ? '_google' : ''), $values),
+        ]);
         rescue(fn () => $user->notify(new MessageSended($message->id, false)));
+
+        if ($isGoogle) {
+            return;
+        }
 
         $text = trans('messages.shop.mail.text', $values + [
             'user' => $user->username,

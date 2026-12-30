@@ -29,12 +29,31 @@ class AdManager
 
     const KEEP_DAYS = 30;
 
+    const APP_PATTERN = '/^ca-app-pub-\d{10,20}~\d{5,15}$/D';
+
+    const UNIT_PATTERN = '/^ca-app-pub-\d{10,20}\/\d{5,15}$/D';
+
+    /**
+     * The public numbers of Google for tests.
+     */
+    const TEST_ADS = ['app' => 'ca-app-pub-3940256099942544~3347511713', 'unit' => 'ca-app-pub-3940256099942544/5224354917'];
+
     /**
      * @return bool
      */
     public static function isEnabled()
     {
-        return static::isGoogleEnabled() || static::hasHouseAds();
+        return static::hasGoogle() || static::hasHouseAds();
+    }
+
+    /**
+     * Does Google have ads for this player, in the browser or in the app?
+     *
+     * @return bool
+     */
+    public static function hasGoogle()
+    {
+        return static::isGoogleEnabled() || static::appAds();
     }
 
     /**
@@ -63,13 +82,36 @@ class AdManager
     }
 
     /**
+     * Get the ads of AdMob for the app which asks.
+     *
+     * @return array|null
+     */
+    public static function appAds()
+    {
+        if (! config('game.ads.app_enabled') || AndroidApp::version() < AndroidApp::WITH_GOOGLE || Universe::isSeason()) {
+            return null;
+        }
+
+        // Google has its own ads for a test, they need no account.
+        if (config('game.ads.app_is_test')) {
+            return auth()->user()?->isAdmin() ? static::TEST_ADS + ['is_test' => true] : null;
+        }
+
+        $ads = ['app' => (string) config('game.ads.app_id'), 'unit' => (string) config('game.ads.app_unit'), 'is_test' => false];
+
+        return preg_match(static::APP_PATTERN, $ads['app']) && preg_match(static::UNIT_PATTERN, $ads['unit'])
+            && LegalController::isComplete() ? $ads : null;
+    }
+
+    /**
      * @return array
      */
     public function state(User $user)
     {
         return [
             'is_enabled' => static::isEnabled(),
-            'has_google' => static::isGoogleEnabled(),
+            'has_google' => static::hasGoogle(),
+            'app' => static::appAds(),
             'has_house' => static::hasHouseAds(),
             'reward' => (int) config('game.ads.reward'),
             'limit' => (int) config('game.ads.daily_limit'),
@@ -86,7 +128,7 @@ class AdManager
      */
     public function start(User $user, $isHouse = false)
     {
-        abort_unless($isHouse ? static::hasHouseAds() : static::isGoogleEnabled(), 404);
+        abort_unless($isHouse ? static::hasHouseAds() : static::hasGoogle(), 404);
 
         if ($this->left($user) < 1) {
             throw new BadRequestHttpException();

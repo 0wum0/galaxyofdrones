@@ -265,6 +265,27 @@
     <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">ad settings</a>.
 </p>
 
+<h2 id="app">Google in the Android app</h2>
+<p>
+    This section only applies in our Android app from version 1.1 on. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland.
+</p>
+<p>
+    <strong>Ads (Google AdMob):</strong> They only start if you tap on “Watch ad”. Google then asks for your consent in a window of its own. For this and
+    for the ad, Google gets your IP address, details of your device and the app, the advertising ID of your phone and which ad you have seen. You decide in
+    that window if the ads are personalized. The legal basis is your consent (Art. 6(1)(a) GDPR, § 25(1) TDDDG). You change it in the shop or in the settings under
+    “Profile”. You can delete the advertising ID in the settings of Android. Everything else is explained under <a href="#werbung">ads of Google</a>.
+</p>
+<p>
+    <strong>Purchases (Google Play):</strong> If you pay in the app, you buy through Google Play, for example with Google Pay. We never see your payment
+    details. Google gets the pack and two identifiers without your name from us. We get the order number and whether it was paid, and store both with the pack, the
+    time and your consent with your account (Art. 6(1)(b) and (c) GDPR). When the app starts, it asks Google Play if a paid pack is still open.
+</p>
+<p>
+    <strong>Google Play Games:</strong> If you have a profile there, Google signs you in when the app starts, otherwise only when you tap on “Connect” in the
+    game. We then transfer your achievements, your experience, your won battles and the number of your planets. You decide in Google Play Games who can see
+    this. The legal basis is our interest in offering the usual features of Android games (Art. 6(1)(f) GDPR). You can turn it off in the settings of Google Play Games.
+</p>
+
 @if (config('game.shop.is_enabled'))
     <h2>Purchases in the shop</h2>
     <p>

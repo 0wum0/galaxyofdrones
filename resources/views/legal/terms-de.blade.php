@@ -31,6 +31,10 @@
     speichern die Angaben zum Kauf.
 </p>
 <p>
+    Kaufst du in der App über Google Play, zeigt dir Google den Preis und die Kaufbestätigung und schickt dir die Quittung. Dann gelten für
+    Bezahlung und Rückzahlung zusätzlich die Bedingungen von Google Play.
+</p>
+<p>
     Alle Preise sind Endpreise in Euro.
     @if (config('game.shop.tax'))
         {{ __('messages.shop.tax.'.config('game.shop.tax')) }}

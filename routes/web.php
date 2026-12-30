@@ -152,6 +152,9 @@ Route::get('sitemap.xml', [GuideController::class, 'sitemap'])
 Route::get('ads.txt', [ShopController::class, 'ads'])
     ->name('ads_txt');
 
+Route::get('app-ads.txt', [ShopController::class, 'ads'])
+    ->name('app_ads_txt');
+
 Route::get('shop/zurueck/{token}', [ShopController::class, 'back'])
     ->name('shop_return');
 

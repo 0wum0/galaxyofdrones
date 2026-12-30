@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Admin\Field;
+use App\Game\AdManager;
 use App\Game\DiscordManager;
+use App\Game\PlayGamesManager;
 use App\Game\StateManager;
 use App\Game\StoryManager;
 use App\Http\Controllers\Controller;
@@ -11,6 +13,7 @@ use App\Mail\Letter;
 use App\Models\Setting;
 use App\Support\GameConfig;
 use App\Support\LanguageModel;
+use App\Support\Payments\GooglePlay;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -29,7 +32,7 @@ class SettingController extends Controller
      * The icons of the groups.
      */
     const ICONS = [
-        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'chat' => 'fa-satellite-dish', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'android' => 'fa-mobile-alt', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
+        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'chat' => 'fa-satellite-dish', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'android' => 'fa-mobile-alt', 'googleplay' => 'fa-play', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
         'sicherung' => 'fa-database', 'server' => 'fa-server', 'mail' => 'fa-envelope', 'bots' => 'fa-robot', 'aufgaben' => 'fa-tasks',
         'teilen' => 'fa-chart-line', 'vorschau' => 'fa-crosshairs', 'geschichte' => 'fa-book-open', 'urlaub' => 'fa-umbrella-beach',
         'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'freunde' => 'fa-user-friends', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
@@ -249,6 +252,12 @@ class SettingController extends Controller
             }
         }
 
+        if ($json = $values['game.play.service_account'] ?? null) {
+            if ($problem = app(GooglePlay::class)->problem($json)) {
+                $errors['game__play__service_account'] = $problem;
+            }
+        }
+
         if ($group === 'mail' && $values['mail.default'] === 'array' && config('auth.verify_email')) {
             $errors['mail__default'] = 'Schalte zuerst die Bestätigung der E-Mail-Adresse aus. Neue Spieler kämen sonst nicht ins Spiel.';
         }
@@ -286,6 +295,22 @@ class SettingController extends Controller
         if ($errors) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    /**
+     * Tell what is not yet in the resources of Play Games.
+     *
+     * @return string
+     */
+    protected function missingGames()
+    {
+        if (! config('game.play.games_ids')) {
+            return '';
+        }
+
+        $missing = PlayGamesManager::missing();
+
+        return $missing ? ' Es fehlen noch: '.implode(', ', $missing).'.' : ' Alles ist zugeordnet.';
     }
 
     /**
@@ -332,16 +357,36 @@ class SettingController extends Controller
                         ->help('Dann ist die Seite /android für alle offen, und Android-Handys bekommen einen Hinweis darauf. Vorher siehst nur du die Seite.'),
                 ],
             ],
+            'googleplay' => [
+                'title' => 'Google Play: Käufe und Play Games',
+                'fields' => [
+                    static::secret('game.play.service_account', 'Dienstkonto für Käufe (ganzer Inhalt der JSON-Datei)', '/^\{.+\}$/sD',
+                        'Öffne die Datei mit einem Texteditor, markiere alles und füge es hier ein. Es wird verschlüsselt gespeichert.'),
+                    Field::text('game.play.fingerprint', 'Fingerabdruck von Google Play (SHA-256)')
+                        ->rules('regex:/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/D')->optional()
+                        ->help('Play Console → „App-Integrität“ → „App-Signatur“ → Schlüsselzertifikat der App-Signatur. Damit öffnen sich Links zum Spiel direkt in der App.'),
+                    Field::textarea('game.play.games_ids', 'Play Games: Ressourcen', 30000)->optional()
+                        ->help('Play Console → „Play-Spieldienste“ → „Erfolge“ → „Ressourcen abrufen“ → Android (XML). Füge alles hier ein.'.$this->missingGames()),
+                ],
+            ],
             'werbung' => [
                 'title' => 'Werbung gegen Solarion',
                 'fields' => [
+                    Field::bool('game.ads.app_enabled', 'App: Werbung von Google zeigen')
+                        ->help('Gilt nur in der Android-App ab Version 1.1. Die Werbung läuft nur, wenn ein Spieler sie ansehen will.'),
+                    Field::bool('game.ads.app_is_test', 'App: Nur Test-Werbung zeigen')
+                        ->help('Läuft sofort, auch ohne AdMob-Konto. Nur du als Administrator siehst sie. Schalte das aus, sobald die beiden Nummern eingetragen sind.'),
+                    Field::text('game.ads.app_id', 'App: AdMob-App-ID')->rules('regex:'.AdManager::APP_PATTERN)->optional()
+                        ->help('Sieht so aus: ca-app-pub-1234567890123456~1234567890 (mit ~).'),
+                    Field::text('game.ads.app_unit', 'App: AdMob-Anzeigenblock-ID')->rules('regex:'.AdManager::UNIT_PATTERN)->optional()
+                        ->help('Sieht so aus: ca-app-pub-1234567890123456/1234567890 (mit /). Wähle in AdMob die Art „Mit Prämie“.'),
                     Field::bool('game.ads.house_enabled', 'Eigene Werbung zeigen')
                         ->help('Die Anzeigen bearbeitest du links im Menü unter „Handel“ → „Eigene Werbung“. Sie laufen ohne Google.'),
-                    Field::bool('game.ads.is_enabled', 'Werbung von Google zeigen')
+                    Field::bool('game.ads.is_enabled', 'Website: Werbung von Google zeigen')
                         ->help('Läuft erst, wenn das Impressum ausgefüllt ist und Google deine Website freigegeben hat.'),
-                    Field::text('game.ads.client', 'Google-AdSense-Nummer')->rules('regex:/^ca-pub-\d{10,20}$/D')->optional()
+                    Field::text('game.ads.client', 'Website: Google-AdSense-Nummer')->rules('regex:/^ca-pub-\d{10,20}$/D')->optional()
                         ->help('Sieht so aus: ca-pub-1234567890123456. Du findest sie bei Google AdSense unter „Konto“ → „Kontoinformationen“. Davor kommt „ca-“.'),
-                    Field::bool('game.ads.is_test', 'Nur Test-Werbung zeigen')->help('Zum Ausprobieren. Klicke echte Werbung auf deiner eigenen Website nie selbst an.'),
+                    Field::bool('game.ads.is_test', 'Website: Nur Test-Werbung zeigen')->help('Zum Ausprobieren. Klicke echte Werbung auf deiner eigenen Website nie selbst an.'),
                     Field::int('game.ads.reward', 'Solarion je Werbung', 1, 100),
                     Field::int('game.ads.daily_limit', 'Höchstens so viele am Tag je Spieler', 1, 100),
                 ],
