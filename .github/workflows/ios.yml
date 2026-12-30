@@ -51,3 +51,26 @@ jobs:
         with:
           name: pictures
           path: ios/build/*.png
+
+  # The same build as for the App Store, only without a signature.
+  release:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          brew install --quiet xcodegen
+          mkdir -p build
+          python3 Tools/site.py
+          xcodegen --quiet
+          xcodebuild archive -project GalaxyOfDrones.xcodeproj -scheme GalaxyOfDrones -destination "generic/platform=iOS" \
+            -archivePath build/App.xcarchive -derivedDataPath build/data CODE_SIGNING_ALLOWED=NO \
+            > build/archive.log 2>&1 || { grep -E "error" -A3 build/archive.log | head -80; exit 1; }
+          APP=build/App.xcarchive/Products/Applications/GalaxyOfDrones.app
+          du -sh "$APP" && ls "$APP" "$APP/PlugIns"
+          plutil -p "$APP/Info.plist" | grep -vE "skadnetwork|SKAdNetworkIdentifier"

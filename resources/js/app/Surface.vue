@@ -535,7 +535,14 @@ export default {
             return this.renderer.height - this.height * this.container.scale.y;
         },
 
+        /**
+         * The planet has to fill the whole screen, also on a high tablet.
+         */
         containerScale() {
+            return Math.max(this.baseScale(), this.rendererHeight() / this.height);
+        },
+
+        baseScale() {
             const width = this.rendererWidth();
             const height = this.rendererHeight();
 

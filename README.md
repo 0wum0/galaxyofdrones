@@ -33,6 +33,32 @@ Der Schlüssel gehört nicht ins Repository. Die fertige APK liegt auf dem Serve
 `version_code`, `version_name`, `sha256`) in `public/download`. Die Oberflächen der Planeten malt
 `resources/galaxy/textures.py`.
 
+## iOS-App
+
+Der Ordner [`ios`](ios) enthält die App für iPhone und iPad (ab iOS 16). Sie kann dasselbe wie die Android-App: Käufe laufen
+über den App Store, Erfolge und Bestenlisten über das Game Center, Nachrichten über Apple und Werbung über AdMob. Bilder und
+Videos sind in der App. Das Xcode-Projekt entsteht aus `project.yml`:
+
+```
+cd ios
+python3 Tools/site.py
+xcodegen
+```
+
+Ein eigener Mac ist nicht nötig. Unter „Actions“ → „ios-release“ baut GitHub die App und schickt sie zu TestFlight. Dort gibt es
+auch „Create purchases and achievements“: Das legt Käufe, Erfolge und Bestenlisten in App Store Connect an. Unter „Settings“ →
+„Secrets and variables“ → „Actions“ gehören dafür:
+
+| Art | Name | Inhalt |
+| --- | --- | --- |
+| Secret | `ASC_KEY_ID` | Schlüssel-ID aus App Store Connect → „Benutzer und Zugriff“ → „Integrationen“ (Rolle „Admin“) |
+| Secret | `ASC_ISSUER_ID` | Aussteller-ID von derselben Seite |
+| Secret | `ASC_KEY` | ganzer Inhalt der `.p8`-Datei |
+| Variable | `APPLE_TEAM` | Team-ID |
+| Variable | `ADMOB_IOS_APP` | AdMob-App-ID der iOS-App, ohne sie zeigt die App nur Test-Werbung |
+
+Team-ID, Push-Schlüssel und Werbung trägst du im Admin-Panel unter „Einstellungen“ ein.
+
 ## Links
 
 The project is available on [Koodilab](https://koodilab.com).

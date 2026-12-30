@@ -7,8 +7,15 @@
     overflow: hidden;
     position: relative;
 
+    // A tablet is higher than the picture.
+    @media (orientation: portrait) {
+        background-size: cover;
+        max-height: none;
+    }
+
     &-standalone {
         background-repeat: repeat-y;
+        background-size: 1920px 1080px;
         height: auto;
         max-height: none;
         min-height: 100vh;
