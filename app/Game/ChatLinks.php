@@ -8,6 +8,7 @@ use App\Models\Planet;
 use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Language;
 use App\Support\Universe;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -172,6 +173,6 @@ class ChatLinks
 
     protected function number($value)
     {
-        return number_format($value, 0, '', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($value);
     }
 }

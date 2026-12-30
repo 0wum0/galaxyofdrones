@@ -54,6 +54,7 @@ class BattleReportTest extends AdminTestCase
 
     public function testBothSidesGetTheirOwnStory()
     {
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
 
         $log = $this->log(['type' => BattleLog::TYPE_ATTACK], [2000, 100], [500, 500], 1234);

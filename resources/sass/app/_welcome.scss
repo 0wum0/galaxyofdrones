@@ -255,3 +255,32 @@
         }
     }
 }
+
+// The languages are on the public pages and in the settings.
+.languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 12px 16px;
+
+    a {
+        align-items: center;
+        background: rgba(8, 14, 26, .75);
+        border: 1px solid rgba(255, 255, 255, .15);
+        border-radius: 8px;
+        color: inherit;
+        display: inline-flex;
+        font-size: .875rem;
+        gap: 6px;
+        padding: 6px 10px;
+
+        &.active {
+            border-color: $primary;
+            box-shadow: 0 0 8px rgba($primary, .5);
+        }
+    }
+    img {
+        border-radius: 2px;
+    }
+}

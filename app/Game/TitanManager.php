@@ -9,6 +9,7 @@ use App\Models\Message;
 use App\Models\Titan;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -385,7 +386,7 @@ class TitanManager
             return;
         }
 
-        $number = fn ($value) => number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        $number = fn ($value) => Language::number($value);
 
         $this->tell($user, trans('messages.titan.message.'.($isWon ? 'won' : 'lost'), [
             'name' => $titan->name,
@@ -450,6 +451,6 @@ class TitanManager
     protected function time(Carbon $date, $hasDay = false)
     {
         return $date->copy()->setTimezone(config('game.admin_timezone'))->locale(app()->getLocale())
-            ->translatedFormat($hasDay ? 'l, d.m. H:i' : 'H:i');
+            ->format($hasDay ? 'd.m. H:i' : 'H:i');
     }
 }

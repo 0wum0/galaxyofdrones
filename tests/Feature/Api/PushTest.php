@@ -34,6 +34,7 @@ class PushTest extends AdminTestCase
         parent::setUp();
 
         Cache::flush();
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
         Passport::actingAs($this->player);
         $this->actingAs($this->player, 'web');
@@ -288,6 +289,6 @@ class PushTest extends AdminTestCase
         $this->get('/')->assertOk()->assertDontSee('window.PUSH', false)->assertDontSee('push-setting');
         auth('web')->logout();
         $this->get('/login')->assertOk()->assertSee('id="install-app"', false);
-        $this->get('/offline')->assertOk()->assertSee('Keine Verbindung');
+        $this->withHeader('Accept-Language', 'de')->get('/offline')->assertOk()->assertSee('Keine Verbindung');
     }
 }

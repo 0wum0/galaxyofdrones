@@ -10,6 +10,7 @@ use App\Models\Message;
 use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -529,6 +530,6 @@ class WarManager
 
     protected function number($value)
     {
-        return number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($value);
     }
 }

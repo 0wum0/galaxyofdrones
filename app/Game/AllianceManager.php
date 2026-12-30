@@ -7,6 +7,7 @@ use App\Models\Alliance;
 use App\Models\AllianceMessage;
 use App\Models\AllianceRequest;
 use App\Models\User;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -311,7 +312,7 @@ class AllianceManager
     {
         throw ValidationException::withMessages([
             $name => trans("messages.alliance.error.{$error}", [
-                'cost' => number_format(config('game.alliance.cost'), 0, ',', app()->getLocale() === 'de' ? '.' : ','),
+                'cost' => Language::number(config('game.alliance.cost')),
             ]),
         ]);
     }

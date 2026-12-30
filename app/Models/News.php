@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -64,7 +65,7 @@ class News extends Model
             // Some values depend on the language of the reader.
             $values[":{$key}"] = is_array($value)
                 ? trans($value[0])
-                : (is_int($value) ? number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',') : $value);
+                : (is_int($value) ? Language::number($value) : $value);
         }
 
         return strtr((string) $texts[$this->id % count($texts)], $values);

@@ -57,7 +57,7 @@ class ChatManager
     const TIMEOUT = 12;
     const ATTEMPTS = 2;
 
-    const LANGUAGES = ['de' => 'German', 'en' => 'English'];
+    const LANGUAGES = ['de' => 'German', 'en' => 'English', 'tr' => 'Turkish', 'es' => 'Spanish', 'fr' => 'French', 'pl' => 'Polish'];
 
     const PROMPT = <<<'TEXT'
 You translate chat messages of the players of the space strategy browser game "Galaxy of Drones" into %s.

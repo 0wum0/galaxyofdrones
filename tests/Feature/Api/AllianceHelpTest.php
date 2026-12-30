@@ -33,6 +33,7 @@ class AllianceHelpTest extends AdminTestCase
     {
         parent::setUp();
 
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
         Queue::fake();
 

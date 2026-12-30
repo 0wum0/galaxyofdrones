@@ -13,6 +13,7 @@ use App\Models\SeasonResult;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Starmap\Generator as Starmap;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -55,7 +56,7 @@ class SeasonManager
      */
     const ACCOUNT = [
         'username', 'email', 'password', 'remember_token', 'is_enabled', 'email_verified_at',
-        'is_notification_enabled', 'discord_webhook', 'discord_types', 'avatar', 'is_online_visible', 'skins',
+        'is_notification_enabled', 'discord_webhook', 'discord_types', 'avatar', 'is_online_visible', 'skins', 'locale',
     ];
 
     /**
@@ -599,7 +600,7 @@ class SeasonManager
 
     protected function number($value)
     {
-        return number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($value);
     }
 
     protected function fail($error)

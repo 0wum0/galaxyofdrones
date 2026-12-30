@@ -9,6 +9,7 @@ use App\Models\Mission;
 use App\Models\MissionLog;
 use App\Models\Resource;
 use App\Models\User;
+use App\Support\Language;
 use App\Notifications\MessageSended;
 use App\Notifications\MissionLogCreated;
 use App\Support\Util;
@@ -95,7 +96,7 @@ class MissionManager
         $trader = Building::findByType(Building::TYPE_TRADER);
 
         $resources = $mission->resources()->orderBy('sort_order')->get()->map(function (Resource $resource) {
-            return '- '.number_format($resource->pivot->quantity, 0, ',', '.').' '.$resource->translation('name');
+            return '- '.Language::number($resource->pivot->quantity).' '.$resource->translation('name');
         });
 
         $message = Message::create([

@@ -127,6 +127,7 @@ return [
     'info' => 'Info',
     'instant' => 'Sofort',
     'laboratory' => 'Labor',
+    'language' => 'Sprache',
     'mailbox' => 'Postfach',
     'move' => 'Hinfliegen',
     'owner' => 'Besitzer',

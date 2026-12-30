@@ -11,6 +11,7 @@ use App\Models\Planet;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Starmap\Generator;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -207,7 +208,7 @@ class CouncilManager
                 $user->incrementEnergy($energy);
 
                 $message = Message::create(['recipient_id' => $user->id, 'message' => trans('messages.council.message_tax', [
-                    'energy' => number_format($energy, 0, ',', app()->getLocale() === 'de' ? '.' : ','),
+                    'energy' => Language::number($energy),
                 ])]);
                 $user->notify(new MessageSended($message->id, false));
                 event(new UserUpdated($user->id));

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Game\VoiceManager;
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -54,6 +55,13 @@ class Message extends Model
      */
     protected static function booted()
     {
+        // The game does not always speak the language of the reader.
+        static::creating(function (self $message) {
+            if (! $message->sender_id || $message->sender?->is_bot) {
+                $message->message = Language::for($message->recipient, $message->message);
+            }
+        });
+
         static::created(function (self $message) {
             if ($message->sender_id != $message->recipient_id) {
                 app(VoiceManager::class)->say(

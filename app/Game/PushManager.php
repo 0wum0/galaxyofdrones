@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Models\PushMessage;
 use App\Models\PushSubscription;
 use App\Models\User;
+use App\Support\Language;
 use App\Support\Universe;
 use App\Support\WebPush;
 use Carbon\Carbon;
@@ -68,6 +69,9 @@ class PushManager
      */
     public function notify(?User $user, $type, $title, $text = '')
     {
+        $title = Language::for($user, $title);
+        $text = Language::for($user, $text);
+
         if ($user) {
             app(AwayManager::class)->log($user, $type, $title, $text);
         }

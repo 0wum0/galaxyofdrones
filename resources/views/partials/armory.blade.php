@@ -8,7 +8,7 @@
                     <img class="art" src="{{ App\Game\NewsManager::image('fairness-upkeep') }}" alt="">
                     <div>
                         <h5>{{ __('messages.fairness.upkeep') }}</h5>
-                        <p>{{ __('messages.fairness.upkeep_help', ['free' => number_format(config('game.fairness.upkeep_free'), 0, ',', app()->getLocale() === 'de' ? '.' : ',')]) }}</p>
+                        <p>{{ __('messages.fairness.upkeep_help', ['free' => App\Support\Language::number(config('game.fairness.upkeep_free'))]) }}</p>
                         <p>
                             {{ __('messages.fairness.fleet_supply') }}: <strong>@{{ data.fleet_supply | number }}</strong><br>
                             {{ __('messages.fairness.upkeep_cost') }}:

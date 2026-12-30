@@ -19,6 +19,7 @@ class MailboxTest extends AdminTestCase
     {
         parent::setUp();
 
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
 
         $this->other = $this->start(User::factory()->create(['username' => 'freundin']), 3000);

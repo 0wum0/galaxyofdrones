@@ -80,6 +80,7 @@
                 <a href="{{ route('register') }}" class="btn btn-success btn-lg"><i class="fas fa-rocket"></i> {{ __('welcome.play') }}</a>
             </section>
         </main>
+        @include('partials.languages')
         @include('partials.legal-links')
     </div>
     @include('welcome.data', ['data' => [

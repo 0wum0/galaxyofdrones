@@ -7,6 +7,7 @@ use App\Models\Message;
 use App\Models\Purchase;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Language;
 use App\Support\Payments\Payment;
 use App\Support\Payments\PayPal;
 use App\Support\Payments\Stripe;
@@ -73,7 +74,7 @@ class ShopManager
                     'image' => NewsManager::image("shop-{$key}"),
                     'solarion' => $solarion,
                     'amount' => $amount,
-                    'price' => number_format($amount / 100, 2, app()->getLocale() === 'de' ? ',' : '.', '').' €',
+                    'price' => Language::number($amount / 100, 2).' €',
                     'is_popular' => $key === static::POPULAR,
                 ];
             }

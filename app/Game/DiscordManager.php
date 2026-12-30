@@ -4,6 +4,7 @@ namespace App\Game;
 
 use App\Models\DiscordMessage;
 use App\Models\User;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;
@@ -44,7 +45,7 @@ class DiscordManager
             return;
         }
 
-        $this->write($user, $title, $text, static::TYPES[$type]);
+        $this->write($user, Language::for($user, $title), Language::for($user, $text), static::TYPES[$type]);
     }
 
     /**

@@ -15,7 +15,9 @@ const PRIORITY = ['attack', 'message', 'building', 'drones'];
 const START_TIME = 3000;
 const RETRY_PAUSE = 250;
 const LOAD_TIME = 8000;
-const LOCALES = { de: 'de-DE', en: 'en-US' };
+const LOCALES = {
+    de: 'de-DE', en: 'en-US', tr: 'tr-TR', es: 'es-ES', fr: 'fr-FR', pl: 'pl-PL'
+};
 
 export default {
     isUnlocked: false,

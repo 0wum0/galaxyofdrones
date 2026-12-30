@@ -27,6 +27,7 @@ class WatchTest extends AdminTestCase
     {
         parent::setUp();
 
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
 
         $this->anna = $this->start(User::factory()->create(['username' => 'anna']), 1100);
@@ -185,6 +186,7 @@ class WatchTest extends AdminTestCase
         PlayerDay::where('user_id', $this->anna->id)->update(['action_hours' => (1 << 22) - 1]);
         $this->manager->run();
         $this->assertSame('marathon', CheatSignal::sole()->rule);
+        app()->setLocale('de');
         $this->assertStringContainsString('22 verschiedenen Stunden', $this->manager->describe(CheatSignal::sole()));
     }
 }

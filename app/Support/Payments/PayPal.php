@@ -3,6 +3,7 @@
 namespace App\Support\Payments;
 
 use App\Models\Purchase;
+use App\Support\Language;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -41,7 +42,7 @@ class PayPal
                     ],
                 ]],
                 'payment_source' => ['paypal' => ['experience_context' => [
-                    'locale' => app()->getLocale() === 'de' ? 'de-DE' : 'en-US',
+                    'locale' => Language::region(),
                     'shipping_preference' => 'NO_SHIPPING',
                     'user_action' => 'PAY_NOW',
                     'return_url' => $returnUrl,

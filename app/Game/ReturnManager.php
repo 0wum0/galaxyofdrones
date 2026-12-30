@@ -8,6 +8,7 @@ use App\Models\Season;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Notifications\ReturnReminder;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -219,7 +220,7 @@ class ReturnManager
 
     protected function format(User $user, array $gift)
     {
-        $number = fn ($value) => number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        $number = fn ($value) => Language::number($value);
 
         return ['name' => $user->username, 'energy' => $number($gift['energy']), 'solarion' => $number($gift['solarion'])];
     }

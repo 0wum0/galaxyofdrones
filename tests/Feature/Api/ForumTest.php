@@ -23,6 +23,7 @@ class ForumTest extends AdminTestCase
         parent::setUp();
 
         $this->freezeSecond();
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
 
         $this->other = $this->start(User::factory()->create(['username' => 'forscherin']), 3000);

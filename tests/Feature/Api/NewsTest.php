@@ -176,7 +176,7 @@ class NewsTest extends AdminTestCase
 
         $news = News::sole();
         $this->assertSame('price_up', $news->type);
-        $this->assertSame(['item' => Resource::find(1)->translation('name'), 'percent' => 40], $news->data);
+        $this->assertSame(['item' => [Resource::find(1)->name['en']], 'percent' => 40], $news->data);
 
         $this->travel(5)->days();
         $this->artisan('news:run');

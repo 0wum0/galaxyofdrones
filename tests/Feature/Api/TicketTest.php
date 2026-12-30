@@ -20,6 +20,7 @@ class TicketTest extends AdminTestCase
     {
         parent::setUp();
 
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
 
         $this->other = $this->start(User::factory()->create(['username' => 'helferin']), 3000);

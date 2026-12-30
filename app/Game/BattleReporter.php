@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Models\BattleLog;
 use App\Models\Enemy;
 use App\Models\User;
+use App\Support\Language;
 use Illuminate\Support\Collection;
 
 /**
@@ -123,6 +124,9 @@ class BattleReporter
             'comment' => "comment.{$mood}",
         ]);
 
+        // The AI only writes in German and English.
+        $story = $battleLog->stories->firstWhere('user_id', $user->id)?->texts;
+
         return [
             'title' => $this->text($battleLog, "title.{$result}", $values),
             'image' => NewsManager::image(match ((int) $battleLog->enemy_type) {
@@ -132,7 +136,7 @@ class BattleReporter
                 default => $image,
             }),
             'mood' => $mood,
-            'story' => $battleLog->stories->firstWhere('user_id', $user->id)?->texts[app()->getLocale()] ?? null,
+            'story' => $story[app()->getLocale()] ?? $story['en'] ?? null,
             'story_image' => NewsManager::image('log-story'),
             'entries' => collect($entries)->map(fn ($key, $phase) => [
                 'phase' => $phase,
@@ -246,6 +250,6 @@ class BattleReporter
 
     protected function number($value)
     {
-        return number_format((int) $value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number((int) $value);
     }
 }

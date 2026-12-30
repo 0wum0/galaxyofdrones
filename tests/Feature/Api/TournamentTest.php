@@ -116,7 +116,9 @@ class TournamentTest extends AdminTestCase
 
     public function testCups()
     {
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
+        $this->withHeader('Accept-Language', 'de');
 
         $tournament = $this->tournament('pirate');
         $manager = app(TournamentManager::class);
@@ -151,6 +153,7 @@ class TournamentTest extends AdminTestCase
         $this->assertSame(1, Message::where('recipient_id', $this->player->id)->where('message', 'like', '%Gold-Pokal%')->count());
         $this->assertSame(0, Message::where('recipient_id', $cheater->id)->count());
 
+        app()->setLocale('de');
         $news = News::where('type', 'tournament_end')->sole();
         $this->assertStringContainsString($this->player->username, $news->title);
         $this->assertStringContainsString('Piratenjagd', $news->body);

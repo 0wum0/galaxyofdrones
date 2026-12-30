@@ -157,6 +157,7 @@
                 </div>
             </form>
         </div>
+        @include('partials.languages')
         @include('partials.legal-links')
     </section>
 @endsection

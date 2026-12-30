@@ -22,7 +22,11 @@
         <meta name="description" content="{{ $description }}">
     @endif
     @if ($canonical)
-        <link rel="canonical" href="{{ $canonical }}">
+        <link rel="canonical" href="{{ $canonical }}{{ request()->has('lang') ? '?lang='.app()->getLocale() : '' }}">
+        <link rel="alternate" hreflang="x-default" href="{{ $canonical }}">
+        @foreach (App\Support\Language::names() as $locale => $name)
+            <link rel="alternate" hreflang="{{ $locale }}" href="{{ $canonical }}?lang={{ $locale }}">
+        @endforeach
     @endif
     @if (preg_match('/^[\w-]{20,100}$/D', $google))
         <meta name="google-site-verification" content="{{ $google }}">

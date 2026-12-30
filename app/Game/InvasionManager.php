@@ -12,6 +12,7 @@ use App\Models\Planet;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Support\Bounds;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -309,7 +310,7 @@ class InvasionManager
             }
         }
 
-        $number = fn ($value) => number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        $number = fn ($value) => Language::number($value);
 
         $lines = [
             trans($isWon ? 'messages.invasion.message_won' : 'messages.invasion.message_lost'),

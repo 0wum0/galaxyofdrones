@@ -39,6 +39,7 @@ use App\Starmap\Renderer;
 use App\Support\FlashManager;
 use App\Support\GameConfig;
 use App\Support\SettingManager;
+use App\Support\Translator;
 use Illuminate\Notifications\Channels\MailChannel as BaseMailChannel;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Mail;
@@ -78,6 +79,13 @@ class AppServiceProvider extends ServiceProvider
     {
         // Passport only protects the api of the game, there is no OAuth server.
         Passport::ignoreRoutes();
+
+        $this->app->extend('translator', function ($translator) {
+            $own = new Translator($translator->getLoader(), $translator->getLocale());
+            $own->setFallback($translator->getFallback());
+
+            return $own;
+        });
 
         // The key files are outside of the public path. Their permissions are
         // often changed by an upload and must not stop the game.

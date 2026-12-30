@@ -16,6 +16,7 @@ use App\Models\Wreck;
 use App\Notifications\MessageSended;
 use App\Starmap\Generator;
 use App\Support\Bounds;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -771,7 +772,7 @@ class DiscoveryManager
 
     protected function number($value)
     {
-        return number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($value);
     }
 
     /**

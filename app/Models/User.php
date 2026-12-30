@@ -6,8 +6,10 @@ use App\Events\UserUpdated;
 use App\Game\FriendManager;
 use App\Game\NewsManager;
 use App\Game\PictureManager;
+use App\Support\Language;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Notifications\Dispatcher as NotificationDispatcher;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -95,7 +97,7 @@ use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
  * @method static \Illuminate\Database\Eloquent\Builder|\App\Models\User whereUsername($value)
  * @mixin \Eloquent
  */
-class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, OAuthenticatable
 {
     use HasApiTokens,
         HasFactory,
@@ -251,6 +253,16 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         'alliance_joined_at' => 'datetime',
         'alliance_read_id' => 'int',
     ];
+
+    /**
+     * Get the language of the mails.
+     *
+     * @return string
+     */
+    public function preferredLocale()
+    {
+        return Language::of($this);
+    }
 
     /**
      * {@inheritdoc}

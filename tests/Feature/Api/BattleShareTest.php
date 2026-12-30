@@ -50,6 +50,7 @@ class BattleShareTest extends AdminTestCase
 
     public function testShare()
     {
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
         $log = $this->battle();
         $link = $this->share($log)->assertOk()->json('link');

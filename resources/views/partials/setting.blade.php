@@ -51,6 +51,7 @@
                     @include('partials.setting-developer')
                 @endcan
 
+                @include('partials.languages')
                 @include('partials.legal-links')
             </div>
         </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use App\Support\Language;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
 class Kernel extends HttpKernel
@@ -37,11 +38,13 @@ class Kernel extends HttpKernel
             // \Illuminate\Session\Middleware\AuthenticateSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
+            \App\Http\Middleware\SetLanguage::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \Laravel\Passport\Http\Middleware\CreateFreshApiToken::class,
         ],
 
         'api' => [
+            \App\Http\Middleware\SetLanguage::class.':api',
             \App\Http\Middleware\WatchPlayer::class,
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,

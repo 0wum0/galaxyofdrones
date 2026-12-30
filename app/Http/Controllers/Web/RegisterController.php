@@ -102,6 +102,7 @@ class RegisterController extends Controller
                 'password' => Hash::make($data['password']),
                 'energy' => config('game.user.start_energy'),
                 'solarion' => config('game.user.start_solarion'),
+                'locale' => app()->getLocale(),
             ]);
 
             if ($recruiter) {

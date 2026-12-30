@@ -12,6 +12,7 @@ use App\Models\Population;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\UserActivity;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -325,7 +326,7 @@ class TaskManager
             'id' => $task->id,
             'type' => $task->type,
             'title' => trans("messages.task.daily.{$task->type}", [
-                'count' => number_format($task->target, 0, ',', app()->getLocale() === 'de' ? '.' : ','),
+                'count' => Language::number($task->target),
             ]),
             'count' => min($task->count, $task->target),
             'target' => $task->target,

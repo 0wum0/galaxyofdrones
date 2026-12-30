@@ -1,5 +1,8 @@
 import Sound from './Sound';
 
+// The folders with recorded sentences.
+const LANGUAGES = ['de', 'en'];
+
 /**
  * The recorded sentences. They are played like all other sounds, because the
  * own voice of some devices stays silent.
@@ -12,7 +15,7 @@ export default {
      */
     load() {
         const locale = (document.documentElement.lang || 'en').slice(0, 2);
-        const path = `/voice/${locale === 'de' ? 'de' : 'en'}`;
+        const path = `/voice/${LANGUAGES.includes(locale) ? locale : 'en'}`;
 
         this.loading = this.loading || window
             .fetch(`${path}/index.json`, { cache: 'no-cache' })

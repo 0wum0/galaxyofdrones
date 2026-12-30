@@ -8,6 +8,7 @@ use App\Models\Tournament;
 use App\Models\TournamentScore;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -542,6 +543,6 @@ class TournamentManager
 
     protected function number($value)
     {
-        return number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($value);
     }
 }

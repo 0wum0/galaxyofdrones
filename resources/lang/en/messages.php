@@ -127,6 +127,7 @@ return [
     'info' => 'Info',
     'instant' => 'Instant',
     'laboratory' => 'Laboratory',
+    'language' => 'Language',
     'mailbox' => 'Mailbox',
     'move' => 'Move',
     'owner' => 'Owner',

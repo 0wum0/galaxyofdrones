@@ -303,7 +303,7 @@ class NewsManager
 
         if ($item) {
             $this->write($changes->first() > 0 ? 'price_up' : 'price_down', 'news-market', [
-                'item' => $item->translation('name'),
+                'item' => [$item->name['en'] ?? $item->translation('name')],
                 'percent' => (int) round(abs($changes->first()) * 100),
             ]);
         }

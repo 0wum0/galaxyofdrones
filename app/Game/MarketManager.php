@@ -9,6 +9,7 @@ use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -392,7 +393,7 @@ class MarketManager
 
     protected function number($value)
     {
-        return number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($value);
     }
 
     protected function fail($field, $message)

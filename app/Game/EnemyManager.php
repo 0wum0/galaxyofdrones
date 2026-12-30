@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Starmap\Generator;
 use App\Support\Bounds;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -553,7 +554,7 @@ class EnemyManager
             return;
         }
 
-        $number = fn ($value) => number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        $number = fn ($value) => Language::number($value);
 
         $message = Message::create([
             'recipient_id' => $user->id,

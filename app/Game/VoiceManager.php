@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Models\User;
+use App\Support\Language;
 use App\Support\Universe;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Lang;
@@ -50,8 +51,8 @@ class VoiceManager
             $items[] = [
                 'id' => max((int) (microtime(true) * 1000), (end($items)['id'] ?? 0) + 1),
                 'type' => $type,
-                'text' => trans("messages.voice.{$key}", $replace),
-                'clips' => $this->clips($key, $replace),
+                'text' => Language::for($user, trans("messages.voice.{$key}", $replace)),
+                'clips' => array_map(fn ($text) => Language::for($user, $text), $this->clips($key, $replace)),
             ];
 
             Cache::put($this->key($user), array_slice($items, -static::MAX_COUNT), static::LIFETIME);

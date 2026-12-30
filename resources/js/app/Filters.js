@@ -2,20 +2,23 @@ import Moment from 'moment';
 import image from './Image';
 import { levelTier } from './Sprites';
 
-const isGerman = document.documentElement.lang === 'de';
+// Without a language the numbers look like in English.
+const UNITS = {
+    de: { k: 'k', m: ' Mio.', b: ' Mrd.', t: ' Bio.' },
+    en: { k: 'k', m: 'm', b: 'b', t: 't' },
+    tr: { k: ' B', m: ' Mn', b: ' Mr', t: ' Tn' },
+    es: { k: 'k', m: ' M', b: 'k M', t: ' B' },
+    fr: { k: 'k', m: ' M', b: ' Md', t: ' Bn' },
+    pl: { k: 'k', m: ' mln', b: ' mld', t: ' bln' }
+};
 
-const units = isGerman
-    ? {
-        k: 'k', m: ' Mio.', b: ' Mrd.', t: ' Bio.'
-    }
-    : {
-        k: 'k', m: 'm', b: 'b', t: 't'
-    };
+const language = (document.documentElement.lang || 'en').slice(0, 2);
+const units = UNITS[language] || UNITS.en;
 
 function shorten(value, unit, decimals) {
     const result = value.toFixed(decimals);
 
-    return `${isGerman ? result.replace('.', ',') : result}${units[unit]}`;
+    return `${units !== UNITS.en ? result.replace('.', ',') : result}${units[unit]}`;
 }
 
 export default {

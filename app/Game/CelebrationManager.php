@@ -4,6 +4,7 @@ namespace App\Game;
 
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Language;
 use App\Support\Universe;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -127,6 +128,12 @@ class CelebrationManager
             'voice' => trans("messages.celebration.{$type}.voice", $replace),
             'clips' => app(VoiceManager::class)->clips($type),
         ];
+
+        foreach (['title', 'text', 'voice'] as $part) {
+            $item[$part] = Language::for($user, $item[$part]);
+        }
+
+        $item['clips'] = array_map(fn ($text) => Language::for($user, $text), $item['clips']);
 
         // A cancelled transaction has nothing to celebrate.
         DB::afterCommit(fn () => Cache::lock("{$this->key($user)}-lock", 5)->get(function () use ($user, $type, $item) {

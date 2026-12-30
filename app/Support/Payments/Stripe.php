@@ -48,7 +48,7 @@ class Stripe
                     ],
                 ]],
                 'client_reference_id' => $purchase->token,
-                'locale' => app()->getLocale() === 'de' ? 'de' : 'en',
+                'locale' => app()->getLocale(),
                 'success_url' => $returnUrl,
                 'cancel_url' => $cancelUrl,
             ])->throw()->json();

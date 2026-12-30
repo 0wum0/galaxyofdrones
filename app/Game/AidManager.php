@@ -10,6 +10,7 @@ use App\Models\AllianceWish;
 use App\Models\Message;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Language;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -308,7 +309,7 @@ class AidManager
         foreach ($user->alliance->members()->whereKeyNot($user->id)->where('is_bot', false)->get() as $member) {
             $message = Message::create([
                 'sender_id' => $user->id, 'recipient_id' => $member->id,
-                'message' => trans('messages.aid.circular_prefix', ['alliance' => $user->alliance->name])."\n\n{$text}",
+                'message' => Language::for($member, trans('messages.aid.circular_prefix', ['alliance' => $user->alliance->name]))."\n\n{$text}",
             ]);
 
             $member->notify(new MessageSended($message->id));
@@ -431,7 +432,7 @@ class AidManager
 
     protected function number($number)
     {
-        return number_format($number, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($number);
     }
 
     protected function fail($error, array $values = [])

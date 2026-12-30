@@ -45,6 +45,7 @@ class VoiceTest extends AdminTestCase
 
     public function testSimpleSentences()
     {
+        config()->set('app.default_locale', 'de');
         app()->setLocale('de');
         $manager = app(VoiceManager::class);
 

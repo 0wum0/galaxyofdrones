@@ -116,6 +116,9 @@ return [
 
     'locale' => env('APP_LOCALE', 'de'),
 
+    // The "locale" changes with the player, this one always stays the same.
+    'default_locale' => env('APP_LOCALE', 'de'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Fallback Locale

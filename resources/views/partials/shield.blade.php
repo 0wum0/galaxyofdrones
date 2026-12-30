@@ -18,7 +18,7 @@
                     <div>
                         <h5>{{ __('messages.fairness.protection_none') }}</h5>
                         <p>{{ __('messages.fairness.protection_shield') }}</p>
-                        <p v-if="data.level_ratio >= 1">{{ __('messages.fairness.protection_ratio', ['ratio' => str_replace('.', app()->getLocale() === 'de' ? ',' : '.', (string) config('game.fairness.level_ratio'))]) }}</p>
+                        <p v-if="data.level_ratio >= 1">{{ __('messages.fairness.protection_ratio', ['ratio' => str_replace('.', App\Support\Language::ALL[app()->getLocale()][2], (string) config('game.fairness.level_ratio'))]) }}</p>
                     </div>
                 </div>
             </div>

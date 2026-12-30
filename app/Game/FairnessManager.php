@@ -10,6 +10,7 @@ use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\MessageSended;
+use App\Support\Language;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -401,7 +402,7 @@ class FairnessManager
 
     protected function number($value)
     {
-        return number_format($value, 0, ',', app()->getLocale() === 'de' ? '.' : ',');
+        return Language::number($value);
     }
 
     protected function message(User $user, $type, array $values)
