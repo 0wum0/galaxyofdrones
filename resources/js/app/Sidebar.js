@@ -2,11 +2,16 @@ import PerfectScrollbar from 'perfect-scrollbar';
 import { EventBus } from '../event-bus';
 import Routing from './Routing';
 
+const pinKey = () => `menu-pins${window.STORAGE_SUFFIX || ''}`;
+
 export default {
     props: [
         'planetUrl',
         'planetNameUrl',
-        'userCurrentUrl'
+        'userCurrentUrl',
+        'groups',
+        'defaultPins',
+        'maxPins'
     ],
 
     mixins: [
@@ -17,6 +22,10 @@ export default {
         return {
             perfectScrollbar: undefined,
             isActive: false,
+            isPinFull: false,
+            openKey: undefined,
+            wasOpen: {},
+            pins: [],
             isEditActive: false,
             isSubscribed: false,
             allianceCount: 0,
@@ -63,7 +72,10 @@ export default {
     created() {
         this.fetchData();
         this.loadSeenEnemy();
+        this.loadPins();
 
+        EventBus.$on('guide-menu', this.openByGuide);
+        EventBus.$on('modal-show', this.closeGroup);
         EventBus.$on('sync', this.sync);
         EventBus.$on('sync', ({ forum, fleets }) => {
             this.friendGiftCount = _.get(forum, 'friends.gifts', 0);
@@ -96,6 +108,11 @@ export default {
 
     mounted() {
         this.initPerfectScrollbar();
+        document.addEventListener('keydown', this.closeByKey);
+    },
+
+    beforeDestroy() {
+        document.removeEventListener('keydown', this.closeByKey);
     },
 
     watch: {
@@ -115,6 +132,47 @@ export default {
     computed: {
         enemyCount() {
             return _.filter(this.enemyIds, id => id > this.seenEnemyId).length;
+        },
+
+        items() {
+            return _.flatMap(this.groups, ({ key, items }) => _.map(items, item => ({
+                ...item,
+                group: key
+            })));
+        },
+
+        /**
+         * The pinned windows which exist in this galaxy.
+         */
+        pinnedItems() {
+            return _.filter(_.map(this.pins, key => _.find(this.items, { key })));
+        },
+
+        badges() {
+            const news = {
+                alliance: this.allianceCount,
+                campaign: this.hasCampaign ? 1 : 0,
+                enemy: this.enemyCount,
+                fleets: this.threatCount,
+                friends: this.friendRequestCount || this.friendGiftCount,
+                news: this.newsCount,
+                pass: this.passCount,
+                referral: this.referralCount,
+                support: this.supportCount + this.teamCount,
+                task: this.taskCount
+            };
+            const online = {
+                fleets: this.fleetCount,
+                friends: this.friendOnlineCount
+            };
+
+            return _.mapValues(_.keyBy(this.items, 'key'), ({ key }) => {
+                if (news[key]) {
+                    return { count: Number(news[key]), isOnline: false };
+                }
+
+                return online[key] ? { count: Number(online[key]), isOnline: true } : undefined;
+            });
         },
 
         isResourceFull() {
@@ -300,7 +358,111 @@ export default {
             this.isActive = !this.isActive;
 
             if (this.isActive) {
+                this.closeGroup();
                 this.updatePerfectScrollbar();
+            }
+        },
+
+        toggleGroup({ key }) {
+            if (this.openKey === key) {
+                this.closeGroup();
+            } else {
+                this.openGroup(key);
+            }
+        },
+
+        openGroup(key) {
+            this.isActive = false;
+            this.isPinFull = false;
+            this.openKey = key;
+            this.$set(this.wasOpen, key, true);
+        },
+
+        closeGroup() {
+            this.openKey = undefined;
+        },
+
+        closeByKey({ key }) {
+            if (key === 'Escape') {
+                this.closeGroup();
+            }
+        },
+
+        /**
+         * The introduction shows the items, so their group has to be open.
+         */
+        openByGuide(name) {
+            const item = _.find(this.items, { key: name });
+            const key = item && item.group;
+
+            if (key === this.openKey) {
+                return;
+            }
+
+            if (key) {
+                this.openGroup(key);
+            } else {
+                this.closeGroup();
+            }
+        },
+
+        /**
+         * The number of news of the whole group, or who is online or flying.
+         */
+        groupBadge({ items }) {
+            const badges = _.filter(_.map(items, ({ key }) => this.badges[key]));
+            const news = _.reject(badges, 'isOnline');
+            const count = _.sumBy(news.length ? news : badges, 'count');
+
+            return count ? { count, isOnline: !news.length } : undefined;
+        },
+
+        openItem({ key, event }) {
+            const values = {
+                friends: this.friendRequestCount ? 'requests' : undefined,
+                support: !this.supportCount && this.teamCount > 0
+            };
+
+            this.closeGroup();
+            EventBus.$emit(event, values[key]);
+        },
+
+        isPinned({ key }) {
+            return _.includes(this.pins, key);
+        },
+
+        togglePin(item) {
+            const isPinned = this.isPinned(item);
+
+            this.isPinFull = !isPinned && this.pinnedItems.length >= this.maxPins;
+
+            if (this.isPinFull) {
+                return;
+            }
+
+            // Items which do not exist here would take the place of the others.
+            const pins = _.map(this.pinnedItems, 'key');
+
+            this.pins = isPinned ? _.without(pins, item.key) : [...pins, item.key];
+
+            try {
+                window.localStorage.setItem(pinKey(), JSON.stringify(this.pins));
+            } catch (e) {
+                // The browser does not allow to store anything.
+            }
+        },
+
+        loadPins() {
+            this.pins = this.defaultPins;
+
+            try {
+                const pins = JSON.parse(window.localStorage.getItem(pinKey()));
+
+                if (_.isArray(pins)) {
+                    this.pins = _.take(_.uniq(pins), this.maxPins);
+                }
+            } catch (e) {
+                // The browser does not allow to read anything.
             }
         },
 
@@ -334,22 +496,6 @@ export default {
             EventBus.$emit('unit-progress-click', unit.id);
         },
 
-        openMothership() {
-            EventBus.$emit('mothership-click');
-        },
-
-        openTrophy() {
-            EventBus.$emit('trophy-click');
-        },
-
-        openNews() {
-            EventBus.$emit('news-click');
-        },
-
-        openTask() {
-            EventBus.$emit('task-click');
-        },
-
         loadSeenEnemy() {
             try {
                 this.seenEnemyId = Number(window.localStorage.getItem(`seen-enemy${window.STORAGE_SUFFIX || ''}`)) || 0;
@@ -366,78 +512,6 @@ export default {
             } catch (e) {
                 // The browser does not allow to store anything.
             }
-        },
-
-        openCampaign() {
-            EventBus.$emit('campaign-click');
-        },
-
-        openMarket() {
-            EventBus.$emit('market-click');
-        },
-
-        openContract() {
-            EventBus.$emit('contract-click');
-        },
-
-        openSeason() {
-            EventBus.$emit('season-click');
-        },
-
-        openFaq() {
-            EventBus.$emit('faq-click');
-        },
-
-        openHelpdesk() {
-            EventBus.$emit('helpdesk-click', !this.supportCount && this.teamCount > 0);
-        },
-
-        openLexicon() {
-            EventBus.$emit('lexicon-click');
-        },
-
-        reportBug() {
-            EventBus.$emit('bug-click');
-        },
-
-        openEmpire() {
-            EventBus.$emit('empire-click');
-        },
-
-        openPass() {
-            EventBus.$emit('pass-click');
-        },
-
-        openSkins() {
-            EventBus.$emit('skins-click');
-        },
-
-        openCommanders() {
-            EventBus.$emit('commanders-click');
-        },
-
-        openFleets() {
-            EventBus.$emit('fleets-click');
-        },
-
-        openFriends() {
-            EventBus.$emit('friends-click', this.friendRequestCount ? 'requests' : undefined);
-        },
-
-        openReferral() {
-            EventBus.$emit('referral-click');
-        },
-
-        openEspionage() {
-            EventBus.$emit('espionage-click');
-        },
-
-        openEnemy() {
-            EventBus.$emit('enemy-click');
-        },
-
-        openAlliance() {
-            EventBus.$emit('alliance-click');
         }
     }
 };

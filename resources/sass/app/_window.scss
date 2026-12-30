@@ -2,7 +2,6 @@
 // a picture at the top, round tiles and glowing edges.
 $tile-bg: rgba($primary, .08);
 $tile-border: rgba($primary, .25);
-$tile-radius: 10px;
 
 @mixin tile {
     background: $tile-bg;

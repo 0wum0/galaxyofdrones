@@ -1,6 +1,10 @@
+@inject('menu', 'App\Game\MenuManager')
 <sidebar planet-url="{{ route('api_planet') }}"
          planet-name-url="{{ route('api_planet_name_update') }}"
-         user-current-url="{{ route('api_user_current_update', '__planet__') }}" inline-template>
+         user-current-url="{{ route('api_user_current_update', '__planet__') }}"
+         :groups='@json($menu->groups(), JSON_HEX_APOS | JSON_HEX_TAG | JSON_HEX_AMP)'
+         :default-pins='@json($menu::DEFAULT_PINS)'
+         :max-pins="{{ $menu::MAX_PINS }}" inline-template>
     <div class="sidebar" :class="{active: isActive}">
         <div class="sidebar-content" ref="scrollbar">
             <div class="sidebar-block" v-cloak>
@@ -169,230 +173,91 @@
                 </div>
             </div>
         </div>
-        <div class="sidebar-nav">
-            <ul class="nav nav-pills flex-column">
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       @click.prevent="toggle()">
-                        <i :class="{'fas fa-bars': !isActive, 'fas fa-times': isActive}"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <router-link :to="{name: 'home'}" data-guide="home"
-                                 class="nav-link"
-                                 :class="{active: isRouteName('home')}">
-                        <i class="fas fa-globe-americas"></i>
-                    </router-link>
-                </li>
-                <li class="nav-item">
-                    <router-link :to="{name: 'starmap'}" data-guide="starmap"
-                                 class="nav-link"
-                                 :class="{active: isRouteName('starmap')}">
-                        <i class="fas fa-satellite-dish"></i>
-                    </router-link>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       data-guide="mothership" @click.prevent="openMothership()">
-                        <i class="fas fa-rocket"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.news.singular') }}"
-                       data-guide="news" @click.prevent="openNews()">
-                        <i class="fas fa-newspaper"></i>
-                        <span v-if="newsCount" class="notification" v-cloak>@{{ newsCount }}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       data-guide="trophy" @click.prevent="openTrophy()">
-                        <i class="fas fa-trophy"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.task.plural') }}"
-                       data-guide="task" @click.prevent="openTask()">
-                        <i class="fas fa-tasks"></i>
-                        <span v-if="taskCount" class="notification" v-cloak>@{{ taskCount }}</span>
-                    </a>
-                </li>
-                @if (App\Game\CampaignManager::isEnabled())
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="#"
-                           title="{{ __('messages.campaign.title') }}"
-                           data-guide="campaign" @click.prevent="openCampaign()">
-                            <i class="fas fa-book-open"></i>
-                            <span v-if="hasCampaign" class="notification" v-cloak>1</span>
-                        </a>
-                    </li>
-                @endif
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.alliance.singular') }}"
-                       data-guide="alliance" @click.prevent="openAlliance()">
-                        <i class="fas fa-users"></i>
-                        <span v-if="allianceCount" class="notification" v-cloak>@{{ allianceCount }}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.empire.title') }}"
-                       @click.prevent="openEmpire()">
-                        <i class="fas fa-th-large"></i>
-                    </a>
-                </li>
-                @if (config('game.pass.is_enabled'))
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           :class="{unread: passCount > 0}"
-                           href="#"
-                           title="{{ __('messages.pass.title') }}"
-                           @click.prevent="openPass()">
-                            <i class="fas fa-ticket-alt"></i>
-                            <span v-if="passCount" class="notification" v-cloak>@{{ passCount }}</span>
-                        </a>
-                    </li>
-                @endif
-                @if (config('game.skin.is_enabled'))
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="#"
-                           title="{{ __('messages.skin.title') }}"
-                           @click.prevent="openSkins()">
-                            <i class="fas fa-paint-roller"></i>
-                        </a>
-                    </li>
-                @endif
-                @if (config('game.commander.is_enabled'))
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="#"
-                           title="{{ __('messages.commander.title') }}"
-                           @click.prevent="openCommanders()">
-                            <i class="fas fa-user-astronaut"></i>
-                        </a>
-                    </li>
-                @endif
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.fleets.title') }}"
-                       @click.prevent="openFleets()">
-                        <i class="fas fa-space-shuttle"></i>
-                        <span v-if="threatCount" key="threats" class="notification" title="{{ __('messages.fleets.threats') }}" v-cloak>@{{ threatCount }}</span>
-                        <span v-else-if="fleetCount" key="own" class="notification is-online" title="{{ __('messages.fleets.own') }}" v-cloak>@{{ fleetCount }}</span>
-                    </a>
-                </li>
-                @if (config('game.friend.is_enabled'))
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="#"
-                           title="{{ __('messages.friend.title') }}"
-                           @click.prevent="openFriends()">
-                            <i class="fas fa-user-friends"></i>
-                            <span v-if="friendRequestCount" key="requests" class="notification" v-cloak>@{{ friendRequestCount }}</span>
-                            <span v-else-if="friendGiftCount" key="gifts" class="notification" title="{{ __('messages.friend.gift_waiting') }}" v-cloak>@{{ friendGiftCount }}</span>
-                            <span v-else-if="friendOnlineCount" key="online" class="notification is-online" title="{{ __('messages.friend.online_count') }}" v-cloak>@{{ friendOnlineCount }}</span>
-                        </a>
-                    </li>
-                @endif
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.market.singular') }}"
-                       data-guide="market" @click.prevent="openMarket()">
-                        <i class="fas fa-store"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.contract.singular') }}"
-                       data-guide="contract" @click.prevent="openContract()">
-                        <i class="fas fa-handshake"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.enemy.plural') }}"
-                       data-guide="enemy" @click.prevent="openEnemy()">
-                        <i class="fas fa-skull-crossbones"></i>
-                        <span v-if="enemyCount" class="notification" v-cloak>@{{ enemyCount }}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.espionage.title') }}"
-                       data-guide="espionage" @click.prevent="openEspionage()">
-                        <i class="fas fa-user-secret"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.season.plural') }}"
-                       data-guide="season" @click.prevent="openSeason()">
-                        <i class="fas fa-hourglass-half"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('faq.title') }}"
-                       data-guide="faq" @click.prevent="openFaq()">
-                        <i class="fas fa-question-circle"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.lexicon.title') }}"
-                       data-guide="lexicon" @click.prevent="openLexicon()">
-                        <i class="fas fa-atlas"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.bug.title') }}"
-                       @click.prevent="reportBug()">
-                        <i class="fas fa-bug"></i>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#"
-                       title="{{ __('messages.ticket.title') }}"
-                       data-guide="support" @click.prevent="openHelpdesk()">
-                        <i class="fas fa-life-ring"></i>
-                        <span v-if="supportCount + teamCount" class="notification" v-cloak>@{{ supportCount + teamCount }}</span>
-                    </a>
-                </li>
-                @if (config('game.referral.is_enabled') && ! App\Support\Universe::isSeason())
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="#"
-                           title="{{ __('messages.referral.title') }}"
-                           @click.prevent="openReferral()">
-                            <i class="fas fa-user-plus"></i>
-                            <span v-if="referralCount" class="notification" v-cloak>@{{ referralCount }}</span>
-                        </a>
-                    </li>
-                @endif
-            </ul>
-        </div>
+        <nav class="sidebar-nav" ref="nav">
+            <button type="button"
+                    class="menu-link is-toggle"
+                    :class="{active: isActive}"
+                    :aria-expanded="isActive ? 'true' : 'false'"
+                    @click="toggle()">
+                <i :class="{'fas fa-bars': !isActive, 'fas fa-times': isActive}"></i>
+                <span>{{ __('messages.menu.details') }}</span>
+            </button>
+            <router-link :to="{name: 'home'}" data-guide="home"
+                         class="menu-link"
+                         :class="{active: isRouteName('home')}"
+                         @click.native="closeGroup()">
+                <i class="fas fa-globe-americas"></i>
+                <span>{{ __('messages.menu.planet') }}</span>
+            </router-link>
+            <router-link :to="{name: 'starmap'}" data-guide="starmap"
+                         class="menu-link"
+                         :class="{active: isRouteName('starmap')}"
+                         @click.native="closeGroup()">
+                <i class="fas fa-satellite-dish"></i>
+                <span>{{ __('messages.menu.map') }}</span>
+            </router-link>
+            <hr>
+            <button v-for="group in groups"
+                    :key="group.key"
+                    type="button"
+                    class="menu-link"
+                    :class="[`is-${group.key}`, {open: openKey === group.key}]"
+                    :aria-expanded="openKey === group.key ? 'true' : 'false'"
+                    @click="toggleGroup(group)">
+                <i class="fas" :class="group.icon"></i>
+                <span>@{{ group.name }}</span>
+                <b v-if="groupBadge(group)" class="notification" :class="{'is-online': groupBadge(group).isOnline}" v-cloak>@{{ groupBadge(group).count }}</b>
+            </button>
+            <hr v-if="pinnedItems.length">
+            <button v-for="item in pinnedItems"
+                    :key="`pin-${item.key}`"
+                    type="button"
+                    class="menu-link is-pin"
+                    :class="`is-${item.group}`"
+                    :title="item.name"
+                    :aria-label="item.name"
+                    @click="openItem(item)">
+                <i class="fas" :class="item.icon"></i>
+                <span>@{{ item.short }}</span>
+                <b v-if="badges[item.key]" class="notification" :class="{'is-online': badges[item.key].isOnline}" v-cloak>@{{ badges[item.key].count }}</b>
+            </button>
+        </nav>
+        <div v-if="openKey" class="menu-backdrop" @click="closeGroup()"></div>
+        <section v-for="group in groups"
+                 v-show="openKey === group.key"
+                 :key="`panel-${group.key}`"
+                 class="menu-panel"
+                 :class="`is-${group.key}`"
+                 :aria-label="group.name" v-cloak>
+            <header>
+                <i class="fas" :class="group.icon"></i>
+                <h5>@{{ group.name }}</h5>
+                <button type="button" class="close" aria-label="{{ __('messages.menu.close') }}" @click="closeGroup()">&times;</button>
+            </header>
+            <div class="menu-tiles">
+                <div v-for="item in group.items" :key="item.key" class="menu-tile" :data-guide="item.key">
+                    <button type="button" class="menu-open" @click="openItem(item)">
+                        <span class="menu-art" :style="wasOpen[group.key] && {backgroundImage: `url('${item.image}')`}">
+                            <b v-if="badges[item.key]" class="notification" :class="{'is-online': badges[item.key].isOnline}">@{{ badges[item.key].count }}</b>
+                        </span>
+                        <strong>@{{ item.name }}</strong>
+                        <small>@{{ item.hint }}</small>
+                    </button>
+                    <button type="button"
+                            class="menu-pin"
+                            :class="{active: isPinned(item)}"
+                            :aria-pressed="isPinned(item) ? 'true' : 'false'"
+                            :aria-label="(isPinned(item) ? '{{ __('messages.menu.unpin') }}' : '{{ __('messages.menu.pin') }}').replace(':name', item.name)"
+                            @click="togglePin(item)">
+                        <i class="fas fa-thumbtack"></i>
+                    </button>
+                </div>
+            </div>
+            <p class="menu-help" :class="{'text-warning': isPinFull}" role="status">
+                <i class="fas fa-thumbtack"></i>
+                <template v-if="isPinFull">{{ __('messages.menu.pin_full', ['count' => $menu::MAX_PINS]) }}</template>
+                <template v-else>{{ __('messages.menu.pin_hint', ['count' => $menu::MAX_PINS]) }}</template>
+            </p>
+        </section>
     </div>
 </sidebar>

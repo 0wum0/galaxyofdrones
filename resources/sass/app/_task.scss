@@ -240,24 +240,6 @@
     }
 }
 
-.sidebar-nav .nav-link {
-    position: relative;
-
-    .notification {
-        background: $danger;
-        border-radius: 2px;
-        color: $white;
-        font-size: .625rem;
-        font-weight: 500;
-        line-height: 1;
-        padding: 0 4px 2px;
-        position: absolute;
-        right: 4px;
-        text-shadow: none;
-        top: 8px;
-    }
-}
-
 .enemy {
     &-health {
         height: 8px;

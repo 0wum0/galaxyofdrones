@@ -23,31 +23,13 @@
         height: 100%;
         overflow-x: hidden;
         overflow-y: auto;
-        padding: 4px;
+        padding: 4px 3px;
         scrollbar-width: none;
         width: 59px;
 
-        .nav-link {
-            color: $primary;
-            font-size: 1.75rem;
-            height: 52px;
-            line-height: 52px;
-            padding: 0;
-            text-align: center;
-            transition: $base-transition;
-            width: 50px;
-
-            @include hover-focus {
-                color: $white;
-                text-shadow: 0 0 15px $glow-color;
-            }
-            &.active {
-                @include plain-hover-focus {
-                    background: none;
-                    color: $white;
-                    text-shadow: 0 0 15px $glow-color;
-                }
-            }
+        hr {
+            border-color: rgba($primary, .45);
+            margin: 4px 6px;
         }
     }
     &-block {
@@ -62,5 +44,262 @@
                 margin-bottom: 10px;
             }
         }
+    }
+}
+
+$menu-colors: (
+    fleet: #59b0ff,
+    empire: #ffb84d,
+    trade: #3ddc97,
+    player: #c08bff,
+    help: #ff8fb1
+);
+
+@each $name, $color in $menu-colors {
+    .menu-link.is-#{$name},
+    .menu-panel.is-#{$name} {
+        --menu: #{$color};
+        --menu-soft: #{rgba($color, .22)};
+    }
+}
+
+.menu-link {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: 9px;
+    color: var(--menu, #{$primary});
+    display: flex;
+    flex-direction: column;
+    font-size: 1.375rem;
+    gap: 3px;
+    height: 52px;
+    justify-content: center;
+    line-height: 1;
+    margin: 0 0 2px;
+    padding: 2px 0 0;
+    position: relative;
+    transition: background-color .2s, color .2s;
+    width: 100%;
+
+    > span {
+        color: $body-color;
+        font-size: .625rem;
+        letter-spacing: -.01em;
+        line-height: 1.3;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    @include hover-focus {
+        color: $white;
+        outline: 0;
+        text-decoration: none;
+
+        > span {
+            color: $white;
+        }
+    }
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px $white;
+    }
+    &.active,
+    &.open {
+        background: var(--menu-soft, #{rgba($primary, .25)});
+        box-shadow: inset 3px 0 0 var(--menu, #{$primary});
+        color: $white;
+
+        > span {
+            color: $white;
+        }
+    }
+    &.is-toggle {
+        height: 46px;
+    }
+    .notification {
+        right: 3px;
+        top: 3px;
+    }
+}
+
+.menu-link,
+.menu-art {
+    .notification {
+        background: $danger;
+        border-radius: 8px;
+        color: $white;
+        font-size: .625rem;
+        font-weight: 600;
+        line-height: 1;
+        min-width: 16px;
+        padding: 3px 4px;
+        position: absolute;
+        text-align: center;
+    }
+}
+
+// Everything next to the menu closes the open group.
+.menu-backdrop {
+    background: rgba($black, .45);
+    bottom: 0;
+    left: 100%;
+    position: absolute;
+    top: 0;
+    width: 100vw;
+}
+
+.menu-panel {
+    animation: menu-in .18s ease-out;
+    background: #0c1420 linear-gradient(#12203a, #0a101a);
+    border: 1px solid var(--menu);
+    border-left: 0;
+    border-radius: 0 14px 14px 0;
+    box-shadow: 0 0 34px var(--menu-soft);
+    display: flex;
+    flex-direction: column;
+    left: 100%;
+    max-height: 100%;
+    max-width: calc(100vw - 66px);
+    position: absolute;
+    top: 0;
+    width: 470px;
+
+    header {
+        align-items: center;
+        border-bottom: 1px solid var(--menu-soft);
+        display: flex;
+        flex-shrink: 0;
+        gap: 10px;
+        padding: 10px 14px;
+
+        > i {
+            color: var(--menu);
+            font-size: 1.125rem;
+        }
+        h5 {
+            color: $white;
+            flex: 1;
+            margin: 0;
+        }
+        .close {
+            margin: -10px -14px -10px 0;
+            padding: 10px 14px;
+        }
+    }
+}
+
+.menu-tiles {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.menu-tile {
+    display: flex;
+    position: relative;
+}
+
+.menu-open {
+    background: rgba($primary, .1);
+    border: 1px solid var(--menu-soft);
+    border-radius: $tile-radius;
+    color: $body-color;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    overflow: hidden;
+    padding: 0 0 8px;
+    text-align: left;
+    transition: border-color .2s, box-shadow .2s;
+    width: 100%;
+
+    @include hover-focus {
+        border-color: var(--menu);
+        box-shadow: 0 0 14px var(--menu-soft);
+        outline: 0;
+    }
+    strong,
+    small {
+        padding: 0 9px;
+    }
+    strong {
+        color: $white;
+        font-size: .9375rem;
+        padding-top: 6px;
+    }
+    small {
+        font-size: .75rem;
+    }
+}
+
+.menu-art {
+    background: $blue-dark center / cover;
+    display: block;
+    height: 70px;
+    position: relative;
+    width: 100%;
+
+    .notification {
+        left: 6px;
+        top: 6px;
+    }
+}
+
+.menu-pin {
+    background: none;
+    border: 0;
+    color: $white;
+    height: 40px;
+    padding: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 40px;
+
+    i {
+        background: rgba($black, .6);
+        border-radius: 50%;
+        font-size: .75rem;
+        height: 26px;
+        line-height: 26px;
+        opacity: .85;
+        transform: rotate(35deg);
+        transition: transform .2s;
+        width: 26px;
+    }
+    &:focus-visible {
+        outline: 2px solid $white;
+        outline-offset: -4px;
+    }
+    &.active i {
+        background: var(--menu);
+        color: #0a101a;
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.menu-help {
+    flex-shrink: 0;
+    font-size: .75rem;
+    line-height: 1.3;
+    margin: 0;
+    padding: 0 14px 12px;
+}
+
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        transform: translateX(-14px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-panel {
+        animation: none;
     }
 }

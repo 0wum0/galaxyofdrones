@@ -28,7 +28,7 @@ return [
                 ['What do I do first?', 'Follow the introduction. It leads you through every step with an arrow and rewards you for it. First you build a mine, then a power plant.'],
                 ['Does the game go on while I am away?', 'Yes. Mines dig, buildings are finished and fleets fly, even while you sleep. When you come back, a window shows you what has happened.'],
                 ['Can somebody attack me right away?', 'No. At the beginning you are under newcomer protection. It ends when its time is up, when you reach a certain level or when you attack a player yourself.'],
-                ['Where do I find everything?', 'The menu is on the left. From top to bottom: your planet, the star map, the mothership and many more places. At the top right you find your mailbox, the forum and the settings.'],
+                ['Where do I find everything?', 'The menu is on the left, with your planet, the map and five groups. Tap on a group and you see everything that belongs to it. With the pin you keep your favorite windows directly on the left. At the top right you find your mailbox, the forum and the settings.'],
             ],
         ],
         'resources' => [
@@ -68,7 +68,7 @@ return [
             'title' => 'Star map and flights',
             'intro' => 'Here you see the galaxy and send your fleets.',
             'items' => [
-                ['How do I use the map?', 'Tap on the satellite dish in the menu on the left. Move the map with your finger or the mouse. Tap on a planet and you see what you can do there.'],
+                ['How do I use the map?', 'Tap on Map in the menu on the left. Move the map with your finger or the mouse. Tap on a planet and you see what you can do there.'],
                 ['How do I send a fleet?', 'Tap on a planet and choose for example Scout, Attack or Occupy. Enter how many drones should fly and send them off.'],
                 ['How long does a flight take?', 'It depends on the distance and on how fast your drones are. The slowest drone sets the pace. You see the arrival time before the start.'],
                 ['What else can I discover there?', 'Asteroids with ore, wrecks with loot, secret caches and wormholes. Through a wormhole your fleets reach the other end much faster.'],
@@ -83,7 +83,7 @@ return [
                 ['Why can I not occupy a planet?', 'Usually you need the settler, the research for the resource of the planet, or a shield protects it. The game tells you the reason when you tap on the planet.'],
                 ['Can somebody take a planet from me?', 'Yes, but never your capital. Your mothership guards it. You protect the others with drones, towers and shields.'],
                 ['How do I switch between my planets?', 'Open the menu on the left and choose the planet at the top. With the pencil next to it you give it a name of your own.'],
-                ['How do I see all my planets at once?', 'Tap on the tiles on the left. There you see all planets in one list, with free fields and full storages.'],
+                ['How do I see all my planets at once?', 'Tap on Empire in the menu on the left and then on My empire. There you see all planets in one list, with free fields and full storages.'],
             ],
         ],
         'battle' => [
@@ -127,7 +127,7 @@ return [
             'title' => 'Mothership and research',
             'intro' => 'Your mothership is storage, laboratory and home in one.',
             'items' => [
-                ['What do I do in the mothership?', 'You research new drones and resources, store cargo and complete missions. Tap on the rocket in the menu on the left.'],
+                ['What do I do in the mothership?', 'You research new drones and resources, store cargo and complete missions. Tap on Fleet in the menu on the left and then on Mothership.'],
                 ['How do I bring something there?', 'With the trading post. Tap on it and send resources or drones to the mothership. For resources you need freighters.'],
                 ['What are technologies?', 'Improvements for your whole empire, for example faster flights or stronger weapons. Only one research runs at a time.'],
                 ['What are missions?', 'The mission center asks you for resources. If you deliver them in time, you get energy and experience. You find new missions in the mailbox.'],
@@ -139,7 +139,7 @@ return [
             'intro' => 'Alone you are good. Together you are really strong.',
             'items' => [
                 ['What does an alliance bring me?', 'Members do not attack each other. You send each other resources and drones, talk in the chat and defeat big enemies together.'],
-                ['How do I join one?', 'Tap on the sign with the people on the left. There you see all alliances and can join or apply. You can also found one yourself.'],
+                ['How do I join one?', 'Tap on Players in the menu on the left and then on Alliance. There you see all alliances and can join or apply. You can also found one yourself.'],
                 ['What are space bosses?', 'Huge enemies which are too strong for one player. Attack together. The damage stays, and everybody gets their share of the reward.'],
                 ['What is the titan?', 'Once a week a giant enemy attacks all players in the evening. A rift opens near your capital. Attack it as often as you want: The damage of everybody counts together. You can see when it starts under “Enemies” on the tab “Titan”.'],
                 ['How do I send energy to somebody?', 'Open your alliance and tap on Help. Choose a member, enter the amount and tap on Give. The energy arrives at once. Everybody can only get a certain amount per day, and new members wait for one day first.'],
@@ -148,7 +148,7 @@ return [
                 ['How do I protect a friend?', 'Open your alliance and tap on Defense. Pick their planet and send a fleet there. Your drones stay there and fight along when somebody attacks. You can also give a shield as a gift.'],
                 ['Do the drones still belong to me then?', 'Yes. You can call them back at any time. But drones which you lose in a battle are gone. If one of you leaves the alliance, the fleet flies home by itself.'],
                 ['I am under attack! Who helps me?', 'In your alliance under Defense, tap on Call for help. All members get a message at once and see when the attack arrives.'],
-                ['How do I attack together with friends?', 'Tap on Fleets in the menu on the left. If a friend or a member of your alliance is attacking something, tap on Join the attack there and choose your drones. All fleets arrive at the same time and fight together. The loot is shared.'],
+                ['How do I attack together with friends?', 'Tap on Fleet in the menu on the left and then on Fleets. If a friend or a member of your alliance is attacking something, tap on Join the attack there and choose your drones. All fleets arrive at the same time and fight together. The loot is shared.'],
                 ['What is the red alert?', 'Leaders and officers start it when it gets serious. Then all planets of the alliance defend themselves better for some time. It is paid from the bank.'],
                 ['How do we change the logo of the alliance?', 'The leader opens the alliance and taps on Edit. There they pick an emblem or upload a picture of their own.'],
                 ['What are megastructures?', 'Gigantic constructions for which all members donate. When a level is finished, it works for the whole alliance.'],
@@ -177,7 +177,7 @@ return [
                 ['What do I get every day?', 'A gift for your visit and new tasks. If you come every day, the gift grows bigger and bigger.'],
                 ['How do I level up?', 'You get experience for almost everything: building, researching, fighting and missions. When the bar at the top right is full, you reach the next level.'],
                 ['What are achievements?', 'Goals which you reach along the way. You get titles for them which everybody can see in your profile.'],
-                ['What is the story?', 'An adventure in several chapters, with Commander Voss and me. Tap on the open book on the left.'],
+                ['What is the story?', 'An adventure in several chapters, with Commander Voss and me. Tap on Empire in the menu on the left and then on Story.'],
                 ['What is a season?', 'A fast round in a galaxy of its own. Everybody starts from zero there. Your main game goes on as usual.'],
             ],
         ],

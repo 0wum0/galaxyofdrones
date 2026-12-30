@@ -60,6 +60,15 @@ export default {
         }
     },
 
+    watch: {
+        step(step, previous) {
+            // The menu of the last item would cover the planet.
+            if (previous && previous.key === 'tour' && (!step || step.key !== 'tour')) {
+                EventBus.$emit('guide-menu');
+            }
+        }
+    },
+
     methods: {
         explain() {
             this.closeWindows(() => EventBus.$emit('tutorial-open'));
@@ -115,6 +124,14 @@ export default {
 
         point(target) {
             const isElement = target instanceof window.Element;
+
+            // An item of a closed group is not there yet.
+            if (isElement && !target.offsetWidth) {
+                this.target = undefined;
+                this.ring = undefined;
+
+                return;
+            }
 
             if (isElement && target !== this.target) {
                 target.scrollIntoView({ block: 'center', inline: 'nearest' });
@@ -191,6 +208,8 @@ export default {
 
         showTour() {
             const name = this.tour()[this.tourIndex];
+
+            EventBus.$emit('guide-menu', name);
 
             return { text: this.texts.tour[name], target: this.link(name), canContinue: true };
         },

@@ -28,7 +28,7 @@ return [
                 ['Was mache ich zuerst?', 'Folge der Einführung. Sie führt dich mit einem Pfeil durch jeden Schritt und belohnt dich dafür. Zuerst baust du eine Mine, dann ein Kraftwerk.'],
                 ['Läuft das Spiel weiter, wenn ich weg bin?', 'Ja. Minen graben, Gebäude werden fertig und Flotten fliegen, auch wenn du schläfst. Kommst du zurück, zeigt dir ein Fenster, was inzwischen passiert ist.'],
                 ['Kann mich jemand gleich angreifen?', 'Nein. Am Anfang stehst du unter Neulingsschutz. Er endet, wenn seine Zeit um ist, wenn du eine bestimmte Stufe erreichst oder wenn du selbst einen Spieler angreifst.'],
-                ['Wo finde ich alles?', 'Links ist das Menü. Von oben nach unten: dein Planet, die Sternenkarte, das Mutterschiff und viele weitere Bereiche. Oben rechts findest du dein Postfach, das Forum und die Einstellungen.'],
+                ['Wo finde ich alles?', 'Links ist das Menü mit deinem Planeten, der Karte und fünf Gruppen. Tippe auf eine Gruppe, und du siehst alles, was dazugehört. Mit der Nadel heftest du deine Lieblingsfenster direkt links an. Oben rechts findest du dein Postfach, das Forum und die Einstellungen.'],
             ],
         ],
         'resources' => [
@@ -68,7 +68,7 @@ return [
             'title' => 'Sternenkarte und Flüge',
             'intro' => 'Hier siehst du die Galaxie und schickst deine Flotten los.',
             'items' => [
-                ['Wie benutze ich die Karte?', 'Tippe links im Menü auf die Satellitenschüssel. Mit dem Finger oder der Maus verschiebst du die Karte. Tippe auf einen Planeten, und du siehst, was du dort tun kannst.'],
+                ['Wie benutze ich die Karte?', 'Tippe links im Menü auf Karte. Mit dem Finger oder der Maus verschiebst du die Karte. Tippe auf einen Planeten, und du siehst, was du dort tun kannst.'],
                 ['Wie schicke ich eine Flotte los?', 'Tippe auf einen Planeten und wähle zum Beispiel Spähen, Angreifen oder Besetzen. Gib ein, wie viele Drohnen fliegen sollen, und schicke sie ab.'],
                 ['Wie lange dauert ein Flug?', 'Das hängt von der Entfernung ab und davon, wie schnell deine Drohnen sind. Die langsamste Drohne bestimmt das Tempo. Die Ankunftszeit siehst du vor dem Start.'],
                 ['Was kann ich dort noch entdecken?', 'Asteroiden mit Erz, Trümmerfelder mit Beute, geheime Verstecke und Wurmlöcher. Durch ein Wurmloch kommen deine Flotten viel schneller ans andere Ende.'],
@@ -83,7 +83,7 @@ return [
                 ['Warum kann ich einen Planeten nicht besetzen?', 'Meistens fehlt der Siedler, die Forschung für den Rohstoff des Planeten, oder ein Schild schützt ihn. Das Spiel nennt dir den Grund, wenn du auf den Planeten tippst.'],
                 ['Kann mir jemand einen Planeten wegnehmen?', 'Ja, aber nie deinen Hauptplaneten. Den bewacht dein Mutterschiff. Die anderen schützt du mit Drohnen, Türmen und Schilden.'],
                 ['Wie wechsle ich zwischen meinen Planeten?', 'Klappe links das Menü auf und wähle oben den Planeten aus. Mit dem Stift daneben gibst du ihm einen eigenen Namen.'],
-                ['Wie sehe ich alle meine Planeten auf einmal?', 'Tippe links auf die Kacheln. Dort siehst du alle Planeten in einer Liste, mit freien Bauplätzen und vollen Lagern.'],
+                ['Wie sehe ich alle meine Planeten auf einmal?', 'Tippe links im Menü auf Reich und dann auf Mein Reich. Dort siehst du alle Planeten in einer Liste, mit freien Bauplätzen und vollen Lagern.'],
             ],
         ],
         'battle' => [
@@ -127,7 +127,7 @@ return [
             'title' => 'Mutterschiff und Forschung',
             'intro' => 'Dein Mutterschiff ist Lager, Labor und Zuhause zugleich.',
             'items' => [
-                ['Was mache ich im Mutterschiff?', 'Du erforschst neue Drohnen und Rohstoffe, lagerst Fracht und schließt Missionen ab. Tippe links im Menü auf die Rakete.'],
+                ['Was mache ich im Mutterschiff?', 'Du erforschst neue Drohnen und Rohstoffe, lagerst Fracht und schließt Missionen ab. Tippe links im Menü auf Flotte und dann auf Mutterschiff.'],
                 ['Wie bringe ich etwas dorthin?', 'Mit dem Handelsposten. Tippe darauf und schicke Rohstoffe oder Drohnen zum Mutterschiff. Für Rohstoffe brauchst du Frachter.'],
                 ['Was sind Technologien?', 'Verbesserungen für dein ganzes Reich, zum Beispiel schnellere Flüge oder stärkere Waffen. Es läuft immer nur eine Forschung gleichzeitig.'],
                 ['Was sind Missionen?', 'Die Missionszentrale bittet dich um Rohstoffe. Lieferst du sie rechtzeitig, bekommst du Energie und Erfahrung. Neue Missionen findest du im Postfach.'],
@@ -139,7 +139,7 @@ return [
             'intro' => 'Allein bist du gut. Zusammen seid ihr richtig stark.',
             'items' => [
                 ['Was bringt mir eine Allianz?', 'Mitglieder greifen sich nicht an. Ihr schickt euch Rohstoffe und Drohnen, sprecht im Chat und besiegt gemeinsam große Gegner.'],
-                ['Wie trete ich einer bei?', 'Tippe links auf das Zeichen mit den Personen. Dort siehst du alle Allianzen und kannst beitreten oder dich bewerben. Du kannst auch selbst eine gründen.'],
+                ['Wie trete ich einer bei?', 'Tippe links im Menü auf Spieler und dann auf Allianz. Dort siehst du alle Allianzen und kannst beitreten oder dich bewerben. Du kannst auch selbst eine gründen.'],
                 ['Was sind Weltraumbosse?', 'Riesige Gegner, die für einen allein zu stark sind. Greift gemeinsam an. Der Schaden bleibt, und jeder bekommt seinen Anteil an der Belohnung.'],
                 ['Was ist der Titan?', 'Einmal in der Woche greift abends ein riesiger Gegner alle Spieler an. Neben deinem Hauptplaneten öffnet sich ein Riss. Greif ihn an, so oft du willst: Der Schaden von allen zählt zusammen. Wann es losgeht, siehst du unter „Feinde“ im Reiter „Titan“.'],
                 ['Wie schicke ich jemandem Energie?', 'Öffne deine Allianz und tippe auf Hilfe. Wähle ein Mitglied, gib die Menge ein und tippe auf Geben. Die Energie kommt sofort an. Jeder kann an einem Tag nur eine bestimmte Menge bekommen, und neue Mitglieder warten zuerst einen Tag.'],
@@ -148,7 +148,7 @@ return [
                 ['Wie beschütze ich einen Freund?', 'Öffne deine Allianz und tippe auf Verteidigung. Suche seinen Planeten aus und schicke eine Flotte hin. Deine Drohnen bleiben dort und kämpfen mit, wenn jemand angreift. Du kannst auch einen Schild schenken.'],
                 ['Gehören mir die Drohnen dann noch?', 'Ja. Du kannst sie jederzeit zurückrufen. Verlierst du im Kampf Drohnen, sind diese aber weg. Verlässt einer von euch die Allianz, fliegt die Flotte von selbst nach Hause.'],
                 ['Ich werde angegriffen! Wer hilft mir?', 'Tippe in deiner Allianz unter Verteidigung auf Um Hilfe rufen. Alle Mitglieder bekommen sofort eine Nachricht und sehen, wann der Angriff ankommt.'],
-                ['Wie greife ich mit Freunden zusammen an?', 'Tippe links im Menü auf Flotten. Greift ein Freund oder ein Mitglied deiner Allianz gerade etwas an, tippe dort auf Mit angreifen und wähle deine Drohnen. Alle Flotten kommen gleichzeitig an und kämpfen gemeinsam. Die Beute wird geteilt.'],
+                ['Wie greife ich mit Freunden zusammen an?', 'Tippe links im Menü auf Flotte und dann auf Flotten. Greift ein Freund oder ein Mitglied deiner Allianz gerade etwas an, tippe dort auf Mit angreifen und wähle deine Drohnen. Alle Flotten kommen gleichzeitig an und kämpfen gemeinsam. Die Beute wird geteilt.'],
                 ['Was ist der rote Alarm?', 'Anführer und Offiziere lösen ihn aus, wenn es ernst wird. Dann verteidigen sich alle Planeten der Allianz eine Zeit lang besser. Bezahlt wird aus der Kasse.'],
                 ['Wie ändern wir das Logo der Allianz?', 'Der Anführer öffnet die Allianz und tippt auf Bearbeiten. Dort sucht er ein Wappen aus oder lädt ein eigenes Bild hoch.'],
                 ['Was sind Großbauten?', 'Gewaltige Anlagen, für die alle Mitglieder spenden. Ist eine Stufe fertig, wirkt sie für die ganze Allianz.'],
@@ -177,7 +177,7 @@ return [
                 ['Was bekomme ich jeden Tag?', 'Ein Geschenk für deinen Besuch und neue Aufgaben. Kommst du jeden Tag, wird das Geschenk immer größer.'],
                 ['Wie steige ich auf?', 'Für fast alles bekommst du Erfahrung: bauen, forschen, kämpfen und Missionen. Ist der Balken oben rechts voll, steigst du eine Stufe auf.'],
                 ['Was sind Erfolge?', 'Ziele, die du nebenbei erreichst. Du bekommst dafür Titel, die alle in deinem Profil sehen können.'],
-                ['Was ist die Geschichte?', 'Ein Abenteuer in mehreren Kapiteln, mit Kommandantin Voss und mir. Tippe links auf das offene Buch.'],
+                ['Was ist die Geschichte?', 'Ein Abenteuer in mehreren Kapiteln, mit Kommandantin Voss und mir. Tippe links im Menü auf Reich und dann auf Geschichte.'],
                 ['Was ist eine Saison?', 'Eine schnelle Runde in einer eigenen Galaxie. Alle fangen dort bei null an. Dein Hauptspiel läuft daneben ganz normal weiter.'],
             ],
         ],
