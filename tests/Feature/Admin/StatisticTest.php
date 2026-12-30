@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Game\StatisticManager;
+use App\Models\BattleLog;
 use App\Models\PlayerDay;
 use App\Models\User;
 use Carbon\Carbon;
@@ -100,6 +101,27 @@ class StatisticTest extends AdminTestCase
 
         $this->days($this->player, [Carbon::now(config('game.admin_timezone'))->toDateString()]);
         $this->assertSame([], $this->manager()->lostInTutorial());
+    }
+
+    public function testLostStages()
+    {
+        $this->assertNull($this->manager()->lostStages());
+        $this->days($this->player, [Carbon::now()->subDays(12)->toDateString()]);
+        User::whereIn('id', [$this->admin->id, $this->player->id])->update(['created_at' => Carbon::now()->subDays(20), 'tutorial_step' => 10]);
+        $this->days($this->admin, [Carbon::now()->toDateString()]);
+
+        $this->assertSame(['Vor dem zweiten Planeten' => 1], $this->manager()->lostStages());
+
+        BattleLog::unguarded(fn () => BattleLog::create([
+            'start_id' => $this->player->capital_id, 'end_id' => $this->player->capital_id,
+            'start_name' => 'A', 'end_name' => 'B', 'attacker_id' => $this->admin->id, 'defender_id' => $this->player->id,
+            'type' => BattleLog::TYPE_ATTACK, 'winner' => BattleLog::WINNER_ATTACKER, 'created_at' => Carbon::now()->subDays(12),
+        ]));
+        $this->assertSame(['Kurz nach einem verlorenen Angriff' => 1], $this->manager()->lostStages());
+
+        $this->player->update(['tutorial_step' => 2]);
+        $this->assertSame(['In der Einführung' => 1], $this->manager()->lostStages());
+        $this->get('/admin/auswertung')->assertOk()->assertSee('An welcher Stelle');
     }
 
     public function testPage()

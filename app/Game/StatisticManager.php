@@ -2,7 +2,9 @@
 
 namespace App\Game;
 
+use App\Models\BattleLog;
 use App\Models\BattleShare;
+use App\Models\Planet;
 use App\Models\PlayerDay;
 use App\Models\Referral;
 use App\Models\User;
@@ -238,6 +240,67 @@ class StatisticManager
         }
 
         return $result;
+    }
+
+    /**
+     * Where in the game were the players who do not play any more?
+     *
+     * @return array|null
+     */
+    public function lostStages()
+    {
+        if (! $this->since()?->lte($this->today()->subDays(6))) {
+            return null;
+        }
+
+        $last = PlayerDay::query()->toBase()->selectRaw('user_id, max(day) as day')->groupBy('user_id')->pluck('day', 'user_id');
+        $limit = $this->today()->subDays(6)->toDateString();
+
+        $players = $this->players()
+            ->where('created_at', '<', $this->start(7))
+            ->get()
+            ->filter(fn (User $user) => ($last[$user->id] ?? '') < $limit);
+
+        $planets = Planet::whereIn('user_id', $players->modelKeys())->toBase()
+            ->selectRaw('user_id, count(*) as total')->groupBy('user_id')->pluck('total', 'user_id');
+        $result = array_fill_keys([
+            'Ohne eigenen Planeten', 'In der Einführung', 'Kurz nach einem verlorenen Angriff',
+            'Vor dem zweiten Planeten', 'Mehrere Planeten, ohne Allianz', 'Mehrere Planeten, mit Allianz',
+        ], 0);
+
+        foreach ($players as $user) {
+            ++$result[match (true) {
+                ! $user->started_at => 'Ohne eigenen Planeten',
+                $user->tutorial_step < array_search(TaskManager::LONG_STEPS[0], array_keys(TaskManager::TUTORIAL), true) => 'In der Einführung',
+                $this->wasBeaten($user, $last[$user->id] ?? null) => 'Kurz nach einem verlorenen Angriff',
+                ($planets[$user->id] ?? 0) < 2 => 'Vor dem zweiten Planeten',
+                ! $user->alliance_id => 'Mehrere Planeten, ohne Allianz',
+                default => 'Mehrere Planeten, mit Allianz',
+            }];
+        }
+
+        return array_filter($result);
+    }
+
+    /**
+     * Has the player lost a planet or a battle in the last days?
+     *
+     * @return bool
+     */
+    protected function wasBeaten(User $user, $day)
+    {
+        if (! $day) {
+            return false;
+        }
+
+        $end = CarbonImmutable::parse($day, config('game.admin_timezone'))->addDay()->setTimezone('UTC');
+
+        return BattleLog::where('defender_id', $user->id)
+            ->where('type', '!=', BattleLog::TYPE_SCOUT)
+            ->where('winner', BattleLog::WINNER_ATTACKER)
+            // The last battle often happens while the player is away.
+            ->whereBetween('created_at', [$end->subDays(3), $end->addDays(2)])
+            ->exists();
     }
 
     /**

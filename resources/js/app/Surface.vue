@@ -328,7 +328,7 @@ export default {
 
             if (this.lifeKey !== key) {
                 this.lifeKey = key;
-                this.life.update(sites, this.planet.id || 0);
+                this.life.update(sites, this.planet.id || 0, this.planet.resource_id);
             }
         },
 

@@ -102,6 +102,17 @@
         </section>
 
         <section class="panel">
+            <h2>An welcher Stelle hören Spieler auf?</h2>
+            <p class="muted">Spieler, die seit 7 Tagen nicht da waren. Der längste Balken zeigt, wo sich eine Verbesserung am meisten lohnt.</p>
+            @if ($stages === null)
+                <p class="empty">Das zeigt die Auswertung, sobald die Spieltage seit einer Woche gezählt werden.</p>
+            @elseif ($stages)
+                @include('admin.bars', ['items' => $stages, 'total' => array_sum($stages)])
+            @else
+                <p class="empty">Bisher niemand.</p>
+            @endif
+        </section>
+        <section class="panel">
             <h2>Wo hören Spieler in der Einführung auf?</h2>
             <p class="muted">Spieler, die seit 7 Tagen nicht da waren, und der Schritt, an dem sie stehen.</p>
             @if ($lost === null)

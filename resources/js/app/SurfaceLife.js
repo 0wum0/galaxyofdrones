@@ -3,16 +3,20 @@ import {
 } from 'pixi.js';
 
 import Effects from './Effects';
+import Weather from './Weather';
 
 /**
  * Everything which moves on the planet: smoke, lights, sparks at the building
- * sites, drones between the buildings and the change of day and night.
+ * sites, drones between the buildings, the change of day and night and the
+ * weather.
  */
 const DAY_LENGTH = 600;
 const TILE = { x: 160, y: 120 };
 const MAX_PARTICLES = { high: 260, low: 80, off: 0 };
 const HOVER_DRONES = { high: 5, low: 2, off: 0 };
 const FLY_HEIGHT = 95;
+// The drones at the building sites: how many sites, and how many at each.
+const BUILDERS = { high: [4, 2], low: [2, 1], off: [0, 0] };
 
 // Where the smoke and the lights come from, measured in the tile.
 const SMOKE = {
@@ -75,6 +79,7 @@ export default class SurfaceLife {
         this.pool = [];
         this.drones = [];
         this.lights = [];
+        this.builders = [];
         this.time = 0;
         this.flyover = 6;
         this.isReady = false;
@@ -90,8 +95,10 @@ export default class SurfaceLife {
         this.lightLayer = new Container();
         this.droneLayer = new Container();
         this.sparkLayer = new Container();
+        this.weather = new Weather(width, height, this.glow, this.puff);
         this.layers = [
-            this.smokeLayer, this.droneLayer, this.sky, this.lightLayer, this.sparkLayer
+            this.smokeLayer, this.droneLayer, this.sky, this.lightLayer, this.sparkLayer,
+            this.weather.layer
         ];
         this.layers.forEach(layer => { layer.interactiveChildren = false; });
     }
@@ -99,12 +106,21 @@ export default class SurfaceLife {
     /**
      * The buildings with their position on the planet.
      */
-    update(sites, seed) {
+    update(sites, seed, kind) {
+        const key = [seed, kind, Effects.level].join();
+
+        // The rain does not start again because of a new building.
+        if (this.weatherKey !== key) {
+            this.weatherKey = key;
+            this.weather.update(kind, seed);
+        }
+
         this.sites = sites;
         this.seed = seed;
         this.isReady = true;
         this.createLights();
         this.createDrones();
+        this.createBuilders();
     }
 
     createLights() {
@@ -161,6 +177,76 @@ export default class SurfaceLife {
         }
     }
 
+    createBuilders() {
+        this.builders.forEach(({ drone, beam }) => {
+            removeShip(drone);
+            beam.destroy();
+        });
+
+        const [siteCount, count] = BUILDERS[Effects.level];
+        const sites = _.take(this.sites.filter(({ isSite }) => isSite), siteCount);
+
+        this.builders = _.flatMap(sites, site => _.times(count, index => {
+            const beam = new Sprite(this.weather.line);
+
+            beam.anchor.set(0, 0.5);
+            beam.tint = 0x9fe4ff;
+            beam.blendMode = BLEND_MODES.ADD;
+            this.sparkLayer.addChild(beam);
+
+            return {
+                site,
+                beam,
+                drone: this.createDrone(site),
+                angle: index * Math.PI + (site.x % 6)
+            };
+        }));
+    }
+
+    /**
+     * Where the welding of the site happens right now.
+     */
+    weldingPoint(site) {
+        const slot = Math.floor(this.time * 0.6 + site.x);
+
+        return [
+            site.x + TILE.x + ((slot * 37) % 90) - 45,
+            site.y + TILE.y - 10 - ((slot * 23) % 45)
+        ];
+    }
+
+    isWelding(site) {
+        return Math.sin(this.time * 1.7 + site.x) + Math.sin(this.time * 4.3 + site.y) >= -0.4;
+    }
+
+    /**
+     * They circle around the site and weld from the air.
+     */
+    moveBuilders(step) {
+        this.builders.forEach(builder => {
+            const { site, drone, beam } = builder;
+
+            builder.angle += step * 0.55;
+
+            const x = site.x + TILE.x + Math.cos(builder.angle) * 88;
+            const y = site.y + TILE.y - 78 + Math.sin(builder.angle) * 30
+                + Math.sin(this.time * 2.1 + drone.phase) * 4;
+            const [targetX, targetY] = this.weldingPoint(site);
+
+            drone.body.position.set(x, y);
+            drone.body.rotation = -Math.sin(builder.angle) * 0.14;
+            drone.body.children[0].alpha = 0.6 + 0.3 * Math.sin(this.time * 14 + drone.phase);
+            drone.shadow.position.set(x + 10, site.y + TILE.y + Math.sin(builder.angle) * 30 + 14);
+
+            beam.position.set(x, y + 8);
+            beam.rotation = Math.atan2(targetY - y - 8, targetX - x);
+            beam.scale.set(Math.hypot(targetX - x, targetY - y - 8) / 64, 0.7);
+            beam.alpha = this.isWelding(site)
+                ? 0.5 + 0.25 * Math.sin(this.time * 9 + drone.phase)
+                : 0;
+        });
+    }
+
     createDrone(place) {
         const shadow = new Sprite(this.puff);
         const body = new Sprite(Texture.from(`${this.imagePath}/unit-13-sm.webp`));
@@ -207,6 +293,8 @@ export default class SurfaceLife {
         this.emit(step);
         this.moveParticles(step);
         this.moveDrones(step);
+        this.moveBuilders(step);
+        this.weather.animate(step);
         this.flyOver(step);
     }
 
@@ -285,16 +373,11 @@ export default class SurfaceLife {
      * The welding pauses from time to time.
      */
     sparks(site, step, share) {
-        const beat = Math.sin(this.time * 1.7 + site.x) + Math.sin(this.time * 4.3 + site.y);
-
-        if (beat < -0.4) {
+        if (!this.isWelding(site)) {
             return;
         }
 
-        const slot = Math.floor(this.time * 0.6 + site.x);
-        const x = site.x + TILE.x + ((slot * 37) % 90) - 45;
-        const y = site.y + TILE.y - 10 - ((slot * 23) % 45);
-
+        const [x, y] = this.weldingPoint(site);
         const count = Math.random() < step * 60 * share ? 3 : 0;
 
         _.times(count, () => this.add(this.sparkLayer, this.glow, {
@@ -462,6 +545,8 @@ export default class SurfaceLife {
 
     destroy() {
         this.isReady = false;
+        this.weather.destroy();
+        this.layers = _.without(this.layers, this.weather.layer);
         this.layers.forEach(layer => layer.destroy({ children: true }));
         this.pool.forEach(sprite => sprite.destroy());
         this.glow.destroy(true);

@@ -44,6 +44,7 @@ class StatisticController extends Controller
             'progress' => $manager->progress(),
             'steps' => $manager->tutorialSteps($days),
             'lost' => $manager->lostInTutorial(),
+            'stages' => $manager->lostStages(),
             'usage' => $manager->usage(),
             'started' => $manager->players()->whereNotNull('started_at')->count(),
         ]);

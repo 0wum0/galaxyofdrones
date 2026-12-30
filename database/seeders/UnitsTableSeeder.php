@@ -155,14 +155,14 @@ class UnitsTableSeeder extends Seeder
             'attack' => 1,
             'defense' => 1,
             'supply' => 100,
-            'train_cost' => 31200,
-            'train_time' => 10800,
+            'train_cost' => 18000,
+            'train_time' => 7200,
             'description' => [
                 'en' => 'Occupies the planets.',
             ],
             'research_experience' => 10282,
-            'research_cost' => 20563,
-            'research_time' => 41126,
+            'research_cost' => 12000,
+            'research_time' => 21600,
         ]);
 
         foreach (Drones::rows() as $row) {
