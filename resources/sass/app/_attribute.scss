@@ -80,6 +80,21 @@
                     left: 0;
                 }
             }
+            // The crystals are small in their picture, so they get closer and a frame.
+            > [class*="col-"]:first-child > .item[class*="resource-"] {
+                background: radial-gradient(rgba($primary, .35), rgba($blue-dark, .4) 70%);
+                border: 1px solid rgba($primary, .45);
+                border-radius: 14px;
+                height: 104px;
+                margin-bottom: 10px;
+                overflow: hidden;
+                width: 104px;
+
+                &:before {
+                    top: 0;
+                    transform: translate(-56px, -42px) scale(.9);
+                }
+            }
             .attribute-row,
             .list-inline,
             .unit-choice,

@@ -1,7 +1,7 @@
 import Sound from './Sound';
 
 // The folders with recorded sentences.
-const LANGUAGES = ['de', 'en'];
+const LANGUAGES = ['de', 'en', 'es', 'fr', 'pl'];
 
 /**
  * The recorded sentences. They are played like all other sounds, because the

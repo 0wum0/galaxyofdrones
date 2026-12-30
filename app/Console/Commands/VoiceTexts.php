@@ -12,6 +12,12 @@ use Illuminate\Console\Command;
 class VoiceTexts extends Command
 {
     /**
+     * The languages with recordings, the same as in VoiceClips.js. There is no
+     * voice for Turkish which may be used in a game with a shop.
+     */
+    const LANGUAGES = ['de', 'en', 'es', 'fr', 'pl'];
+
+    /**
      * The highest level with its own recording.
      */
     const MAX_LEVEL = 60;
@@ -33,7 +39,7 @@ class VoiceTexts extends Command
     {
         $texts = [];
 
-        foreach (['de', 'en'] as $locale) {
+        foreach (static::LANGUAGES as $locale) {
             app()->setLocale($locale);
 
             $texts[$locale] = array_merge(

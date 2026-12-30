@@ -18,6 +18,7 @@ export default {
     data() {
         return {
             energy: 0,
+            isLoaded: false,
             data: {
                 resource: undefined,
                 units: []
@@ -32,7 +33,7 @@ export default {
 
     computed: {
         isEmpty() {
-            return !this.data.resource && !this.data.units.length;
+            return this.isLoaded && !this.data.resource && !this.data.units.length;
         }
     },
 
@@ -49,7 +50,10 @@ export default {
             }
 
             axios.get(this.url).then(
-                response => { this.data = response.data; }
+                response => {
+                    this.data = response.data;
+                    this.isLoaded = true;
+                }
             );
         },
 

@@ -712,7 +712,9 @@ return [
     ],
 
     'research' => [
-        'empty' => 'Keine Forschungen.',
+        'empty' => 'Alles freigeschaltet!',
+        'empty_hint' => 'Du hast alle Drohnen und Rohstoffe erforscht. Weiter geht es mit den Technologien: Sie verbessern dein ganzes Reich.',
+        'empty_button' => 'Zu den Technologien',
         'singular' => 'Erforschen',
     ],
 

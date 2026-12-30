@@ -712,7 +712,9 @@ return [
     ],
 
     'research' => [
-        'empty' => 'No researches.',
+        'empty' => 'Everything unlocked!',
+        'empty_hint' => 'You have researched all drones and resources. The technologies come next: they improve your whole empire.',
+        'empty_button' => 'To the technologies',
         'singular' => 'Research',
     ],
 

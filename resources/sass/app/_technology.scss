@@ -117,3 +117,16 @@
         margin: 8px 0 5px;
     }
 }
+
+.laboratory-empty {
+    img {
+        border-radius: 14px;
+        box-shadow: 0 0 26px rgba($primary, .4);
+        margin-bottom: 14px;
+    }
+    p {
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 420px;
+    }
+}

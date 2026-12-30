@@ -203,6 +203,7 @@ return [
                 ['Etwas funktioniert nicht. Wie melde ich das?', 'Tippe auf den kleinen Käfer oben im Fenster. Ein Foto vom Bildschirm und dein Gerät schicken wir gleich mit, wenn du das möchtest.'],
                 ['Was sind Lackierungen?', 'Damit gibst du deinen Drohnen, Planeten und deiner Spielerkarte ein neues Aussehen. Manche verdienst du mit Erfolgen, andere kaufst du mit Solarion. Stärker macht dich keine davon.'],
                 ['Was ist der Galaxie-Pass?', 'Mit der täglichen Belohnung und den täglichen Aufgaben sammelst du Punkte. Jede Stufe schaltet Rahmen, Titel oder Lackierungen frei. Eine Reihe ist kostenlos, die Gold-Reihe kostet einmal Solarion. Stärker macht dich nichts davon.'],
+                ['Wie stelle ich die Sprache um?', 'Tippe oben rechts auf das Zahnrad und dann auf Profil. Dort wählst du deine Sprache. Vor dem Anmelden findest du die Sprachen ganz unten auf der Startseite.'],
             ],
         ],
     ],

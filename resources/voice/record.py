@@ -25,7 +25,7 @@ HALL = 'aecho=0.8:0.7:60|110:0.25|0.15'
 # The metallic sound of a robot.
 ROBOT = 'flanger=delay=2:depth=1:speed=0.3,aecho=0.8:0.6:12:0.4'
 
-# locale: figure: (model, pitch, speed, effect)
+# locale: figure: (model or model#speaker, pitch, speed, effect)
 VOICES = {
     'de': {
         'computer': ('de_DE-thorsten-high', 1, 1, None),
@@ -59,6 +59,54 @@ VOICES = {
         'jade': ('en_GB-cori-high', 0.92, 0.97, None),
         'orion': ('en_US-norman-medium', 0.93, 0.95, HALL),
     },
+    'es': {
+        'computer': ('es_ES-davefx-medium', 1, 1, None),
+        'voss': ('es_ES-sharvard-medium#1', 0.97, 1, None),
+        'funke': ('es_ES-sharvard-medium#0', 1.1, 1.04, None),
+        'echo': ('es_ES-sharvard-medium#1', 0.86, 0.95, 'flanger=delay=6:depth=3:speed=0.4,' + HALL),
+        'rix': ('es_ES-sharvard-medium#1', 1.1, 1.02, None),
+        'architect': ('es_ES-davefx-medium', 0.78, 0.92, HALL),
+        'falk': ('es_ES-sharvard-medium#0', 1.03, 1.06, None),
+        'zara': ('es_ES-sharvard-medium#1', 0.93, 1, None),
+        'iris': ('es_ES-sharvard-medium#1', 1.16, 1.02, None),
+        'nova': ('es_ES-sharvard-medium#1', 1.04, 1.04, None),
+        'brom': ('es_ES-davefx-medium', 0.87, 0.94, None),
+        'kobalt': ('es_ES-sharvard-medium#0', 0.96, 0.98, ROBOT),
+        'jade': ('es_ES-sharvard-medium#1', 0.89, 0.97, None),
+        'orion': ('es_ES-davefx-medium', 0.93, 0.95, HALL),
+    },
+    'fr': {
+        'computer': ('fr_FR-gilles-medium', 1, 1, None),
+        'voss': ('fr_FR-siwis-medium', 0.97, 1, None),
+        'funke': ('fr_FR-gilles-medium', 1.1, 1.04, None),
+        'echo': ('fr_FR-siwis-medium', 0.86, 0.95, 'flanger=delay=6:depth=3:speed=0.4,' + HALL),
+        'rix': ('fr_FR-siwis-medium', 1.1, 1.02, None),
+        'architect': ('fr_FR-gilles-medium', 0.78, 0.92, HALL),
+        'falk': ('fr_FR-gilles-medium', 1.03, 1.06, None),
+        'zara': ('fr_FR-siwis-medium', 0.93, 1, None),
+        'iris': ('fr_FR-siwis-medium', 1.16, 1.02, None),
+        'nova': ('fr_FR-siwis-medium', 1.04, 1.04, None),
+        'brom': ('fr_FR-gilles-medium', 0.87, 0.94, None),
+        'kobalt': ('fr_FR-gilles-medium', 0.96, 0.98, ROBOT),
+        'jade': ('fr_FR-siwis-medium', 0.89, 0.97, None),
+        'orion': ('fr_FR-gilles-medium', 0.93, 0.95, HALL),
+    },
+    'pl': {
+        'computer': ('pl_PL-darkman-medium', 1, 1, None),
+        'voss': ('pl_PL-gosia-medium', 0.97, 1, None),
+        'funke': ('pl_PL-mc_speech-medium', 1.1, 1.04, None),
+        'echo': ('pl_PL-gosia-medium', 0.86, 0.95, 'flanger=delay=6:depth=3:speed=0.4,' + HALL),
+        'rix': ('pl_PL-gosia-medium', 1.1, 1.02, None),
+        'architect': ('pl_PL-darkman-medium', 0.78, 0.92, HALL),
+        'falk': ('pl_PL-mc_speech-medium', 1.03, 1.06, None),
+        'zara': ('pl_PL-gosia-medium', 0.93, 1, None),
+        'iris': ('pl_PL-gosia-medium', 1.16, 1.02, None),
+        'nova': ('pl_PL-gosia-medium', 1.04, 1.04, None),
+        'brom': ('pl_PL-darkman-medium', 0.87, 0.94, None),
+        'kobalt': ('pl_PL-mc_speech-medium', 0.96, 0.98, ROBOT),
+        'jade': ('pl_PL-gosia-medium', 0.89, 0.97, None),
+        'orion': ('pl_PL-darkman-medium', 0.93, 0.95, HALL),
+    },
 }
 
 
@@ -72,14 +120,15 @@ def key(text):
 
 
 def record(models, folder, voice, text, target):
-    from piper import PiperVoice
+    from piper_tts import PiperVoice, SynthesisConfig
 
     model, pitch, speed, effect = voice
+    model, _, speaker = model.partition('#')
     if model not in models:
         models[model] = PiperVoice.load(os.path.join(folder, model + '.onnx'))
     data = io.BytesIO()
     with wave.open(data, 'wb') as file:
-        models[model].synthesize_wav(text, file)
+        models[model].synthesize_wav(text, file, SynthesisConfig(speaker_id=int(speaker)) if speaker else None)
     filters = [f'aresample={RATE}', f'asetrate={int(RATE * pitch)}', f'aresample={RATE}', f'atempo={speed / pitch:.4f}']
     if effect:
         filters += ['apad=pad_dur=0.3', effect]

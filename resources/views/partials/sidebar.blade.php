@@ -180,21 +180,21 @@
                     :aria-expanded="isActive ? 'true' : 'false'"
                     @click="toggle()">
                 <i :class="{'fas fa-bars': !isActive, 'fas fa-times': isActive}"></i>
-                <span>{{ __('messages.menu.details') }}</span>
+                <span @class(['is-long' => mb_strlen(__('messages.menu.details')) > 9])>{{ __('messages.menu.details') }}</span>
             </button>
             <router-link :to="{name: 'home'}" data-guide="home"
                          class="menu-link"
                          :class="{active: isRouteName('home')}"
                          @click.native="closeGroup()">
                 <i class="fas fa-globe-americas"></i>
-                <span>{{ __('messages.menu.planet') }}</span>
+                <span @class(['is-long' => mb_strlen(__('messages.menu.planet')) > 9])>{{ __('messages.menu.planet') }}</span>
             </router-link>
             <router-link :to="{name: 'starmap'}" data-guide="starmap"
                          class="menu-link"
                          :class="{active: isRouteName('starmap')}"
                          @click.native="closeGroup()">
                 <i class="fas fa-satellite-dish"></i>
-                <span>{{ __('messages.menu.map') }}</span>
+                <span @class(['is-long' => mb_strlen(__('messages.menu.map')) > 9])>{{ __('messages.menu.map') }}</span>
             </router-link>
             <hr>
             <button v-for="group in groups"
@@ -205,7 +205,7 @@
                     :aria-expanded="openKey === group.key ? 'true' : 'false'"
                     @click="toggleGroup(group)">
                 <i class="fas" :class="group.icon"></i>
-                <span>@{{ group.name }}</span>
+                <span :class="{'is-long': group.name.length > 9}">@{{ group.name }}</span>
                 <b v-if="groupBadge(group)" class="notification" :class="{'is-online': groupBadge(group).isOnline}" v-cloak>@{{ groupBadge(group).count }}</b>
             </button>
             <hr v-if="pinnedItems.length">
@@ -218,7 +218,7 @@
                     :aria-label="item.name"
                     @click="openItem(item)">
                 <i class="fas" :class="item.icon"></i>
-                <span>@{{ item.short }}</span>
+                <span :class="{'is-long': item.short.length > 9}">@{{ item.short }}</span>
                 <b v-if="badges[item.key]" class="notification" :class="{'is-online': badges[item.key].isOnline}" v-cloak>@{{ badges[item.key].count }}</b>
             </button>
         </nav>

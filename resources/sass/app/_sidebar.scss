@@ -91,6 +91,11 @@ $menu-colors: (
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+
+        &.is-long {
+            font-size: .5625rem;
+            letter-spacing: -.045em;
+        }
     }
 
     @include hover-focus {
