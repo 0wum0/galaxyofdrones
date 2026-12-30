@@ -12,6 +12,13 @@ on:
         options:
           - Send the app to TestFlight
           - Create purchases and achievements
+      mac:
+        description: Which Mac? Take the other one if none is free.
+        type: choice
+        default: macos-26-intel
+        options:
+          - macos-26-intel
+          - macos-26
 
 permissions:
   contents: read
@@ -24,7 +31,7 @@ jobs:
   store:
     if: inputs.task == 'Create purchases and achievements'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: php ios/Tools/store.php
@@ -34,8 +41,8 @@ jobs:
 
   app:
     if: inputs.task == 'Send the app to TestFlight'
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: ios
