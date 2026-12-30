@@ -59,6 +59,17 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // The Android for the tests can also come from a folder: -ProbolectricJars=/path
+        (findProperty("robolectricJars") as String?)?.let { path ->
+            unitTests.all {
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty("robolectric.dependency.dir", path)
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -79,6 +90,9 @@ dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("org.unifiedpush.android:connector:3.3.6")
     implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("org.robolectric:robolectric:4.16")
 }
 
 /**

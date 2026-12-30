@@ -16,8 +16,8 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Für die Ausstellung des SSL-Zertifikats
-    RewriteRule ^\.well-known/ - [L]
+    # Für die Ausstellung des SSL-Zertifikats, nur die Datei für die App kommt vom Spiel
+    RewriteRule ^\.well-known/(?!assetlinks\.json$) - [L]
 
     # Das Spiel ist umgezogen: Die alten Adressen landen auf der neuen. Die
     # Zahlungsdienste folgen keiner Umleitung, ihre Meldungen gelten weiter. Ein

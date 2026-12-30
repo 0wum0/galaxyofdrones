@@ -24,6 +24,8 @@ cd android
 ./gradlew assembleRelease bundleRelease -Pkeystore=/pfad/zu/keystore.properties
 ```
 
+Die Tests der App: `./gradlew testDebugUnitTest -PgameUrl=http://localhost:8099`
+
 Der Schlüssel gehört nicht ins Repository. Die fertige APK liegt auf dem Server zusammen mit `android.json` (`file`,
 `version_code`, `version_name`, `sha256`) in `public/download`. Die Oberflächen der Planeten malt
 `resources/galaxy/textures.py`.
