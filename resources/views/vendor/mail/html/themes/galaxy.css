@@ -1,0 +1,206 @@
+/* The design of the game for mail programs. They only know simple styles. */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: 'Titillium Web', 'Trebuchet MS', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    position: relative;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #03060d;
+    color: #c9d8ea;
+    height: 100%;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+a {
+    color: #58c4ff;
+}
+
+a img {
+    border: none;
+}
+
+h1 {
+    color: #ffffff;
+    font-size: 27px;
+    font-weight: bold;
+    line-height: 1.25;
+    margin: 0 0 16px;
+    text-align: center;
+}
+
+h2 {
+    color: #ffcb57;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin: 0 0 6px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+p {
+    color: #c9d8ea;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 16px;
+}
+
+ul {
+    color: #c9d8ea;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 16px;
+    padding-left: 22px;
+}
+
+strong {
+    color: #ffffff;
+}
+
+.wrapper,
+.content,
+.body {
+    background-color: #03060d;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.header {
+    padding: 22px 0 14px;
+    text-align: center;
+}
+
+.logo {
+    display: inline-block;
+    height: 90px;
+    width: 216px;
+}
+
+.inner-body {
+    background-color: #0b1626;
+    border: 1px solid #1d6ea6;
+    border-radius: 12px;
+    border-top: 3px solid #2fb4ff;
+    margin: 0 auto;
+    overflow: hidden;
+    width: 600px;
+}
+
+.banner {
+    font-size: 0;
+    line-height: 0;
+    padding: 0;
+}
+
+.banner img {
+    border-radius: 9px 9px 0 0;
+    display: block;
+    height: auto;
+    width: 100%;
+}
+
+.content-cell {
+    max-width: 100vw;
+    padding: 8px 36px 32px;
+}
+
+.action {
+    margin: 26px auto;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+}
+
+.button-cell {
+    background-color: #1597e5;
+    border-radius: 8px;
+}
+
+.button {
+    background-color: #1597e5;
+    border: 1px solid #7fd4ff;
+    border-radius: 8px;
+    color: #ffffff;
+    display: inline-block;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: .5px;
+    line-height: 1.3;
+    padding: 14px 34px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.panel {
+    background-color: #10253d;
+    border: 1px solid #24527c;
+    border-left: 4px solid #ffcb57;
+    border-radius: 8px;
+    margin: 0 0 14px;
+    width: 100%;
+}
+
+.panel-image {
+    padding: 12px 0 12px 12px;
+}
+
+.panel-image img {
+    border-radius: 7px;
+    display: block;
+    height: 72px;
+    width: 72px;
+}
+
+.panel-content {
+    padding: 12px 16px;
+}
+
+.panel-content p {
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.subcopy {
+    border-top: 1px solid #24425f;
+    margin-top: 24px;
+    padding-top: 18px;
+    width: 100%;
+}
+
+.subcopy p {
+    color: #8fa6bf;
+    font-size: 13px;
+    margin: 0;
+}
+
+.subcopy a {
+    word-break: break-all;
+}
+
+.break-all {
+    word-break: break-all;
+}
+
+.footer {
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    width: 600px;
+}
+
+.footer p {
+    color: #8fa6bf;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+    padding: 20px 16px 32px;
+    text-align: center;
+}

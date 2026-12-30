@@ -11,7 +11,10 @@ use App\Models\User;
 use App\Support\Language;
 use App\Support\Universe;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 /**
  * Writes what is new in the game.
@@ -99,15 +102,54 @@ class AnnouncementController extends Controller
     /**
      * Show it to all players.
      */
-    public function publish(Announcement $announcement)
+    public function publish(Request $request, Announcement $announcement)
     {
+        $data = $request->validate(['mail' => ['nullable', Rule::in(AnnouncementManager::MAIL_SCOPES)]], [], ['mail' => 'E-Mail']);
+
         @set_time_limit(300);
 
         $count = $this->manager->publish($announcement);
 
-        return $count === null
-            ? back()->with('admin_error', 'Diese Neuigkeit wurde schon veröffentlicht.')
-            : back()->with('admin_success', "Veröffentlicht! {$count} Spieler haben die Nachricht im Postfach und sehen das Fenster beim nächsten Spielen.");
+        if ($count === null) {
+            return back()->with('admin_error', 'Diese Neuigkeit wurde schon veröffentlicht.');
+        }
+
+        $hasMail = isset($data['mail']) && $this->manager->startMail($announcement, $data['mail']);
+
+        return back()->with('admin_success', "Veröffentlicht! {$count} Spieler haben die Nachricht im Postfach und sehen das Fenster beim nächsten Spielen."
+            .($hasMail ? ' Die E-Mails gehen jetzt nach und nach raus.' : ''));
+    }
+
+    /**
+     * Send it by email after it was published.
+     */
+    public function mail(Request $request, Announcement $announcement)
+    {
+        $data = $request->validate(['mail' => ['required', Rule::in(AnnouncementManager::MAIL_SCOPES)]], [], ['mail' => 'E-Mail']);
+
+        return $this->manager->startMail($announcement, $data['mail'])
+            ? back()->with('admin_success', 'Die E-Mails gehen jetzt nach und nach raus.')
+            : back()->with('admin_error', 'Diese E-Mail wurde schon gestartet, oder die Neuigkeit ist noch nicht veröffentlicht.');
+    }
+
+    /**
+     * Send the email only to the administrator.
+     */
+    public function previewMail(Request $request, Announcement $announcement)
+    {
+        $user = $request->user();
+
+        if (config('mail.default') === 'array') {
+            return back()->with('admin_error', 'Der E-Mail-Versand ist ausgeschaltet. Du findest ihn unter „Einstellungen“.');
+        }
+
+        try {
+            Mail::to($user->email)->send(Language::in(Language::of($user), fn () => $this->manager->letter($user, $announcement)));
+        } catch (Throwable $e) {
+            return back()->with('admin_error', 'Die E-Mail wurde nicht verschickt: '.$e->getMessage());
+        }
+
+        return back()->with('admin_success', "Die Vorschau ist unterwegs an {$user->email}. Schau auch im Spam-Ordner nach.");
     }
 
     public function destroy(Announcement $announcement)
@@ -179,6 +221,11 @@ class AnnouncementController extends Controller
                 ? collect($locales)->map(fn ($name, $locale) => ['name' => $name, 'open' => count($this->manager->missing($announcement, $locale))])
                 : collect(),
             'recipientCount' => User::where('is_enabled', true)->where('is_bot', false)->count(),
+            'mailCount' => $announcement->exists ? $this->manager->recipients($announcement)->count() : 0,
+            'mails' => $announcement->exists
+                ? DB::table('announcement_mails')->where('announcement_id', $announcement->id)
+                    ->selectRaw('count(sent_at) as sent, sum(case when sent_at is null then 1 else 0 end) as failed')->first()
+                : null,
         ]);
     }
 

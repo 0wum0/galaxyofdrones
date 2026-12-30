@@ -28,10 +28,22 @@
                     <form method="post" action="{{ route('admin_announcements_translate', $announcement) }}">@csrf <button class="btn btn-outline-primary"><i class="fas fa-language"></i> Fehlendes übersetzen lassen</button></form>
                 @endif
                 @if (! $announcement->published_at)
-                    <form method="post" action="{{ route('admin_announcements_publish', $announcement) }}" data-confirm="Jetzt an {{ $recipientCount }} Spieler schicken? Das geht nur einmal.{{ $languages->sum('open') ? ' Achtung: Es fehlen noch Übersetzungen, diese Texte sehen alle auf Deutsch.' : '' }}">@csrf <button class="btn btn-success"><i class="fas fa-paper-plane"></i> Veröffentlichen</button></form>
+                    <form method="post" action="{{ route('admin_announcements_publish', $announcement) }}" data-confirm="Jetzt an {{ $recipientCount }} Spieler schicken? Das geht nur einmal.{{ $languages->sum('open') ? ' Achtung: Es fehlen noch Übersetzungen, diese Texte sehen alle auf Deutsch.' : '' }}">@csrf @include('admin.announcement-mail', ['isOptional' => true]) <button class="btn btn-success"><i class="fas fa-paper-plane"></i> Veröffentlichen</button></form>
                 @endif
+                <form method="post" action="{{ route('admin_announcements_preview_mail', $announcement) }}">@csrf <button class="btn btn-outline-primary"><i class="fas fa-envelope"></i> E-Mail an mich zur Probe</button></form>
                 <form method="post" action="{{ route('admin_announcements_destroy', $announcement) }}" data-confirm="Wirklich löschen? Auch die Nachrichten in den Postfächern verschwinden.">@csrf @method('delete') <button class="btn btn-outline-danger"><i class="fas fa-trash"></i> Löschen</button></form>
             </div>
+            @if ($announcement->mail_scope)
+                <p class="help mt-3 mb-0">
+                    <i class="fas fa-envelope"></i>
+                    {{ $announcement->mailed_at ? 'Alle E-Mails sind raus.' : 'Die E-Mails gehen gerade raus.' }}
+                    Verschickt: <strong>{{ (int) $mails->sent }} von {{ $mailCount }}</strong>{{ $mails->failed ? ", nicht angenommen: {$mails->failed}" : '' }}.
+                    Höchstens {{ config('game.announcement.mail_day') }} am Tag, das änderst du unter „Einstellungen“ bei „E-Mail-Versand“.
+                </p>
+            @elseif ($announcement->published_at)
+                <form method="post" class="buttons mt-3" action="{{ route('admin_announcements_mail', $announcement) }}" data-confirm="Diese E-Mail jetzt verschicken? Das geht nur einmal.">@csrf @include('admin.announcement-mail', ['isOptional' => false]) <button class="btn btn-success"><i class="fas fa-envelope"></i> Auch per E-Mail schicken</button></form>
+            @endif
+            <p class="help mt-4 mb-0">In der E-Mail steht der <strong>erste Punkt</strong> mit seinem Bild und der ganzen Erklärung. „An alle“ nur nehmen, wenn es wirklich das Konto betrifft, zum Beispiel eine neue Adresse. Reine Neuigkeiten ohne Zustimmung gelten schnell als Werbung.</p>
         </section>
     @endif
 

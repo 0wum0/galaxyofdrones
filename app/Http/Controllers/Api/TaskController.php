@@ -8,6 +8,7 @@ use App\Game\CouncilManager;
 use App\Game\EventManager;
 use App\Game\InvasionManager;
 use App\Game\LoginBonusManager;
+use App\Game\NewcomerManager;
 use App\Game\PassManager;
 use App\Game\TaskManager;
 use App\Game\TitanManager;
@@ -50,6 +51,7 @@ class TaskController extends Controller
             'tournament' => app(TournamentManager::class)->summary($user),
             'pass' => app(PassManager::class)->summary($user),
             'title' => $user->title,
+            'menu' => app(NewcomerManager::class)->state($user),
             'events' => array_values(array_filter([
                 app(InvasionManager::class)->event(),
                 app(CouncilManager::class)->event(),
@@ -83,6 +85,32 @@ class TaskController extends Controller
         if (! UserActivity::where('user_id', $user->id)->where('type', TaskManager::TOUR)->exists()) {
             $this->manager->track($user, TaskManager::TOUR);
         }
+
+        return $this->index();
+    }
+
+    /**
+     * The player has read what is new in the menu.
+     *
+     * @return array
+     */
+    public function seeMenu(Request $request)
+    {
+        $data = $request->validate(['keys' => 'required|array|max:50', 'keys.*' => 'string']);
+
+        app(NewcomerManager::class)->see(auth()->user()->fresh(), $data['keys']);
+
+        return $this->index();
+    }
+
+    /**
+     * The player wants the whole menu.
+     *
+     * @return array
+     */
+    public function openMenu()
+    {
+        app(NewcomerManager::class)->open(auth()->user()->fresh());
 
         return $this->index();
     }

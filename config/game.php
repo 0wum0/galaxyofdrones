@@ -206,6 +206,18 @@ return [
         'is_enabled' => true,
         'key_file' => env('GAME_PUSH_KEY_FILE', storage_path('app/push-keys.json')),
     ],
+    'announcement' => [
+        // The mail server only accepts some mails.
+        'mail_minute' => 5,
+        'mail_day' => 100,
+    ],
+
+    // The players of the old address have to log in again.
+    'moved' => [
+        'host' => 'galaxyofdrones.eu',
+        'until' => '2027-02-15',
+    ],
+
     'news' => [
         'is_enabled' => true,
         'is_public' => true,

@@ -32,6 +32,7 @@ use App\Game\StateManager;
 use App\Game\StorageManager;
 use App\Game\TrainingManager;
 use App\Game\UpgradeManager;
+use App\Mail\Letter;
 use App\Mail\PhpMailTransport;
 use App\Notifications\Channels\MailChannel;
 use App\Starmap\Generator;
@@ -41,6 +42,8 @@ use App\Support\FlashManager;
 use App\Support\GameConfig;
 use App\Support\SettingManager;
 use App\Support\Translator;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Channels\MailChannel as BaseMailChannel;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Mail;
@@ -62,6 +65,28 @@ class AppServiceProvider extends ServiceProvider
 
         Mail::extend('phpmail', function () {
             return new PhpMailTransport();
+        });
+
+        VerifyEmail::toMailUsing(fn ($user, $url) => Letter::message(trans('messages.letter.verify_subject'), [
+            'image' => 'mail-welcome',
+            'kicker' => setting('title'),
+            'title' => trans('messages.letter.verify_title', ['name' => $user->username]),
+            'lines' => [trans('messages.letter.verify_text')],
+            'button' => [trans('messages.letter.verify_button'), $url],
+            'notes' => [trans('messages.letter.verify_note'), trans('messages.letter.link', ['url' => $url])],
+        ]));
+
+        ResetPassword::toMailUsing(function ($user, $token) {
+            $url = url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
+
+            return Letter::message(trans('messages.letter.reset_subject'), [
+                'image' => 'mail-key',
+                'kicker' => trans('messages.letter.kicker_account'),
+                'title' => trans('messages.letter.reset_title', ['name' => $user->username]),
+                'lines' => [trans('messages.letter.reset_text', ['count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire')])],
+                'button' => [trans('messages.letter.reset_button'), $url],
+                'notes' => [trans('messages.letter.reset_note'), trans('messages.letter.link', ['url' => $url])],
+            ]);
         });
 
         Paginator::useBootstrap();

@@ -1,27 +1,19 @@
-<x-mail::message>
-<img src="{{ url('images/art/banner-return.jpg') }}" alt="" width="100%" style="border-radius: 6px; margin-bottom: 20px;">
+<x-mail::message image="mail-return">
+<x-mail::heading :text="__('messages.return.mail.hello', $values)" />
 
-# {{ __('messages.return.mail.hello', $values) }}
-
-{{ __("messages.return.mail.text_{$stage}") }}
+<x-mail::text :text="__('messages.return.mail.text_'.$stage)" />
 
 @if ($messageCount)
-{{ __('messages.return.mail.messages', ['count' => $messageCount]) }}
+<x-mail::text :text="__('messages.return.mail.messages', ['count' => $messageCount])" />
 
 @endif
-<x-mail::panel>
-**{{ __('messages.return.mail.gift') }}**<br>
-{{ __('messages.return.gift', $values) }}
-</x-mail::panel>
+<x-mail::box image="daily-chest-3" :title="__('messages.return.mail.gift')" :text="__('messages.return.gift', $values)" />
 
-<x-mail::button :url="route('home')">
-{{ __('messages.return.mail.button') }}
-</x-mail::button>
+<x-mail::button :url="route('home')">{{ __('messages.return.mail.button') }}</x-mail::button>
 
-{{ __('messages.return.mail.bye') }}
+<x-mail::text :text="__('messages.return.mail.bye')" />
 
 <x-slot:subcopy>
-{{ __('messages.return.mail.reason') }}
-[{{ __('messages.return.mail.stop') }}]({!! $url !!}) · [{{ __('messages.legal.imprint') }}]({{ route('imprint') }}) · [{{ __('messages.legal.privacy') }}]({{ route('privacy') }})
+<p>{{ __('messages.return.mail.reason') }} <a href="{{ $url }}">{{ __('messages.return.mail.stop') }}</a></p>
 </x-slot:subcopy>
 </x-mail::message>

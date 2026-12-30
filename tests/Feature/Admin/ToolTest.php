@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Http\Controllers\Admin\ToolController;
+use App\Mail\Letter;
 use App\Models\Message;
 use App\Models\User;
 use App\Support\GameConfig;
@@ -77,6 +78,7 @@ class ToolTest extends AdminTestCase
         $mail = [
             'mail__default' => 'smtp', 'mail__from__address' => 'info@example.com', 'mail__from__name' => 'Spiel',
             'mail__mailers__smtp__host' => 'smtp.example.com', 'mail__mailers__smtp__port' => '465', 'mail__mailers__smtp__username' => 'info@example.com',
+            'game__announcement__mail_minute' => '5', 'game__announcement__mail_day' => '100',
         ];
         config()->set('mail.mailers.smtp.password', null);
         $this->post('/admin/einstellungen/mail', $mail)->assertSessionHasErrors('mail__mailers__smtp__password');
@@ -124,7 +126,8 @@ class ToolTest extends AdminTestCase
         $this->post('/admin/einstellungen/testmail', ['to' => 'a@example.com'])->assertSessionHas('admin_error');
 
         config()->set('mail.default', 'phpmail');
-        Mail::shouldReceive('raw')->once();
+        Mail::fake();
         $this->post('/admin/einstellungen/testmail', ['to' => 'a@example.com'])->assertSessionHas('admin_success');
+        Mail::assertSent(Letter::class, 1);
     }
 }

@@ -68,7 +68,9 @@
 </p>
 <p>
     We send you emails to confirm your address or to reset your password. You can turn off the notifications about new
-    messages in the settings.
+    messages and news in the settings. If something important is about your account, for example a new address of the game, we
+    send you an email anyway (Art. 6(1)(b) GDPR). We store which of these emails we have already sent to you, so that you do not
+    get one twice.
 </p>
 <p>
     The game management can read messages and the chats. We only do this if there is a reason, for example a report or

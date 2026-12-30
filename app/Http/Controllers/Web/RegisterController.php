@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Game\NewcomerManager;
 use App\Game\ReferralManager;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -104,6 +105,8 @@ class RegisterController extends Controller
                 'solarion' => config('game.user.start_solarion'),
                 'locale' => app()->getLocale(),
             ]);
+
+            app(NewcomerManager::class)->start($user);
 
             if ($recruiter) {
                 $manager->register($user, $recruiter);

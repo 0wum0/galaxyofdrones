@@ -69,7 +69,9 @@
 </p>
 <p>
     Wir schicken dir E-Mails, um deine Adresse zu bestätigen oder dein Passwort zurückzusetzen. Benachrichtigungen über
-    neue Nachrichten kannst du in den Einstellungen abschalten.
+    neue Nachrichten und Neuigkeiten kannst du in den Einstellungen abschalten. Betrifft etwas Wichtiges dein Konto, zum Beispiel
+    eine neue Adresse des Spiels, schreiben wir dir auch dann eine E-Mail (Art. 6 Abs. 1 Buchst. b DSGVO). Wir speichern, welche
+    dieser E-Mails wir dir schon geschickt haben, damit du keine doppelt bekommst.
 </p>
 <p>
     Die Spielleitung kann Nachrichten und die Chats einsehen. Das tun wir nur, wenn es einen Anlass gibt, zum Beispiel

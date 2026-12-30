@@ -2,12 +2,12 @@
 
 namespace App\Notifications;
 
+use App\Mail\Letter;
 use App\Models\Message;
 use App\Notifications\Channels\PushChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\Lang;
 
 class MessageSended extends Notification
 {
@@ -30,7 +30,7 @@ class MessageSended extends Notification
     /**
      * Constructor.
      */
-    public function __construct(int $messageId, bool $hasMail = true)
+    public function __construct(int $messageId, bool $hasMail = true, protected ?bool $hasPush = null)
     {
         $this->hasMail = $hasMail;
         $this->messageId = $messageId;
@@ -65,11 +65,20 @@ class MessageSended extends Notification
      */
     public function toMail($notifiable)
     {
-        return (new MailMessage())
-            ->subject(Lang::get('messages.message.new'))
-            ->line(Lang::get('messages.message.description'))
-            ->action(Lang::get('messages.play_now'), route('home'))
-            ->line(Lang::get('messages.message.read'));
+        $sender = Message::with('sender')->find($this->messageId)?->sender;
+        $title = trans('messages.letter.message_title', ['name' => $notifiable->username]);
+
+        return Letter::message($title, [
+            'image' => 'mail-message',
+            'kicker' => trans('messages.letter.kicker'),
+            'title' => $title,
+            'lines' => [
+                $sender ? trans('messages.letter.message_from', ['sender' => $sender->username]) : trans('messages.message.description'),
+                trans('messages.message.read'),
+            ],
+            'button' => [trans('messages.play_now'), route('home')],
+            'notes' => [trans('messages.letter.settings')],
+        ]);
     }
 
     /**
@@ -98,7 +107,7 @@ class MessageSended extends Notification
     {
         $message = Message::with('sender')->find($this->messageId);
 
-        if (! $message || $message->sender_id === $notifiable->id || (! $message->sender_id && ! $this->hasMail)) {
+        if (! $message || $message->sender_id === $notifiable->id || (! $message->sender_id && ! ($this->hasPush ?? $this->hasMail))) {
             return null;
         }
 

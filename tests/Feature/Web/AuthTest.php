@@ -103,6 +103,16 @@ class AuthTest extends TestCase
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
     }
 
+    public function testMoved()
+    {
+        $this->travelTo('2027-01-10');
+        $this->get('https://galaxyofdrones.eu/login')->assertOk()->assertSee('banner-move');
+        $this->get('https://example.com/login')->assertOk()->assertDontSee('banner-move');
+
+        $this->travelTo('2027-03-01');
+        $this->get('https://galaxyofdrones.eu/login')->assertOk()->assertDontSee('banner-move');
+    }
+
     public function testResetPassword()
     {
         $user = User::factory()->create(['is_enabled' => true]);

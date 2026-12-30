@@ -3,6 +3,7 @@
          planet-name-url="{{ route('api_planet_name_update') }}"
          user-current-url="{{ route('api_user_current_update', '__planet__') }}"
          :groups='@json($menu->groups(), JSON_HEX_APOS | JSON_HEX_TAG | JSON_HEX_AMP)'
+         :start-locked='@json(app(App\Game\NewcomerManager::class)->locked(auth()->user()))'
          :default-pins='@json($menu::DEFAULT_PINS)'
          :max-pins="{{ $menu::MAX_PINS }}" inline-template>
     <div class="sidebar" :class="{active: isActive}">
@@ -189,7 +190,7 @@
                 <i class="fas fa-globe-americas"></i>
                 <span @class(['is-long' => mb_strlen(__('messages.menu.planet')) > 9])>{{ __('messages.menu.planet') }}</span>
             </router-link>
-            <router-link :to="{name: 'starmap'}" data-guide="starmap"
+            <router-link v-if="!isLocked('starmap')" :to="{name: 'starmap'}" data-guide="starmap"
                          class="menu-link"
                          :class="{active: isRouteName('starmap')}"
                          @click.native="closeGroup()">
@@ -197,7 +198,7 @@
                 <span @class(['is-long' => mb_strlen(__('messages.menu.map')) > 9])>{{ __('messages.menu.map') }}</span>
             </router-link>
             <hr>
-            <button v-for="group in groups"
+            <button v-for="group in visibleGroups"
                     :key="group.key"
                     type="button"
                     class="menu-link"
@@ -223,7 +224,7 @@
             </button>
         </nav>
         <div v-if="openKey" class="menu-backdrop" @click="closeGroup()"></div>
-        <section v-for="group in groups"
+        <section v-for="group in visibleGroups"
                  v-show="openKey === group.key"
                  :key="`panel-${group.key}`"
                  class="menu-panel"
@@ -257,6 +258,11 @@
                 <i class="fas fa-thumbtack"></i>
                 <template v-if="isPinFull">{{ __('messages.menu.pin_full', ['count' => $menu::MAX_PINS]) }}</template>
                 <template v-else>{{ __('messages.menu.pin_hint', ['count' => $menu::MAX_PINS]) }}</template>
+            </p>
+            <p v-if="locked.length" class="menu-help menu-locked">
+                <i class="fas fa-lock"></i>
+                {{ __('messages.unlock.more') }}
+                <button type="button" class="btn btn-link btn-sm" @click="unlockAll()">{{ __('messages.unlock.all') }}</button>
             </p>
         </section>
     </div>

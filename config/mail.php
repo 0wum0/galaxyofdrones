@@ -104,7 +104,7 @@ return [
     */
 
     'markdown' => [
-        'theme' => 'default',
+        'theme' => 'galaxy',
 
         'paths' => [
             resource_path('views/vendor/mail'),

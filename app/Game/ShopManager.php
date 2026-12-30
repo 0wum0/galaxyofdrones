@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Http\Controllers\Web\LegalController;
+use App\Mail\Letter;
 use App\Models\Message;
 use App\Models\Purchase;
 use App\Models\User;
@@ -291,7 +292,14 @@ class ShopManager
             ))),
         ]);
 
-        Mail::raw($text, fn ($mail) => $mail->to($user->email)->subject(trans('messages.shop.mail.subject', ['title' => setting('title')])));
+        $subject = trans('messages.shop.mail.subject', ['title' => setting('title')]);
+
+        Mail::to($user->email)->send(new Letter($subject, [
+            'image' => 'mail-shop',
+            'title' => $subject,
+            'lines' => preg_split('/\R{2,}/', $text),
+            'button' => [trans('messages.play_now'), route('home')],
+        ]));
     }
 
     protected function title(Purchase $purchase)

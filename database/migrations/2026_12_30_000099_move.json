@@ -1,0 +1,43 @@
+{
+  "entry": {
+    "image": "banner-move",
+    "badge": "new",
+    "target": "setting",
+    "title": "Wir sind umgezogen!",
+    "text": "Neue Adresse: galaxyofdrones.eu. Dein Konto und deine Planeten sind noch da.",
+    "detail": "Galaxy of Drones hat jetzt eine eigene Adresse: https://galaxyofdrones.eu\n\nDein Konto, deine Planeten, deine Flotten und dein Solarion sind alle noch da. Du meldest dich nur einmal neu an, mit demselben Namen und demselben Passwort.\n\nHattest du die App auf dem Handy? Lösche die alte, öffne galaxyofdrones.eu und installiere sie dort neu.\n\nSchalte danach in den Einstellungen die Push-Nachrichten wieder ein. Sonst merkst du nicht, wenn dich jemand angreift.\n\nDie alte Adresse leitet dich weiter. Speichere dir am besten gleich die neue."
+  },
+  "intro": "Kurz und wichtig: Das Spiel hat eine neue Adresse.",
+  "translations": {
+    "en": {
+      "Wir sind umgezogen!": "We have moved!",
+      "Neue Adresse: galaxyofdrones.eu. Dein Konto und deine Planeten sind noch da.": "New address: galaxyofdrones.eu. Your account and your planets are still there.",
+      "Galaxy of Drones hat jetzt eine eigene Adresse: https://galaxyofdrones.eu\n\nDein Konto, deine Planeten, deine Flotten und dein Solarion sind alle noch da. Du meldest dich nur einmal neu an, mit demselben Namen und demselben Passwort.\n\nHattest du die App auf dem Handy? Lösche die alte, öffne galaxyofdrones.eu und installiere sie dort neu.\n\nSchalte danach in den Einstellungen die Push-Nachrichten wieder ein. Sonst merkst du nicht, wenn dich jemand angreift.\n\nDie alte Adresse leitet dich weiter. Speichere dir am besten gleich die neue.": "Galaxy of Drones now has its own address: https://galaxyofdrones.eu\n\nYour account, your planets, your fleets and your solarion are all still there. You only have to log in once more, with the same name and the same password.\n\nDid you have the app on your phone? Delete the old one, open galaxyofdrones.eu and install it again there.\n\nThen turn the push messages on again in the settings. Otherwise you will not notice when somebody attacks you.\n\nThe old address sends you to the new one. It is best to save the new one right away.",
+      "Kurz und wichtig: Das Spiel hat eine neue Adresse.": "Short and important: the game has a new address."
+    },
+    "tr": {
+      "Wir sind umgezogen!": "Taşındık!",
+      "Neue Adresse: galaxyofdrones.eu. Dein Konto und deine Planeten sind noch da.": "Yeni adres: galaxyofdrones.eu. Hesabın ve gezegenlerin hâlâ yerinde.",
+      "Galaxy of Drones hat jetzt eine eigene Adresse: https://galaxyofdrones.eu\n\nDein Konto, deine Planeten, deine Flotten und dein Solarion sind alle noch da. Du meldest dich nur einmal neu an, mit demselben Namen und demselben Passwort.\n\nHattest du die App auf dem Handy? Lösche die alte, öffne galaxyofdrones.eu und installiere sie dort neu.\n\nSchalte danach in den Einstellungen die Push-Nachrichten wieder ein. Sonst merkst du nicht, wenn dich jemand angreift.\n\nDie alte Adresse leitet dich weiter. Speichere dir am besten gleich die neue.": "Galaxy of Drones’un artık kendi adresi var: https://galaxyofdrones.eu\n\nHesabın, gezegenlerin, filoların ve solarionun hâlâ yerinde. Yalnızca bir kez, aynı ad ve aynı şifreyle yeniden giriş yapman gerekiyor.\n\nTelefonunda uygulama var mıydı? Eskisini sil, galaxyofdrones.eu adresini aç ve uygulamayı oradan yeniden kur.\n\nSonra ayarlardan anlık bildirimleri yeniden aç. Yoksa biri sana saldırdığında haberin olmaz.\n\nEski adres seni yenisine yönlendirir. En iyisi yeni adresi hemen kaydetmek.",
+      "Kurz und wichtig: Das Spiel hat eine neue Adresse.": "Kısa ve önemli: Oyunun yeni bir adresi var."
+    },
+    "es": {
+      "Wir sind umgezogen!": "¡Nos hemos mudado!",
+      "Neue Adresse: galaxyofdrones.eu. Dein Konto und deine Planeten sind noch da.": "Nueva dirección: galaxyofdrones.eu. Tu cuenta y tus planetas siguen ahí.",
+      "Galaxy of Drones hat jetzt eine eigene Adresse: https://galaxyofdrones.eu\n\nDein Konto, deine Planeten, deine Flotten und dein Solarion sind alle noch da. Du meldest dich nur einmal neu an, mit demselben Namen und demselben Passwort.\n\nHattest du die App auf dem Handy? Lösche die alte, öffne galaxyofdrones.eu und installiere sie dort neu.\n\nSchalte danach in den Einstellungen die Push-Nachrichten wieder ein. Sonst merkst du nicht, wenn dich jemand angreift.\n\nDie alte Adresse leitet dich weiter. Speichere dir am besten gleich die neue.": "Galaxy of Drones tiene ahora su propia dirección: https://galaxyofdrones.eu\n\nTu cuenta, tus planetas, tus flotas y tu solarion siguen ahí. Solo tienes que iniciar sesión una vez más, con el mismo nombre y la misma contraseña.\n\n¿Tenías la aplicación en el móvil? Borra la antigua, abre galaxyofdrones.eu e instálala allí de nuevo.\n\nDespués vuelve a activar los avisos en los ajustes. Si no, no te enterarás cuando alguien te ataque.\n\nLa dirección antigua te lleva a la nueva. Lo mejor es que guardes ya la nueva.",
+      "Kurz und wichtig: Das Spiel hat eine neue Adresse.": "Breve e importante: el juego tiene una dirección nueva."
+    },
+    "fr": {
+      "Wir sind umgezogen!": "Nous avons déménagé !",
+      "Neue Adresse: galaxyofdrones.eu. Dein Konto und deine Planeten sind noch da.": "Nouvelle adresse : galaxyofdrones.eu. Ton compte et tes planètes sont toujours là.",
+      "Galaxy of Drones hat jetzt eine eigene Adresse: https://galaxyofdrones.eu\n\nDein Konto, deine Planeten, deine Flotten und dein Solarion sind alle noch da. Du meldest dich nur einmal neu an, mit demselben Namen und demselben Passwort.\n\nHattest du die App auf dem Handy? Lösche die alte, öffne galaxyofdrones.eu und installiere sie dort neu.\n\nSchalte danach in den Einstellungen die Push-Nachrichten wieder ein. Sonst merkst du nicht, wenn dich jemand angreift.\n\nDie alte Adresse leitet dich weiter. Speichere dir am besten gleich die neue.": "Galaxy of Drones a maintenant sa propre adresse : https://galaxyofdrones.eu\n\nTon compte, tes planètes, tes flottes et ton solarion sont toujours là. Il te suffit de te reconnecter une fois, avec le même nom et le même mot de passe.\n\nTu avais l’application sur ton téléphone ? Supprime l’ancienne, ouvre galaxyofdrones.eu et réinstalle-la là-bas.\n\nRéactive ensuite les notifications dans les réglages. Sinon, tu ne sauras pas quand quelqu’un t’attaque.\n\nL’ancienne adresse te mène à la nouvelle. Le mieux est d’enregistrer la nouvelle tout de suite.",
+      "Kurz und wichtig: Das Spiel hat eine neue Adresse.": "Court et important : le jeu a une nouvelle adresse."
+    },
+    "pl": {
+      "Wir sind umgezogen!": "Przeprowadziliśmy się!",
+      "Neue Adresse: galaxyofdrones.eu. Dein Konto und deine Planeten sind noch da.": "Nowy adres: galaxyofdrones.eu. Twoje konto i planety nadal tu są.",
+      "Galaxy of Drones hat jetzt eine eigene Adresse: https://galaxyofdrones.eu\n\nDein Konto, deine Planeten, deine Flotten und dein Solarion sind alle noch da. Du meldest dich nur einmal neu an, mit demselben Namen und demselben Passwort.\n\nHattest du die App auf dem Handy? Lösche die alte, öffne galaxyofdrones.eu und installiere sie dort neu.\n\nSchalte danach in den Einstellungen die Push-Nachrichten wieder ein. Sonst merkst du nicht, wenn dich jemand angreift.\n\nDie alte Adresse leitet dich weiter. Speichere dir am besten gleich die neue.": "Galaxy of Drones ma teraz własny adres: https://galaxyofdrones.eu\n\nTwoje konto, planety, floty i solarion nadal tu są. Musisz się tylko raz ponownie zalogować, z tą samą nazwą i tym samym hasłem.\n\nMasz aplikację na telefonie? Usuń starą, otwórz galaxyofdrones.eu i zainstaluj ją tam od nowa.\n\nPotem włącz ponownie powiadomienia push w ustawieniach. Inaczej nie zauważysz, gdy ktoś cię zaatakuje.\n\nStary adres przekieruje cię na nowy. Najlepiej od razu zapisz sobie ten nowy.",
+      "Kurz und wichtig: Das Spiel hat eine neue Adresse.": "Krótko i ważne: gra ma nowy adres."
+    }
+  }
+}

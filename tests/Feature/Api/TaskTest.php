@@ -3,6 +3,8 @@
 namespace Tests\Feature\Api;
 
 use App\Game\LoginBonusManager;
+use App\Game\MenuManager;
+use App\Game\NewcomerManager;
 use App\Game\TaskManager;
 use App\Game\TrainingManager;
 use App\Models\Building;
@@ -16,6 +18,7 @@ use App\Models\Stock;
 use App\Models\Unit;
 use App\Models\UserActivity;
 use Carbon\Carbon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 use Tests\Feature\Admin\AdminTestCase;
@@ -283,5 +286,53 @@ class TaskTest extends AdminTestCase
         $this->post('/api/task/tour')->assertOk()->assertJsonPath('tutorial.9.is_claimable', true);
         $this->post('/api/task/tour')->assertOk();
         $this->assertSame(1, (int) UserActivity::where('type', 'tour')->sum('count'));
+    }
+
+    /**
+     * The menu of a new player grows bit by bit.
+     */
+    public function testNewcomer()
+    {
+        $manager = app(NewcomerManager::class);
+        $keys = array_column(Arr::flatten(array_column(app(MenuManager::class)->groups(), 'items'), 1), 'key');
+
+        $this->assertSame([], array_diff(array_keys(NewcomerManager::UNLOCKS), $keys, ['starmap']));
+        $this->assertSame([], array_diff(array_keys(NewcomerManager::UNLOCKS), array_keys(trans('messages.unlock.items')), ['starmap']));
+
+        // Who played before has everything.
+        $this->assertSame(['is_calm' => false, 'locked' => [], 'fresh' => []], $this->get('/api/task')->json('menu'));
+
+        $player = $this->player->fresh();
+        $player->update(['tutorial_step' => 0, 'experience' => 0]);
+        $manager->start($player);
+        $menu = $this->get('/api/task')->json('menu');
+        $this->assertTrue($menu['is_calm']);
+        $this->assertCount(count(NewcomerManager::UNLOCKS), $menu['locked']);
+
+        $player->update(['tutorial_step' => 8]);
+        $menu = $this->get('/api/task')->json('menu');
+        $this->assertNotContains('starmap', $menu['locked']);
+        $this->assertSame([], $menu['fresh']);
+
+        $player->update(['tutorial_step' => 10]);
+        $menu = $this->get('/api/task')->json('menu');
+        $this->assertFalse($menu['is_calm']);
+        $this->assertSame(['fleets', 'campaign', 'enemy', 'lexicon'], $menu['fresh']);
+
+        // Only what is there can be seen.
+        $menu = $this->post('/api/task/menu', ['keys' => ['fleets', 'season', 'quatsch']])->json('menu');
+        $this->assertSame(['campaign', 'enemy', 'lexicon'], $menu['fresh']);
+        $this->assertContains('season', $menu['locked']);
+        $this->assertSame(['fleets'], $player->fresh()->menu_seen);
+
+        // The level opens everything, too.
+        $player->update(['experience' => 1000000]);
+        $menu = $this->get('/api/task')->json('menu');
+        $this->assertSame([], $menu['locked']);
+        $this->post('/api/task/menu', ['keys' => $menu['fresh']])->assertJsonPath('menu.fresh', []);
+        $this->assertNull($player->fresh()->menu_seen);
+
+        $player->fresh()->update(['menu_seen' => [], 'experience' => 0]);
+        $this->post('/api/task/menu/open')->assertJsonPath('menu.locked', []);
     }
 }

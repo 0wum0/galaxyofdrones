@@ -2,6 +2,7 @@
 
 namespace App\Game;
 
+use App\Mail\Letter;
 use App\Models\Announcement;
 use App\Models\Message;
 use App\Models\User;
@@ -10,6 +11,10 @@ use App\Support\Language;
 use App\Support\LanguageModel;
 use App\Support\Universe;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * Tells the players what is new: once in a window with short texts and with
@@ -37,6 +42,16 @@ class AnnouncementManager
      * One answer of the language model should not be longer.
      */
     const BATCH_LENGTH = 1400;
+
+    /**
+     * Who gets it by email: only the players who want mails, or everybody
+     * because it is about the accounts.
+     */
+    const MAIL_SCOPES = ['wanted', 'all'];
+
+    const MAIL_TRIES = 5;
+
+    const MAIL_RETRY_HOURS = 3;
 
     const PROMPT = <<<'TEXT'
 You translate the news of the space strategy browser game "Galaxy of Drones" from %s into %s.
@@ -143,11 +158,131 @@ TEXT;
     }
 
     /**
+     * Send it by email, too. The cronjob does it in small portions, because
+     * the mail server only accepts some of them per day.
+     *
+     * @return bool
+     */
+    public function startMail(Announcement $announcement, $scope)
+    {
+        return in_array($scope, static::MAIL_SCOPES, true) && (bool) Announcement::whereKey($announcement->id)
+            ->whereNotNull('published_at')
+            ->whereNull('mail_scope')
+            ->update(['mail_scope' => $scope]);
+    }
+
+    /**
+     * Get the players who get the email.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function recipients(Announcement $announcement)
+    {
+        return User::where('is_enabled', true)
+            ->where('is_bot', false)
+            ->where('created_at', '<', $announcement->published_at ?? Carbon::now())
+            ->when(config('auth.verify_email'), fn ($query) => $query->whereNotNull('email_verified_at'))
+            ->when($announcement->mail_scope === 'wanted', fn ($query) => $query->where('is_notification_enabled', true));
+    }
+
+    /**
+     * Send the next emails.
+     *
+     * @return int
+     */
+    public function mail()
+    {
+        if (config('mail.default') === 'array' || Cache::has('announcement-mail-pause')) {
+            return 0;
+        }
+
+        $mails = fn () => DB::table('announcement_mails');
+        $left = min(
+            (int) config('game.announcement.mail_minute'),
+            config('game.announcement.mail_day') - $mails()->where('sent_at', '>=', Carbon::now()->subDay())->count()
+        );
+        $sent = 0;
+        $failed = 0;
+
+        foreach (Announcement::whereNotNull('mail_scope')->whereNull('mailed_at')->orderBy('id')->get() as $announcement) {
+            $done = fn ($query) => $query->select('user_id')->from('announcement_mails')
+                ->where('announcement_id', $announcement->id)
+                ->where(fn ($query) => $query->whereNotNull('sent_at')
+                    ->orWhere('tries', '>=', static::MAIL_TRIES)
+                    ->orWhere('updated_at', '>', Carbon::now()->subHours(static::MAIL_RETRY_HOURS)));
+
+            foreach ($this->recipients($announcement)->whereNotIn('id', $done)->orderBy('id')->limit(max(0, $left - $sent))->get() as $user) {
+                $key = ['announcement_id' => $announcement->id, 'user_id' => $user->id];
+
+                // It is remembered before, so nobody gets it twice after a crash.
+                $mails()->insertOrIgnore($key + ['updated_at' => Carbon::now()]);
+                $mails()->where($key)->increment('tries', 1, ['updated_at' => Carbon::now()]);
+
+                try {
+                    Mail::to($user->email)->send(Language::in(Language::of($user), fn () => $this->letter($user, $announcement)));
+                    $mails()->where($key)->update(['sent_at' => Carbon::now()]);
+                    ++$sent;
+                } catch (Throwable $e) {
+                    report($e);
+
+                    // The mail server does not want more at the moment.
+                    if (++$failed > 1) {
+                        Cache::put('announcement-mail-pause', true, 3600);
+
+                        return $sent;
+                    }
+                }
+            }
+
+            $this->finishMail($announcement);
+        }
+
+        return $sent;
+    }
+
+    /**
+     * Get the email. It shows the first point, the others are in the game.
+     *
+     * @return Letter
+     */
+    public function letter(User $user, Announcement $announcement)
+    {
+        $data = $this->show($announcement);
+        $entry = $data['entries'][0];
+        $isImportant = $announcement->mail_scope !== 'wanted';
+
+        return new Letter($entry['title'], [
+            'image' => $announcement->content['entries'][0]['image'],
+            'kicker' => trans($isImportant ? 'messages.letter.kicker_account' : 'messages.letter.kicker_news'),
+            'title' => $entry['title'],
+            'lines' => [
+                trans('messages.letter.hello', ['name' => $user->username]),
+                ...preg_split('/\R{2,}/', $entry['detail']),
+            ],
+            'button' => [trans('messages.play_now'), route('home')],
+            'outro' => count($data['entries']) > 1 ? [trans('messages.letter.more')] : [],
+            'notes' => [trans($isImportant ? 'messages.letter.account' : 'messages.letter.settings')],
+        ]);
+    }
+
+    protected function finishMail(Announcement $announcement)
+    {
+        $isOpen = $this->recipients($announcement)->whereNotIn('id', fn ($query) => $query->select('user_id')
+            ->from('announcement_mails')
+            ->where('announcement_id', $announcement->id)
+            ->where(fn ($query) => $query->whereNotNull('sent_at')->orWhere('tries', '>=', static::MAIL_TRIES)))->exists();
+
+        if (! $isOpen) {
+            $announcement->update(['mailed_at' => Carbon::now()]);
+        }
+    }
+
+    /**
      * Put it into the mailbox of the player, but only once.
      *
      * @return Message
      */
-    public function send(User $user, Announcement $announcement, $hasMail = true)
+    public function send(User $user, Announcement $announcement, $hasPush = true)
     {
         $message = Message::where('recipient_id', $user->id)->where('announcement_id', $announcement->id)->first();
 
@@ -166,7 +301,7 @@ TEXT;
             }),
         ]);
 
-        rescue(fn () => $user->notify(new MessageSended($message->id, $hasMail)));
+        rescue(fn () => $user->notify(new MessageSended($message->id, false, $hasPush)));
 
         return $message;
     }

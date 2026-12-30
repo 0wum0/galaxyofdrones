@@ -102,7 +102,7 @@ class ReturnTest extends EnemyTestCase
         $url = URL::signedRoute('return_stop', ['user' => $this->player->id]);
 
         $this->assertStringContainsString($this->player->username, $mail->getSubject());
-        $this->assertStringContainsString('banner-return.jpg', $html);
+        $this->assertStringContainsString('mail-return.jpg', $html);
         $this->assertStringContainsString(e($url), $html);
         $this->assertStringContainsString(route('imprint'), $html);
         $this->assertSame("<{$url}>", $mail->getHeaders()->get('List-Unsubscribe')->getBody());

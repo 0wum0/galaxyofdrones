@@ -44,6 +44,7 @@
         @include('partials.battle-view')
         @include('partials.celebration')
         @include('partials.tutorial-popup')
+        @include('partials.unlocks')
         @include('partials.guide')
         @include('partials.alliance')
         @if (App\Game\CampaignManager::isEnabled())

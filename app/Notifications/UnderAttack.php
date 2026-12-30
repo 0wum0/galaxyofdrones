@@ -2,10 +2,10 @@
 
 namespace App\Notifications;
 
+use App\Mail\Letter;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\Lang;
 
 class UnderAttack extends Notification
 {
@@ -34,10 +34,14 @@ class UnderAttack extends Notification
      */
     public function toMail($notifiable)
     {
-        return (new MailMessage())
-            ->subject(Lang::get('messages.under_attack.singular'))
-            ->line(Lang::get('messages.under_attack.description'))
-            ->action(Lang::get('messages.play_now'), route('home'))
-            ->line(Lang::get('messages.under_attack.prepare'));
+        return Letter::message(trans('messages.letter.attack_subject'), [
+            'image' => 'mail-attack',
+            'kicker' => trans('messages.letter.kicker'),
+            'title' => trans('messages.letter.attack_title', ['name' => $notifiable->username]),
+            'lines' => [trans('messages.letter.attack_text')],
+            'boxes' => [['fairness-protection', trans('messages.letter.attack_tip'), trans('messages.letter.attack_tip_text')]],
+            'button' => [trans('messages.letter.attack_button'), route('home')],
+            'notes' => [trans('messages.letter.settings')],
+        ]);
     }
 }

@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property array                           $content
  * @property array|null                      $translations
  * @property \Illuminate\Support\Carbon|null $published_at
+ * @property string|null                     $mail_scope
+ * @property \Illuminate\Support\Carbon|null $mailed_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  */
@@ -32,5 +34,6 @@ class Announcement extends Model
         'content' => 'array',
         'translations' => 'array',
         'published_at' => 'datetime',
+        'mailed_at' => 'datetime',
     ];
 }

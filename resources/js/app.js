@@ -72,6 +72,7 @@ import Guide from './app/Guide';
 import Tutorial from './app/Tutorial';
 import TutorialPopup from './app/TutorialPopup';
 import UnitProgress from './app/UnitProgress';
+import Unlocks from './app/Unlocks';
 import Upgrade from './app/Upgrade';
 import UpgradeAll from './app/UpgradeAll';
 
@@ -193,6 +194,7 @@ const app = new Vue({
         Tutorial,
         TutorialPopup,
         UnitProgress,
+        Unlocks,
         Upgrade,
         UpgradeAll
     },

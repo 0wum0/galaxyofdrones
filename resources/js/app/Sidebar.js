@@ -10,6 +10,7 @@ export default {
         'planetNameUrl',
         'userCurrentUrl',
         'groups',
+        'startLocked',
         'defaultPins',
         'maxPins'
     ],
@@ -24,6 +25,7 @@ export default {
             isActive: false,
             isPinFull: false,
             openKey: undefined,
+            locked: this.startLocked,
             wasOpen: {},
             pins: [],
             isEditActive: false,
@@ -97,7 +99,10 @@ export default {
         });
         EventBus.$on('enemy-seen', this.seeEnemies);
         EventBus.$on('alliance-read', count => { this.allianceCount = count; });
-        EventBus.$on('task-updated', ({ claimable_count: count, campaign, pass }) => {
+        EventBus.$on('task-updated', ({
+            claimable_count: count, campaign, pass, menu
+        }) => {
+            this.locked = _.get(menu, 'locked', []);
             this.passCount = pass ? pass.claimable_count : 0;
             this.taskCount = count;
             this.hasCampaign = !!campaign && (campaign.is_claimable || !campaign.is_started);
@@ -134,8 +139,18 @@ export default {
             return _.filter(this.enemyIds, id => id > this.seenEnemyId).length;
         },
 
+        /**
+         * New players see more and more of them.
+         */
+        visibleGroups() {
+            return _.filter(_.map(this.groups, group => ({
+                ...group,
+                items: _.reject(group.items, ({ key }) => this.isLocked(key))
+            })), ({ items }) => items.length);
+        },
+
         items() {
-            return _.flatMap(this.groups, ({ key, items }) => _.map(items, item => ({
+            return _.flatMap(this.visibleGroups, ({ key, items }) => _.map(items, item => ({
                 ...item,
                 group: key
             })));
@@ -369,6 +384,15 @@ export default {
             } else {
                 this.openGroup(key);
             }
+        },
+
+        isLocked(key) {
+            return _.includes(this.locked, key);
+        },
+
+        unlockAll() {
+            this.closeGroup();
+            EventBus.$emit('menu-unlock');
         },
 
         openGroup(key) {

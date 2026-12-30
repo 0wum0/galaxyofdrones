@@ -20,6 +20,7 @@
             <h1>{{ __('messages.auth.tagline') }}</h1>
             <p>{{ __('messages.auth.tagline_text') }}</p>
         </div>
+        @include('partials.moved')
         <div class="card">
             <div class="card-header">
                 <h5 class="card-title">

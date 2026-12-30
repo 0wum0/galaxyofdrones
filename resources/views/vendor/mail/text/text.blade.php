@@ -1,0 +1,4 @@
+@props(['text'])
+{{ $text }}
+
+

@@ -641,6 +641,12 @@ Route::group([
     Route::post('tour', [TaskController::class, 'finishTour'])
         ->name('task_tour');
 
+    Route::post('menu', [TaskController::class, 'seeMenu'])
+        ->name('task_menu');
+
+    Route::post('menu/open', [TaskController::class, 'openMenu'])
+        ->name('task_menu_open');
+
     Route::post('login', [TaskController::class, 'claimLogin'])
         ->name('task_login');
 

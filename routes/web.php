@@ -182,6 +182,8 @@ Route::group([
     Route::post('werkzeuge/neuigkeiten/{announcement}/vorschau', [Admin\AnnouncementController::class, 'preview'])->name('admin_announcements_preview');
     Route::post('werkzeuge/neuigkeiten/{announcement}/uebersetzen', [Admin\AnnouncementController::class, 'translate'])->name('admin_announcements_translate');
     Route::post('werkzeuge/neuigkeiten/{announcement}/veroeffentlichen', [Admin\AnnouncementController::class, 'publish'])->name('admin_announcements_publish');
+    Route::post('werkzeuge/neuigkeiten/{announcement}/email', [Admin\AnnouncementController::class, 'mail'])->name('admin_announcements_mail');
+    Route::post('werkzeuge/neuigkeiten/{announcement}/email-vorschau', [Admin\AnnouncementController::class, 'previewMail'])->name('admin_announcements_preview_mail');
     Route::delete('werkzeuge/neuigkeiten/{announcement}', [Admin\AnnouncementController::class, 'destroy'])->name('admin_announcements_destroy');
     Route::post('werkzeuge/nachricht', [Admin\ToolController::class, 'message'])->name('admin_tools_message');
     Route::post('werkzeuge/geschenk', [Admin\ToolController::class, 'gift'])->name('admin_tools_gift');

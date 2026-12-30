@@ -243,6 +243,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'is_notification_enabled' => 'bool',
         'is_online_visible' => 'bool',
         'tutorial_step' => 'int',
+        'menu_seen' => 'array',
         'campaign_step' => 'int',
         'campaign_base' => 'int',
         'is_tutorial_hidden' => 'bool',

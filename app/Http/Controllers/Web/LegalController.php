@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Mail\Letter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -100,20 +101,22 @@ class LegalController extends Controller
 
         // The operator has to know it, the confirmation can be sent again.
         try {
-            Mail::raw(
-                "Widerruf für Kauf Nr. {$data['number']}\nName: {$data['name']}\nE-Mail: {$data['email']}\nZeit: {$time}\n\nDen Kauf findest du im Admin-Panel unter „Käufe“.",
-                fn ($mail) => $mail->to(static::details()['email'])->replyTo($data['email'])->subject("Widerruf für Kauf Nr. {$data['number']}")
-            );
+            Mail::to(static::details()['email'])->send((new Letter("Widerruf für Kauf Nr. {$data['number']}", [
+                'image' => 'mail-shop',
+                'title' => "Widerruf für Kauf Nr. {$data['number']}",
+                'lines' => ["Name: {$data['name']}\nE-Mail: {$data['email']}\nZeit: {$time}", 'Den Kauf findest du im Admin-Panel unter „Käufe“.'],
+            ]))->replyTo($data['email']));
         } catch (Throwable $e) {
             report($e);
 
             throw ValidationException::withMessages(['number' => trans('messages.legal.withdraw.failed', ['email' => static::details()['email']])]);
         }
 
-        rescue(fn () => Mail::raw(
-            trans('messages.legal.withdraw.mail', $values),
-            fn ($mail) => $mail->to($data['email'])->subject(trans('messages.legal.withdraw.subject', $values))
-        ));
+        rescue(fn () => Mail::to($data['email'])->send(new Letter(trans('messages.legal.withdraw.subject', $values), [
+            'image' => 'mail-shop',
+            'title' => trans('messages.legal.withdraw.subject', $values),
+            'lines' => preg_split('/\R{2,}/', trans('messages.legal.withdraw.mail', $values)),
+        ])));
 
         return redirect()->route('withdrawal')->with('withdrawn', $time);
     }

@@ -3,11 +3,13 @@
 namespace Tests\Feature\Admin;
 
 use App\Game\AnnouncementManager;
+use App\Mail\Letter;
 use App\Models\Announcement;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use RuntimeException;
 
 class AnnouncementTest extends AdminTestCase
 {
@@ -71,6 +73,105 @@ class AnnouncementTest extends AdminTestCase
 
         $this->delete(self::URL."/{$announcement->id}")->assertSessionHas('admin_success');
         $this->assertSame(0, Announcement::count() + Message::where('announcement_id', $announcement->id)->count());
+    }
+
+    public function testMail()
+    {
+        config(['mail.default' => 'smtp', 'game.announcement.mail_minute' => 2, 'auth.verify_email' => false]);
+        Mail::fake();
+
+        $announcement = $this->save($this->data());
+        $url = self::URL."/{$announcement->id}";
+
+        $this->post("{$url}/email-vorschau")->assertSessionHas('admin_success');
+        Mail::assertSent(Letter::class, 1);
+
+        // Nothing is sent before it is published.
+        $this->post("{$url}/email", ['mail' => 'all'])->assertSessionHas('admin_error');
+        $this->post("{$url}/veroeffentlichen", ['mail' => 'jeder'])->assertSessionHasErrors('mail');
+
+        User::query()->update(['created_at' => now()->subDay()]);
+        User::factory()->create(['is_enabled' => true, 'is_bot' => true, 'created_at' => now()->subDay()]);
+        $quiet = User::factory()->create(['is_enabled' => true, 'is_notification_enabled' => false, 'created_at' => now()->subDay()]);
+        $manager = app(AnnouncementManager::class);
+
+        $this->post("{$url}/veroeffentlichen", ['mail' => 'all'])->assertSessionHas('admin_success');
+        $this->post("{$url}/email", ['mail' => 'all'])->assertSessionHas('admin_error');
+        $count = $manager->recipients($announcement->refresh())->count();
+        $this->assertGreaterThan(2, $count);
+
+        // Only some per minute, and nobody gets it twice.
+        $this->assertSame(2, $manager->mail());
+        $this->assertNull($announcement->refresh()->mailed_at);
+
+        for ($i = 0; $i < $count; ++$i) {
+            $this->artisan('announcement:run');
+        }
+
+        Mail::assertSent(Letter::class, $count + 1);
+        Mail::assertSent(Letter::class, fn ($mail) => $mail->hasTo($quiet->email));
+        $this->assertNotNull($announcement->refresh()->mailed_at);
+        $this->get($url)->assertOk()->assertSee("{$count} von {$count}");
+
+        // The limit of the day also counts for the next one.
+        config(['game.announcement.mail_day' => $count + 1]);
+        $next = $this->save($this->data());
+        $this->post(self::URL."/{$next->id}/veroeffentlichen", ['mail' => 'wanted'])->assertSessionHas('admin_success');
+        $this->assertSame(1, $manager->mail());
+        $this->assertSame(0, $manager->mail());
+        $this->assertSame($count - 1, $manager->recipients($next->refresh())->count());
+    }
+
+    public function testMailError()
+    {
+        config(['mail.default' => 'smtp', 'auth.verify_email' => false]);
+        User::query()->update(['created_at' => now()->subDay()]);
+
+        $announcement = $this->save($this->data());
+        $manager = app(AnnouncementManager::class);
+        $this->post(self::URL."/{$announcement->id}/veroeffentlichen", ['mail' => 'all']);
+
+        $fake = Mail::getFacadeRoot();
+        Mail::shouldReceive('to')->twice()->andThrow(new RuntimeException('Zu viele E-Mails'));
+        $this->assertSame(0, $manager->mail());
+        $this->assertSame(0, $manager->mail());
+        $this->assertNull($announcement->refresh()->mailed_at);
+
+        // It goes on later.
+        Mail::swap($fake);
+        $this->travel(4)->hours();
+        $this->assertGreaterThan(1, $manager->mail());
+        $this->assertNotNull($announcement->refresh()->mailed_at);
+    }
+
+    public function testMove()
+    {
+        $file = json_decode(file_get_contents(database_path('migrations/2026_12_30_000098_announcement.json')), true);
+        $draft = Announcement::create($file);
+        $migration = require database_path('migrations/2026_12_30_000099_add_mails_and_newcomers.php');
+
+        // Other websites have not moved.
+        $migration->up();
+        $this->assertSame($file['content'], $draft->refresh()->content);
+
+        config(['app.url' => 'https://galaxyofdrones.eu']);
+        $migration->up();
+        $migration->up();
+        $entries = $draft->refresh()->content['entries'];
+        $this->assertSame('Wir sind umgezogen!', $entries[0]['title']);
+        $this->assertCount(count($file['content']['entries']) + 1, $entries);
+        $this->assertFileExists(public_path("images/art/{$entries[0]['image']}.jpg"));
+
+        foreach (['en', 'tr', 'es', 'fr', 'pl'] as $locale) {
+            $this->assertSame([], app(AnnouncementManager::class)->missing($draft, $locale));
+        }
+
+        // The news are already out.
+        $draft->update(['published_at' => now()]);
+        $migration->up();
+        $own = Announcement::whereNull('published_at')->sole();
+        $this->assertCount(1, $own->content['entries']);
+        $this->assertSame([], app(AnnouncementManager::class)->missing($own, 'fr'));
     }
 
     public function testTranslate()

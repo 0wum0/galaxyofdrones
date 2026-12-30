@@ -7,6 +7,7 @@ use App\Game\DiscordManager;
 use App\Game\StateManager;
 use App\Game\StoryManager;
 use App\Http\Controllers\Controller;
+use App\Mail\Letter;
 use App\Models\Setting;
 use App\Support\GameConfig;
 use App\Support\LanguageModel;
@@ -153,9 +154,13 @@ class SettingController extends Controller
         }
 
         try {
-            Mail::raw('Der E-Mail-Versand von „'.setting('title').'“ funktioniert.', function ($message) use ($data) {
-                $message->to($data['to'])->subject('Test: '.setting('title'));
-            });
+            Mail::to($data['to'])->send(new Letter('Test: '.setting('title'), [
+                'image' => 'mail-welcome',
+                'kicker' => 'Test-E-Mail',
+                'title' => 'Verbindung steht!',
+                'lines' => ['Der E-Mail-Versand von „'.setting('title').'“ funktioniert. So sehen ab jetzt alle E-Mails des Spiels aus.'],
+                'button' => ['Zum Spiel', route('home')],
+            ]));
         } catch (Throwable $e) {
             return back()->with('admin_error', 'Die E-Mail wurde nicht verschickt: '.$e->getMessage());
         }
@@ -389,6 +394,9 @@ class SettingController extends Controller
                     Field::text('mail.mailers.smtp.username', 'SMTP: Postfach')->optional(),
                     (new Field('password', 'mail.mailers.smtp.password', 'SMTP: Passwort des Postfachs'))->rules('string', 'max:255')->optional()
                         ->help('Wird verschlüsselt gespeichert. Leer = nicht ändern.'),
+                    Field::int('game.announcement.mail_minute', 'Neuigkeiten: E-Mails pro Minute', 1, 60),
+                    Field::int('game.announcement.mail_day', 'Neuigkeiten: E-Mails pro Tag', 1, 100000)
+                        ->help('Jedes Postfach darf nur eine bestimmte Zahl am Tag verschicken. Der Rest folgt am nächsten Tag.'),
                 ],
             ],
             'bots' => [
