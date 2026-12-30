@@ -45,7 +45,7 @@
                         <span v-else>@{{ failure }}</span>
                     </p>
                 </div>
-                <div v-for="step in steps" :key="`${number}-${step.number}`" class="modal-body separator">
+                <div v-for="step in steps" :key="`${number}-${step.number}`" class="modal-body separator tile">
                     <div class="campaign-step">
                         <h5 :class="{'highlight-success': !step.is_current}">
                             <i class="fas" :class="step.is_current ? 'fa-flag' : 'fa-check'"></i>

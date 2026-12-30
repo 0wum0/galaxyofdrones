@@ -37,6 +37,9 @@
                             </li>
                         </ul>
                     </div>
+                    <div v-if="isSelectedTab('pirates') || isSelectedTab('boss')" class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-enemy') }}')">
+                        <p>{{ __('messages.banner.enemy') }}</p>
+                    </div>
                     @include('partials.enemy-invasion')
                     @include('partials.enemy-titan')
                     <div v-if="isSelectedTab('pirates') || isSelectedTab('boss')" class="modal-body separator">
@@ -44,7 +47,7 @@
                         <p v-else class="mb-0">{{ __('messages.enemy.boss_help') }}</p>
                     </div>
 
-                    <div v-for="item in enemies" :key="item.id" class="modal-body separator">
+                    <div v-for="item in enemies" :key="item.id" class="modal-body separator tile">
                         <div class="task-item">
                             <img class="art" :src="item.is_titan ? '{{ App\Game\NewsManager::image('titan') }}' : item.is_swarm ? '{{ App\Game\NewsManager::image('swarm-nest') }}' : item.is_boss ? '{{ App\Game\NewsManager::image('achievement-boss') }}' : '{{ App\Game\NewsManager::image('achievement-pirate') }}'" alt="">
                             <div class="task-text">

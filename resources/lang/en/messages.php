@@ -4,6 +4,12 @@ return [
     'loading' => 'Loading your empire …',
 
     'armory' => 'Armory',
+    'banner' => [
+        'mailbox' => 'Everything that happens in the galaxy ends up here.',
+        'task' => 'New tasks every day. Get your rewards!',
+        'enemy' => 'They lurk in the dark. Strike before they do.',
+        'setting' => 'Set up the game the way you like it.',
+    ],
     'cargo' => 'Cargo',
     'cancel' => 'Cancel',
     'complete' => 'Complete',

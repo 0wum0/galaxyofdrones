@@ -4,6 +4,12 @@ return [
     'loading' => 'Dein Imperium wird geladen …',
 
     'armory' => 'Hangar',
+    'banner' => [
+        'mailbox' => 'Alles, was in der Galaxie passiert, landet hier.',
+        'task' => 'Jeden Tag neue Aufgaben. Hol dir deine Belohnungen!',
+        'enemy' => 'Sie lauern im Dunkeln. Schlag zu, bevor sie es tun.',
+        'setting' => 'Stell das Spiel so ein, wie es dir gefällt.',
+    ],
     'cargo' => 'Fracht',
     'cancel' => 'Abbrechen',
     'complete' => 'Abschließen',

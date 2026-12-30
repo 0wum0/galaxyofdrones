@@ -226,7 +226,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div v-for="member in alliance.members" :key="member.username" class="modal-body separator alliance-item">
+                        <div v-for="member in alliance.members" :key="member.username" class="modal-body separator tile alliance-item">
                             <div class="alliance-member"><img :class="member.frame && `frame-${member.frame}`" :src="member.avatar" alt=""><span>
                                 <span v-if="member.is_online" class="is-online" title="online"></span>
                                 <a href="#" @click.prevent="openUser(member.username)">@{{ member.username }}</a>
@@ -292,7 +292,7 @@
                                    @input="searchLater()">
                             <p v-if="!list.total" class="text-center mt-3 mb-0">{{ __('messages.alliance.empty') }}</p>
                         </div>
-                        <div v-for="(item, index) in list.data" :key="item.id" class="modal-body separator alliance-item">
+                        <div v-for="(item, index) in list.data" :key="item.id" class="modal-body separator tile alliance-item">
                             <div class="alliance-member"><img :src="item.logo" alt="" loading="lazy"><span>
                                 <strong>@{{ (page - 1) * 10 + index + 1 }}. [@{{ item.tag }}] @{{ item.name }}</strong>
                                 <br>

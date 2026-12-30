@@ -32,7 +32,7 @@
                     </invite-video>
                     @include('partials.share-link', ['data' => 'data.share', 'label' => __('messages.referral.link')])
                 </div>
-                <div class="modal-body separator task-item">
+                <div class="modal-body separator tile task-item">
                     <img class="art" src="{{ NewsManager::image('invite-gift') }}" alt="">
                     <div class="task-text">
                         <strong>{{ __('messages.referral.gift') }}</strong>
@@ -50,7 +50,7 @@
                     <p v-if="data.count >= data.limit" class="mt-2 mb-0">{{ __('messages.referral.full') }}</p>
                     <p v-if="isFailed" class="highlight-danger mt-2 mb-0" role="alert">{{ __('messages.task.failed') }}</p>
                 </div>
-                <div v-for="friend in data.friends" :key="friend.id" class="modal-body separator task-item">
+                <div v-for="friend in data.friends" :key="friend.id" class="modal-body separator tile task-item">
                     <img class="art" :src="friend.avatar" alt="">
                     <div class="task-text">
                         <template v-if="friend.is_started">

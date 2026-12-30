@@ -114,7 +114,7 @@
                             <p>{{ __('messages.season.no_history') }}</p>
                         </div>
                     </div>
-                    <div v-for="(season, index) in data.last" :key="season.number" class="modal-body" :class="{separator: index}">
+                    <div v-for="(season, index) in data.last" :key="season.number" class="modal-body separator tile">
                         <div class="fairness-notice mb-0">
                             <img class="art" src="{{ NewsManager::image('achievement-artifact') }}" alt="">
                             <div>

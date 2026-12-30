@@ -11,12 +11,9 @@
 }
 
 .star-layer {
-    background-repeat: repeat;
-    height: calc(100% + 512px);
     left: 0;
     position: absolute;
     top: 0;
-    width: calc(100% + 512px);
     will-change: transform;
 
     &-2 {
@@ -121,11 +118,8 @@
     border: none;
     pointer-events: none !important;
 
-    &:before {
+    canvas {
         animation: radar 9s linear infinite;
-        background: conic-gradient(rgba(#7fd4ff, 0) 0deg, rgba(#7fd4ff, 0) 300deg, rgba(#7fd4ff, .18) 359deg, rgba(#7fd4ff, 0) 360deg);
-        border-radius: 50%;
-        content: '';
         display: block;
         height: 100%;
         width: 100%;
@@ -157,9 +151,8 @@
     }
     .fleet-trail {
         animation: trail .28s ease-in-out infinite alternate;
-        background: linear-gradient(#fff, rgba(#8fdcff, .9) 12%, currentColor 38%, transparent);
+        background: radial-gradient(ellipse 50% 100% at 50% 0, #fff, rgba(#8fdcff, .85) 22%, currentColor 45%, transparent);
         border-radius: 45% 45% 50% 50%;
-        filter: blur(1.5px);
         height: 95%;
         left: 40%;
         opacity: .8;
@@ -168,6 +161,10 @@
         transform-origin: center top;
         width: 20%;
     }
+}
+
+.many-fleets .fleet-trail {
+    animation: none;
 }
 
 @keyframes trail {
@@ -186,7 +183,7 @@
     .starmap .leaflet-icon-object.star:before,
     .starmap .leaflet-icon-discovery.works:before,
     .starmap .leaflet-sector,
-    .leaflet-radar:before {
+    .leaflet-radar canvas {
         animation: none;
     }
     .leaflet-radar {

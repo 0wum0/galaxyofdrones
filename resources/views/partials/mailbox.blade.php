@@ -25,6 +25,9 @@
                         &times;
                     </button>
                 </div>
+                <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-mailbox') }}')">
+                    <p>{{ __('messages.banner.mailbox') }}</p>
+                </div>
                 <div class="mail">
                     <nav class="mail-nav" aria-label="{{ __('messages.mailbox') }}">
                         @foreach ($icons as $category => $icon)

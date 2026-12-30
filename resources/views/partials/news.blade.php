@@ -38,7 +38,7 @@
                     <div v-else-if="!news.data.length" class="modal-body separator">
                         <p class="text-center mb-0">{{ __('messages.news.empty') }}</p>
                     </div>
-                    <article v-for="item in news.data" :key="item.id" class="modal-body separator news-article">
+                    <article v-for="item in news.data" :key="item.id" class="modal-body separator tile news-article">
                         <img :src="item.image" alt="" loading="lazy">
                         <div>
                             <h5>@{{ item.title }}</h5>
@@ -65,7 +65,7 @@
                     <div v-if="!fairness.wanted.length" class="modal-body separator">
                         <p class="text-center mb-0">{{ __('messages.fairness.wanted_empty') }}</p>
                     </div>
-                    <article v-for="item in fairness.wanted" :key="item.username" class="modal-body separator news-article">
+                    <article v-for="item in fairness.wanted" :key="item.username" class="modal-body separator tile news-article">
                         <img src="{{ App\Game\NewsManager::image('news-wanted') }}" alt="" loading="lazy">
                         <div>
                             <h5>

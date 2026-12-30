@@ -22,7 +22,7 @@
                     </div>
                     <template v-if="search.trim()">
                         <p v-if="!results.length" class="modal-body separator text-center mb-0">{{ __('faq.nothing') }}</p>
-                        <button v-for="(item, index) in results" :key="index" type="button" class="modal-body separator forum-topic" @click="select(item.area.key)">
+                        <button v-for="(item, index) in results" :key="index" type="button" class="modal-body separator tile forum-topic" @click="select(item.area.key)">
                             <img class="art art-sm" :src="item.area.image" alt="">
                             <span class="forum-main"><strong>@{{ item.question }}</strong><span>@{{ item.answer }}</span></span>
                         </button>
@@ -46,7 +46,7 @@
                             <button type="button" class="btn btn-primary" @click="go()"><i class="fas fa-hand-pointer"></i> {{ __('faq.show') }}</button>
                         </div>
                     </div>
-                    <div v-for="(item, index) in area.items" :key="index" class="modal-body separator faq-item" :class="{active: speaking === index + 1}">
+                    <div v-for="(item, index) in area.items" :key="index" class="modal-body separator tile faq-item" :class="{active: speaking === index + 1}">
                         <h5><i class="fas fa-question-circle"></i> @{{ item.question }}</h5>
                         <p>@{{ item.answer }}</p>
                     </div>

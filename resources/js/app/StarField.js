@@ -35,7 +35,7 @@ const paint = ({ count, radius }) => {
         context.fill();
     });
 
-    return canvas.toDataURL();
+    return canvas;
 };
 
 export default class StarField {
@@ -47,17 +47,39 @@ export default class StarField {
         this.element.setAttribute('aria-hidden', 'true');
 
         this.layers = LAYERS.map((options, index) => {
-            const layer = document.createElement('div');
+            const layer = document.createElement('canvas');
 
             layer.className = `star-layer star-layer-${index + 1}`;
-            layer.style.backgroundImage = `url(${paint(options)})`;
+            layer.pattern = paint(options);
             this.element.appendChild(layer);
 
             return layer;
         });
 
         host.insertBefore(this.element, host.firstChild);
+        this.resize();
+        this.resized = _.debounce(() => this.resize(), 200);
+        window.addEventListener('resize', this.resized);
         this.planMeteor();
+    }
+
+    /**
+     * The canvas needs far less memory than a background in the resolution of the phone.
+     */
+    resize() {
+        const { clientWidth, clientHeight } = this.element;
+
+        this.layers.forEach(layer => {
+            /* eslint-disable no-param-reassign */
+            layer.width = clientWidth + SIZE;
+            layer.height = clientHeight + SIZE;
+            /* eslint-enable no-param-reassign */
+
+            const context = layer.getContext('2d');
+
+            context.fillStyle = context.createPattern(layer.pattern, 'repeat');
+            context.fillRect(0, 0, layer.width, layer.height);
+        });
     }
 
     /**
@@ -103,6 +125,8 @@ export default class StarField {
 
     destroy() {
         clearTimeout(this.timeout);
+        this.resized.cancel();
+        window.removeEventListener('resize', this.resized);
         this.element.remove();
     }
 }

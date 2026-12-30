@@ -15,6 +15,9 @@
                         &times;
                     </button>
                 </div>
+                <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-task') }}')">
+                    <p>{{ __('messages.banner.task') }}</p>
+                </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
                         @foreach (['daily' => 'task.daily_title', 'achievement' => 'achievement.plural', 'event' => 'event.plural', 'tutorial' => 'task.introduction'] as $tab => $title)
@@ -44,7 +47,7 @@
                     <div v-if="!data.daily.length" class="modal-body separator">
                         <p class="text-center">{{ __('messages.task.disabled') }}</p>
                     </div>
-                    <div v-for="task in data.daily" :key="task.id" class="modal-body separator task-item" :class="{done: task.is_claimed}">
+                    <div v-for="task in data.daily" :key="task.id" class="modal-body separator tile task-item" :class="{done: task.is_claimed}">
                         <div class="task-text">
                             <strong>@{{ task.title }}</strong>
                             <div class="progress">
@@ -72,7 +75,7 @@
                         <p v-if="!data.achievements.length" class="text-center mb-0">{{ __('messages.achievement.disabled') }}</p>
                         <p v-else class="mb-0">{{ __('messages.achievement.description') }}</p>
                     </div>
-                    <div v-for="item in data.achievements" :key="item.type" class="modal-body separator task-item">
+                    <div v-for="item in data.achievements" :key="item.type" class="modal-body separator tile task-item">
                         <img class="art" :class="{'art-muted': !item.tier}" :src="item.image" alt="" loading="lazy">
                         <div class="task-text">
                             <strong>@{{ item.name }}</strong>
@@ -112,7 +115,7 @@
                     <div v-if="!data.events.length" class="modal-body separator">
                         <p class="text-center mb-0">{{ __('messages.event.empty') }}</p>
                     </div>
-                    <div v-for="event in data.events" :key="event.id" class="modal-body separator task-item">
+                    <div v-for="event in data.events" :key="event.id" class="modal-body separator tile task-item">
                         <img class="art" :class="{'art-muted': !event.is_running}" :src="event.image" alt="" loading="lazy">
                         <div class="task-text">
                             <strong>@{{ event.name }}</strong>
@@ -130,7 +133,7 @@
                     <div v-else-if="!currentStep" class="modal-body separator">
                         <p class="text-center highlight-success">{{ __('messages.task.done') }}</p>
                     </div>
-                    <div v-for="(step, index) in data.tutorial" :key="step.key" class="modal-body separator task-item" :class="{done: step.is_claimed}">
+                    <div v-for="(step, index) in data.tutorial" :key="step.key" class="modal-body separator tile task-item" :class="{done: step.is_claimed}">
                         <div class="task-text">
                             <strong>
                                 <i v-if="step.is_claimed" class="fas fa-check highlight-success"></i>

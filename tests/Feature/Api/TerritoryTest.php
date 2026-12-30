@@ -102,7 +102,10 @@ class TerritoryTest extends FleetTestCase
         $this->putJson('/api/territory', ['color' => 1])->assertOk()
             ->assertJsonPath("alliances.{$alliance->id}.color", '#ffb03c')
             ->assertJsonPath('ranking.0', ['alliance_id' => $alliance->id, 'count' => 1])
-            ->assertJsonPath('home', ['x' => 20, 'y' => 10]);
+            ->assertJsonPath('home', ['x' => 20, 'y' => 10])
+            // The border wraps around these planets.
+            ->assertJsonCount(4, 'territories.0.planets')
+            ->assertJsonPath('territories.0.planets', $this->player->planets()->orderBy('id')->get()->map(fn ($planet) => [$planet->x, $planet->y])->all());
 
         $this->getJson('/api/territory/20/10')->assertOk()
             ->assertJsonPath('name', 'U-11')->assertJsonPath('points.0.points', 5)->assertJsonPath('owner_id', $alliance->id);

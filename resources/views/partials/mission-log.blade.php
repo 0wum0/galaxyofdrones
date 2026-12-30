@@ -7,7 +7,7 @@
             </p>
         </div>
         <template v-else>
-            <div v-for="mission_log in data.data" :key="mission_log.id" class="modal-body separator mail-item" :class="{new: isNew(mission_log)}">
+            <div v-for="mission_log in data.data" :key="mission_log.id" class="modal-body separator tile mail-item" :class="{new: isNew(mission_log)}">
                 <div class="mail-main mail-row">
                     <span v-for="resource in mission_log.resources"
                           class="item item-sm"

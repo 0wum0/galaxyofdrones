@@ -48,7 +48,7 @@
                             <p>{{ __('messages.espionage.empty') }}</p>
                         </div>
                     </div>
-                    <div v-for="post in data.posts" :key="post.id" class="modal-body separator">
+                    <div v-for="post in data.posts" :key="post.id" class="modal-body separator tile">
                         <button type="button" class="discovery-item" :aria-expanded="postId === post.id ? 'true' : 'false'" @click="toggle(post)">
                             <img class="art" src="{{ NewsManager::image('spy-post') }}" alt="">
                             <span>
@@ -107,7 +107,7 @@
                     <div v-if="!data.found.length" class="modal-body separator">
                         <p class="mb-0">{{ __('messages.espionage.none') }}</p>
                     </div>
-                    <div v-for="post in data.found" :key="post.id" class="modal-body separator">
+                    <div v-for="post in data.found" :key="post.id" class="modal-body separator tile">
                         <div class="task-item">
                             <img v-if="post.mode" class="art" src="{{ NewsManager::image('spy-fake') }}" alt="">
                             <img v-else class="art" src="{{ NewsManager::image('spy-post') }}" alt="">

@@ -10,7 +10,7 @@
         </div>
         <template v-else>
             <template v-for="battle_log in data.data">
-                <div class="modal-body separator mail-item" :class="{new: isNew(battle_log)}">
+                <div class="modal-body separator tile mail-item" :class="{new: isNew(battle_log)}">
                     <img class="art art-sm" :src="battle_log.report.image" alt="">
                     <div class="mail-main">
                         <strong>

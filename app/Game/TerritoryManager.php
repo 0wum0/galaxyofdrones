@@ -116,6 +116,7 @@ class TerritoryManager
         $territories = Territory::with('alliance')->orderByDesc('points')->orderBy('id')->get();
         $alliances = $territories->pluck('alliance')->when($user->alliance, fn ($items) => $items->push($user->alliance))->unique('id');
         $counts = $territories->countBy('alliance_id');
+        $planets = $this->planets($territories);
 
         return [
             'size' => static::SIZE,
@@ -128,6 +129,7 @@ class TerritoryManager
                 'name' => $territory->name,
                 'alliance_id' => $territory->alliance_id,
                 'points' => $territory->points,
+                'planets' => $planets["{$territory->x}-{$territory->y}"] ?? [],
             ])->all(),
             'alliances' => $alliances->mapWithKeys(fn (Alliance $alliance) => [$alliance->id => $this->alliance($alliance)])->all() ?: null,
             'ranking' => $counts->sortDesc()->take(static::RANKING_COUNT)->map(fn ($count, $id) => ['alliance_id' => $id, 'count' => $count])->values()->all(),
@@ -135,6 +137,27 @@ class TerritoryManager
             'colors' => static::COLORS,
             'can_choose' => $user->alliance && (int) $user->alliance_role === Alliance::ROLE_LEADER,
         ];
+    }
+
+    /**
+     * Get the positions of the planets which belong to the owner of their square. The
+     * border on the starmap wraps around them.
+     *
+     * @return array
+     */
+    protected function planets(Collection $territories)
+    {
+        $owners = $territories->mapWithKeys(fn (Territory $territory) => ["{$territory->x}-{$territory->y}" => $territory->alliance_id]);
+
+        return Planet::toBase()
+            ->join('users', 'users.id', '=', 'planets.user_id')
+            ->whereIn('users.alliance_id', $owners->unique()->values())
+            ->orderBy('planets.id')
+            ->get(['planets.x', 'planets.y', 'users.alliance_id'])
+            ->filter(fn ($planet) => ($owners[$this->key($planet)] ?? null) == $planet->alliance_id)
+            ->groupBy(fn ($planet) => $this->key($planet))
+            ->map(fn ($items) => $items->map(fn ($planet) => [(int) $planet->x, (int) $planet->y])->all())
+            ->all();
     }
 
     /**

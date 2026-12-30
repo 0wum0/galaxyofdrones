@@ -10,7 +10,7 @@
         </div>
         <p v-if="isEmpty" class="modal-body separator text-center mb-0">{{ __('messages.mail.no_conversation') }}</p>
         <template v-else>
-            <button v-for="item in data.data" :key="item.username" type="button" class="modal-body separator mail-item"
+            <button v-for="item in data.data" :key="item.username" type="button" class="modal-body separator tile mail-item"
                     :class="{new: item.new_count}" @click="write(item.username)">
                 <img class="art art-sm" :src="item.avatar" alt="" loading="lazy">
                 <span class="mail-main">

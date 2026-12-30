@@ -135,7 +135,7 @@
                             <template v-if="isSelectedTab('open')">{{ __('messages.contract.empty') }}</template>
                             <template v-else>{{ __('messages.contract.own_empty') }}</template>
                         </div>
-                        <article v-for="item in contracts" :key="item.id" class="modal-body separator contract-item">
+                        <article v-for="item in contracts" :key="item.id" class="modal-body separator tile contract-item">
                             <img v-if="item.type === 'scout'" class="art" src="{{ NewsManager::image('contract-scout') }}" alt="" loading="lazy">
                             <img v-else-if="item.type === 'escort'" class="art" src="{{ NewsManager::image('contract-escort') }}" alt="" loading="lazy">
                             <img v-else class="art" src="{{ NewsManager::image('contract-delivery') }}" alt="" loading="lazy">

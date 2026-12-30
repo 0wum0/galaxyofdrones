@@ -65,7 +65,7 @@
                             <template v-if="isSelectedTab('mine')">{{ __('messages.ticket.empty') }}</template>
                             <template v-else>{{ __('messages.ticket.empty_team') }}</template>
                         </p>
-                        <button v-for="item in data.tickets.data" :key="item.id" type="button" class="modal-body separator forum-topic"
+                        <button v-for="item in data.tickets.data" :key="item.id" type="button" class="modal-body separator tile forum-topic"
                                 :class="{new: item.is_unread || (item.status === 'open' && !item.is_own)}" @click="show(item.id)">
                             <span class="forum-main">
                                 <strong>@{{ item.subject }} <span v-if="item.is_unread" class="badge badge-danger">{{ __('messages.mail.new') }}</span></strong>
@@ -81,7 +81,7 @@
                         <template v-if="isSelectedTab('watch') && cases">
                             <p class="modal-body separator mb-0">{{ __('messages.watch.help') }}</p>
                             <p v-if="!cases.length" class="modal-body separator text-center mb-0">{{ __('messages.watch.empty') }}</p>
-                            <form v-for="item in cases" :key="item.id" class="modal-body separator" @submit.prevent="decideCase(item)">
+                            <form v-for="item in cases" :key="item.id" class="modal-body separator tile" @submit.prevent="decideCase(item)">
                                 <div class="alliance-row">
                                     <img class="art" :src="item.avatar" alt="">
                                     <div class="alliance-text">
@@ -114,7 +114,7 @@
                     @if ($isTeam)
                         <template v-if="isSelectedTab('reports') && reports">
                             <p v-if="!reports.reports.length" class="modal-body separator text-center mb-0">{{ __('messages.team.no_reports') }}</p>
-                            <form v-for="report in reports.reports" :key="report.username" class="modal-body separator" @submit.prevent="decide(report)">
+                            <form v-for="report in reports.reports" :key="report.username" class="modal-body separator tile" @submit.prevent="decide(report)">
                                 <h5><a href="#" @click.prevent="openUser(report.username)">@{{ report.username }}</a></h5>
                                 <div v-for="item in report.items" :key="item.id" class="helpdesk-report">
                                     <strong>@foreach (trans('messages.report.reasons') as $key => $text)<template v-if="item.reason === '{{ $key }}'">{{ $text }}</template>@endforeach</strong>

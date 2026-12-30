@@ -68,7 +68,7 @@
                     :completion="shield"
                     :is-completable="isRouteName('starmap')"
                     :store="move" inline-template>
-            <div class="modal-body separator shield-item">
+            <div class="modal-body separator tile shield-item">
                 <div class="row compact-row">
                     <div class="col-lg-6 text-center text-lg-left">
                         <span class="item item-sm" :class="completion.planet.resource_id | item('planet')">

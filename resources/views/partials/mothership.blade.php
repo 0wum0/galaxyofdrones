@@ -11,43 +11,26 @@
                         &times;
                     </button>
                 </div>
-                <div class="modal-body">
-                    <div class="row info-row">
-                        <div class="col-lg-6 text-center">
-                            <span class="item mothership"></span>
-                        </div>
-                        <div class="col-lg-6">
-                            <h5>
-                                {{ __('messages.mothership.singular') }}
-                            </h5>
-                            <p>
-                                {{ __('messages.mothership.description') }}
-                            </p>
-                            <div class="attribute-row">
-                                <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <select class="form-control"
-                                                v-model="selected"
-                                                :disabled="data.incoming_capital_movement_count || remaining">
-                                            <option :value="planet.id" v-for="planet in data.planets">
-                                                @{{ planet.name }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <h5 v-if="remaining">
-                                            @{{ remaining | timer }}
-                                        </h5>
-                                        <button v-else class="btn btn-primary btn-block"
-                                                :disabled="!canHyperjump"
-                                                @click="store()">
-                                            {{ __('messages.mothership.hyperjump') }}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-mothership') }}')">
+                    <p>{{ __('messages.mothership.description') }}</p>
+                </div>
+                <div class="modal-body mothership-jump">
+                    <select class="form-control"
+                            aria-label="{{ __('messages.planet.singular') }}"
+                            v-model="selected"
+                            :disabled="data.incoming_capital_movement_count || remaining">
+                        <option :value="planet.id" v-for="planet in data.planets">
+                            @{{ planet.name }}
+                        </option>
+                    </select>
+                    <h5 v-if="remaining">
+                        @{{ remaining | timer }}
+                    </h5>
+                    <button v-else class="btn btn-primary"
+                            :disabled="!canHyperjump"
+                            @click="store()">
+                        {{ __('messages.mothership.hyperjump') }}
+                    </button>
                 </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">

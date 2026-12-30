@@ -128,7 +128,7 @@
                         <div v-if="offerId && isSelectedTab('buy')" class="modal-body separator text-center">
                             <button type="button" class="btn btn-sm btn-primary" @click="showAll()">{{ __('messages.market.show_all') }}</button>
                         </div>
-                        <div v-for="item in offers" :key="item.id" class="modal-body separator">
+                        <div v-for="item in offers" :key="item.id" class="modal-body separator tile">
                             <div class="market-offer">
                                 <span class="item item-sm" :class="item.item | item(item.kind)"></span>
                                 <div class="task-text">

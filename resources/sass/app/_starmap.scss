@@ -164,16 +164,11 @@
             vertical-align: middle;
         }
     }
-    @keyframes dash {
-        to {
-            stroke-dashoffset: 0;
-        }
-    }
+    // The lines stand still. A moving line would paint the whole map again and again.
     .leaflet-movement {
-        animation: dash 1s linear infinite;
-        stroke-dasharray: 1, 5;
-        stroke-dashoffset: 6;
-        stroke-width: 2;
+        stroke-dasharray: 1, 7;
+        stroke-linecap: round;
+        stroke-width: 2.5;
 
         @each $status, $color in $fleet-colors {
             &.#{$status} {

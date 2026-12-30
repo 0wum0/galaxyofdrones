@@ -10,7 +10,7 @@
         <div class="modal-body">
             <p class="mb-0">{{ __('messages.megastructure.help') }}</p>
         </div>
-        <div v-for="item in works.items" :key="item.type" class="modal-body separator">
+        <div v-for="item in works.items" :key="item.type" class="modal-body separator tile">
             <div class="task-item">
                 <img class="art" :class="{'art-muted': !item.level}" :src="item.image" alt="">
                 <div class="task-text">

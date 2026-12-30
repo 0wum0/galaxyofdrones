@@ -21,7 +21,7 @@
                 <template v-if="council.is_voting && council.weight && !council.can_vote"><br>{{ __('messages.council.no_officer') }}</template>
             </p>
         </div>
-        <div v-for="law in council.laws" :key="law.key" class="modal-body separator task-item">
+        <div v-for="law in council.laws" :key="law.key" class="modal-body separator tile task-item">
             <img class="art" :class="{'art-muted': council.law && council.law !== law.key}" :src="law.image" alt="">
             <div class="task-text">
                 <strong>@{{ law.name }}</strong>

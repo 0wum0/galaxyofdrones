@@ -71,7 +71,7 @@
                 <button v-if="fleet.is_joined" type="button" class="btn btn-sm btn-primary" :disabled="isSubmitted" @click="recall(fleet)">{{ __('messages.station.recall') }}</button>
             </div>
         </div>
-        <div v-for="member in defense.members" :key="member.username" class="modal-body separator">
+        <div v-for="member in defense.members" :key="member.username" class="modal-body separator tile">
             <div class="alliance-row">
                 <img class="art" :src="member.avatar" alt="">
                 <div class="alliance-text"><strong>@{{ member.username }}</strong><small v-if="member.is_own">{{ __('messages.station.own_planets') }}</small></div>

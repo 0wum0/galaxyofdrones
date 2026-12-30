@@ -6,7 +6,7 @@
         <template v-else>
             <template v-for="message in data.data">
                 @if ($type !== 'mission')
-                    <div v-if="message.type === 'welcome'" :key="message.id" class="modal-body separator mail-item" :class="{new: isNew(message)}">
+                    <div v-if="message.type === 'welcome'" :key="message.id" class="modal-body separator tile mail-item" :class="{new: isNew(message)}">
                         <img class="art art-sm" src="{{ App\Game\NewsManager::image('faq-start') }}" alt="">
                         <div class="mail-main">
                             <strong>
@@ -21,7 +21,7 @@
                         <small>@{{ message.created_at | fromNow }}</small>
                         <div v-if="isOpen(message)" class="mail-full">@include('partials.welcome')</div>
                     </div>
-                    <div v-else :key="message.id" class="modal-body separator mail-item" :class="{new: isNew(message)}">
+                    <div v-else :key="message.id" class="modal-body separator tile mail-item" :class="{new: isNew(message)}">
                         <i class="fas fa-fw {{ $type === 'spy' ? 'fa-broadcast-tower' : 'fa-satellite-dish' }}"></i>
                         <div class="mail-main">
                             <div class="message-text" :class="{'mail-short': isLong(message) && !isOpen(message)}" v-html="message.message"></div>
@@ -33,7 +33,7 @@
                         <small><span v-if="isNew(message)" class="badge badge-danger">{{ __('messages.mail.new') }}</span> @{{ message.created_at | fromNow }}</small>
                     </div>
                 @else
-                    <div :key="message.id" class="modal-body separator mail-item" :class="{new: isNew(message)}">
+                    <div :key="message.id" class="modal-body separator tile mail-item" :class="{new: isNew(message)}">
                         <i class="fas fa-fw fa-clipboard-list"></i>
                         <div class="mail-main">
                             <strong>

@@ -76,7 +76,7 @@
                         <template v-else-if="category && category.can_create">{{ __('messages.forum.empty') }}</template>
                         <template v-else>{{ __('messages.forum.empty_read') }}</template>
                     </p>
-                    <button v-for="item in list.topics.data" :key="item.id" type="button" class="modal-body separator forum-topic"
+                    <button v-for="item in list.topics.data" :key="item.id" type="button" class="modal-body separator tile forum-topic"
                             :class="{new: item.is_unread}" @click="openTopic(item.id)">
                         {!! sprintf($avatar, 'item.author') !!}
                         <span class="forum-main">
@@ -154,7 +154,7 @@
                         <button class="btn btn-success" :disabled="isSubmitted">{{ __('messages.forum.save') }}</button>
                     </form>
 
-                    <article v-for="post in topic.posts.data" :key="post.id" :data-post="post.id" class="modal-body separator forum-post"
+                    <article v-for="post in topic.posts.data" :key="post.id" :data-post="post.id" class="modal-body separator tile forum-post"
                              :class="{new: post.is_new, team: post.author.role}">
                         <div v-if="post.is_blocked && !shownIds.includes(post.id)">
                             <i class="fas fa-ban"></i> {{ __('messages.forum.blocked') }}

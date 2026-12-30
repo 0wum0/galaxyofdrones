@@ -10,6 +10,9 @@
                         &times;
                     </button>
                 </div>
+                <div class="art-banner" style="background-image: url('{{ App\Game\NewsManager::image('banner-setting') }}')">
+                    <p>{{ __('messages.banner.setting') }}</p>
+                </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
                         @foreach (App\Support\Universe::isSeason() ? ['sound' => 'messages.sound.plural', 'effect' => 'messages.effect.plural'] + ($pushKey ? ['push' => 'messages.push.singular'] : []) : ['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'effect' => 'messages.effect.plural', 'discord' => 'Discord'] + ($pushKey ? ['push' => 'messages.push.singular'] : []) + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)

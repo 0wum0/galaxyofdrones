@@ -7,7 +7,7 @@
             </p>
         </div>
         <template v-else>
-            <div v-for="expedition_log in data.data" :key="expedition_log.id" class="modal-body separator mail-item" :class="{new: isNew(expedition_log)}">
+            <div v-for="expedition_log in data.data" :key="expedition_log.id" class="modal-body separator tile mail-item" :class="{new: isNew(expedition_log)}">
                 <div class="mail-main mail-row">
                     <span class="item item-sm star">
                         @{{ expedition_log.star }}

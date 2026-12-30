@@ -5,12 +5,24 @@
 import { EventBus } from '../event-bus';
 import Effects from './Effects';
 import image from './Image';
+import radarBeam from './RadarBeam';
 import StarField from './StarField';
+import territoryShapes from './TerritoryShapes';
 
 const FLEET_INTERVAL = 20000;
 const TERRITORY_INTERVAL = 300000;
 // The name of an alliance needs some space.
 const TERRITORY_NAME_ZOOM = 5;
+// From the glow outside to the bright line.
+const TERRITORY_LINES = [
+    {
+        weight: 18, opacity: 0.1, fill: true, fillOpacity: 0.1
+    },
+    { weight: 9, opacity: 0.18 },
+    { weight: 2.5, opacity: 0.95 }
+];
+// Many ships fly without the flickering fire.
+const MANY_FLEETS = 8;
 // How much is loaded around the visible part, measured in screens, and when
 // the next part is needed.
 const PADDING = 1;
@@ -260,7 +272,7 @@ export default {
 
                 current[key] = true;
 
-                const content = `${zoom}-${JSON.stringify(feature)}`;
+                const content = this.content(feature, zoom);
                 const object = this.objects[key];
 
                 if (object && (object.content === content || isTouched)) {
@@ -277,11 +289,25 @@ export default {
                 this.geoJsonLayer.addData(feature);
             });
 
+            this.$el.classList.toggle('many-fleets', features.filter(
+                ({ properties }) => properties.type === 'fleet'
+            ).length > MANY_FLEETS);
+
             if (isTouched) {
                 this.isStale = true;
             } else {
                 Object.keys(this.objects).filter(key => !current[key]).forEach(this.remove);
             }
+        },
+
+        /**
+         * A fleet already flies on its own to the destination, so its position is
+         * no reason to paint it again. Otherwise all fleets would flicker.
+         */
+        content({ properties, geometry }, zoom) {
+            return `${zoom}-${JSON.stringify(properties.type === 'fleet'
+                ? _.omit(properties, 'interval')
+                : { properties, geometry })}`;
         },
 
         remove(key) {
@@ -441,34 +467,29 @@ export default {
         },
 
         /**
-         * Two squares of the same alliance next to each other have no border.
+         * The areas wrap around the planets of their alliance. The glow is made of
+         * wide lines, because a filter would be too slow for the phones.
          */
-        drawTerritories({ size, territories, alliances }) {
-            const owners = {};
+        drawTerritories(data) {
+            const { size, territories, alliances } = data;
             const layers = [];
-            const point = (x, y) => this.map.unproject([x * size, y * size], this.maxZoom);
+            const point = ([x, y]) => this.map.unproject([x, y], this.maxZoom);
 
-            territories.forEach(({ x, y, alliance_id: id }) => { owners[`${x}-${y}`] = id; });
-
-            this.territoryNames = territories.map(({ x, y, alliance_id: id }) => {
+            this.territoryNames = territoryShapes(data).map(({ id, rings, top }) => {
                 const { color, tag, name } = alliances[id];
-                const options = { pane: 'territory', interactive: false, color };
+                const shape = rings.map(ring => ring.map(point));
 
-                layers.push(L.rectangle([point(x, y), point(x + 1, y + 1)], {
-                    ...options, stroke: false, fillOpacity: 0.1
-                }));
-
-                [
-                    [x, y - 1, [x, y], [x + 1, y]], [x, y + 1, [x, y + 1], [x + 1, y + 1]],
-                    [x - 1, y, [x, y], [x, y + 1]], [x + 1, y, [x + 1, y], [x + 1, y + 1]]
-                ].filter(([left, top]) => owners[`${left}-${top}`] !== id).forEach(([, , start, end]) => {
-                    layers.push(L.polyline([point(...start), point(...end)], {
-                        ...options, weight: 2, opacity: 0.8
-                    }));
-                });
+                TERRITORY_LINES.forEach(style => layers.push(L.polygon(shape, {
+                    fill: false,
+                    smoothFactor: 0.3,
+                    ...style,
+                    pane: 'territory',
+                    interactive: false,
+                    color
+                })));
 
                 const width = 20 + tag.length * 9;
-                const marker = L.marker(point(x + 0.5, y + 0.5), {
+                const marker = L.marker(point(top), {
                     title: name,
                     zIndexOffset: -1000,
                     icon: L.divIcon({
@@ -477,6 +498,13 @@ export default {
                         html: _.escape(tag)
                     })
                 });
+
+                const { x, y } = _.minBy(
+                    territories.filter(({ alliance_id: owner }) => `${owner}` === id),
+                    item => Math.hypot(
+                        (item.x + 0.5) * size - top[0], (item.y + 0.5) * size - top[1]
+                    )
+                );
 
                 marker.on('add', () => marker.getElement().style.setProperty('--color', color));
                 marker.on('click', () => EventBus.$emit('territory-click', { x, y }));
@@ -789,7 +817,9 @@ export default {
                 interactive: false,
                 keyboard: false,
                 zIndexOffset: -100000,
-                icon: L.divIcon({ className: 'leaflet-radar', iconSize: [size, size] })
+                icon: L.divIcon({
+                    className: 'leaflet-radar', iconSize: [size, size], html: radarBeam()
+                })
             })]);
         },
 
