@@ -180,7 +180,7 @@ void main() {
     light += high * g.veil * (.16 + .45 * g.front) + mix(high, vec3(1.), .35) * g.thread * .4;
     light *= 1. - .4 * smoothstep(.55, .9, g.dust) * (1. - g.thread);
     light = light / (1. + max(light.r, max(light.g, light.b)) * .5);
-    // The sky behind it always shines through.
+    // The sky behind the gas always shines through.
     float vignette = 1. - length(v_pixel / u_view) * .4;
     color = vec4(light * vignette, .18 + .37 * gas) * inside;
 }`;
