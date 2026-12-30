@@ -82,6 +82,16 @@ class Message extends Model
     }
 
     /**
+     * Get what is new in the game.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function announcement()
+    {
+        return $this->belongsTo(Announcement::class);
+    }
+
+    /**
      * Get the mission.
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

@@ -174,6 +174,15 @@ Route::group([
     Route::post('galaxie', [Admin\DashboardController::class, 'universe'])->name('admin_universe');
 
     Route::get('werkzeuge', [Admin\ToolController::class, 'index'])->name('admin_tools');
+    Route::get('werkzeuge/neuigkeiten', [Admin\AnnouncementController::class, 'index'])->name('admin_announcements');
+    Route::get('werkzeuge/neuigkeiten/neu', [Admin\AnnouncementController::class, 'create'])->name('admin_announcements_create');
+    Route::post('werkzeuge/neuigkeiten', [Admin\AnnouncementController::class, 'store'])->name('admin_announcements_store');
+    Route::get('werkzeuge/neuigkeiten/{announcement}', [Admin\AnnouncementController::class, 'edit'])->name('admin_announcements_edit');
+    Route::post('werkzeuge/neuigkeiten/{announcement}', [Admin\AnnouncementController::class, 'update'])->name('admin_announcements_update');
+    Route::post('werkzeuge/neuigkeiten/{announcement}/vorschau', [Admin\AnnouncementController::class, 'preview'])->name('admin_announcements_preview');
+    Route::post('werkzeuge/neuigkeiten/{announcement}/uebersetzen', [Admin\AnnouncementController::class, 'translate'])->name('admin_announcements_translate');
+    Route::post('werkzeuge/neuigkeiten/{announcement}/veroeffentlichen', [Admin\AnnouncementController::class, 'publish'])->name('admin_announcements_publish');
+    Route::delete('werkzeuge/neuigkeiten/{announcement}', [Admin\AnnouncementController::class, 'destroy'])->name('admin_announcements_destroy');
     Route::post('werkzeuge/nachricht', [Admin\ToolController::class, 'message'])->name('admin_tools_message');
     Route::post('werkzeuge/geschenk', [Admin\ToolController::class, 'gift'])->name('admin_tools_gift');
     Route::post('werkzeuge/{tool}', [Admin\ToolController::class, 'run'])->name('admin_tools_run');

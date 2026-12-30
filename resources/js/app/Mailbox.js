@@ -28,8 +28,16 @@ export default Modal.extend({
             missions: 'new',
             // The reports of the scouts or the news of the listening posts.
             espionage: 'scouts',
+            // The message which should be opened.
+            target: undefined,
             counts: {}
         };
+    },
+
+    watch: {
+        selectedTab() {
+            this.target = undefined;
+        }
     },
 
     created() {
@@ -47,14 +55,17 @@ export default Modal.extend({
         /**
          * Without a category it starts with the first one with something new.
          */
-        open(category) {
+        open(category, target) {
             const unread = _.findKey(this.counts, count => count > 0);
 
             this.selectTab(category || unread || this.selectedTab);
             this.missions = 'new';
             this.espionage = 'scouts';
 
-            this.$nextTick(() => this.$modal.modal());
+            this.$nextTick(() => {
+                this.target = target;
+                this.$modal.modal();
+            });
         },
 
         readAll() {

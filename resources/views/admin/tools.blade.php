@@ -5,6 +5,13 @@
 @section('content')
     @include('admin.hero', ['title' => 'Werkzeuge', 'image' => 'banner-workshop', 'text' => 'Geschenke, Nachrichten an alle und Hilfen für den Betrieb.'])
 
+    <a class="hero hero-link" href="{{ route('admin_announcements') }}" style="background-image: url('{{ App\Game\NewsManager::image('banner-update') }}')">
+        <div>
+            <h2>„Was ist neu“-Fenster und schöne Rundnachricht</h2>
+            <p>Mit Bildern, Knöpfen und in allen Sprachen. <strong>Jetzt schreiben <i class="fas fa-angle-right"></i></strong></p>
+        </div>
+    </a>
+
     <div class="columns">
         <form class="panel" method="post" action="{{ route('admin_tools_message') }}" data-confirm="Diese Nachricht an alle Spieler schicken?">
             @csrf

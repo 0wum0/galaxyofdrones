@@ -1,0 +1,186 @@
+.announcement {
+    &-body {
+        padding: 0;
+    }
+    &-hero {
+        align-items: flex-end;
+        background: $black center / cover no-repeat;
+        display: flex;
+        min-height: 190px;
+        padding: 14px 16px;
+        position: relative;
+
+        &::after {
+            background: linear-gradient(transparent 35%, rgba($black, .8));
+            bottom: 0;
+            content: '';
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        h3 {
+            color: $white;
+            font-weight: 600;
+            margin: 0;
+            overflow-wrap: anywhere;
+            position: relative;
+            text-shadow: 0 2px 8px $black;
+            z-index: 1;
+        }
+    }
+    &-intro,
+    &-outro {
+        line-height: 1.5;
+        margin: 0;
+        padding: 14px 16px;
+        white-space: pre-line;
+    }
+    &-grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        list-style: none;
+        margin: 0;
+        padding: 0 16px 16px;
+
+        li {
+            background: rgba($primary, .1);
+            border: 1px solid rgba($primary, .35);
+            border-radius: 10px;
+            display: flex;
+            gap: 12px;
+            line-height: 1.35;
+            min-width: 0;
+            overflow: hidden;
+            padding: 8px;
+        }
+        img {
+            align-self: flex-start;
+            border-radius: 7px;
+            flex: none;
+            height: 68px;
+            object-fit: cover;
+            width: 68px;
+        }
+        div {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        strong {
+            color: $white;
+            display: block;
+        }
+        span {
+            font-size: .875rem;
+        }
+        .announcement-badge {
+            float: right;
+            margin-left: 6px;
+        }
+    }
+    &-badge {
+        background: $success;
+        border-radius: 10px;
+        color: $white;
+        display: inline-block;
+        font-size: .6875rem;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 1;
+        padding: 4px 8px;
+        vertical-align: middle;
+        white-space: nowrap;
+
+        .is-better & {
+            background: $primary;
+        }
+        .is-look & {
+            background: $warning;
+            color: $black;
+        }
+    }
+    &-footer {
+        align-items: center;
+        border-top: 1px solid rgba($primary, .35);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+        padding: 10px 16px;
+
+        small {
+            flex: 1 1 200px;
+            opacity: .85;
+        }
+        > div {
+            display: flex;
+            gap: 8px;
+        }
+        @media (max-width: 575px) {
+            small {
+                flex-basis: 100%;
+                text-align: center;
+            }
+            > div,
+            .btn {
+                flex: 1;
+            }
+            .btn {
+                padding-left: .5rem;
+                padding-right: .5rem;
+                white-space: nowrap;
+            }
+            .btn .fas {
+                display: none;
+            }
+        }
+    }
+    &-full {
+        .announcement-hero {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .announcement-intro,
+        .announcement-outro {
+            padding-left: 0;
+            padding-right: 0;
+        }
+        article {
+            border-top: 1px solid rgba($primary, .3);
+            padding: 16px 0;
+
+            &::after {
+                clear: both;
+                content: '';
+                display: block;
+            }
+            > img {
+                border-radius: 10px;
+                float: left;
+                height: 128px;
+                margin: 0 16px 8px 0;
+                object-fit: cover;
+                width: 128px;
+            }
+        }
+        h5 {
+            color: $white;
+            margin-bottom: 6px;
+        }
+        article p {
+            line-height: 1.5;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+        }
+        @media (max-width: 575px) {
+            article > img {
+                height: 84px;
+                margin-right: 12px;
+                width: 84px;
+            }
+        }
+    }
+}

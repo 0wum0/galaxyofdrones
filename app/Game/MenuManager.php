@@ -2,6 +2,7 @@
 
 namespace App\Game;
 
+use App\Models\Announcement;
 use App\Support\Universe;
 use Illuminate\Support\Facades\Lang;
 
@@ -43,6 +44,7 @@ class MenuManager
             'referral' => ['fa-user-plus', 'banner-invite'],
         ]],
         'help' => ['fa-question-circle', [
+            'updates' => ['fa-gift', 'banner-update'],
             'faq' => ['fa-question-circle', 'banner-faq'],
             'lexicon' => ['fa-atlas', 'banner-lexicon'],
             'support' => ['fa-life-ring', 'banner-support', 'helpdesk-click'],
@@ -100,6 +102,7 @@ class MenuManager
             'referral' => config('game.referral.is_enabled') && ! Universe::isSeason(),
             'skins' => (bool) config('game.skin.is_enabled'),
             'tournament' => ! Universe::isSeason(),
+            'updates' => ! Universe::isSeason() && Announcement::whereNotNull('published_at')->exists(),
             default => true,
         };
     }

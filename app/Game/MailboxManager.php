@@ -38,6 +38,11 @@ class MailboxManager
     const TYPE_WELCOME = 'welcome';
 
     /**
+     * What is new in the game, with all explanations.
+     */
+    const TYPE_NEWS = 'news';
+
+    /**
      * What happened to a listening post of the player.
      */
     const TYPE_SPY = 'spy';

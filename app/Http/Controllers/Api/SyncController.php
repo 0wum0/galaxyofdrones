@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\AnnouncementManager;
 use App\Game\AwayManager;
 use App\Game\CelebrationManager;
 use App\Game\ChatManager;
@@ -64,6 +65,7 @@ class SyncController extends Controller
             'fleets' => app(FleetManager::class)->note($user),
             'voice' => $voiceManager->get($user),
             'is_away' => (bool) $user->away_since,
+            'announcement' => app(AnnouncementManager::class)->unseen($user),
             'celebrations' => $celebrationManager->get($user),
             'next' => $manager->secondsUntilNext(),
         ];

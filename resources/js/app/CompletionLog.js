@@ -39,12 +39,16 @@ export default Vue.extend({
 
         dataUrl() {
             return this.url;
+        },
+
+        startPage() {
+            return 1;
         }
     },
 
     watch: {
         isEnabled() {
-            this.page = 1;
+            this.page = this.startPage;
             this.newIds = [];
             this.fetchData();
         }

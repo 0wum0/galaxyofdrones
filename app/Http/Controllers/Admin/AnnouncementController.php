@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Game\AnnouncementManager;
+use App\Game\NewsManager;
+use App\Http\Controllers\Controller;
+use App\Models\Announcement;
+use App\Models\Message;
+use App\Models\User;
+use App\Support\Language;
+use App\Support\Universe;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Writes what is new in the game.
+ */
+class AnnouncementController extends Controller
+{
+    const BADGES = ['new' => 'Neu', 'better' => 'Besser', 'look' => 'Schöner'];
+
+    /**
+     * Constructor.
+     */
+    public function __construct(protected AnnouncementManager $manager)
+    {
+        // The season does not have own news.
+        $this->middleware(fn ($request, $next) => Universe::isSeason()
+            ? redirect()->route('admin_tools')->with('admin_error', 'Neuigkeiten gehören zum Hauptspiel. Wechsle oben zuerst zum Hauptspiel.')
+            : $next($request));
+    }
+
+    /**
+     * Show all of them.
+     */
+    public function index()
+    {
+        return view('admin.announcements', [
+            'announcements' => Announcement::orderByDesc('id')->get(),
+            'latestId' => $this->manager->latest()?->id,
+            'seen' => User::where('is_bot', false)->whereNotNull('announcement_id')->groupBy('announcement_id')
+                ->selectRaw('announcement_id, COUNT(*) as total')->toBase()->pluck('total', 'announcement_id'),
+        ]);
+    }
+
+    /**
+     * Create an empty draft.
+     */
+    public function create()
+    {
+        return $this->form(new Announcement([
+            'image' => 'banner-update',
+            'content' => ['title' => '', 'intro' => '', 'outro' => '', 'entries' => [['image' => 'campaign-funke', 'badge' => 'new', 'target' => null, 'title' => '', 'text' => '', 'detail' => '']]],
+        ]));
+    }
+
+    public function store(Request $request)
+    {
+        return $this->save($request, new Announcement());
+    }
+
+    public function edit(Announcement $announcement)
+    {
+        return $this->form($announcement);
+    }
+
+    public function update(Request $request, Announcement $announcement)
+    {
+        return $this->save($request, $announcement);
+    }
+
+    /**
+     * Show it only to the administrator in the game.
+     */
+    public function preview(Request $request, Announcement $announcement)
+    {
+        // The message shows the texts of now, so an old copy is replaced.
+        Message::where('announcement_id', $announcement->id)->where('recipient_id', $request->user()->id)->delete();
+        $this->manager->send($request->user(), $announcement, false);
+
+        return redirect()->route('home', ['neuigkeit' => $announcement->id]);
+    }
+
+    public function translate(Announcement $announcement)
+    {
+        @set_time_limit(180);
+
+        ['open' => $open, 'problem' => $problem] = $this->manager->translate($announcement);
+
+        if (! $open) {
+            return back()->with('admin_success', 'Alles ist übersetzt. Jeder Spieler liest es in seiner Sprache.');
+        }
+
+        return back()->with('admin_error', "Es fehlen noch {$open} Übersetzungen. ".($problem ? "Grund: {$problem} " : '')
+            .'Drücke den Knopf gleich noch einmal. Was fehlt, sehen die Spieler auf Deutsch.');
+    }
+
+    /**
+     * Show it to all players.
+     */
+    public function publish(Announcement $announcement)
+    {
+        @set_time_limit(300);
+
+        $count = $this->manager->publish($announcement);
+
+        return $count === null
+            ? back()->with('admin_error', 'Diese Neuigkeit wurde schon veröffentlicht.')
+            : back()->with('admin_success', "Veröffentlicht! {$count} Spieler haben die Nachricht im Postfach und sehen das Fenster beim nächsten Spielen.");
+    }
+
+    public function destroy(Announcement $announcement)
+    {
+        // Without it the messages would only show the first lines.
+        Message::where('announcement_id', $announcement->id)->delete();
+        $announcement->delete();
+
+        return redirect()->route('admin_announcements')->with('admin_success', 'Die Neuigkeit und ihre Nachrichten sind gelöscht.');
+    }
+
+    protected function save(Request $request, Announcement $announcement)
+    {
+        $images = $this->images();
+
+        $data = $request->validate([
+            'image' => ['required', Rule::in($images)],
+            'title' => 'required|string|max:80',
+            'intro' => 'required|string|max:600',
+            'outro' => 'nullable|string|max:600',
+            'entries' => 'required|array|min:1|max:'.AnnouncementManager::MAX_ENTRIES,
+            'entries.*.image' => ['required', Rule::in($images)],
+            'entries.*.badge' => ['required', Rule::in(AnnouncementManager::BADGES)],
+            'entries.*.target' => ['nullable', Rule::in(array_keys($this->manager->targets()))],
+            'entries.*.title' => 'required|string|max:60',
+            'entries.*.text' => 'required|string|max:160',
+            'entries.*.detail' => 'nullable|string|max:1200',
+        ], [], [
+            'image' => 'Kopfbild', 'title' => 'Überschrift', 'intro' => 'Begrüßung', 'outro' => 'Schluss', 'entries' => 'Punkte',
+            'entries.*.image' => 'Bild', 'entries.*.badge' => 'Art', 'entries.*.target' => 'Knopf',
+            'entries.*.title' => 'Name', 'entries.*.text' => 'Kurztext', 'entries.*.detail' => 'Erklärung',
+        ]);
+
+        // The browser sends other line breaks than the translations have.
+        $clean = fn ($text) => trim(str_replace("\r\n", "\n", (string) $text));
+        $content = [
+            'title' => $clean($data['title']),
+            'intro' => $clean($data['intro']),
+            'outro' => $clean($data['outro'] ?? ''),
+            'entries' => array_values(array_map(fn ($entry) => [
+                'image' => $entry['image'],
+                'badge' => $entry['badge'],
+                'target' => $entry['target'] ?? null,
+                'title' => $clean($entry['title']),
+                'text' => $clean($entry['text']),
+                'detail' => $clean($entry['detail'] ?? ''),
+            ], $data['entries'])),
+        ];
+
+        $announcement->fill([
+            'image' => $data['image'],
+            'content' => $content,
+            'translations' => $this->manager->clean($announcement->translations ?? [], $content),
+        ])->save();
+
+        return redirect()->route('admin_announcements_edit', $announcement)->with('admin_success', 'Gespeichert.');
+    }
+
+    protected function form(Announcement $announcement)
+    {
+        $locales = array_slice(Language::names(), 1, null, true);
+
+        return view('admin.announcement', [
+            'announcement' => $announcement,
+            'badges' => static::BADGES,
+            'images' => $this->images(),
+            'targets' => $this->manager->targets(),
+            'languages' => $announcement->exists
+                ? collect($locales)->map(fn ($name, $locale) => ['name' => $name, 'open' => count($this->manager->missing($announcement, $locale))])
+                : collect(),
+            'recipientCount' => User::where('is_enabled', true)->where('is_bot', false)->count(),
+        ]);
+    }
+
+    /**
+     * Get the names of all pictures of the game.
+     *
+     * @return array
+     */
+    protected function images()
+    {
+        return array_map(fn ($file) => basename($file, '.jpg'), glob(public_path('images/art/*.jpg')) ?: []);
+    }
+}

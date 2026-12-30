@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\AnnouncementManager;
 use App\Game\StorageManager;
 use App\Models\Message;
 use App\Models\Mission;
@@ -48,6 +49,9 @@ class MessageTransformer extends Transformer
                 'is_blocked' => ! empty($user->findByBlocked($item->sender)),
                 'is_blocked_by' => ! empty($item->sender->findByBlocked($user)),
             ] : null,
+            'announcement' => $item->announcement
+                ? app(AnnouncementManager::class)->show($item->announcement)
+                : null,
             'mission' => $item->mission
                 ? $this->mission($user, $item->mission)
                 : null,

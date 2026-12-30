@@ -1588,3 +1588,207 @@ $chart-colors: #338ced, #e76624, #00a888, #d28e05, #e24d8b;
         margin-bottom: 6px;
     }
 }
+
+.updates {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    a {
+        background: $admin-panel;
+        border: 1px solid $admin-line;
+        border-radius: 12px;
+        display: block;
+        overflow: hidden;
+        text-decoration: none;
+
+        &:hover {
+            border-color: $blue;
+        }
+    }
+    strong,
+    small {
+        display: block;
+        padding: .75rem 1rem 0;
+    }
+    small {
+        color: $admin-muted;
+        padding-bottom: 1rem;
+        padding-top: .25rem;
+    }
+    &-image {
+        background: center / cover;
+        display: block;
+        height: 140px;
+        padding: .6rem;
+
+        b {
+            background: $green;
+            border-radius: 12px;
+            color: #fff;
+            display: inline-block;
+            font-size: .75rem;
+            padding: .15rem .65rem;
+
+            &.is-draft {
+                background: $yellow;
+                color: #000;
+            }
+        }
+    }
+}
+
+.update-entry,
+.update-head {
+    display: flex;
+    gap: 1.25rem;
+
+    @media (max-width: 767px) {
+        flex-direction: column;
+    }
+}
+
+.update-fields {
+    flex: 1;
+    min-width: 0;
+
+    > * + * {
+        margin-top: .75rem;
+    }
+    label {
+        display: block;
+    }
+    .required::after {
+        content: none;
+    }
+    .form-control {
+        font-weight: 400;
+        margin-top: .25rem;
+    }
+}
+
+.update-languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    margin: 0;
+
+    .fas {
+        color: $green;
+    }
+    .is-open .fas {
+        color: $yellow;
+    }
+}
+
+.update-save {
+    background: $admin-panel;
+    border: 1px solid $admin-line;
+    border-radius: 12px;
+    bottom: .75rem;
+    justify-content: space-between;
+    padding: .75rem;
+    position: sticky;
+    z-index: 5;
+}
+
+.image-picker {
+    align-self: flex-start;
+    background: none;
+    border: 1px solid $admin-line;
+    border-radius: 12px;
+    color: #fff;
+    flex: none;
+    overflow: hidden;
+    padding: 0;
+    width: 150px;
+
+    img {
+        aspect-ratio: 1;
+        display: block;
+        object-fit: cover;
+        width: 100%;
+    }
+    span {
+        display: block;
+        font-size: .8125rem;
+        padding: .4rem;
+    }
+    &:hover,
+    &:focus-visible {
+        border-color: $blue;
+    }
+    &.is-wide {
+        width: 340px;
+
+        img {
+            aspect-ratio: 5 / 2;
+        }
+        @media (max-width: 767px) {
+            width: 100%;
+        }
+    }
+}
+
+.image-dialog {
+    background: $admin-panel;
+    border: 1px solid $admin-line;
+    border-radius: 12px;
+    color: #fff;
+    height: 80vh;
+    max-width: 900px;
+    padding: 1rem;
+    width: calc(100% - 2rem);
+
+    &::backdrop {
+        background: rgba(#000, .7);
+    }
+    header {
+        display: flex;
+        gap: .75rem;
+        margin-bottom: 1rem;
+    }
+    > div {
+        align-content: start;
+        display: grid;
+        gap: .6rem;
+        grid-auto-rows: 110px;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        height: calc(80vh - 6.5rem);
+        overflow-y: auto;
+    }
+    [data-image] {
+        background: none;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        overflow: hidden;
+        padding: 0;
+
+        &:hover,
+        &:focus-visible {
+            border-color: $green;
+        }
+        img {
+            display: block;
+            height: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+    }
+}
+
+.hero-link {
+    color: #fff;
+
+    &:hover {
+        border-color: $blue;
+        color: #fff;
+        text-decoration: none;
+    }
+    h2 {
+        margin: 0;
+    }
+}

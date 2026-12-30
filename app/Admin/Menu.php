@@ -34,7 +34,7 @@ class Menu
         'Berichte' => ['fa-clipboard-check', 'banner-battle', [
             'kampfberichte', 'missionsberichte', 'expeditionsberichte', 'geteilte-schlachten', 'rangliste',
         ]],
-        'Betrieb' => ['fa-cogs', 'banner-support', ['admin_settings', 'admin_bots', 'admin_backups', 'admin_tools']],
+        'Betrieb' => ['fa-cogs', 'banner-support', ['admin_settings', 'admin_bots', 'admin_backups', 'admin_tools', 'admin_announcements']],
     ];
 
     /**
@@ -56,6 +56,7 @@ class Menu
         'admin_bots' => ['fa-robot', 'Bots'],
         'admin_backups' => ['fa-database', 'Datensicherung'],
         'admin_tools' => ['fa-tools', 'Werkzeuge'],
+        'admin_announcements' => ['fa-gift', 'Neuigkeiten'],
     ];
 
     /**

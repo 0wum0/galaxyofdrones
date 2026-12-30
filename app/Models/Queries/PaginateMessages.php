@@ -17,7 +17,7 @@ trait PaginateMessages
     public function paginateMessages($type = null, $perPage = 10)
     {
         return $this->messages()
-            ->with('sender', 'mission.resources')
+            ->with('sender', 'mission.resources', 'announcement')
             ->when($type === 'player', fn ($query) => $query->whereNotNull('sender_id'))
             ->when($type === 'mission', fn ($query) => $query->whereNotNull('mission_id'))
             ->when($type === 'system', fn ($query) => $query->whereNull('sender_id')->whereNull('mission_id')

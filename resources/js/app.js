@@ -6,6 +6,7 @@ import Advice from './app/Advice';
 import Alliance from './app/Alliance';
 import PictureChooser from './app/Picture';
 import WatchAlert from './app/WatchAlert';
+import Announcement from './app/Announcement';
 import Away from './app/Away';
 import BattleShare from './app/BattleShare';
 import BattleView from './app/BattleView';
@@ -135,6 +136,7 @@ const app = new Vue({
         Alliance,
         PictureChooser,
         WatchAlert,
+        Announcement,
         Away,
         BattleShare,
         BattleView,

@@ -7,12 +7,38 @@ const LONG_TEXT = 220;
  * The messages of the game, without the ones of the players.
  */
 export default CompletionLog.extend({
-    props: ['openAfterHidden'],
+    // The target is the message which should be opened: its id and its page.
+    props: ['openAfterHidden', 'target'],
 
     data() {
         return {
-            openIds: []
+            openIds: [],
+            shownTarget: undefined
         };
+    },
+
+    computed: {
+        startPage() {
+            return this.target ? this.target.page : 1;
+        }
+    },
+
+    watch: {
+        data() {
+            if (!this.target || this.target === this.shownTarget) {
+                return;
+            }
+
+            this.shownTarget = this.target;
+            this.openIds = _.union(this.openIds, [this.target.id]);
+            this.$nextTick(() => {
+                const [element] = this.$refs[`message-${this.target.id}`] || [];
+
+                if (element) {
+                    element.scrollIntoView();
+                }
+            });
+        }
     },
 
     methods: {
@@ -30,6 +56,10 @@ export default CompletionLog.extend({
 
         openMission() {
             this.go('mothership', 'cargo');
+        },
+
+        openWindow(name) {
+            this.openAfterHidden(() => EventBus.$emit(name));
         },
 
         go(name, tab) {

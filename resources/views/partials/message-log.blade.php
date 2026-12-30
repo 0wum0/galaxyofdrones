@@ -1,5 +1,6 @@
 <message-log :is-enabled="isEnabled && {!! $tab !!}"
              :open-after-hidden="openAfterHidden"
+             @if ($type === 'system') :target="target" @endif
              url="{{ route('api_message', ['type' => $type]) }}" inline-template>
     <div v-if="isEnabled" class="message-log">
         <p v-if="isEmpty" class="modal-body separator text-center mb-0">{{ __($empty) }}</p>
@@ -21,6 +22,9 @@
                         <small>@{{ message.created_at | fromNow }}</small>
                         <div v-if="isOpen(message)" class="mail-full">@include('partials.welcome')</div>
                     </div>
+                    @if ($type === 'system')
+                        @include('partials.announcement-message')
+                    @endif
                     <div v-else :key="message.id" class="modal-body separator tile mail-item" :class="{new: isNew(message)}">
                         <i class="fas fa-fw {{ $type === 'spy' ? 'fa-broadcast-tower' : 'fa-satellite-dish' }}"></i>
                         <div class="mail-main">

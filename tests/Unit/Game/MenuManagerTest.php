@@ -3,11 +3,22 @@
 namespace Tests\Unit\Game;
 
 use App\Game\MenuManager;
+use App\Models\Announcement;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Tests\TestCase;
 
 class MenuManagerTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Announcement::create(['image' => 'banner-update', 'content' => [], 'published_at' => now()]);
+    }
+
     public function testGroups()
     {
         foreach (['en', 'de'] as $locale) {
@@ -59,6 +70,15 @@ class MenuManagerTest extends TestCase
         $this->assertNotContains('skins', $this->keys());
         $this->assertNotContains('friends', $this->keys());
         $this->assertContains('alliance', $this->keys());
+    }
+
+    public function testUpdates()
+    {
+        $this->assertContains('updates', $this->keys());
+
+        Announcement::query()->update(['published_at' => null]);
+
+        $this->assertNotContains('updates', $this->keys());
     }
 
     protected function keys()

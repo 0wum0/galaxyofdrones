@@ -336,3 +336,92 @@ document.querySelectorAll('[data-online]').forEach(list => {
     setInterval(load, 30000);
     document.addEventListener('visibilitychange', load);
 });
+
+/**
+ * The pictures of the game are chosen in one dialog.
+ */
+const imageDialog = document.querySelector('[data-image-dialog]');
+
+if (imageDialog) {
+    const search = imageDialog.querySelector('input');
+    const buttons = imageDialog.querySelectorAll('[data-image]');
+
+    let picker;
+
+    const filter = () => {
+        const text = search.value.trim().toLowerCase();
+
+        buttons.forEach(button => { button.hidden = !button.dataset.image.includes(text); });
+    };
+
+    document.addEventListener('click', e => {
+        const button = e.target.closest('[data-image-picker]');
+
+        if (button) {
+            picker = button;
+            search.value = button.classList.contains('is-wide') ? 'banner' : '';
+            filter();
+            imageDialog.showModal();
+        }
+    });
+
+    search.addEventListener('input', filter);
+    imageDialog.querySelector('[data-image-close]').addEventListener('click', () => imageDialog.close());
+
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            picker.querySelector('input').value = button.dataset.image;
+            picker.querySelector('img').src = button.querySelector('img').src;
+            isDirty = true;
+            imageDialog.close();
+        });
+    });
+}
+
+/**
+ * The list of what is new can be sorted and gets longer.
+ */
+const entries = document.querySelector('[data-entries]');
+
+if (entries) {
+    const template = document.querySelector('[data-entry-template]');
+    const add = document.querySelector('[data-entry-add]');
+
+    let next = entries.children.length;
+
+    const update = () => {
+        add.disabled = entries.children.length >= Number(entries.dataset.max);
+    };
+
+    add.addEventListener('click', () => {
+        entries.insertAdjacentHTML('beforeend', template.innerHTML.replace(/\[NEW\]/g, `[${next}]`));
+        next += 1;
+        isDirty = true;
+        update();
+        entries.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        entries.lastElementChild.querySelector('input:not([type=hidden])').focus({ preventScroll: true });
+    });
+
+    entries.addEventListener('click', e => {
+        const entry = e.target.closest('[data-entry]');
+        const move = e.target.closest('[data-entry-move]');
+
+        if (e.target.closest('[data-entry-remove]')) {
+            entry.remove();
+            isDirty = true;
+            update();
+        } else if (move) {
+            const isUp = move.dataset.entryMove === '-1';
+            const other = isUp ? entry.previousElementSibling : entry.nextElementSibling;
+
+            if (other) {
+                other[isUp ? 'before' : 'after'](entry);
+                isDirty = true;
+                move.focus();
+                entry.scrollIntoView({ block: 'nearest' });
+            }
+        }
+    });
+
+    update();
+}

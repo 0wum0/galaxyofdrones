@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * What is new in the game: a window with the short texts and a message with
+ * the long ones.
+ *
+ * @property int                             $id
+ * @property string                          $image
+ * @property array                           $content
+ * @property array|null                      $translations
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ */
+class Announcement extends Model
+{
+    /**
+     * {@inheritdoc}
+     */
+    protected $guarded = [
+        'id', 'created_at', 'updated_at',
+    ];
+
+    /**
+     * {@inheritdoc}
+     */
+    protected $casts = [
+        'content' => 'array',
+        'translations' => 'array',
+        'published_at' => 'datetime',
+    ];
+}

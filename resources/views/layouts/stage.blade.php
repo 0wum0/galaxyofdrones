@@ -68,6 +68,7 @@
         @include('partials.market')
         @include('partials.mailbox')
         @include('partials.message')
+        @includeWhen(! App\Support\Universe::isSeason(), 'partials.announcement')
         @include('partials.away')
         @include('partials.daily-reward')
         @include('partials.mothership')

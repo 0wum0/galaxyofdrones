@@ -4,6 +4,7 @@ use App\Game\RankManager;
 use App\Http\Controllers\Api\AdviceController;
 use App\Http\Controllers\Api\AllianceController;
 use App\Http\Controllers\Api\AllianceHelpController;
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AwayController;
 use App\Http\Controllers\Api\BattleLogController;
 use App\Http\Controllers\Api\BattleShareController;
@@ -132,6 +133,21 @@ Route::get('away', [AwayController::class, 'index'])
 
 Route::delete('away', [AwayController::class, 'destroy'])
     ->name('away_destroy');
+
+Route::get('announcement', [AnnouncementController::class, 'index'])
+    ->name('announcement');
+
+Route::get('announcement/{id}', [AnnouncementController::class, 'show'])
+    ->whereNumber('id')
+    ->name('announcement_show');
+
+Route::put('announcement/{id}', [AnnouncementController::class, 'update'])
+    ->whereNumber('id')
+    ->name('announcement_update');
+
+Route::post('announcement/{id}/message', [AnnouncementController::class, 'message'])
+    ->whereNumber('id')
+    ->name('announcement_message');
 
 Route::get('advice', [AdviceController::class, 'index'])
     ->name('advice');
