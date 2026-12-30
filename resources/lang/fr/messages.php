@@ -3237,6 +3237,7 @@ return [
         'season' => 'Saison : :title',
         'message' => 'Nouveau message de :name',
         'build' => 'Construit : :name, niveau :level',
+        'masterwork' => 'Chef-d’œuvre : :name, étoile :count',
         'training' => 'Produit : :quantity × :name',
         'battle' => [
             'won' => 'Bataille gagnée : :name',
@@ -3664,6 +3665,16 @@ return [
         'idle' => 'Cette unité n’est pas en production.',
         'factory' => 'Ouvrir l’usine',
     ],
+    'masterwork' => [
+        'title' => 'Chef-d’œuvre',
+        'help' => 'Ce bâtiment est au niveau maximal. Construis maintenant des étoiles : chacune le rend un peu meilleur et plus brillant.',
+        'bonus' => 'Toutes les valeurs de ce bâtiment',
+        'build' => 'Construire une étoile',
+        'poor' => 'Il te manque encore de l’énergie.',
+        'complete' => 'Cinq étoiles ! Un bâtiment ne peut pas être meilleur.',
+        'resting' => 'Le bâtiment est endommagé. Tes étoiles restent, mais n’agissent de nouveau qu’au niveau maximal.',
+    ],
+
     'speedup' => [
         'button' => 'Sauter :time',
         'hours' => ':count h',

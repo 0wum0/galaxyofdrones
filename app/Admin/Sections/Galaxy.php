@@ -9,6 +9,7 @@ use App\Contracts\Starmap\Renderer;
 use App\Game\CouncilManager;
 use App\Game\DiscoveryManager;
 use App\Game\EventManager;
+use App\Game\MasterworkManager;
 use App\Game\StateManager;
 use App\Models\Building;
 use App\Models\CouncilSession;
@@ -445,6 +446,7 @@ class Galaxy
                 Field::select('type', 'Art', static::GRID_TYPES),
                 Field::relation('building_id', 'Gebäude', 'gebaeude')->optional(),
                 Field::int('level', 'Stufe', 1, 1000)->optional(),
+                Field::int('masterwork', 'Sterne des Meisterwerks', 0, MasterworkManager::MAX_STARS)->help('Wirken nur auf der höchsten Stufe.'),
             ],
             check: function (Grid $grid, array $values) {
                 $errors = [];
@@ -462,6 +464,10 @@ class Galaxy
 
                     if ($values['level']) {
                         $errors['level'] = 'Ohne Gebäude gibt es keine Stufe.';
+                    }
+
+                    if ($values['masterwork']) {
+                        $errors['masterwork'] = 'Ohne Gebäude gibt es keine Sterne.';
                     }
 
                     return $errors;

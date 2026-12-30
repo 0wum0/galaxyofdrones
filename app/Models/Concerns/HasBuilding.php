@@ -9,6 +9,19 @@ use Illuminate\Database\Eloquent\Collection;
 trait HasBuilding
 {
     /**
+     * Get what the building has to know about this place.
+     *
+     * @return array
+     */
+    public function modifiers()
+    {
+        return [
+            'level' => $this->level,
+            'masterwork' => (int) $this->masterwork,
+        ];
+    }
+
+    /**
      * Get the current building.
      *
      * @return Building
@@ -19,8 +32,7 @@ trait HasBuilding
             return null;
         }
 
-        return $this->building->applyModifiers([
-            'level' => $this->level,
+        return $this->building->applyModifiers($this->modifiers() + [
             'defense_bonus' => $this->planet->defense_bonus,
             'construction_time_bonus' => $this->planet->construction_time_bonus,
             'construction_cost_penalty' => $this->planet->user->constructionPenalty(),
@@ -149,6 +161,7 @@ trait HasBuilding
             if (! $this->level) {
                 $this->level = null;
                 $this->building_id = null;
+                $this->masterwork = 0;
 
                 QueueItem::where('grid_id', $this->id)->delete();
             }

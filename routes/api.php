@@ -497,6 +497,10 @@ Route::group([
         ->name('upgrade_store')
         ->where('grid', '\d+');
 
+    Route::post('{grid}/star', [UpgradeController::class, 'storeStar'])
+        ->name('upgrade_store_star')
+        ->whereNumber('grid');
+
     Route::post('all', [UpgradeController::class, 'storeAll'])
         ->name('upgrade_store_all');
 

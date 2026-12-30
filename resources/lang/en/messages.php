@@ -3005,6 +3005,7 @@ return [
         'season' => 'Season: :title',
         'message' => 'New message from :name',
         'build' => 'Built: :name, level :level',
+        'masterwork' => 'Masterwork: :name, star :count',
         'training' => 'Trained: :quantity × :name',
         'battle' => [
             'won' => 'Battle won: :name',
@@ -3441,6 +3442,16 @@ return [
         'later' => 'Starts as soon as the factory is free.',
         'idle' => 'This unit is not in production right now.',
         'factory' => 'Open factory',
+    ],
+
+    'masterwork' => [
+        'title' => 'Masterwork',
+        'help' => 'This building is fully upgraded. Now build stars: every star makes it a little better and lets it shine brighter.',
+        'bonus' => 'All values of this building',
+        'build' => 'Build a star',
+        'poor' => 'You do not have enough energy yet.',
+        'complete' => 'Five stars! A building can not get any better.',
+        'resting' => 'The building is damaged. Your stars stay, but only work again at the highest level.',
     ],
 
     'speedup' => [

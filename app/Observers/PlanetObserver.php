@@ -63,6 +63,7 @@ class PlanetObserver
                 $planet->grids()->update([
                     'level' => null,
                     'building_id' => null,
+                    'masterwork' => 0,
                 ]);
 
                 if ($planet->id == $user->current_id) {

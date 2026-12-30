@@ -407,6 +407,12 @@ return [
         // The translations of one day for all players together.
         'translation_limit' => 500,
     ],
+    'masterwork' => [
+        'is_enabled' => true,
+        // Every star, in percent.
+        'bonus' => 4,
+        'cost_factor' => 1.0,
+    ],
     'skin' => [
         'is_enabled' => true,
         'price_factor' => 1.0,

@@ -24,6 +24,7 @@ trait HasUnit
 
         $this->building->applyModifiers([
             'level' => $this->level,
+            'masterwork' => (int) $this->masterwork,
         ]);
 
         return app(TechnologyManager::class)->tune($this->planet->user, $this->planet->user->findUnitsOrderBySortOrder())

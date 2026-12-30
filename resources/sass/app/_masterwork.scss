@@ -1,0 +1,52 @@
+.masterwork {
+    align-items: center;
+    background: radial-gradient(circle at 15% 50%, rgba(255, 181, 46, .16), transparent 60%);
+    display: flex;
+    gap: 16px;
+
+    > .art {
+        border-radius: 8px;
+        flex: none;
+        height: 128px;
+        object-fit: cover;
+        width: 128px;
+    }
+    > div {
+        min-width: 0;
+    }
+    &-stars {
+        color: #ffd35c;
+        margin-left: 6px;
+        text-shadow: 0 0 8px rgba(255, 181, 46, .7);
+        white-space: nowrap;
+
+        .is-building {
+            animation: masterwork-star 1.4s ease-in-out infinite alternate;
+        }
+    }
+    &-bonus {
+        color: $white;
+    }
+    .btn small {
+        margin-left: 8px;
+        white-space: nowrap;
+    }
+}
+
+@keyframes masterwork-star {
+    from {
+        opacity: .35;
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+}
+
+@include media-breakpoint-down(xs) {
+    .masterwork > .art {
+        align-self: flex-start;
+        height: 76px;
+        width: 76px;
+    }
+}

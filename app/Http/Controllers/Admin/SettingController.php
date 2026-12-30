@@ -132,8 +132,8 @@ class SettingController extends Controller
             app(DiscordManager::class)->write(null, setting('title'), trans('messages.discord.connected_text'), 'news-discord');
         }
 
-        // The rates of the planets are saved with the speed.
-        if ($group === 'server' && (float) $speed !== (float) config('app.speed')) {
+        // The rates of the planets are saved with the speed and the bonuses.
+        if (in_array($group, ['meisterwerke', 'planeten']) || ($group === 'server' && (float) $speed !== (float) config('app.speed'))) {
             @set_time_limit(300);
 
             $stateManager->syncAll();
@@ -504,6 +504,16 @@ class SettingController extends Controller
                     Field::int('game.chat.keep_days', 'Globale Nachrichten löschen nach (Tagen)', 1, 365),
                     Field::int('game.chat.translation_limit', 'Höchstens so viele Übersetzungen am Tag', 0, 100000)
                         ->help('Übersetzt wird nur mit den kostenlosen Diensten (Groq, Cloudflare, OpenRouter), die du bei „Schlachtberichte mit Sprach-KI“ eingetragen hast. 0 = keine Übersetzung.'),
+                ],
+            ],
+            'meisterwerke' => [
+                'title' => 'Meisterwerke',
+                'fields' => [
+                    Field::bool('game.masterwork.is_enabled', 'Gebäude lassen sich nach der höchsten Stufe zu Meisterwerken ausbauen')
+                        ->help('Jedes Meisterwerk hat bis zu 5 Sterne. Fertige Sterne bleiben erhalten, wenn du es ausschaltest, wirken dann aber nicht.'),
+                    Field::decimal('game.masterwork.bonus', 'Vorteil je Stern (Prozent)', 0, 50),
+                    Field::decimal('game.masterwork.cost_factor', 'Kosten-Faktor', 0.01, 1000)
+                        ->help('Der erste Stern kostet normal 10-mal so viel Energie wie Stufe 10, der fünfte 2500-mal. 2 = doppelt so teuer'),
                 ],
             ],
             'lackierungen' => [

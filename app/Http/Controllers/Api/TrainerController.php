@@ -77,9 +77,7 @@ class TrainerController extends Controller
             throw new BadRequestHttpException();
         }
 
-        $grid->building->applyModifiers([
-            'level' => $grid->level,
-        ]);
+        $grid->building->applyModifiers($grid->modifiers());
 
         DB::transaction(function () use ($grid, $unit, $quantity, $manager) {
             $manager->create($grid, $unit, $quantity);

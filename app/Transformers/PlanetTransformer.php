@@ -166,6 +166,7 @@ class PlanetTransformer extends Transformer
                     'x' => $grid->x,
                     'y' => $grid->y,
                     'level' => $grid->level,
+                    'masterwork' => (int) $grid->masterwork,
                     'type' => $grid->type,
                     'construction' => $grid->construction
                         ? [

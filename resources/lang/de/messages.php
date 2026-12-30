@@ -3005,6 +3005,7 @@ return [
         'season' => 'Saison: :title',
         'message' => 'Neue Nachricht von :name',
         'build' => 'Fertig gebaut: :name, Stufe :level',
+        'masterwork' => 'Meisterwerk: :name, Stern :count',
         'training' => 'Ausgebildet: :quantity × :name',
         'battle' => [
             'won' => 'Schlacht gewonnen: :name',
@@ -3441,6 +3442,16 @@ return [
         'later' => 'Startet, sobald die Fabrik frei ist.',
         'idle' => 'Von dieser Einheit wird gerade nichts gebaut.',
         'factory' => 'Zur Fabrik',
+    ],
+
+    'masterwork' => [
+        'title' => 'Meisterwerk',
+        'help' => 'Dieses Gebäude ist voll ausgebaut. Bau jetzt Sterne: Jeder Stern macht es ein bisschen besser und lässt es stärker leuchten.',
+        'bonus' => 'Alle Werte dieses Gebäudes',
+        'build' => 'Stern bauen',
+        'poor' => 'Dafür fehlt dir noch Energie.',
+        'complete' => 'Fünf Sterne! Besser kann ein Gebäude nicht werden.',
+        'resting' => 'Das Gebäude ist beschädigt. Deine Sterne bleiben, wirken aber erst wieder auf der höchsten Stufe.',
     ],
 
     'speedup' => [

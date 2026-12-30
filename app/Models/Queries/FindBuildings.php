@@ -17,13 +17,11 @@ trait FindBuildings
             ->with('building')
             ->whereNotNull('building_id')
             ->get([
-                'building_id', 'level',
+                'building_id', 'level', 'masterwork',
             ])
             ->transform(function (Grid $grid) {
                 return $grid->building->replicate()
-                    ->applyModifiers([
-                        'level' => $grid->level,
-                    ]);
+                    ->applyModifiers($grid->modifiers());
             });
     }
 }

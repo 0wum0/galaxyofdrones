@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Game\MasterworkManager;
 use App\Game\UpgradeManager;
 use App\Http\Controllers\Controller;
 use App\Models\Grid;
@@ -85,6 +86,22 @@ class UpgradeController extends Controller
         DB::transaction(function () use ($grid, $manager) {
             $manager->create($grid);
         });
+
+        return $transformer->transform($grid->fresh());
+    }
+
+    /**
+     * Start to build the next star of a masterwork.
+     *
+     * @throws \Exception|\Throwable
+     *
+     * @return mixed|\Illuminate\Http\Response
+     */
+    public function storeStar(Grid $grid, MasterworkManager $manager, UpgradeTransformer $transformer)
+    {
+        $this->authorize('friendly', $grid->planet);
+
+        $manager->create(auth()->user(), $grid);
 
         return $transformer->transform($grid->fresh());
     }

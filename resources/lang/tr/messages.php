@@ -3237,6 +3237,7 @@ return [
         'season' => 'Sezon: :title',
         'message' => ':name sana yazdı',
         'build' => 'Kuruldu: :name, seviye :level',
+        'masterwork' => 'Şaheser: :name, yıldız :count',
         'training' => 'Üretildi: :quantity × :name',
         'battle' => [
             'won' => 'Savaş kazanıldı: :name',
@@ -3664,6 +3665,16 @@ return [
         'idle' => 'Bu birlik şu an üretimde değil.',
         'factory' => 'Fabrikayı aç',
     ],
+    'masterwork' => [
+        'title' => 'Şaheser',
+        'help' => 'Bu bina tamamen geliştirildi. Şimdi yıldız inşa et: Her yıldız onu biraz daha iyi yapar ve daha parlak ışıldatır.',
+        'bonus' => 'Bu binanın tüm değerleri',
+        'build' => 'Yıldız inşa et',
+        'poor' => 'Bunun için henüz yeterli enerjin yok.',
+        'complete' => 'Beş yıldız! Bir bina bundan daha iyi olamaz.',
+        'resting' => 'Bina hasar gördü. Yıldızların kalır, ama ancak en yüksek seviyede yeniden etki eder.',
+    ],
+
     'speedup' => [
         'button' => ':time atla',
         'hours' => ':count sa',

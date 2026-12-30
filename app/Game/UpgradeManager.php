@@ -98,6 +98,12 @@ class UpgradeManager
      */
     public function finish(Upgrade $upgrade)
     {
+        if (app(MasterworkManager::class)->isStar($upgrade)) {
+            app(MasterworkManager::class)->finish($upgrade);
+
+            return;
+        }
+
         $building = $upgrade->grid->upgradeBuilding();
 
         $upgrade->grid->update([
@@ -133,6 +139,12 @@ class UpgradeManager
      */
     public function cancel(Upgrade $upgrade)
     {
+        if (app(MasterworkManager::class)->isStar($upgrade)) {
+            app(MasterworkManager::class)->cancel($upgrade);
+
+            return;
+        }
+
         $building = $upgrade->grid->upgradeBuilding();
 
         $energy = round(

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int                             $y
  * @property int|null                        $level
  * @property int                             $type
+ * @property int                             $masterwork the stars of the building
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \App\Models\Building|null       $building

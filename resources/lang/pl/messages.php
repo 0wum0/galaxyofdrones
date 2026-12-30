@@ -3237,6 +3237,7 @@ return [
         'season' => 'Sezon: :title',
         'message' => 'Nowa wiadomość: :name',
         'build' => 'Zbudowano: :name, poziom :level',
+        'masterwork' => 'Arcydzieło: :name, gwiazda :count',
         'training' => 'Wyprodukowano: :quantity × :name',
         'battle' => [
             'won' => 'Bitwa wygrana: :name',
@@ -3664,6 +3665,16 @@ return [
         'idle' => 'Ta jednostka nie jest teraz produkowana.',
         'factory' => 'Otwórz fabrykę',
     ],
+    'masterwork' => [
+        'title' => 'Arcydzieło',
+        'help' => 'Ten budynek jest w pełni rozbudowany. Teraz buduj gwiazdy: każda trochę go ulepsza i sprawia, że mocniej świeci.',
+        'bonus' => 'Wszystkie wartości tego budynku',
+        'build' => 'Zbuduj gwiazdę',
+        'poor' => 'Brakuje ci jeszcze energii.',
+        'complete' => 'Pięć gwiazd! Budynek nie może być lepszy.',
+        'resting' => 'Budynek jest uszkodzony. Gwiazdy zostają, ale znów działają dopiero na najwyższym poziomie.',
+    ],
+
     'speedup' => [
         'button' => 'Pomiń :time',
         'hours' => ':count godz.',

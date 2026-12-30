@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\MasterworkManager;
 use App\Game\QueueManager;
 
 class UpgradeTransformer extends Transformer
@@ -32,6 +33,7 @@ class UpgradeTransformer extends Transformer
         $upgrade = $item->upgradeBuilding();
 
         return [
+            'masterwork' => app(MasterworkManager::class)->state($item),
             'has_training' => ! empty($item->training),
             'remaining' => $item->upgrade
                 ? $item->upgrade->remaining

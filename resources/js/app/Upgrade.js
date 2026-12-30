@@ -12,7 +12,8 @@ export default Modal.extend({
         'centralType',
         'url',
         'storeUrl',
-        'destroyUrl'
+        'destroyUrl',
+        'starUrl'
     ],
 
     mixins: [
@@ -40,6 +41,7 @@ export default Modal.extend({
                 remaining: 0,
                 building: {},
                 upgrade: {},
+                masterwork: undefined,
                 queue: [],
                 queue_next: undefined
             }
@@ -56,6 +58,11 @@ export default Modal.extend({
     computed: {
         canConstruct() {
             return this.energy >= this.data.upgrade.construction_cost;
+        },
+
+        // The next star of a building with the highest level.
+        nextStar() {
+            return _.get(this.data.masterwork, 'next');
         },
 
         canDemolish() {
@@ -151,6 +158,10 @@ export default Modal.extend({
 
         store() {
             this.submit('post', this.storeUrl);
+        },
+
+        storeStar() {
+            this.submit('post', this.starUrl);
         },
 
         destroy() {

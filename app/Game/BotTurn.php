@@ -704,7 +704,7 @@ class BotTurn
         }
 
         return $defense + $planet->grids()->with('building')->whereNotNull('building_id')->get()
-            ->sum(fn (Grid $grid) => $grid->building->applyModifiers($modifiers + ['level' => $grid->level])->defense);
+            ->sum(fn (Grid $grid) => $grid->building->applyModifiers($modifiers + $grid->modifiers())->defense);
     }
 
     /**
@@ -738,7 +738,7 @@ class BotTurn
             ->whereHas('building', fn ($query) => $query->where('type', $type))
             ->first();
 
-        $grid?->building->applyModifiers(['level' => $grid->level]);
+        $grid?->building->applyModifiers($grid->modifiers());
 
         return $grid;
     }

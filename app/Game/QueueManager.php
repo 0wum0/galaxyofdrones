@@ -292,7 +292,7 @@ class QueueManager
      */
     protected function unit(Grid $grid, Unit $unit)
     {
-        $grid->building->applyModifiers(['level' => $grid->level]);
+        $grid->building->applyModifiers($grid->modifiers());
 
         return app(TechnologyManager::class)->tune($grid->planet->user, $unit)->applyModifiers([
             'train_time_bonus' => $grid->building->train_time_bonus,

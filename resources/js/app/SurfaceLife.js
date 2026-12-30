@@ -10,6 +10,7 @@ import Weather from './Weather';
  * sites, drones between the buildings, the change of day and night and the
  * weather.
  */
+const MAX_STARS = 5;
 const DAY_LENGTH = 600;
 const TILE = { x: 160, y: 120 };
 const MAX_PARTICLES = { high: 260, low: 80, off: 0 };
@@ -132,6 +133,10 @@ export default class SurfaceLife {
         }
 
         this.sites.filter(site => site.image).forEach(site => {
+            if (site.stars) {
+                this.lights.push(...this.masterwork(site));
+            }
+
             const windows = this.light(site.x + TILE.x, site.y + TILE.y - 20, 0x4fc3ff, 3.4);
 
             this.lights.push({ sprite: windows, type: 'window', phase: Math.random() * 6 });
@@ -149,6 +154,33 @@ export default class SurfaceLife {
                 });
             });
         });
+    }
+
+    /**
+     * The golden light of a masterwork, the last star brings a beam to the sky.
+     */
+    masterwork({
+        x, y, top, stars
+    }) {
+        const aura = this.light(x + TILE.x, y + TILE.y + 8, 0xffb52e, 4.6);
+
+        aura.scale.y = 2.3;
+
+        const lights = [{
+            sprite: aura, type: 'aura', strength: 0.16 + stars * 0.05, phase: x
+        }];
+
+        if (stars >= MAX_STARS) {
+            const height = 300;
+            const beam = this.light(x + TILE.x, y + (top || 0) + 20 - height / 2, 0xffd98a, 0.9);
+
+            beam.scale.y = height / 40;
+            lights.push({
+                sprite: beam, type: 'aura', strength: 0.5, phase: x
+            });
+        }
+
+        return lights;
     }
 
     light(x, y, color, scale) {
@@ -321,8 +353,12 @@ export default class SurfaceLife {
     }
 
     updateLights(night) {
-        this.lights.forEach(({ sprite, type, phase }) => {
-            if (type === 'window') {
+        this.lights.forEach(({
+            sprite, type, phase, strength
+        }) => {
+            if (type === 'aura') {
+                sprite.alpha = strength * (0.8 + 0.2 * Math.sin(this.time * 1.6 + phase));
+            } else if (type === 'window') {
                 sprite.alpha = night * (0.55 + 0.08 * Math.sin(this.time * 1.3 + phase));
                 sprite.visible = sprite.alpha > 0.02;
             } else {
@@ -341,6 +377,10 @@ export default class SurfaceLife {
         }
 
         this.sites.forEach(site => {
+            if (site.stars && Math.random() < step * site.stars * 0.5 * share) {
+                this.glitter(site);
+            }
+
             if (site.isSite) {
                 this.sparks(site, step, share);
             } else {
@@ -352,6 +392,24 @@ export default class SurfaceLife {
                     }
                 });
             }
+        });
+    }
+
+    /**
+     * Golden sparks rise from a masterwork.
+     */
+    glitter({ x, y }) {
+        this.add(this.sparkLayer, this.glow, {
+            x: x + TILE.x + _.random(-80, 80, true),
+            y: y + TILE.y + _.random(-20, 30, true),
+            vx: _.random(-4, 4, true),
+            vy: _.random(-38, -20, true),
+            life: _.random(1.6, 2.8, true),
+            scale: _.random(0.08, 0.16, true),
+            grow: -0.03,
+            alpha: 1,
+            tint: _.sample([0xffd35c, 0xfff1c2]),
+            isLight: true
         });
     }
 

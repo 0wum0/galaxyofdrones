@@ -238,9 +238,7 @@ class MovementController extends Controller
             }
         }
 
-        $grid->building->applyModifiers([
-            'level' => $grid->level,
-        ]);
+        $grid->building->applyModifiers($grid->modifiers());
 
         DB::transaction(function () use ($grid, $unit, $resources, $quantity, $quantities, $escort, $movementManager) {
             if ($grid->planet->isCapital()) {
@@ -276,9 +274,7 @@ class MovementController extends Controller
             }
         }
 
-        $grid->building->applyModifiers([
-            'level' => $grid->level,
-        ]);
+        $grid->building->applyModifiers($grid->modifiers());
 
         DB::transaction(function () use ($grid, $units, $quantities, $movementManager) {
             if ($grid->planet->isCapital()) {

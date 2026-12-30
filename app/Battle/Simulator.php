@@ -165,8 +165,7 @@ class Simulator implements SimulatorContract
             ->sortByDesc('building.type')
             ->map(function (Grid $grid) {
                 $grid->setRelation('planet', $this->movement->end);
-                $grid->building->applyModifiers([
-                    'level' => $grid->level,
+                $grid->building->applyModifiers($grid->modifiers() + [
                     'defense_bonus' => app(DiscoveryManager::class)->defenseBonus($this->movement->end),
                 ]);
 

@@ -1,6 +1,7 @@
 <upgrade :central-type="{{ App\Models\Building::TYPE_CENTRAL }}"
          url="{{ route('api_upgrade', '__grid__') }}"
          store-url="{{ route('api_upgrade_store', '__grid__') }}"
+         star-url="{{ route('api_upgrade_store_star', '__grid__') }}"
          destroy-url="{{ route('api_upgrade_destroy', '__grid__') }}"
          queue-url="{{ str_replace('/0', '/__path__', route('api_queue_upgrade_store', 0)) }}" inline-template>
     <div class="upgrade modal fade" tabindex="-1">
@@ -22,6 +23,7 @@
                         <span v-else>{{ __('messages.building.new_look') }}</span>
                     </p>
                 </div>
+                @include('partials.masterwork')
                 <div v-if="data.queue.length || canQueue" class="modal-body separator queue">
                     @include('partials.queue')
                     <button v-if="canQueue" type="button" class="btn btn-primary btn-block" :disabled="isQueueSubmitted" @click="enqueue()">

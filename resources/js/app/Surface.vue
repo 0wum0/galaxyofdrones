@@ -3,14 +3,14 @@
 </template>
 <script>
 import {
-    autoDetectRenderer, Container, Loader, Rectangle, Sprite, utils, Text, Texture
+    autoDetectRenderer, Container, Graphics, Loader, Rectangle, Sprite, utils, Text, Texture
 } from 'pixi.js';
 
 import { EventBus } from '../event-bus';
 import Effects from './Effects';
 import Filters from './Filters';
 import image from './Image';
-import Sprites, { levelCell } from './Sprites';
+import Sprites, { levelCell, LEVELS } from './Sprites';
 import SurfaceLife from './SurfaceLife';
 
 // The menu, the player and the guide cover the border of the surface.
@@ -289,7 +289,7 @@ export default {
         updateField(grid) {
             const field = this.fields[grid.id] || {};
             const look = JSON.stringify([
-                grid.x, grid.y, grid.type, grid.building_id, grid.level,
+                grid.x, grid.y, grid.type, grid.building_id, grid.level, grid.masterwork,
                 _.get(grid.construction, 'building_id')
             ]);
 
@@ -353,6 +353,7 @@ export default {
                     : image('building', grid.building_id),
                 // The higher buildings have an own image, so the light is at its top.
                 top: cell ? Sprites.levelPlace(cell).top : undefined,
+                stars: this.stars(grid),
                 isSite: !!(grid.construction || grid.upgrade)
             };
         },
@@ -692,9 +693,42 @@ export default {
                 : 'grid-click', grid);
         },
 
+        // The stars of a masterwork rest while the building is damaged.
+        stars(grid) {
+            return grid.level >= LEVELS[0] ? grid.masterwork : 0;
+        },
+
+        gridStars(grid, count) {
+            const stars = new Graphics();
+
+            stars.lineStyle({
+                width: 4, color: 0x0e141c, alignment: 1, join: 'round'
+            }).beginFill(0xffd35c);
+            _.times(count, index => stars.drawPolygon(_.flatten(_.times(10, corner => {
+                const angle = (corner / 5 - 0.5) * Math.PI;
+                const radius = corner % 2 ? 4 : 9;
+
+                return [
+                    (index - (count - 1) / 2) * 21 + Math.cos(angle) * radius,
+                    Math.sin(angle) * radius
+                ];
+            }))));
+            stars.endFill();
+            stars.position.set(
+                this.gridX(grid) + Sprites.plain.width / 2,
+                this.gridY(grid) + Sprites.plain.height - 33
+            );
+
+            return this.labels.addChild(stars);
+        },
+
         gridLevel(grid) {
             if (!grid.level) {
                 return undefined;
+            }
+
+            if (this.stars(grid)) {
+                return this.gridStars(grid, this.stars(grid));
             }
 
             const text = new Text(grid.level, {

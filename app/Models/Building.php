@@ -79,6 +79,7 @@ class Building extends Model implements TranslatableContract
         Behaviors\Modifiable,
         Behaviors\Translatable,
         Concerns\HasLevel,
+        Concerns\HasMasterwork,
         Queries\FindByType,
         Relations\HasManyConstruction,
         Relations\HasManyGrid;
@@ -239,6 +240,8 @@ class Building extends Model implements TranslatableContract
                 $defense = $this->applyLinearForumla($defense);
             }
 
+            $defense *= $this->masterworkFactor();
+
             if (! empty($this->modifiers['defense_bonus'])) {
                 $defense *= 1 + $this->modifiers['defense_bonus'];
             }
@@ -264,7 +267,7 @@ class Building extends Model implements TranslatableContract
             );
         }
 
-        return $detection;
+        return $this->isMasterwork(static::TYPE_SCOUT) ? (int) round($detection * $this->masterworkFactor()) : $detection;
     }
 
     /**
@@ -282,7 +285,7 @@ class Building extends Model implements TranslatableContract
             );
         }
 
-        return $capacity;
+        return $this->isMasterwork(static::TYPE_CONTAINER) ? (int) round($capacity * $this->masterworkFactor()) : $capacity;
     }
 
     /**
@@ -300,7 +303,7 @@ class Building extends Model implements TranslatableContract
             );
         }
 
-        return $supply;
+        return $this->isMasterwork(static::TYPE_CONTAINER) ? (int) round($supply * $this->masterworkFactor()) : $supply;
     }
 
     /**
@@ -319,7 +322,9 @@ class Building extends Model implements TranslatableContract
                 );
             }
 
-            return $miningRate * config('app.speed');
+            return $this->isMasterwork()
+                ? (int) round($miningRate * $this->masterworkFactor() * config('app.speed'))
+                : $miningRate * config('app.speed');
         }
 
         return $miningRate;
@@ -341,7 +346,9 @@ class Building extends Model implements TranslatableContract
                 );
             }
 
-            return $productionRate * config('app.speed');
+            return $this->isMasterwork()
+                ? (int) round($productionRate * $this->masterworkFactor() * config('app.speed'))
+                : $productionRate * config('app.speed');
         }
 
         return $productionRate;
@@ -363,7 +370,7 @@ class Building extends Model implements TranslatableContract
             );
         }
 
-        return $defenseBonus;
+        return $this->isMasterwork(static::TYPE_DEFENSIVE) ? round($defenseBonus * $this->masterworkFactor(), 3) : $defenseBonus;
     }
 
     /**
@@ -382,7 +389,7 @@ class Building extends Model implements TranslatableContract
             );
         }
 
-        return $constructionTimeBonus;
+        return $this->isMasterwork(static::TYPE_CENTRAL) ? $this->masterworkSaving($constructionTimeBonus) : $constructionTimeBonus;
     }
 
     /**
@@ -401,7 +408,7 @@ class Building extends Model implements TranslatableContract
             );
         }
 
-        return $tradeTimeBonus;
+        return $this->isMasterwork(static::TYPE_TRADER) ? $this->masterworkSaving($tradeTimeBonus) : $tradeTimeBonus;
     }
 
     /**
@@ -420,7 +427,7 @@ class Building extends Model implements TranslatableContract
             );
         }
 
-        return $trainTimeBonus;
+        return $this->isMasterwork(static::TYPE_TRAINER) ? $this->masterworkSaving($trainTimeBonus) : $trainTimeBonus;
     }
 
     /**
