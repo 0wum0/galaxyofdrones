@@ -50,13 +50,16 @@
                     <img src="{{ App\Game\NewsManager::image('solarion-ad') }}" alt="">
                     <div>
                         <p>So geht es: <strong>1.</strong> Konto bei <a href="https://adsense.google.com" target="_blank" rel="noopener">Google AdSense</a> anlegen. Google nimmt nur eine Hauptadresse wie <em>beispiel.de</em> an, keine Unteradresse wie <em>spiel.beispiel.de</em>. <strong>2.</strong> Läuft das Spiel unter einer Unteradresse, kommt die ads.txt auf die Hauptadresse. Sonst zeigt das Spiel sie von selbst unter <a href="{{ route('ads_txt') }}" target="_blank">/ads.txt</a>. <strong>3.</strong> Deine Nummer unten eintragen und speichern. <strong>4.</strong> In AdSense die Prüfung beantragen. Das kann bis zu 4 Wochen dauern. Unter „Datenschutz und Mitteilungen“ muss die Abfrage für Europa an sein. <strong>5.</strong> Danach die <a href="https://adsense.google.com/start/h5-games-ads/" target="_blank" rel="noopener">Werbung für Spiele</a> extra beantragen. <strong>6.</strong> Erst nach der Zusage hier einschalten.</p>
-                        <p><strong>In der Android-App</strong> läuft die Werbung über <a href="https://admob.google.com" target="_blank" rel="noopener">Google AdMob</a>: <strong>1.</strong> Dort ein Konto anlegen und unter „Apps“ die Android-App hinzufügen. <strong>2.</strong> Einen Anzeigenblock der Art „Mit Prämie“ anlegen. <strong>3.</strong> Unter „Datenschutz und Mitteilungen“ die Abfrage für Europa erstellen und veröffentlichen, sonst kommt dort keine Werbung. <strong>4.</strong> Beide Nummern unten eintragen und die Test-Werbung ausschalten. Die Datei <a href="{{ route('app_ads_txt') }}" target="_blank">/app-ads.txt</a> zeigt das Spiel danach von selbst.</p>
+                        <p><strong>In den Apps</strong> läuft die Werbung über <a href="https://admob.google.com" target="_blank" rel="noopener">Google AdMob</a>: <strong>1.</strong> Dort ein Konto anlegen und unter „Apps“ die App hinzufügen. <strong>2.</strong> Einen Anzeigenblock der Art „Mit Prämie“ anlegen. <strong>3.</strong> Unter „Datenschutz und Mitteilungen“ die Abfrage für Europa erstellen und veröffentlichen, sonst kommt dort keine Werbung. <strong>4.</strong> Beide Nummern unten eintragen und die Test-Werbung ausschalten. Für das iPhone legst du in AdMob eine zweite App mit eigenem Anzeigenblock an. Die Datei <a href="{{ route('app_ads_txt') }}" target="_blank">/app-ads.txt</a> zeigt das Spiel danach von selbst.</p>
                         <p>Ob eine Werbung wirklich lief, meldet im Browser nur das Gerät des Spielers. Deshalb gibt es eine Grenze am Tag.</p>
                     </div>
                 </div>
             @endif
             @if ($key === 'googleplay')
                 @include('admin.play-help')
+            @endif
+            @if ($key === 'appstore')
+                @include('admin.apple-help')
             @endif
             @if ($key === 'shop')
                 <div class="intro">

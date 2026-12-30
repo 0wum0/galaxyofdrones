@@ -19,7 +19,7 @@ export default Modal.extend({
     data() {
         return {
             data: undefined,
-            // The packs of Google Play with their price for this player.
+            // The packs of the store with their price for this player.
             prices: {},
             selected: undefined,
             hasConsent: false,
@@ -29,26 +29,29 @@ export default Modal.extend({
     },
 
     computed: {
-        hasGoogle() {
-            return this.data.providers.includes('google') && !_.isEmpty(this.prices);
+        hasStore() {
+            return this.data.providers.includes(this.store) && !_.isEmpty(this.prices);
         },
 
         providers() {
-            return this.data.providers.filter(provider => provider !== 'google' || this.hasGoogle);
+            return this.data.providers.filter(provider => provider !== this.store || this.hasStore);
         },
 
-        isGoogleOnly() {
-            return this.hasGoogle && this.providers.length === 1;
+        isStoreOnly() {
+            return this.hasStore && this.providers.length === 1;
         },
 
         packs() {
-            return this.isGoogleOnly
+            return this.isStoreOnly
                 ? this.data.packs.filter(({ product }) => this.prices[product])
                 : this.data.packs;
         }
     },
 
     created() {
+        // Google Play or the App Store, they have their own rules.
+        this.store = Native.isApple() ? 'apple' : 'google';
+
         EventBus.$on('shop-click', this.open);
         EventBus.$on('speedup-click', this.speedup);
         EventBus.$on('user-updated', () => this.isEnabled && this.fetchData());
@@ -65,7 +68,8 @@ export default Modal.extend({
 
         if (Native.isApp()) {
             // Something can be paid while the app was closed. Old apps do not know this.
-            setTimeout(() => Native.call('shop-open').then(this.deliver).catch(_.noop), 4000);
+            setTimeout(this.deliverOpen, 4000);
+            window.addEventListener('shop-update', this.deliverOpen);
         }
     },
 
@@ -106,12 +110,13 @@ export default Modal.extend({
         },
 
         /**
-         * Google knows the prices in the money of the player.
+         * The store knows the prices in the money of the player.
          */
         loadPrices(data) {
             const products = data.packs.map(({ product }) => product);
 
-            if (!Native.isApp() || !data.providers.includes('google') || !_.isEmpty(this.prices)) {
+            if (!Native.isApp() || !data.providers.includes(this.store)
+                || !_.isEmpty(this.prices)) {
                 this.data = data;
 
                 return undefined;
@@ -124,7 +129,7 @@ export default Modal.extend({
         },
 
         priceOf({ price, product }) {
-            return (this.isGoogleOnly && this.prices[product]) || price;
+            return (this.isStoreOnly && this.prices[product]) || price;
         },
 
         select(pack) {
@@ -144,8 +149,8 @@ export default Modal.extend({
 
             axios.post(this.url, { pack: this.selected.key, provider, consent: this.hasConsent })
                 .then(({ data }) => {
-                    if (provider === 'google') {
-                        this.buyWithGoogle(data);
+                    if (provider === this.store) {
+                        this.buyInStore(data);
                     } else {
                         window.location.href = data.url;
                     }
@@ -156,7 +161,7 @@ export default Modal.extend({
                 });
         },
 
-        buyWithGoogle(data) {
+        buyInStore(data) {
             // The player needs time for it.
             Native.call('shop-buy', data, 0)
                 .then(this.deliver)
@@ -172,20 +177,30 @@ export default Modal.extend({
                 .finally(() => { this.isSubmitted = false; });
         },
 
+        deliverOpen() {
+            Native.call('shop-open').then(this.deliver).catch(_.noop);
+        },
+
         /**
-         * The server asks Google about the receipts. If this fails, the app
+         * The server checks the receipts. If this fails, the app
          * still has them at the next start.
          */
         deliver(items) {
-            const receipts = items.filter(item => item.is_paid).map(({ token }) => token);
+            const paid = items.filter(item => item.is_paid);
+            const receipts = paid.map(({ token }) => token);
 
             if (!receipts.length) {
                 return 'pending';
             }
 
-            return axios.post(`${this.url}/google`, { receipts }, { isSilent: true })
+            return axios.post(`${this.url}/${this.store}`, { receipts }, { isSilent: true })
                 .then(({ data }) => {
-                    this.data = _.omit(data, 'count');
+                    this.data = _.omit(data, ['count', 'delivered']);
+
+                    // Apple wants to know it from the app, Google from the server.
+                    if (Native.isApple() && data.count) {
+                        Native.call('shop-finish', { ids: data.delivered.map(i => paid[i].id) }).catch(_.noop);
+                    }
 
                     return data.count ? 'paid' : 'pending';
                 })

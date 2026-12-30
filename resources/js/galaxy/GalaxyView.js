@@ -36,6 +36,8 @@ const loadImage = url => new Promise((resolve, reject) => {
 
     picture.onload = () => resolve(picture);
     picture.onerror = () => reject(new Error(url));
+    // The app on an iPhone has its files at another address.
+    picture.crossOrigin = 'anonymous';
     picture.src = url;
 });
 

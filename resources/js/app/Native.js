@@ -1,5 +1,5 @@
 /**
- * The bridge to the Android app. The app only opens it for our own address, and
+ * The bridge to the apps for Android and iPhone. The app only opens it for our own address, and
  * a browser does not have it.
  */
 const TIMEOUT = 30000;
@@ -23,6 +23,13 @@ export default {
 
     isApp() {
         return !!window.GalaxyBridge;
+    },
+
+    /**
+     * The app on an iPhone brings its files with an own address.
+     */
+    isApple() {
+        return this.isApp() && !!window.GALAXY_FILES;
     },
 
     start() {

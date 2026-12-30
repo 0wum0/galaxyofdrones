@@ -221,7 +221,7 @@ class WebPush
      *
      * @return string
      */
-    protected static function rawSignature($der)
+    public static function rawSignature($der)
     {
         $result = '';
         $offset = 2;

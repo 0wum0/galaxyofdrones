@@ -5,6 +5,7 @@ namespace App\Game;
 use App\Models\PushMessage;
 use App\Models\PushSubscription;
 use App\Models\User;
+use App\Support\ApplePush;
 use App\Support\Language;
 use App\Support\Universe;
 use App\Support\WebPush;
@@ -259,6 +260,10 @@ class PushManager
      */
     protected function send(PushSubscription $device, $payload, $isUrgent, $ttl, $topic = null)
     {
+        if (ApplePush::isAddress($device->endpoint)) {
+            return app(ApplePush::class)->send($device->endpoint, $payload, $isUrgent, $ttl, $topic);
+        }
+
         return $this->webPush->send($device->endpoint, $device->public_key, $device->auth_token, $payload, $isUrgent, $ttl, $topic);
     }
 

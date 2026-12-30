@@ -286,6 +286,32 @@
     this. The legal basis is our interest in offering the usual features of Android games (Art. 6(1)(f) GDPR). You can turn it off in the settings of Google Play Games.
 </p>
 
+<h2 id="ios">Apple and Google in the app for iPhone and iPad</h2>
+<p>
+    This section only applies in our app from the App Store. The provider of the services of Apple is Apple Distribution International Ltd.,
+    Hollyhill Industrial Estate, Hollyhill, Cork, Ireland.
+</p>
+<p>
+    <strong>Messages:</strong> If you allow notifications, Apple gives your device an address. We store it with your account and send the messages
+    through Apple to your device. Apple gets the title and the text of the message. The legal basis is your consent (Art. 6(1)(a) GDPR). You can turn them off in
+    the game or in the settings of your device.
+</p>
+<p>
+    <strong>Purchases (App Store):</strong> If you pay in the app, you buy through Apple, for example with Apple Pay. We never see your payment
+    details. Apple gets the pack and a random name from us. We get a receipt with the number of the purchase and store it with the pack, the
+    time and your consent with your account. Apple also tells us when it returns money (Art. 6(1)(b) and (c) GDPR).
+</p>
+<p>
+    <strong>Game Center:</strong> If you are signed in there on your device, we transfer your achievements, your experience, your won battles and the
+    number of your planets to Apple. You decide in Game Center who can see this. The legal basis is our interest in offering the usual features
+    of games on the iPhone (Art. 6(1)(f) GDPR). You can turn it off in the settings of your device.
+</p>
+<p>
+    <strong>Ads (Google AdMob):</strong> The same applies as in the <a href="#app">Android app</a>. In addition, Apple asks you if the app may track you
+    across other apps. If you say no, Google does not get the advertising ID of your device. You can change this in the settings under
+    “Privacy &amp; Security” → “Tracking”.
+</p>
+
 @if (config('game.shop.is_enabled'))
     <h2>Purchases in the shop</h2>
     <p>

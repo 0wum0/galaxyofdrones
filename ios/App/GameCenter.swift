@@ -3,7 +3,7 @@ import GameKit
 /// Shows the achievements and scores of the player in Game Center. The server
 /// knows them, the app only passes them on.
 @MainActor
-final class GameCenter: NSObject, GKGameCenterControllerDelegate {
+final class GameCenter: NSObject, @preconcurrency GKGameCenterControllerDelegate {
     private unowned let controller: UIViewController
     private var isStarted = false
     private var login: UIViewController?

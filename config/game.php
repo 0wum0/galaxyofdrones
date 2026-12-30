@@ -127,6 +127,11 @@ return [
         'app_is_test' => true,
         'app_id' => '',
         'app_unit' => '',
+        // The same for iPhone and iPad.
+        'ios_enabled' => true,
+        'ios_is_test' => true,
+        'ios_id' => '',
+        'ios_unit' => '',
         'reward' => 1,
         'daily_limit' => 10,
     ],
@@ -222,6 +227,17 @@ return [
         'fingerprint' => '',
         // The resources of Play Games with the numbers of the achievements.
         'games_ids' => '',
+    ],
+    'apple' => [
+        'bundle' => 'eu.galaxyofdrones.app',
+        // The number of the developer account opens the purchases and the links.
+        'team' => '',
+        // The number of the app in the App Store.
+        'app_id' => '',
+        // Testers and the people who check the app at Apple do not pay.
+        'is_sandbox' => true,
+        'push_key_id' => '',
+        'push_key' => '',
     ],
     'push' => [
         'is_enabled' => true,

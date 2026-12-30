@@ -5,11 +5,13 @@ namespace App\Game;
 use App\Models\Rank;
 use App\Models\User;
 use App\Models\UserAchievement;
+use App\Support\AppleApp;
 use App\Support\Universe;
 
 /**
  * Tells the app what the player has reached, so it can be shown in Google Play
- * Games. Google has its own number for every achievement and leaderboard.
+ * Games. Google has its own number for every achievement and leaderboard. In
+ * Game Center of Apple we choose the names ourselves.
  */
 class PlayGamesManager
 {
@@ -23,7 +25,7 @@ class PlayGamesManager
      */
     public static function isEnabled()
     {
-        return ! Universe::isSeason() && static::ids();
+        return ! Universe::isSeason() && (AppleApp::isRequest() || static::ids());
     }
 
     /**
@@ -85,13 +87,14 @@ class PlayGamesManager
     {
         abort_unless(static::isEnabled(), 404);
 
+        $isApple = AppleApp::isRequest();
         $ids = static::ids();
         $titles = static::titles();
         $achievements = [];
 
         foreach (UserAchievement::where('user_id', $user->id)->pluck('tier', 'type') as $type => $tier) {
             for ($i = 1; $i <= $tier; ++$i) {
-                $achievements[] = $ids[static::normalize('achievement_'.($titles["{$type}-{$i}"] ?? ''))] ?? null;
+                $achievements[] = $isApple ? static::appleName($type, $i) : $ids[static::normalize('achievement_'.($titles["{$type}-{$i}"] ?? ''))] ?? null;
             }
         }
 
@@ -103,7 +106,7 @@ class PlayGamesManager
             'won_battles' => $rank?->winning_battle_count,
             'planets' => $rank?->planet_count,
         ] as $board => $score) {
-            $id = $ids[static::normalize("leaderboard_{$board}")] ?? null;
+            $id = $isApple ? static::appleName('board', $board) : $ids[static::normalize("leaderboard_{$board}")] ?? null;
 
             if ($id && $score) {
                 $scores[$id] = (int) $score;
@@ -111,6 +114,16 @@ class PlayGamesManager
         }
 
         return ['achievements' => array_values(array_filter($achievements)), 'scores' => (object) $scores];
+    }
+
+    /**
+     * The name in Game Center, ios/Tools/store.py creates the same.
+     *
+     * @return string
+     */
+    public static function appleName($type, $name)
+    {
+        return "galaxy.{$type}.{$name}";
     }
 
     protected static function normalize($name)

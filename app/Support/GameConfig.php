@@ -17,7 +17,7 @@ class GameConfig
      *
      * @var array
      */
-    const SECRETS = ['mail.mailers.smtp.password', 'game.news.discord_url', 'game.story.api_key', 'game.story.groq_key', 'game.story.cloudflare_key', 'game.story.openrouter_key', 'game.shop.stripe_secret', 'game.shop.stripe_webhook_secret', 'game.shop.paypal_secret', 'game.play.service_account'];
+    const SECRETS = ['mail.mailers.smtp.password', 'game.news.discord_url', 'game.story.api_key', 'game.story.groq_key', 'game.story.cloudflare_key', 'game.story.openrouter_key', 'game.shop.stripe_secret', 'game.shop.stripe_webhook_secret', 'game.shop.paypal_secret', 'game.play.service_account', 'game.apple.push_key'];
 
     /**
      * The allowed keys which are not a rule of the game.
@@ -121,6 +121,6 @@ class GameConfig
     protected static function isAllowed($key)
     {
         return in_array($key, static::KEYS, true)
-            || preg_match('/^game\.(user|planet|movement|upgrade|shield|mission|expedition|bot|task|alliance|enemy|market|event|technology|news|fairness|contract|convoy|sensor|discovery|megastructure|moon|invasion|council|design|espionage|season|story|push|legal|backup|referral|share|statistic|forecast|vacation|campaign|war|speedup|ads|shop|android|play)\.[a-z_]+$/', $key);
+            || preg_match('/^game\.(user|planet|movement|upgrade|shield|mission|expedition|bot|task|alliance|enemy|market|event|technology|news|fairness|contract|convoy|sensor|discovery|megastructure|moon|invasion|council|design|espionage|season|story|push|legal|backup|referral|share|statistic|forecast|vacation|campaign|war|speedup|ads|shop|android|play|apple)\.[a-z_]+$/', $key);
     }
 }

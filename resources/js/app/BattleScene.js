@@ -46,6 +46,8 @@ const load = url => new Promise(resolve => {
     picture.onload = () => resolve(picture);
     // The battle also works without a picture.
     picture.onerror = () => resolve(undefined);
+    // The app on an iPhone has its files at another address.
+    picture.crossOrigin = 'anonymous';
     picture.src = url;
 });
 

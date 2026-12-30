@@ -125,7 +125,7 @@
                             </button>
                         </div>
                         @if (config('game.shop.tax'))
-                            <small v-if="!isGoogleOnly" class="d-block mt-2">{{ __('messages.shop.tax.'.config('game.shop.tax')) }}</small>
+                            <small v-if="!isStoreOnly" class="d-block mt-2">{{ __('messages.shop.tax.'.config('game.shop.tax')) }}</small>
                         @endif
                     </template>
                     <div v-if="data.missing.length" class="mt-3">
@@ -157,7 +157,7 @@
                     </p>
                     <p v-if="error" class="highlight-danger" role="alert">@{{ error }}</p>
                     <div class="shop-pay">
-                        @foreach (['stripe' => 'fas fa-credit-card', 'paypal' => 'fab fa-paypal', 'google' => 'fab fa-google-play'] as $provider => $icon)
+                        @foreach (['stripe' => 'fas fa-credit-card', 'paypal' => 'fab fa-paypal', 'google' => 'fab fa-google-play', 'apple' => 'fab fa-apple'] as $provider => $icon)
                             <button v-if="providers.includes('{{ $provider }}')"
                                     type="button"
                                     class="btn btn-success"

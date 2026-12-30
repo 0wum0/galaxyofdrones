@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Game\PushManager;
 use App\Http\Controllers\Controller;
 use App\Models\PushSubscription;
+use App\Support\ApplePush;
 use App\Support\WebPush;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -37,16 +38,18 @@ class PushController extends Controller
             Log::error('Unknown push service', ['host' => mb_substr((string) parse_url($endpoint, PHP_URL_HOST), 0, 100)]);
         }
 
+        // Our app on an iPhone has no keys.
+        $rule = ApplePush::isAddress($endpoint) ? 'nullable' : 'required';
         $data = $request->validate([
             'endpoint' => ['required', 'string', 'max:2000', 'regex:'.WebPush::PATTERN],
             // An uncompressed point of the curve and 16 random bytes.
-            'public_key' => ['required', 'string', 'regex:/^B[A-Za-z0-9_-]{86}=?$/D'],
-            'auth_token' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{22}(?:==)?$/D'],
+            'public_key' => [$rule, 'string', 'regex:/^B[A-Za-z0-9_-]{86}=?$/D'],
+            'auth_token' => [$rule, 'string', 'regex:/^[A-Za-z0-9_-]{22}(?:==)?$/D'],
             'types' => 'present|array',
             'types.*' => [Rule::in(array_keys(PushManager::TYPES))],
         ]);
 
-        $this->manager->subscribe($request->user(), $data['endpoint'], $data['public_key'], $data['auth_token'], $data['types']);
+        $this->manager->subscribe($request->user(), $data['endpoint'], $data['public_key'] ?? '', $data['auth_token'] ?? '', $data['types']);
 
         return response()->noContent();
     }

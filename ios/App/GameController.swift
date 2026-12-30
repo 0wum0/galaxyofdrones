@@ -81,7 +81,9 @@ final class GameController: UIViewController {
         game.uiDelegate = self
         game.translatesAutoresizingMaskIntoConstraints = false
         #if DEBUG
-        game.isInspectable = true
+        if #available(iOS 16.4, *) {
+            game.isInspectable = true
+        }
         #endif
         view.addSubview(game)
 

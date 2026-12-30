@@ -173,8 +173,9 @@ Route::group([
     Route::post('/', [ShopController::class, 'buy'])
         ->name('shop_buy');
 
-    Route::post('google', [ShopController::class, 'google'])
-        ->name('shop_google');
+    Route::post('{store}', [ShopController::class, 'deliver'])
+        ->whereIn('store', ['google', 'apple'])
+        ->name('shop_deliver');
 
     Route::post('ad', [ShopController::class, 'startAd'])
         ->name('shop_ad');

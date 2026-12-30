@@ -9,7 +9,9 @@ use App\Models\Purchase;
 use App\Models\User;
 use App\Notifications\MessageSended;
 use App\Support\AndroidApp;
+use App\Support\AppleApp;
 use App\Support\Language;
+use App\Support\Payments\AppStore;
 use App\Support\Payments\GooglePlay;
 use App\Support\Payments\Payment;
 use App\Support\Payments\PayPal;
@@ -35,7 +37,7 @@ class ShopManager
      */
     const POPULAR = 'crate';
 
-    const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'google' => GooglePlay::class];
+    const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'google' => GooglePlay::class, 'apple' => AppStore::class];
 
     const CURRENCY = 'EUR';
 
@@ -105,9 +107,22 @@ class ShopManager
         }
 
         return array_values(array_filter(array_keys(static::PROVIDERS), fn ($name) => $this->provider($name)->isReady()
-            // Google Play does not allow other payments in its apps.
-            && ($name === 'google' ? $this->provider($name)->isUsable() : ! AndroidApp::isFromPlay())
+            && $this->isAllowed($name)
             && (! $this->provider($name)->isTest() || $user->isAdmin())));
+    }
+
+    /**
+     * Google Play and Apple do not allow other payments in their apps.
+     *
+     * @return bool
+     */
+    protected function isAllowed($name)
+    {
+        return match ($name) {
+            'apple' => AppleApp::isRequest(),
+            'google' => ! AppleApp::isRequest() && $this->provider($name)->isUsable(),
+            default => ! AppleApp::isRequest() && ! AndroidApp::isFromPlay(),
+        };
     }
 
     /**
@@ -157,7 +172,8 @@ class ShopManager
 
         $purchase = Purchase::create([
             'user_id' => $user->id,
-            'token' => Str::random(40),
+            // Apple only takes this kind of name.
+            'token' => $name === 'apple' ? (string) Str::uuid() : Str::random(40),
             'provider' => $name,
             'pack' => $pack['key'],
             'solarion' => $pack['solarion'],
@@ -167,7 +183,7 @@ class ShopManager
             'consented_at' => Carbon::now(),
         ]);
 
-        if ($name === 'google') {
+        if (in_array($name, ['google', 'apple'], true)) {
             return [
                 'product' => GooglePlay::product($pack['key']),
                 'account' => GooglePlay::name($user->id),
@@ -199,36 +215,36 @@ class ShopManager
     }
 
     /**
-     * Deliver what was bought in the app. Google knows who has paid, so it does
-     * not matter who brings the receipt.
+     * Deliver what was bought in the app. The store knows who has paid, so it
+     * does not matter who brings the receipt.
      *
-     * @return int the number of the paid receipts
+     * @return array the positions of the paid receipts
      */
-    public function deliver(array $receipts)
+    public function deliver($name, array $receipts)
     {
-        /** @var GooglePlay $google */
-        $google = $this->provider('google');
-        $count = 0;
+        /** @var GooglePlay|AppStore $store */
+        $store = $this->provider($name);
+        $delivered = [];
 
-        abort_unless($google->isReady(), 404);
+        abort_unless($store->isReady(), 404);
 
-        foreach (array_unique($receipts) as $receipt) {
-            [$purchase, $payment] = rescue(fn () => $google->read($receipt)) ?: [null, null];
+        foreach (array_unique($receipts) as $i => $receipt) {
+            [$purchase, $payment] = rescue(fn () => $store->read($receipt)) ?: [null, null];
 
             if ($payment?->status !== Purchase::STATUS_PAID) {
                 continue;
             }
 
-            $this->apply('google', $payment);
+            $this->apply($name, $payment);
 
             // Not before it is saved. The app comes again if it fails.
             if ($purchase->fresh()->status === Purchase::STATUS_PAID) {
-                rescue(fn () => $google->consume($purchase, $receipt));
-                ++$count;
+                rescue(fn () => $store->consume($purchase, $receipt));
+                $delivered[] = $i;
             }
         }
 
-        return $count;
+        return $delivered;
     }
 
     /**
@@ -259,7 +275,7 @@ class ShopManager
     }
 
     /**
-     * @return Stripe|PayPal|GooglePlay
+     * @return Stripe|PayPal|GooglePlay|AppStore
      */
     public function provider($name)
     {
@@ -338,16 +354,16 @@ class ShopManager
         $user = $purchase->user;
         $values = ['count' => $purchase->solarion, 'price' => $purchase->price(), 'number' => $purchase->id];
 
-        // Google sells it itself, so the price and the receipt come from there.
-        $isGoogle = $purchase->provider === 'google';
+        // The store sells it itself, so the price and the receipt come from there.
+        $isStore = in_array($purchase->provider, ['google', 'apple'], true);
 
         $message = Message::create([
             'recipient_id' => $user->id,
-            'message' => trans('messages.shop.message'.($isGoogle ? '_google' : ''), $values),
+            'message' => trans('messages.shop.message'.($isStore ? "_{$purchase->provider}" : ''), $values),
         ]);
         rescue(fn () => $user->notify(new MessageSended($message->id, false)));
 
-        if ($isGoogle) {
+        if ($isStore) {
             return;
         }
 

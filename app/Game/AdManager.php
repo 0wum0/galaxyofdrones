@@ -7,6 +7,7 @@ use App\Models\AdView;
 use App\Models\HouseAd;
 use App\Models\User;
 use App\Support\AndroidApp;
+use App\Support\AppleApp;
 use App\Support\Universe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -37,6 +38,8 @@ class AdManager
      * The public numbers of Google for tests.
      */
     const TEST_ADS = ['app' => 'ca-app-pub-3940256099942544~3347511713', 'unit' => 'ca-app-pub-3940256099942544/5224354917'];
+
+    const APPLE_TEST_ADS = ['app' => 'ca-app-pub-3940256099942544~1458002511', 'unit' => 'ca-app-pub-3940256099942544/1712485313'];
 
     /**
      * @return bool
@@ -88,16 +91,20 @@ class AdManager
      */
     public static function appAds()
     {
-        if (! config('game.ads.app_enabled') || AndroidApp::version() < AndroidApp::WITH_GOOGLE || Universe::isSeason()) {
+        // An iPhone has its own numbers.
+        $isApple = AppleApp::isRequest();
+        $name = $isApple ? 'ios' : 'app';
+
+        if (! config("game.ads.{$name}_enabled") || AndroidApp::version() < AndroidApp::WITH_GOOGLE || Universe::isSeason()) {
             return null;
         }
 
         // Google has its own ads for a test, they need no account.
-        if (config('game.ads.app_is_test')) {
-            return auth()->user()?->isAdmin() ? static::TEST_ADS + ['is_test' => true] : null;
+        if (config("game.ads.{$name}_is_test")) {
+            return auth()->user()?->isAdmin() ? ($isApple ? static::APPLE_TEST_ADS : static::TEST_ADS) + ['is_test' => true] : null;
         }
 
-        $ads = ['app' => (string) config('game.ads.app_id'), 'unit' => (string) config('game.ads.app_unit'), 'is_test' => false];
+        $ads = ['app' => (string) config("game.ads.{$name}_id"), 'unit' => (string) config("game.ads.{$name}_unit"), 'is_test' => false];
 
         return preg_match(static::APP_PATTERN, $ads['app']) && preg_match(static::UNIT_PATTERN, $ads['unit'])
             && LegalController::isComplete() ? $ads : null;

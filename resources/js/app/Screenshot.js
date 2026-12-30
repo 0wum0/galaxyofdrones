@@ -41,6 +41,7 @@ export default () => {
             height: window.innerHeight,
             ignoreElements: isHidden,
             logging: false,
+            useCORS: true,
             onclone: page => {
                 const canvas = copy.width && component.copyTo && page.querySelector('canvas');
 

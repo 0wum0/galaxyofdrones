@@ -13,6 +13,7 @@ use App\Mail\Letter;
 use App\Models\Setting;
 use App\Support\GameConfig;
 use App\Support\LanguageModel;
+use App\Support\ApplePush;
 use App\Support\Payments\GooglePlay;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -32,7 +33,7 @@ class SettingController extends Controller
      * The icons of the groups.
      */
     const ICONS = [
-        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'chat' => 'fa-satellite-dish', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'android' => 'fa-mobile-alt', 'googleplay' => 'fa-play', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
+        'rechtliches' => 'fa-balance-scale', 'google' => 'fa-search', 'chat' => 'fa-satellite-dish', 'lackierungen' => 'fa-paint-roller', 'kommandanten' => 'fa-user-astronaut', 'ueberspringen' => 'fa-forward', 'android' => 'fa-mobile-alt', 'googleplay' => 'fa-play', 'appstore' => 'fa-gamepad', 'werbung' => 'fa-ad', 'shop' => 'fa-shopping-cart',
         'sicherung' => 'fa-database', 'server' => 'fa-server', 'mail' => 'fa-envelope', 'bots' => 'fa-robot', 'aufgaben' => 'fa-tasks',
         'teilen' => 'fa-chart-line', 'vorschau' => 'fa-crosshairs', 'geschichte' => 'fa-book-open', 'urlaub' => 'fa-umbrella-beach',
         'kriege' => 'fa-fire', 'einladungen' => 'fa-user-plus', 'freunde' => 'fa-user-friends', 'zeitung' => 'fa-newspaper', 'push' => 'fa-mobile-alt',
@@ -240,6 +241,20 @@ class SettingController extends Controller
     {
         $errors = [];
 
+        if ($group === 'appstore') {
+            $key = $values['game.apple.push_key'] ?? null;
+
+            if ($key || ($values['game.apple.push_key_id'] && config('game.apple.push_key'))) {
+                $problem = $values['game.apple.team'] && $values['game.apple.push_key_id']
+                    ? app(ApplePush::class)->problem($values['game.apple.team'], $values['game.apple.push_key_id'], $key ?: config('game.apple.push_key'))
+                    : 'Dazu gehören auch die Team-ID und die Schlüssel-ID.';
+
+                if ($problem) {
+                    $errors['game__apple__push_key'] = $problem;
+                }
+            }
+        }
+
         if ($group === 'mail' && $values['mail.default'] === 'smtp') {
             foreach (['host' => 'den Mail-Server', 'username' => 'das Postfach'] as $name => $label) {
                 if (! $values["mail.mailers.smtp.{$name}"]) {
@@ -369,17 +384,40 @@ class SettingController extends Controller
                         ->help('Play Console → „Play-Spieldienste“ → „Erfolge“ → „Ressourcen abrufen“ → Android (XML). Füge alles hier ein.'.$this->missingGames()),
                 ],
             ],
+            'appstore' => [
+                'title' => 'App Store: iPhone und iPad',
+                'fields' => [
+                    Field::text('game.apple.team', 'Team-ID', 10)->rules('regex:/^[A-Z0-9]{10}$/D')->optional()
+                        ->help('developer.apple.com → „Account“ → „Membership details“. Zehn Zeichen. Damit gehen Käufe in der App und Links zum Spiel öffnen sich dort.'),
+                    Field::text('game.apple.app_id', 'App-ID im App Store', 15)->rules('regex:/^\d{6,15}$/D')->optional()
+                        ->help('App Store Connect → deine App → „App-Informationen“ → „Apple-ID“. Erst eintragen, wenn die App veröffentlicht ist: Dann bekommen iPhones auf der Website einen Hinweis darauf.'),
+                    Field::text('game.apple.push_key_id', 'Push: Schlüssel-ID', 10)->rules('regex:/^[A-Z0-9]{10}$/D')->optional()
+                        ->help('developer.apple.com → „Certificates, Identifiers & Profiles“ → „Keys“ → Schlüssel mit „Apple Push Notifications service (APNs)“.'),
+                    static::secret('game.apple.push_key', 'Push: Schlüssel (ganzer Inhalt der .p8-Datei)', '/^-----BEGIN PRIVATE KEY-----.+-----END PRIVATE KEY-----\s*$/sD',
+                        'Öffne die Datei mit einem Texteditor, markiere alles und füge es hier ein. Es wird verschlüsselt gespeichert.'),
+                    Field::bool('game.apple.is_sandbox', 'Testkäufe über TestFlight annehmen')
+                        ->help('Tester aus deinem Team und die Prüfer von Apple bekommen das Solarion ohne Bezahlung. Muss für die Prüfung der App an sein.'),
+                ],
+            ],
             'werbung' => [
                 'title' => 'Werbung gegen Solarion',
                 'fields' => [
-                    Field::bool('game.ads.app_enabled', 'App: Werbung von Google zeigen')
+                    Field::bool('game.ads.app_enabled', 'Android: Werbung von Google zeigen')
                         ->help('Gilt nur in der Android-App ab Version 1.1. Die Werbung läuft nur, wenn ein Spieler sie ansehen will.'),
-                    Field::bool('game.ads.app_is_test', 'App: Nur Test-Werbung zeigen')
+                    Field::bool('game.ads.app_is_test', 'Android: Nur Test-Werbung zeigen')
                         ->help('Läuft sofort, auch ohne AdMob-Konto. Nur du als Administrator siehst sie. Schalte das aus, sobald die beiden Nummern eingetragen sind.'),
-                    Field::text('game.ads.app_id', 'App: AdMob-App-ID')->rules('regex:'.AdManager::APP_PATTERN)->optional()
+                    Field::text('game.ads.app_id', 'Android: AdMob-App-ID')->rules('regex:'.AdManager::APP_PATTERN)->optional()
                         ->help('Sieht so aus: ca-app-pub-1234567890123456~1234567890 (mit ~).'),
-                    Field::text('game.ads.app_unit', 'App: AdMob-Anzeigenblock-ID')->rules('regex:'.AdManager::UNIT_PATTERN)->optional()
+                    Field::text('game.ads.app_unit', 'Android: AdMob-Anzeigenblock-ID')->rules('regex:'.AdManager::UNIT_PATTERN)->optional()
                         ->help('Sieht so aus: ca-app-pub-1234567890123456/1234567890 (mit /). Wähle in AdMob die Art „Mit Prämie“.'),
+                    Field::bool('game.ads.ios_enabled', 'iPhone: Werbung von Google zeigen')
+                        ->help('Gilt nur in der App für iPhone und iPad.'),
+                    Field::bool('game.ads.ios_is_test', 'iPhone: Nur Test-Werbung zeigen')
+                        ->help('Nur du als Administrator siehst sie. Schalte das aus, sobald die beiden Nummern eingetragen sind.'),
+                    Field::text('game.ads.ios_id', 'iPhone: AdMob-App-ID')->rules('regex:'.AdManager::APP_PATTERN)->optional()
+                        ->help('AdMob gibt der iOS-App eine eigene Nummer. Dieselbe muss auch in der App stehen (ADMOB_APP).'),
+                    Field::text('game.ads.ios_unit', 'iPhone: AdMob-Anzeigenblock-ID')->rules('regex:'.AdManager::UNIT_PATTERN)->optional()
+                        ->help('Ein eigener Anzeigenblock der Art „Mit Prämie“.'),
                     Field::bool('game.ads.house_enabled', 'Eigene Werbung zeigen')
                         ->help('Die Anzeigen bearbeitest du links im Menü unter „Handel“ → „Eigene Werbung“. Sie laufen ohne Google.'),
                     Field::bool('game.ads.is_enabled', 'Website: Werbung von Google zeigen')

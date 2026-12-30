@@ -24,19 +24,28 @@ export default {
         this.element.querySelector('[data-install-start]').addEventListener('click', () => this.install());
         window.addEventListener('appinstalled', () => this.close());
 
-        if (this.androidUrl()) {
-            this.element.querySelector('[data-install-start] span')
-                .textContent = this.element.dataset.androidText;
+        const store = this.store();
+
+        if (store) {
+            this.element.querySelector('[data-install-start] span').textContent = store.text;
         }
 
         this.element.hidden = false;
     },
 
     /**
-     * Our own app is much better on Android.
+     * Our own app is much better on Android and on an iPhone.
      */
-    androidUrl() {
-        return /Android/.test(navigator.userAgent) ? this.element.dataset.android : undefined;
+    store() {
+        const {
+            android, androidText, apple, appleText
+        } = this.element.dataset;
+
+        if (/Android/.test(navigator.userAgent)) {
+            return android && { url: android, text: androidText };
+        }
+
+        return Push.needsApp() && apple ? { url: apple, text: appleText } : undefined;
     },
 
     isPaused() {
@@ -61,8 +70,10 @@ export default {
      * Not every browser can ask the player, so the others show the way.
      */
     install() {
-        if (this.androidUrl()) {
-            window.location.href = this.androidUrl();
+        const store = this.store();
+
+        if (store) {
+            window.location.href = store.url;
 
             return;
         }

@@ -295,6 +295,33 @@
     Ausschalten kannst du es in den Einstellungen von Google Play Games.
 </p>
 
+<h2 id="ios">Apple und Google in der App für iPhone und iPad</h2>
+<p>
+    Dieser Abschnitt gilt nur in unserer App aus dem App Store. Anbieter der Dienste von Apple ist die Apple Distribution International Ltd.,
+    Hollyhill Industrial Estate, Hollyhill, Cork, Irland.
+</p>
+<p>
+    <strong>Nachrichten:</strong> Erlaubst du Mitteilungen, gibt Apple deinem Gerät eine Adresse. Wir speichern sie zu deinem Konto und schicken
+    die Nachrichten über Apple an dein Gerät. Apple bekommt dabei Titel und Text der Nachricht. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1
+    Buchst. a DSGVO). Du schaltest sie im Spiel oder in den Einstellungen deines Geräts wieder aus.
+</p>
+<p>
+    <strong>Käufe (App Store):</strong> Bezahlst du in der App, schließt du den Kauf über Apple ab, zum Beispiel mit Apple Pay. Deine
+    Zahlungsdaten sehen wir nie. Apple bekommt von uns das Paket und eine zufällige Kennung. Wir bekommen einen Beleg mit der Nummer des Kaufs
+    und speichern sie mit Paket, Zeit und deiner Zustimmung zu deinem Konto. Apple sagt uns auch, wenn es Geld zurückgibt (Art. 6 Abs. 1
+    Buchst. b und c DSGVO).
+</p>
+<p>
+    <strong>Game Center:</strong> Bist du auf deinem Gerät dort angemeldet, übertragen wir deine Erfolge, deine Erfahrung, deine gewonnenen Schlachten und
+    die Zahl deiner Planeten an Apple. Wer das sehen kann, stellst du im Game Center ein. Rechtsgrundlage ist unser Interesse, die üblichen
+    Funktionen von Spielen auf dem iPhone anzubieten (Art. 6 Abs. 1 Buchst. f DSGVO). Ausschalten kannst du es in den Einstellungen deines Geräts.
+</p>
+<p>
+    <strong>Werbung (Google AdMob):</strong> Es gilt dasselbe wie in der <a href="#app">Android-App</a>. Zusätzlich fragt dich Apple, ob die App dich
+    über andere Apps hinweg verfolgen darf. Sagst du nein, bekommt Google die Werbe-ID deines Geräts nicht. Du änderst das in den Einstellungen
+    unter „Datenschutz und Sicherheit“ → „Tracking“.
+</p>
+
 @if (config('game.shop.is_enabled'))
     <h2>Käufe im Shop</h2>
     <p>

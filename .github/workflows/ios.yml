@@ -29,6 +29,7 @@ jobs:
           set -o pipefail
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r, l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'] == 'iPhone 17'][-1])")
           echo "DEVICE=$DEVICE" >> $GITHUB_ENV
+          xcrun simctl boot "$DEVICE" &
           xcodebuild test -project GalaxyOfDrones.xcodeproj -scheme GalaxyOfDrones \
             -destination "id=$DEVICE" -derivedDataPath build/data CODE_SIGNING_ALLOWED=NO \
             > build/test.log 2>&1 || { grep -E "error|failed|WEBSITE|XCTAssert|Fatal|crash" -A3 build/test.log | head -150; tail -30 build/test.log; exit 1; }

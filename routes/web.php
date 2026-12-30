@@ -4,6 +4,7 @@ use App\Http\Controllers\PictureController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AndroidController;
+use App\Http\Controllers\Web\AppleController;
 use App\Http\Controllers\Web\AppController;
 use App\Http\Controllers\Web\BattleShareController;
 use App\Http\Controllers\Web\ForgotPasswordController;
@@ -242,6 +243,9 @@ Route::get('android/files.json', [AndroidController::class, 'files'])
 
 Route::get('.well-known/assetlinks.json', [AndroidController::class, 'links'])
     ->name('android_links');
+
+Route::get('.well-known/apple-app-site-association', [AppleController::class, 'links'])
+    ->name('apple_links');
 
 Route::get('offline', [AppController::class, 'offline'])
     ->name('app_offline');

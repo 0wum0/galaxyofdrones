@@ -32,7 +32,8 @@
 </p>
 <p>
     Kaufst du in der App über Google Play, zeigt dir Google den Preis und die Kaufbestätigung und schickt dir die Quittung. Dann gelten für
-    Bezahlung und Rückzahlung zusätzlich die Bedingungen von Google Play.
+    Bezahlung und Rückzahlung zusätzlich die Bedingungen von Google Play. Kaufst du in der App für iPhone oder iPad, gilt dasselbe mit Apple und
+    den Bedingungen des App Store.
 </p>
 <p>
     Alle Preise sind Endpreise in Euro.

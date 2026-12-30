@@ -55,18 +55,19 @@ class ShopController extends Controller
     }
 
     /**
-     * The app brings receipts of Google Play.
+     * The app brings receipts of Google Play or the App Store.
      *
      * @return array
      */
-    public function google(Request $request)
+    public function deliver(Request $request, $store)
     {
         $data = $request->validate([
             'receipts' => 'required|array|max:20',
-            'receipts.*' => 'required|string|max:2000',
+            'receipts.*' => 'required|string|max:10000',
         ]);
+        $delivered = $this->manager->deliver($store, array_values($data['receipts']));
 
-        return ['count' => $this->manager->deliver($data['receipts'])] + $this->manager->state(auth()->user()->fresh());
+        return ['count' => count($delivered), 'delivered' => $delivered] + $this->manager->state(auth()->user()->fresh());
     }
 
     /**

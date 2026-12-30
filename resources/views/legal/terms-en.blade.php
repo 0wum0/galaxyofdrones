@@ -30,7 +30,7 @@
 </p>
 <p>
     If you buy in the app through Google Play, Google shows you the price and the confirmation and sends you the receipt. The terms of Google Play then
-    also apply to the payment and to refunds.
+    also apply to the payment and to refunds. If you buy in the app for iPhone or iPad, the same applies to Apple and the terms of the App Store.
 </p>
 <p>
     All prices are final prices in euros.
