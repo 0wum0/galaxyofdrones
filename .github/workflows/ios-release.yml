@@ -55,7 +55,8 @@ jobs:
       - name: Create Project
         run: |
           [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::The variable APPLE_TEAM is missing."; exit 1; }
-          brew install --quiet xcodegen
+          ../.github/scripts/xcodegen.sh
+          export PATH="$RUNNER_TEMP/xcodegen/bin:$PATH"
           mkdir -p build
           python3 Tools/site.py
           xcodegen --quiet
@@ -69,19 +70,26 @@ jobs:
           trap 'rm -f "$KEY"' EXIT
           (umask 077; printf '%s\n' "$ASC_KEY" > "$KEY")
           LOGIN=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          OPTIONS=(DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$((GITHUB_RUN_NUMBER + 100))")
+          OPTIONS=(CURRENT_PROJECT_VERSION="$((GITHUB_RUN_NUMBER + 100))")
           if [ -n "$ADMOB_APP" ]; then OPTIONS+=(ADMOB_APP="$ADMOB_APP"); fi
 
-          xcodebuild archive -project GalaxyOfDrones.xcodeproj -scheme GalaxyOfDrones -destination "generic/platform=iOS" \
-            -archivePath build/App.xcarchive -derivedDataPath build/data "${LOGIN[@]}" "${OPTIONS[@]}" \
-            > build/archive.log 2>&1 || { grep -E "error" -A3 build/archive.log | head -80; exit 1; }
+          ../.github/scripts/archive.sh "$TEAM" "${OPTIONS[@]}"
 
           plutil -create xml1 build/export.plist
           plutil -insert method -string app-store-connect build/export.plist
-          plutil -insert destination -string upload build/export.plist
+          plutil -insert destination -string export build/export.plist
           plutil -insert signingStyle -string automatic build/export.plist
           plutil -insert teamID -string "$TEAM" build/export.plist
           plutil -insert manageAppVersionAndBuildNumber -bool NO build/export.plist
 
-          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/export \
-            -exportOptionsPlist build/export.plist "${LOGIN[@]}" 2>&1 | tail -40
+          send() {
+            xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath "$1" \
+              -exportOptionsPlist build/export.plist "${LOGIN[@]}" 2>&1 | tail -60
+          }
+
+          # First only look at the signed app, then send it.
+          send build/export
+          unzip -q build/export/*.ipa -d build/ipa
+          ../.github/scripts/rights.sh build/ipa/Payload/GalaxyOfDrones.app
+          plutil -replace destination -string upload build/export.plist
+          send build/upload
