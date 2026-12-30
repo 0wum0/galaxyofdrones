@@ -1,0 +1,165 @@
+<?php
+
+namespace Tests\Feature\Api;
+
+use App\Game\DecorManager;
+use App\Game\FocusManager;
+use App\Game\StateManager;
+use App\Game\TechnologyManager;
+use App\Models\Building;
+use App\Models\Grid;
+use App\Models\Skin;
+
+class PlanetStyleTest extends FleetTestCase
+{
+    protected $planet;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->planet = $this->player->capital;
+        $this->player->update(['energy' => 10000000, 'solarion' => 10]);
+        $this->by($this->player);
+    }
+
+    protected function url($path)
+    {
+        return "/api/planet/{$this->planet->id}/{$path}";
+    }
+
+    protected function build($type)
+    {
+        $grid = $this->planet->grids()->where('type', Grid::TYPE_PLAIN)->whereNull('building_id')->first();
+        $grid->update(['building_id' => Building::where('type', $type)->first()->id, 'level' => 3]);
+
+        return $grid->fresh();
+    }
+
+    public function testFocus()
+    {
+        app(StateManager::class)->syncPlanet($this->planet);
+        $capacity = $this->planet->fresh()->capacity;
+        $defense = $this->planet->fresh()->defense_bonus;
+
+        $this->getJson($this->url('style'))->assertOk()
+            ->assertJsonPath('focus.type', null)
+            ->assertJsonPath('focus.cost', 25000)
+            ->assertJsonPath('focus.types.0.effects.first', '+25% defense for buildings and drones');
+
+        $this->putJson($this->url('focus/trade'), ['price' => 1])->assertStatus(409);
+        $this->putJson($this->url('focus/unknown'), ['price' => 25000])->assertNotFound();
+
+        $energy = $this->player->fresh()->energy;
+        $this->putJson($this->url('focus/trade'), ['price' => 25000])->assertOk()->assertJsonPath('focus.type', 'trade');
+        $this->assertEqualsWithDelta($energy - 25000, $this->player->fresh()->energy, 2);
+        $this->assertEqualsWithDelta($capacity * 1.25, $this->planet->fresh()->capacity, 1);
+
+        // The second tap is free, but another focus has to wait.
+        $this->putJson($this->url('focus/trade'), ['price' => 25000])->assertOk();
+        $this->assertEqualsWithDelta($energy - 25000, $this->player->fresh()->energy, 2);
+        $this->putJson($this->url('focus/fortress'), ['price' => 25000])->assertBadRequest();
+
+        $this->travel(4)->days();
+        $this->putJson($this->url('focus/fortress'), ['price' => 25000])->assertOk();
+        $this->assertEqualsWithDelta($capacity, $this->planet->fresh()->capacity, 1);
+        $this->assertEqualsWithDelta((1 + $defense) * 1.25 - 1, $this->planet->fresh()->defense_bonus, 0.01);
+
+        $this->getJson("/api/planet/{$this->planet->id}")->assertOk()->assertJsonPath('focus.name', 'Fortress');
+        $this->getJson('/api/planet/empire')->assertOk()->assertJsonPath('planets.0.focus.type', 'fortress');
+    }
+
+    public function testTradeTime()
+    {
+        $grid = $this->build(Building::TYPE_TRADER);
+        $before = $grid->building->applyModifiers($grid->modifiers())->trade_time_bonus;
+
+        $this->planet->update(['focus' => FocusManager::TRADE]);
+        $grid = $grid->fresh();
+        $after = $grid->building->applyModifiers($grid->modifiers())->trade_time_bonus;
+
+        $this->assertEqualsWithDelta(1 - (1 - $before) * 0.8, $after, 0.001);
+    }
+
+    public function testResearch()
+    {
+        $saving = fn () => app(TechnologyManager::class)->saving($this->player->fresh(), TechnologyManager::LABORATORY);
+        $before = $saving();
+
+        $this->planet->update(['focus' => FocusManager::RESEARCH]);
+        $this->assertEqualsWithDelta($before * 0.96, $saving(), 0.0001);
+
+        config(['game.focus.research_limit' => 2]);
+        $this->assertEqualsWithDelta($before * 0.98, $saving(), 0.0001);
+
+        config(['game.focus.is_enabled' => false]);
+        $this->assertEqualsWithDelta($before, $saving(), 0.0001);
+    }
+
+    public function testDecor()
+    {
+        $this->getJson($this->url('style'))->assertOk()
+            ->assertJsonPath('decor.slots.monument.0.is_owned', true)
+            ->assertJsonPath('decor.slots.monument.1.price', 4);
+
+        $this->putJson($this->url('decor/monument/statue'))->assertOk()->assertJsonPath('decor.chosen.monument', 'statue');
+        $this->putJson($this->url('decor/monument/obelisk'))->assertForbidden();
+        $this->putJson($this->url('decor/monument/unknown'))->assertNotFound();
+        $this->putJson($this->url('decor/unknown/statue'))->assertNotFound();
+
+        // The price has to be the one which the player has seen.
+        $this->postJson($this->url('decor/monument/obelisk'), ['price' => 1])->assertStatus(409);
+        $this->postJson($this->url('decor/monument/statue'), ['price' => 0])->assertNotFound();
+        $this->postJson($this->url('decor/monument/obelisk'), ['price' => 4])->assertOk()
+            ->assertJsonPath('decor.solarion', 6)
+            ->assertJsonPath('decor.chosen.monument', 'obelisk');
+        $this->postJson($this->url('decor/monument/obelisk'), ['price' => 4])->assertOk()->assertJsonPath('decor.solarion', 6);
+        $this->postJson($this->url('decor/monument/guardian'), ['price' => 12])->assertStatus(402);
+
+        $energy = $this->player->fresh()->energy;
+        $this->postJson($this->url('decor/flag/rocket'), ['price' => 50000])->assertOk();
+        $this->assertEqualsWithDelta($energy - 50000, $this->player->fresh()->energy, 2);
+        $this->assertSame(2, Skin::count());
+
+        $this->putJson($this->url('decor/monument'))->assertOk();
+        $this->assertSame(['flag' => 'rocket'], $this->planet->fresh()->decor);
+        $this->getJson('/api/planet')->assertOk()->assertJsonPath('decor.flag', 'rocket');
+
+        // The skins of the player do not change because of it.
+        $this->getJson('/api/skin')->assertOk();
+    }
+
+    public function testVisitors()
+    {
+        $this->putJson($this->url('decor/flag/star'))->assertOk();
+
+        $this->by($this->enemy)->getJson("/api/planet/{$this->planet->id}")->assertOk()->assertJsonPath('decor.flag', 'star');
+        $this->getJson($this->url('style'))->assertForbidden();
+        $this->putJson($this->url('decor/flag'))->assertForbidden();
+        $this->putJson($this->url('focus/trade'), ['price' => 25000])->assertForbidden();
+        $this->postJson($this->url('decor/flag/rocket'), ['price' => 50000])->assertForbidden();
+    }
+
+    public function testNewOwner()
+    {
+        $this->planet->update(['focus' => FocusManager::TRADE, 'focus_at' => now(), 'decor' => ['flag' => 'star']]);
+        $this->planet->fresh()->update(['user_id' => $this->enemy->id]);
+
+        $planet = $this->planet->fresh();
+        $this->assertNull($planet->focus);
+        $this->assertNull($planet->focus_at);
+        $this->assertNull($planet->decor);
+    }
+
+    public function testDisabled()
+    {
+        $this->planet->update(['focus' => FocusManager::TRADE, 'decor' => ['flag' => 'star']]);
+        config(['game.focus.is_enabled' => false, 'game.decor.is_enabled' => false]);
+
+        $this->assertNull(FocusManager::of($this->planet->fresh()));
+        $this->assertNull(DecorManager::of($this->planet->fresh()));
+        $this->getJson($this->url('style'))->assertOk()->assertJsonPath('focus', null)->assertJsonPath('decor', null);
+        $this->putJson($this->url('decor/flag/star'))->assertNotFound();
+        $this->putJson($this->url('focus/trade'), ['price' => 25000])->assertNotFound();
+    }
+}

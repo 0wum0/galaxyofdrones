@@ -128,6 +128,11 @@ return [
                 'short' => 'Pase',
                 'hint' => 'Juega y desbloquea niveles',
             ],
+            'style' => [
+                'name' => 'Diseñar planeta',
+                'short' => 'Diseño',
+                'hint' => 'Enfoque y decoración',
+            ],
             'skins' => [
                 'name' => 'Aspectos',
                 'short' => 'Colores',
@@ -259,6 +264,7 @@ return [
             'pass' => 'Juega como siempre y desbloquea recompensas nivel a nivel.',
             'espionage' => 'Observa a tus rivales en secreto y descubre quién te observa.',
             'contract' => 'Acepta contratos de otros jugadores y gana energía con ellos.',
+            'style' => 'Dale un enfoque a tu planeta y decóralo con monumentos, luces y banderas.',
             'skins' => 'Dales colores nuevos a tus drones. Todos los verán en el mapa.',
             'referral' => 'Invita a amigos. Los dos recibiréis una recompensa.',
             'season' => 'Una segunda galaxia donde todos empiezan de cero a la vez. Tu imperio de aquí se queda.',
@@ -3673,6 +3679,89 @@ return [
         'poor' => 'Todavía te falta energía.',
         'complete' => '¡Cinco estrellas! Un edificio no puede ser mejor.',
         'resting' => 'El edificio está dañado. Tus estrellas se quedan, pero solo vuelven a funcionar en el nivel máximo.',
+    ],
+
+    'focus' => [
+        'tab' => 'Enfoque',
+        'help' => '¿En qué debe destacar este planeta? Solo puede tener un enfoque.',
+        'choose' => 'Elegir',
+        'active' => 'Activo',
+        'confirm' => '¿“:name” por :count de energía? Después no podrás cambiarlo durante :days días.',
+        'wait' => 'Podrás cambiarlo en',
+        'price' => 'Cada planeta más con enfoque cuesta más.',
+        'poor' => 'Todavía te falta energía.',
+        'failed' => 'No ha funcionado. Inténtalo de nuevo.',
+        'types' => [
+            'fortress' => [
+                'name' => 'Fortaleza',
+                'effects' => [
+                    'first' => '+:defense % de defensa para edificios y drones',
+                ],
+            ],
+            'trade' => [
+                'name' => 'Centro comercial',
+                'effects' => [
+                    'first' => '+:storage % de almacén',
+                    'second' => '+:mining % de extracción',
+                    'third' => 'Carga a la nave nodriza un :trade_time % más rápida',
+                ],
+            ],
+            'research' => [
+                'name' => 'Mundo de investigación',
+                'effects' => [
+                    'first' => 'Investigación un :research % más rápida, en total como máximo :research_limit %',
+                    'second' => '+:energy % de energía',
+                ],
+            ],
+        ],
+    ],
+
+    'decor' => [
+        'title' => 'Diseña tu planeta',
+        'banner' => 'Haz de cada planeta algo especial.',
+        'tab' => 'Decoración',
+        'help' => 'Todos los visitantes ven tu decoración. No te hace más fuerte. Se compra una vez y vale para todos tus planetas.',
+        'none' => 'Nada',
+        'owned' => 'Tuyo',
+        'place' => 'Colocar',
+        'remove' => 'Quitar',
+        'placed' => 'Está en este planeta',
+        'buy' => 'Comprar',
+        'energy' => 'de energía',
+        'confirm' => '¿Comprar “:name” por :price?',
+        'main' => 'Se paga con tu saldo del juego principal.',
+        'shop' => 'Monumentos, luces y banderas para tus planetas. Todos los visitantes los ven.',
+        'slots' => [
+            'monument' => 'Monumento',
+            'light' => 'Luces',
+            'flag' => 'Bandera',
+        ],
+        'names' => [
+            'monument' => [
+                'statue' => 'Explorador',
+                'obelisk' => 'Obelisco',
+                'fountain' => 'Fuente',
+                'guardian' => 'Guardián dorado',
+                'crystal' => 'Cristal flotante',
+                'globe' => 'Globo',
+            ],
+            'light' => [
+                'garland' => 'Guirnalda',
+                'neon' => 'Borde de neón',
+                'firefly' => 'Luciérnagas',
+                'beam' => 'Focos',
+                'firework' => 'Fuegos artificiales',
+                'crystal' => 'Sendero de cristal',
+            ],
+            'flag' => [
+                'star' => 'Bandera estelar',
+                'sun' => 'Bandera solar',
+                'skull' => 'Bandera pirata',
+                'rocket' => 'Bandera del cohete',
+                'dragon' => 'Bandera del dragón',
+                'crown' => 'Bandera de la corona',
+            ],
+        ],
     ],
 
     'speedup' => [

@@ -24,6 +24,7 @@ class MenuManager
         ]],
         'empire' => ['fa-th-large', [
             'empire' => ['fa-th-large', 'banner-empire'],
+            'style' => ['fa-flag', 'banner-planet'],
             'task' => ['fa-tasks', 'banner-task'],
             'campaign' => ['fa-book-open', 'campaign-1'],
             'pass' => ['fa-ticket-alt', 'pass'],
@@ -101,6 +102,7 @@ class MenuManager
             'pass' => (bool) config('game.pass.is_enabled'),
             'referral' => config('game.referral.is_enabled') && ! Universe::isSeason(),
             'skins' => (bool) config('game.skin.is_enabled'),
+            'style' => FocusManager::isEnabled() || DecorManager::isEnabled(),
             'tournament' => ! Universe::isSeason(),
             'updates' => ! Universe::isSeason() && Announcement::whereNotNull('published_at')->exists(),
             default => true,

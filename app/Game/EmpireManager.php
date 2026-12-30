@@ -30,7 +30,7 @@ class EmpireManager
     {
         $planets = $user->findPlanetsOrderByName();
         $ids = $planets->modelKeys();
-        $grids = Grid::whereIn('planet_id', $ids)->get(['id', 'planet_id', 'building_id'])->groupBy('planet_id');
+        $grids = Grid::whereIn('planet_id', $ids)->get(['id', 'planet_id', 'building_id', 'masterwork'])->groupBy('planet_id');
         $constructions = Construction::whereIn('grid_id', $grids->flatten()->pluck('id'))->pluck('grid_id')->flip();
         $upgrades = Upgrade::whereIn('grid_id', $grids->flatten()->pluck('id'))->pluck('grid_id')->flip();
         $trainings = Training::whereIn('grid_id', $grids->flatten()->pluck('id'))->pluck('grid_id')->flip();
@@ -60,6 +60,8 @@ class EmpireManager
                 'y' => $planet->y,
                 'is_capital' => $isCapital,
                 'is_current' => $planet->id == $user->current_id,
+                'focus' => FocusManager::badge($planet),
+                'stars' => (int) $fields->sum('masterwork'),
                 'fields' => $fields->count(),
                 'free' => $fields->filter(fn (Grid $grid) => ! $grid->building_id && ! $constructions->has($grid->id))->count(),
                 'builds' => $fields->filter(fn (Grid $grid) => $constructions->has($grid->id) || $upgrades->has($grid->id))->count(),

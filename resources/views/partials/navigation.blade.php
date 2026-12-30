@@ -24,6 +24,13 @@
                     <i class="fas fa-upload"></i>
                 </a>
             </li>
+            @if (App\Game\FocusManager::isEnabled() || App\Game\DecorManager::isEnabled())
+                <li class="nav-item">
+                    <a class="nav-link" href="#" title="{{ __('messages.decor.title') }}" aria-label="{{ __('messages.decor.title') }}" @click.prevent="style()">
+                        <i class="fas fa-flag"></i>
+                    </a>
+                </li>
+            @endif
         </ul>
     </div>
 </navigation>

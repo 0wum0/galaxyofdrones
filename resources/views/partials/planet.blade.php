@@ -13,7 +13,12 @@
                 <div class="modal-body">
                     <div class="row info-row info-row-plain">
                         <div class="col-lg-6 text-center">
-                            <span class="item" :class="data.resource_id | item('planet')"></span>
+                            <postcard v-if="data.decor" class="mb-3" :resource="data.resource_id" :decor="data.decor"></postcard>
+                            <span v-else class="item" :class="data.resource_id | item('planet')"></span>
+                            <p v-if="data.focus" class="mb-2"><span class="focus-badge" :class="`is-${data.focus.type}`"><i class="fas" :class="data.focus.icon"></i> @{{ data.focus.name }}</span></p>
+                            @if (App\Game\FocusManager::isEnabled() || App\Game\DecorManager::isEnabled())
+                                <button v-if="isFriendly" type="button" class="btn btn-sm btn-primary mb-3" @click="openStyle()"><i class="fas fa-flag"></i> {{ __('messages.decor.title') }}</button>
+                            @endif
                             @if (App\Game\ChatManager::isEnabled())
                                 <div class="mb-3">
                                     <button type="button" class="btn btn-sm btn-secondary" @click="share()">

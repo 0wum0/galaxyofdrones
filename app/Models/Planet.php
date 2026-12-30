@@ -144,6 +144,14 @@ class Planet extends Model implements PositionableContract
     ];
 
     /**
+     * {@inheritdoc}
+     */
+    protected $casts = [
+        'focus_at' => 'datetime',
+        'decor' => 'array',
+    ];
+
+    /**
      * Get the pirates or the boss on the free planet.
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne

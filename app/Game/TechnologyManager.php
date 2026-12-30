@@ -211,7 +211,10 @@ class TechnologyManager
      */
     public function saving(?User $user, $type)
     {
-        return max(0, 1 - $this->values($user)[$type] / 100);
+        $saving = max(0, 1 - $this->values($user)[$type] / 100);
+
+        // The planets with the focus on research help the laboratory.
+        return $user && $type === static::LABORATORY ? $saving * $user->researchFactor() : $saving;
     }
 
     /**

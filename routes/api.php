@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\PassController;
 use App\Http\Controllers\Api\PictureController;
 use App\Http\Controllers\Api\PlanetController;
+use App\Http\Controllers\Api\PlanetStyleController;
 use App\Http\Controllers\Api\PresetController;
 use App\Http\Controllers\Api\ProducerController;
 use App\Http\Controllers\Api\ProgressController;
@@ -357,6 +358,25 @@ Route::group([
     Route::get('{planet}', [PlanetController::class, 'show'])
         ->name('planet_show')
         ->where('planet', '\d+');
+
+    Route::get('{planet}/style', [PlanetStyleController::class, 'index'])
+        ->name('planet_style')
+        ->whereNumber('planet');
+
+    Route::put('{planet}/focus/{type}', [PlanetStyleController::class, 'updateFocus'])
+        ->name('planet_focus_update')
+        ->whereNumber('planet')
+        ->whereAlpha('type');
+
+    Route::put('{planet}/decor/{slot}/{type?}', [PlanetStyleController::class, 'updateDecor'])
+        ->name('planet_decor_update')
+        ->whereNumber('planet')
+        ->whereAlpha(['slot', 'type']);
+
+    Route::post('{planet}/decor/{slot}/{type}', [PlanetStyleController::class, 'storeDecor'])
+        ->name('planet_decor_store')
+        ->whereNumber('planet')
+        ->whereAlpha(['slot', 'type']);
 
     Route::put('name', [PlanetController::class, 'updateName'])
         ->name('planet_name_update');

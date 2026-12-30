@@ -11,6 +11,7 @@ import Effects from './Effects';
 import Filters from './Filters';
 import image from './Image';
 import Sprites, { levelCell, LEVELS } from './Sprites';
+import SurfaceDecor from './SurfaceDecor';
 import SurfaceLife from './SurfaceLife';
 
 // The menu, the player and the guide cover the border of the surface.
@@ -163,6 +164,7 @@ export default {
 
             // These objects are not observed by Vue, they change with every picture.
             this.life = new SurfaceLife(this.width, this.height, this.imagePath);
+            this.decor = new SurfaceDecor(this.width, this.height, this.imagePath);
             this.fieldLayer = new Container();
             this.labels = new Container();
             this.labels.interactiveChildren = false;
@@ -218,6 +220,7 @@ export default {
 
             this.life.destroy();
             this.life = undefined;
+            this.decor = undefined;
 
             this.renderer.destroy();
             this.renderer = undefined;
@@ -257,6 +260,7 @@ export default {
             this.planet.grids.forEach(this.updateField);
             this.updateTimers();
             this.updateLife();
+            this.decor.update(this.planet.decor);
         },
 
         /**
@@ -279,7 +283,13 @@ export default {
                 this.container.addChild(this.backgroundSprite());
             }
 
-            this.container.addChild(this.fieldLayer, ...this.life.layers, this.labels);
+            this.container.addChild(
+                this.fieldLayer,
+                this.decor.ground,
+                ...this.life.layers,
+                this.decor.lights,
+                this.labels
+            );
             this.backgroundKey = hasBackground ? this.backgroundName() : undefined;
         },
 
@@ -383,6 +393,7 @@ export default {
             }
 
             this.life.animate((time - (this.lastTime || time)) / 1000);
+            this.decor.animate(time / 1000);
             this.lastTime = time;
 
             const x = this.containerX();

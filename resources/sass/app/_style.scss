@@ -1,0 +1,206 @@
+$focus-colors: (
+    fortress: #ff6a5c,
+    trade: #ffc14d,
+    research: #6fb7ff
+);
+
+@each $type, $color in $focus-colors {
+    .focus-badge.is-#{$type} {
+        border-color: $color;
+        color: $color;
+    }
+    .focus-list .is-#{$type} {
+        h5 {
+            color: $color;
+        }
+        &.active {
+            border-color: $color;
+            box-shadow: 0 0 14px rgba($color, .4);
+        }
+    }
+}
+
+.focus-badge {
+    background: rgba(#070c15, .6);
+    border: 1px solid;
+    border-radius: 20px;
+    display: inline-block;
+    font-size: .8125rem;
+    padding: 1px 10px;
+}
+
+.empire-focus {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin: 8px 0 0;
+}
+
+.focus-list {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(3, 1fr);
+
+    article {
+        background: $attribute-bg;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        > div {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            padding: 10px;
+        }
+    }
+    img {
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        width: 100%;
+    }
+    h5 {
+        font-size: 1rem;
+    }
+    ul {
+        flex: 1;
+        font-size: .875rem;
+        line-height: 1.35;
+        margin-bottom: 10px;
+        padding-left: 1.1rem;
+    }
+
+    @include media-breakpoint-down(sm) {
+        grid-template-columns: 1fr;
+
+        article {
+            flex-direction: row;
+        }
+        img {
+            aspect-ratio: auto;
+            width: 34%;
+        }
+    }
+}
+
+.decor-action {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    justify-content: space-between;
+    margin-top: 10px;
+
+    strong {
+        color: $white;
+    }
+}
+
+.decor-slots {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+
+    .btn {
+        flex: 1;
+        margin: 0;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+}
+
+.decor-list button > strong {
+    margin-top: 4px;
+}
+
+.postcard {
+    aspect-ratio: 16 / 9;
+    background: center / cover no-repeat;
+    border-radius: 10px;
+    margin: 0 auto;
+    max-width: 420px;
+    overflow: hidden;
+    position: relative;
+
+    @for $i from 1 through 7 {
+        &-#{$i} {
+            background-image: url('../images/postcard-#{$i}.jpg?v=#{$cache-buster}');
+        }
+    }
+
+    &.is-large {
+        max-width: 560px;
+    }
+    &.is-thumb {
+        border-radius: 6px;
+        margin: 0 -4px;
+        max-width: none;
+
+        .postcard-monument {
+            left: 23%;
+            width: 54%;
+        }
+        .postcard-flag {
+            bottom: 3%;
+            left: 36%;
+            width: 34%;
+        }
+        // A grid full of moving lights would cost too much.
+        i {
+            animation: none;
+        }
+    }
+
+    &-light {
+        animation: postcard-light 3.6s ease-in-out infinite alternate;
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: 0;
+
+        @each $type in (garland, neon, firefly, beam, firework, crystal) {
+            &.is-#{$type} {
+                background: url('../images/decor-light-#{$type}.webp?v=#{$cache-buster}') center / 100% 100% no-repeat;
+            }
+        }
+    }
+    &-monument {
+        aspect-ratio: 1;
+        background: url('../images/decor-monument.webp?v=#{$cache-buster}') 0 0 / 600% 100% no-repeat;
+        bottom: 3%;
+        left: 48%;
+        position: absolute;
+        width: 36%;
+    }
+    &-flag {
+        animation: postcard-flag .9s steps(8, jump-none) infinite;
+        aspect-ratio: 2 / 3;
+        background: url('../images/decor-flag.webp?v=#{$cache-buster}') 0 0 / 800% 600% no-repeat;
+        bottom: 6%;
+        left: 18%;
+        position: absolute;
+        width: 23%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        i {
+            animation: none;
+        }
+    }
+}
+
+@keyframes postcard-light {
+    from {
+        opacity: .6;
+    }
+}
+
+@keyframes postcard-flag {
+    to {
+        background-position-x: 100%;
+    }
+}

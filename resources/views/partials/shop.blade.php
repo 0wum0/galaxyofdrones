@@ -77,6 +77,16 @@
                         </div>
                     </div>
                 @endif
+                @if (App\Game\DecorManager::isEnabled())
+                    <div class="modal-body separator shop-balance">
+                        <img src="{{ NewsManager::image('decor') }}" alt="">
+                        <div>
+                            <strong>{{ __('messages.decor.tab') }}</strong>
+                            <p class="mb-1">{{ __('messages.decor.shop') }}</p>
+                            <button type="button" class="btn btn-sm btn-primary" @click="openStyle()"><i class="fas fa-flag"></i> {{ __('messages.decor.title') }}</button>
+                        </div>
+                    </div>
+                @endif
                 <div v-if="data.ads.is_enabled" class="modal-body separator shop-balance">
                     <img src="{{ NewsManager::image('solarion-ad') }}" alt="">
                     <div>

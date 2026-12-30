@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Game\FocusManager;
 use App\Models\Building;
 use App\Models\QueueItem;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,7 +19,9 @@ trait HasBuilding
         return [
             'level' => $this->level,
             'masterwork' => (int) $this->masterwork,
-        ];
+        ] + ($this->building?->type == Building::TYPE_TRADER && $this->planet_id ? [
+            'trade_bonus' => FocusManager::tradeBonus($this->planet),
+        ] : []);
     }
 
     /**

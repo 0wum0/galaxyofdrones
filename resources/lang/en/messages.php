@@ -99,6 +99,11 @@ return [
             'task' => ['name' => 'Tasks', 'hint' => 'Rewards and achievements'],
             'campaign' => ['name' => 'Story', 'hint' => 'An adventure with Spark and Voss'],
             'pass' => ['name' => 'Galaxy pass', 'short' => 'Pass', 'hint' => 'Play and unlock tiers'],
+            'style' => [
+                'name' => 'Style planet',
+                'short' => 'Style',
+                'hint' => 'Focus and decoration',
+            ],
             'skins' => ['name' => 'Skins', 'short' => 'Colors', 'hint' => 'New colors for your drones'],
             'market' => ['name' => 'Market', 'hint' => 'Trade resources'],
             'contract' => ['name' => 'Mercenaries', 'short' => 'Contracts', 'hint' => 'Earn energy with contracts'],
@@ -177,6 +182,7 @@ return [
             'pass' => 'Play as usual and unlock rewards step by step.',
             'espionage' => 'Secretly watch your enemies and find out who is watching you.',
             'contract' => 'Take contracts from other players and earn energy with them.',
+            'style' => 'Give your planet a focus and decorate it with monuments, lights and flags.',
             'skins' => 'Give your drones new colours. Everybody sees them on the map.',
             'referral' => 'Invite friends. Both of you get a reward for it.',
             'season' => 'A second galaxy where everybody starts again at the same time. Your empire here stays.',
@@ -3452,6 +3458,89 @@ return [
         'poor' => 'You do not have enough energy yet.',
         'complete' => 'Five stars! A building can not get any better.',
         'resting' => 'The building is damaged. Your stars stay, but only work again at the highest level.',
+    ],
+
+    'focus' => [
+        'tab' => 'Focus',
+        'help' => 'What should this planet be really good at? It can only have one focus.',
+        'choose' => 'Choose',
+        'active' => 'Active',
+        'confirm' => '“:name” for :count energy? After that you can not change it for :days days.',
+        'wait' => 'You can change it in',
+        'price' => 'Every further planet with a focus costs more.',
+        'poor' => 'You do not have enough energy yet.',
+        'failed' => 'That did not work. Please try again.',
+        'types' => [
+            'fortress' => [
+                'name' => 'Fortress',
+                'effects' => [
+                    'first' => '+:defense% defense for buildings and drones',
+                ],
+            ],
+            'trade' => [
+                'name' => 'Trade center',
+                'effects' => [
+                    'first' => '+:storage% storage',
+                    'second' => '+:mining% mining',
+                    'third' => 'Freight to the mothership :trade_time% faster',
+                ],
+            ],
+            'research' => [
+                'name' => 'Research world',
+                'effects' => [
+                    'first' => 'Research :research% faster, together at most :research_limit%',
+                    'second' => '+:energy% energy',
+                ],
+            ],
+        ],
+    ],
+
+    'decor' => [
+        'title' => 'Style your planet',
+        'banner' => 'Make every planet something special.',
+        'tab' => 'Decoration',
+        'help' => 'Every visitor sees your decoration. It does not make you stronger. Bought once, it works for all your planets.',
+        'none' => 'Nothing',
+        'owned' => 'Yours',
+        'place' => 'Place it',
+        'remove' => 'Remove',
+        'placed' => 'Stands on this planet',
+        'buy' => 'Buy',
+        'energy' => 'energy',
+        'confirm' => 'Buy “:name” for :price?',
+        'main' => 'You pay with your balance from the main game.',
+        'shop' => 'Monuments, lights and flags for your planets. All visitors see them.',
+        'slots' => [
+            'monument' => 'Monument',
+            'light' => 'Lights',
+            'flag' => 'Flag',
+        ],
+        'names' => [
+            'monument' => [
+                'statue' => 'Explorer',
+                'obelisk' => 'Obelisk',
+                'fountain' => 'Fountain',
+                'guardian' => 'Golden guardian',
+                'crystal' => 'Floating crystal',
+                'globe' => 'Globe',
+            ],
+            'light' => [
+                'garland' => 'Fairy lights',
+                'neon' => 'Neon border',
+                'firefly' => 'Fireflies',
+                'beam' => 'Spotlights',
+                'firework' => 'Fireworks',
+                'crystal' => 'Crystal path',
+            ],
+            'flag' => [
+                'star' => 'Star flag',
+                'sun' => 'Sun flag',
+                'skull' => 'Pirate flag',
+                'rocket' => 'Rocket flag',
+                'dragon' => 'Dragon flag',
+                'crown' => 'Crown flag',
+            ],
+        ],
     ],
 
     'speedup' => [

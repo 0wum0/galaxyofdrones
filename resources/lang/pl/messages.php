@@ -128,6 +128,11 @@ return [
                 'short' => 'Przepustka',
                 'hint' => 'Graj i odblokowuj poziomy',
             ],
+            'style' => [
+                'name' => 'Urządź planetę',
+                'short' => 'Wygląd',
+                'hint' => 'Kierunek i ozdoby',
+            ],
             'skins' => [
                 'name' => 'Skórki',
                 'short' => 'Kolory',
@@ -259,6 +264,7 @@ return [
             'pass' => 'Graj jak zwykle i odblokowuj nagrody poziom po poziomie.',
             'espionage' => 'Obserwuj przeciwników po cichu i odkryj, kto obserwuje ciebie.',
             'contract' => 'Przyjmuj zlecenia innych graczy i zarabiaj na nich energię.',
+            'style' => 'Nadaj planecie kierunek i ozdób ją pomnikami, światłami i flagami.',
             'skins' => 'Nadaj dronom nowe barwy. Każdy zobaczy je na mapie.',
             'referral' => 'Zaproś znajomych. Oboje dostaniecie za to nagrodę.',
             'season' => 'Druga galaktyka, w której wszyscy zaczynają od nowa w tym samym czasie. Twoje imperium tutaj zostaje.',
@@ -3673,6 +3679,89 @@ return [
         'poor' => 'Brakuje ci jeszcze energii.',
         'complete' => 'Pięć gwiazd! Budynek nie może być lepszy.',
         'resting' => 'Budynek jest uszkodzony. Gwiazdy zostają, ale znów działają dopiero na najwyższym poziomie.',
+    ],
+
+    'focus' => [
+        'tab' => 'Kierunek',
+        'help' => 'W czym ta planeta ma być szczególnie dobra? Może mieć tylko jeden kierunek.',
+        'choose' => 'Wybierz',
+        'active' => 'Aktywny',
+        'confirm' => '„:name” za :count energii? Potem nie zmienisz tego przez :days dni.',
+        'wait' => 'Zmiana możliwa za',
+        'price' => 'Każda kolejna planeta z kierunkiem kosztuje więcej.',
+        'poor' => 'Brakuje ci jeszcze energii.',
+        'failed' => 'Nie udało się. Spróbuj jeszcze raz.',
+        'types' => [
+            'fortress' => [
+                'name' => 'Twierdza',
+                'effects' => [
+                    'first' => '+:defense% obrony dla budynków i dronów',
+                ],
+            ],
+            'trade' => [
+                'name' => 'Centrum handlowe',
+                'effects' => [
+                    'first' => '+:storage% miejsca w magazynie',
+                    'second' => '+:mining% wydobycia',
+                    'third' => 'Ładunek na statek-matkę o :trade_time% szybciej',
+                ],
+            ],
+            'research' => [
+                'name' => 'Świat badań',
+                'effects' => [
+                    'first' => 'Badania o :research% szybsze, łącznie najwyżej :research_limit%',
+                    'second' => '+:energy% energii',
+                ],
+            ],
+        ],
+    ],
+
+    'decor' => [
+        'title' => 'Urządź planetę',
+        'banner' => 'Zrób z każdej planety coś wyjątkowego.',
+        'tab' => 'Ozdoby',
+        'help' => 'Każdy gość widzi twoje ozdoby. Nie dają przewagi. Kupujesz raz i działają na wszystkich twoich planetach.',
+        'none' => 'Nic',
+        'owned' => 'Twoje',
+        'place' => 'Ustaw',
+        'remove' => 'Usuń',
+        'placed' => 'Stoi na tej planecie',
+        'buy' => 'Kup',
+        'energy' => 'energii',
+        'confirm' => 'Kupić „:name” za :price?',
+        'main' => 'Płacisz środkami z gry głównej.',
+        'shop' => 'Pomniki, światła i flagi na twoje planety. Widzą je wszyscy goście.',
+        'slots' => [
+            'monument' => 'Pomnik',
+            'light' => 'Światła',
+            'flag' => 'Flaga',
+        ],
+        'names' => [
+            'monument' => [
+                'statue' => 'Odkrywca',
+                'obelisk' => 'Obelisk',
+                'fountain' => 'Fontanna',
+                'guardian' => 'Złoty strażnik',
+                'crystal' => 'Lewitujący kryształ',
+                'globe' => 'Globus',
+            ],
+            'light' => [
+                'garland' => 'Lampki',
+                'neon' => 'Neonowa ramka',
+                'firefly' => 'Świetliki',
+                'beam' => 'Reflektory',
+                'firework' => 'Fajerwerki',
+                'crystal' => 'Kryształowa ścieżka',
+            ],
+            'flag' => [
+                'star' => 'Flaga z gwiazdą',
+                'sun' => 'Flaga słońca',
+                'skull' => 'Flaga piratów',
+                'rocket' => 'Flaga z rakietą',
+                'dragon' => 'Flaga smoka',
+                'crown' => 'Flaga z koroną',
+            ],
+        ],
     ],
 
     'speedup' => [

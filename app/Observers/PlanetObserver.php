@@ -46,6 +46,9 @@ class PlanetObserver
                 $user = User::find($userId);
 
                 $planet->custom_name = null;
+                $planet->focus = null;
+                $planet->focus_at = null;
+                $planet->decor = null;
                 $planet->capacity = null;
                 $planet->supply = null;
                 $planet->mining_rate = null;

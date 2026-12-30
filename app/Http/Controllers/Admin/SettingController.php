@@ -516,6 +516,26 @@ class SettingController extends Controller
                         ->help('Der erste Stern kostet normal 10-mal so viel Energie wie Stufe 10, der fünfte 2500-mal. 2 = doppelt so teuer'),
                 ],
             ],
+            'planeten' => [
+                'title' => 'Planeten gestalten',
+                'fields' => [
+                    Field::bool('game.focus.is_enabled', 'Jeder Planet kann Festung, Handelszentrum oder Forschungswelt werden'),
+                    Field::int('game.focus.cost', 'Kosten für den ersten Planeten (Energie)', 0, 1000000000)
+                        ->help('Der zweite Planet kostet doppelt so viel, der dritte dreimal so viel.'),
+                    Field::int('game.focus.days', 'Wechsel erst wieder nach (Tage)', 0, 365),
+                    Field::int('game.focus.defense', 'Festung: mehr Verteidigung (Prozent)', 0, 200),
+                    Field::int('game.focus.storage', 'Handelszentrum: mehr Lager (Prozent)', 0, 200),
+                    Field::int('game.focus.mining', 'Handelszentrum: mehr Abbau (Prozent)', 0, 200),
+                    Field::int('game.focus.trade_time', 'Handelszentrum: Fracht zum Mutterschiff schneller (Prozent)', 0, 90),
+                    Field::int('game.focus.energy', 'Forschungswelt: mehr Energie (Prozent)', 0, 200),
+                    Field::int('game.focus.research', 'Forschungswelt: Forschung schneller (Prozent je Planet)', 0, 90),
+                    Field::int('game.focus.research_limit', 'Alle Forschungswelten zusammen höchstens (Prozent)', 0, 90),
+                    Field::bool('game.decor.is_enabled', 'Spieler können ihre Planeten mit Denkmälern, Lichtern und Flaggen schmücken')
+                        ->help('Schmuck macht niemanden stärker.'),
+                    Field::decimal('game.decor.price_factor', 'Schmuck: Preis-Faktor', 0.1, 100)
+                        ->help('Die Preise liegen bei 3 bis 12 Solarion oder 50.000 bis 1.500.000 Energie. 2 = doppelt so teuer'),
+                ],
+            ],
             'lackierungen' => [
                 'title' => 'Lackierungen',
                 'fields' => [

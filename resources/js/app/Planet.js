@@ -79,6 +79,10 @@ export default Modal.extend({
             );
         },
 
+        openStyle() {
+            this.openAfterHidden(() => EventBus.$emit('style-click', this.properties.id));
+        },
+
         openMoon() {
             const { id } = this.data.moon;
 

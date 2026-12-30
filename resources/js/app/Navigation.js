@@ -10,6 +10,10 @@ export default {
             EventBus.$emit('next-planet');
         },
 
+        style() {
+            EventBus.$emit('style-click');
+        },
+
         upgradeAll() {
             EventBus.$emit('upgrade-all-open');
         }

@@ -61,6 +61,7 @@
         @includeWhen(config('game.pass.is_enabled'), 'partials.pass')
         @includeWhen(config('game.territory.is_enabled'), 'partials.territory')
         @includeWhen(config('game.skin.is_enabled'), 'partials.skins')
+        @includeWhen(App\Game\FocusManager::isEnabled() || App\Game\DecorManager::isEnabled(), 'partials.style')
         @include('partials.forum')
         @include('partials.helpdesk')
         @include('partials.bug-report')

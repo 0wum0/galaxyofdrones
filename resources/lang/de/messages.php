@@ -99,6 +99,11 @@ return [
             'task' => ['name' => 'Aufgaben', 'hint' => 'Belohnungen und Erfolge'],
             'campaign' => ['name' => 'Geschichte', 'hint' => 'Abenteuer mit Funke und Voss'],
             'pass' => ['name' => 'Galaxie-Pass', 'short' => 'Pass', 'hint' => 'Spielen und Stufen freischalten'],
+            'style' => [
+                'name' => 'Planet gestalten',
+                'short' => 'Gestalten',
+                'hint' => 'Ausrichtung und Schmuck',
+            ],
             'skins' => ['name' => 'Lackierungen', 'short' => 'Farben', 'hint' => 'Neue Farben für deine Drohnen'],
             'market' => ['name' => 'Marktplatz', 'hint' => 'Rohstoffe tauschen'],
             'contract' => ['name' => 'Söldner-Börse', 'short' => 'Söldner', 'hint' => 'Energie mit Aufträgen verdienen'],
@@ -177,6 +182,7 @@ return [
             'pass' => 'Spiele wie immer und schalte dabei Stufe für Stufe Belohnungen frei.',
             'espionage' => 'Beobachte deine Gegner heimlich und finde heraus, wer dich beobachtet.',
             'contract' => 'Übernimm Aufträge anderer Spieler und verdiene damit Energie.',
+            'style' => 'Gib deinem Planeten eine Ausrichtung und schmücke ihn mit Denkmälern, Lichtern und Flaggen.',
             'skins' => 'Gib deinen Drohnen neue Farben. Alle sehen sie auf der Karte.',
             'referral' => 'Lade Freunde ein. Dafür bekommt ihr beide eine Belohnung.',
             'season' => 'Eine zweite Galaxie, in der alle gleichzeitig neu anfangen. Dein Reich hier bleibt.',
@@ -3452,6 +3458,89 @@ return [
         'poor' => 'Dafür fehlt dir noch Energie.',
         'complete' => 'Fünf Sterne! Besser kann ein Gebäude nicht werden.',
         'resting' => 'Das Gebäude ist beschädigt. Deine Sterne bleiben, wirken aber erst wieder auf der höchsten Stufe.',
+    ],
+
+    'focus' => [
+        'tab' => 'Ausrichtung',
+        'help' => 'Worin soll dieser Planet besonders gut sein? Er kann nur eine Ausrichtung haben.',
+        'choose' => 'Auswählen',
+        'active' => 'Aktiv',
+        'confirm' => '„:name“ für :count Energie? Danach kannst du :days Tage lang nicht wechseln.',
+        'wait' => 'Wechsel möglich in',
+        'price' => 'Jeder weitere Planet mit Ausrichtung kostet mehr.',
+        'poor' => 'Dafür fehlt dir noch Energie.',
+        'failed' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
+        'types' => [
+            'fortress' => [
+                'name' => 'Festung',
+                'effects' => [
+                    'first' => '+:defense % Verteidigung für Gebäude und Drohnen',
+                ],
+            ],
+            'trade' => [
+                'name' => 'Handelszentrum',
+                'effects' => [
+                    'first' => '+:storage % Lagerplatz',
+                    'second' => '+:mining % Abbau',
+                    'third' => 'Fracht zum Mutterschiff :trade_time % schneller',
+                ],
+            ],
+            'research' => [
+                'name' => 'Forschungswelt',
+                'effects' => [
+                    'first' => 'Forschung :research % schneller, zusammen höchstens :research_limit %',
+                    'second' => '+:energy % Energie',
+                ],
+            ],
+        ],
+    ],
+
+    'decor' => [
+        'title' => 'Planet gestalten',
+        'banner' => 'Mach aus jedem Planeten etwas Besonderes.',
+        'tab' => 'Schmuck',
+        'help' => 'Jeder Besucher sieht deinen Schmuck. Er macht dich nicht stärker. Einmal gekauft, gilt er für alle deine Planeten.',
+        'none' => 'Nichts',
+        'owned' => 'Gehört dir',
+        'place' => 'Aufstellen',
+        'remove' => 'Entfernen',
+        'placed' => 'Steht auf diesem Planeten',
+        'buy' => 'Kaufen',
+        'energy' => 'Energie',
+        'confirm' => '„:name“ für :price kaufen?',
+        'main' => 'Bezahlt wird mit deinem Guthaben aus dem Hauptspiel.',
+        'shop' => 'Denkmäler, Lichter und Flaggen für deine Planeten. Alle Besucher sehen sie.',
+        'slots' => [
+            'monument' => 'Denkmal',
+            'light' => 'Lichter',
+            'flag' => 'Flagge',
+        ],
+        'names' => [
+            'monument' => [
+                'statue' => 'Entdecker',
+                'obelisk' => 'Obelisk',
+                'fountain' => 'Brunnen',
+                'guardian' => 'Goldener Wächter',
+                'crystal' => 'Schwebekristall',
+                'globe' => 'Weltkugel',
+            ],
+            'light' => [
+                'garland' => 'Lichterkette',
+                'neon' => 'Neonrand',
+                'firefly' => 'Glühwürmchen',
+                'beam' => 'Scheinwerfer',
+                'firework' => 'Feuerwerk',
+                'crystal' => 'Kristallpfad',
+            ],
+            'flag' => [
+                'star' => 'Sternenflagge',
+                'sun' => 'Sonnenflagge',
+                'skull' => 'Piratenflagge',
+                'rocket' => 'Raketenflagge',
+                'dragon' => 'Drachenflagge',
+                'crown' => 'Kronenflagge',
+            ],
+        ],
     ],
 
     'speedup' => [

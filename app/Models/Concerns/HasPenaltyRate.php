@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Game\FocusManager;
 use App\Game\TechnologyManager;
 use App\Models\Planet;
 use App\Support\Bounds;
@@ -14,6 +15,21 @@ trait HasPenaltyRate
      * @var float|null
      */
     protected $purchaseFactor;
+
+    /**
+     * The share of the research time because of the focus of the planets.
+     *
+     * @var float|null
+     */
+    protected $researchFactor;
+
+    /**
+     * @return float
+     */
+    public function researchFactor()
+    {
+        return $this->researchFactor ??= app(FocusManager::class)->researchFactor($this);
+    }
 
     /**
      * Get the penalty for the costs of the buildings. It is negative if a technology makes them cheaper.

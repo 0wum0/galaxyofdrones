@@ -128,6 +128,11 @@ return [
                 'short' => 'Passe',
                 'hint' => 'Joue et débloque des paliers',
             ],
+            'style' => [
+                'name' => 'Aménager',
+                'short' => 'Déco',
+                'hint' => 'Orientation et décoration',
+            ],
             'skins' => [
                 'name' => 'Apparences',
                 'short' => 'Couleurs',
@@ -259,6 +264,7 @@ return [
             'pass' => 'Joue comme d’habitude et débloque des récompenses, palier par palier.',
             'espionage' => 'Observe tes adversaires en secret et découvre qui t’observe.',
             'contract' => 'Accepte des contrats d’autres joueurs et gagne de l’énergie.',
+            'style' => 'Donne une orientation à ta planète et décore-la avec des monuments, des lumières et des drapeaux.',
             'skins' => 'Donne de nouvelles couleurs à tes drones. Tout le monde les voit sur la carte.',
             'referral' => 'Invite des amis. Vous recevez tous les deux une récompense.',
             'season' => 'Une deuxième galaxie où tout le monde repart de zéro en même temps. Ton empire d’ici reste.',
@@ -3673,6 +3679,89 @@ return [
         'poor' => 'Il te manque encore de l’énergie.',
         'complete' => 'Cinq étoiles ! Un bâtiment ne peut pas être meilleur.',
         'resting' => 'Le bâtiment est endommagé. Tes étoiles restent, mais n’agissent de nouveau qu’au niveau maximal.',
+    ],
+
+    'focus' => [
+        'tab' => 'Orientation',
+        'help' => 'Dans quoi cette planète doit-elle exceller ? Elle ne peut avoir qu’une orientation.',
+        'choose' => 'Choisir',
+        'active' => 'Active',
+        'confirm' => '« :name » pour :count d’énergie ? Ensuite, tu ne pourras pas changer pendant :days jours.',
+        'wait' => 'Changement possible dans',
+        'price' => 'Chaque planète supplémentaire avec une orientation coûte plus cher.',
+        'poor' => 'Il te manque encore de l’énergie.',
+        'failed' => 'Cela n’a pas marché. Réessaie, s’il te plaît.',
+        'types' => [
+            'fortress' => [
+                'name' => 'Forteresse',
+                'effects' => [
+                    'first' => '+:defense % de défense pour les bâtiments et les drones',
+                ],
+            ],
+            'trade' => [
+                'name' => 'Centre commercial',
+                'effects' => [
+                    'first' => '+:storage % de stockage',
+                    'second' => '+:mining % d’extraction',
+                    'third' => 'Fret vers le vaisseau mère :trade_time % plus rapide',
+                ],
+            ],
+            'research' => [
+                'name' => 'Monde de recherche',
+                'effects' => [
+                    'first' => 'Recherche :research % plus rapide, au total :research_limit % au maximum',
+                    'second' => '+:energy % d’énergie',
+                ],
+            ],
+        ],
+    ],
+
+    'decor' => [
+        'title' => 'Aménager la planète',
+        'banner' => 'Fais de chaque planète un lieu unique.',
+        'tab' => 'Décoration',
+        'help' => 'Chaque visiteur voit ta décoration. Elle ne te rend pas plus fort. Achetée une fois, elle sert à toutes tes planètes.',
+        'none' => 'Rien',
+        'owned' => 'À toi',
+        'place' => 'Installer',
+        'remove' => 'Retirer',
+        'placed' => 'Installé sur cette planète',
+        'buy' => 'Acheter',
+        'energy' => 'd’énergie',
+        'confirm' => 'Acheter « :name » pour :price ?',
+        'main' => 'Le paiement se fait avec ton solde du jeu principal.',
+        'shop' => 'Monuments, lumières et drapeaux pour tes planètes. Tous les visiteurs les voient.',
+        'slots' => [
+            'monument' => 'Monument',
+            'light' => 'Lumières',
+            'flag' => 'Drapeau',
+        ],
+        'names' => [
+            'monument' => [
+                'statue' => 'Explorateur',
+                'obelisk' => 'Obélisque',
+                'fountain' => 'Fontaine',
+                'guardian' => 'Gardien doré',
+                'crystal' => 'Cristal flottant',
+                'globe' => 'Globe',
+            ],
+            'light' => [
+                'garland' => 'Guirlande',
+                'neon' => 'Bordure néon',
+                'firefly' => 'Lucioles',
+                'beam' => 'Projecteurs',
+                'firework' => 'Feux d’artifice',
+                'crystal' => 'Chemin de cristal',
+            ],
+            'flag' => [
+                'star' => 'Drapeau étoilé',
+                'sun' => 'Drapeau solaire',
+                'skull' => 'Drapeau pirate',
+                'rocket' => 'Drapeau fusée',
+                'dragon' => 'Drapeau du dragon',
+                'crown' => 'Drapeau à la couronne',
+            ],
+        ],
     ],
 
     'speedup' => [

@@ -1,0 +1,196 @@
+<?php
+
+namespace App\Game;
+
+use App\Events\PlanetUpdated;
+use App\Models\Planet;
+use App\Models\Skin;
+use App\Models\User;
+use App\Support\Universe;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+/**
+ * Monuments, lights and flags for the planets. Everybody who looks at the
+ * planet sees them, but they never make anybody stronger. What was bought once
+ * can stand on all planets of the player.
+ */
+class DecorManager
+{
+    const ENERGY = 'energy';
+
+    const SOLARION = 'solarion';
+
+    /**
+     * The currency and the price, nothing is free. The order of the monuments
+     * and the flags is the one in their image.
+     */
+    const ITEMS = [
+        'monument' => [
+            'statue' => null,
+            'obelisk' => [self::SOLARION, 4],
+            'fountain' => [self::ENERGY, 100000],
+            'guardian' => [self::SOLARION, 12],
+            'crystal' => [self::SOLARION, 8],
+            'globe' => [self::ENERGY, 1000000],
+        ],
+        'light' => [
+            'garland' => null,
+            'neon' => [self::SOLARION, 4],
+            'firefly' => [self::ENERGY, 150000],
+            'beam' => [self::SOLARION, 6],
+            'firework' => [self::SOLARION, 10],
+            'crystal' => [self::ENERGY, 1500000],
+        ],
+        'flag' => [
+            'star' => null,
+            'sun' => [self::ENERGY, 500000],
+            'skull' => [self::SOLARION, 3],
+            'rocket' => [self::ENERGY, 50000],
+            'dragon' => [self::SOLARION, 6],
+            'crown' => [self::SOLARION, 10],
+        ],
+    ];
+
+    /**
+     * @return bool
+     */
+    public static function isEnabled()
+    {
+        return (bool) config('game.decor.is_enabled');
+    }
+
+    /**
+     * Get what stands on the planet.
+     *
+     * @return array|null the types by slot
+     */
+    public static function of(?Planet $planet)
+    {
+        $decor = static::isEnabled() && $planet?->user_id
+            ? array_filter((array) $planet->decor, fn ($type, $slot) => array_key_exists((string) $type, static::ITEMS[$slot] ?? []), ARRAY_FILTER_USE_BOTH)
+            : [];
+
+        return $decor ?: null;
+    }
+
+    /**
+     * @return array|null
+     */
+    public function state(User $user, Planet $planet)
+    {
+        if (! static::isEnabled()) {
+            return null;
+        }
+
+        $chosen = static::of($planet) ?: [];
+
+        return Universe::inMain(function () use ($user, $chosen) {
+            $user = User::findOrFail($user->id);
+            $bought = Skin::where('user_id', $user->id)->get()->groupBy('slot')->map->pluck('type');
+            $slots = [];
+
+            foreach (static::ITEMS as $slot => $items) {
+                foreach (array_keys($items) as $type) {
+                    $price = static::price($slot, $type);
+
+                    $slots[$slot][] = [
+                        'type' => $type,
+                        'name' => trans("messages.decor.names.{$slot}.{$type}"),
+                        'is_owned' => ! $price || (bool) $bought->get($slot)?->contains($type),
+                        'is_active' => ($chosen[$slot] ?? null) === $type,
+                        'currency' => $price[0] ?? null,
+                        'price' => $price[1] ?? null,
+                    ];
+                }
+            }
+
+            return [
+                'chosen' => (object) $chosen,
+                'slots' => $slots,
+                // The things are paid in the main game, also during a season.
+                'energy' => (int) $user->energy,
+                'solarion' => (int) $user->solarion,
+            ];
+        });
+    }
+
+    /**
+     * Put something on the planet or take it away.
+     */
+    public function choose(User $user, Planet $planet, $slot, $type = null)
+    {
+        $this->check($slot, $type);
+
+        abort_if($type && static::price($slot, $type) && ! $this->owns($user, $slot, $type), 403);
+
+        $this->put($user, $planet, $slot, $type);
+    }
+
+    /**
+     * Buy something and put it on the planet.
+     *
+     * @param int $price the price which the player has seen
+     */
+    public function buy(User $user, Planet $planet, $slot, $type, $price)
+    {
+        $this->check($slot, $type);
+
+        [$currency, $current] = static::price($slot, $type) ?: abort(404);
+
+        abort_unless($current === (int) $price, 409);
+
+        Universe::inMain(fn () => DB::transaction(function () use ($user, $slot, $type, $currency, $price) {
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            // Two fast taps only pay once.
+            if ($this->owns($user, $slot, $type)) {
+                return;
+            }
+
+            if ($currency === static::SOLARION ? ! $user->hasSolarion($price) : ! $user->hasEnergy($price)) {
+                throw new HttpException(402);
+            }
+
+            $currency === static::SOLARION ? $user->decrementSolarion($price) : $user->decrementEnergy($price);
+
+            Skin::create([
+                'user_id' => $user->id, 'slot' => $slot, 'type' => $type, 'solarion' => $currency === static::SOLARION ? $price : 0,
+            ]);
+        }, 3));
+
+        $this->put($user, $planet, $slot, $type);
+    }
+
+    /**
+     * @return array|null the currency and the price
+     */
+    protected static function price($slot, $type)
+    {
+        $price = static::ITEMS[$slot][$type];
+
+        return $price ? [$price[0], max(1, (int) round($price[1] * config('game.decor.price_factor')))] : null;
+    }
+
+    protected function check($slot, $type)
+    {
+        abort_unless(static::isEnabled() && isset(static::ITEMS[$slot]) && ($type === null || array_key_exists($type, static::ITEMS[$slot])), 404);
+    }
+
+    protected function owns(User $user, $slot, $type)
+    {
+        return Universe::inMain(fn () => Skin::where(['user_id' => $user->id, 'slot' => $slot, 'type' => $type])->exists());
+    }
+
+    protected function put(User $user, Planet $planet, $slot, $type)
+    {
+        DB::transaction(function () use ($user, $planet, $slot, $type) {
+            $planet = Planet::whereKey($planet->id)->where('user_id', $user->id)->lockForUpdate()->firstOrFail();
+
+            // Nobody has to calculate the planet again because of a flag.
+            $planet->forceFill(['decor' => array_filter([$slot => $type] + (array) $planet->decor) ?: null])->saveQuietly();
+        }, 3);
+
+        event(new PlanetUpdated($planet->id));
+    }
+}

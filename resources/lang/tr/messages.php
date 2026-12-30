@@ -128,6 +128,11 @@ return [
                 'short' => 'Bilet',
                 'hint' => 'Oyna ve kademeleri aç',
             ],
+            'style' => [
+                'name' => 'Gezegeni tasarla',
+                'short' => 'Tasarla',
+                'hint' => 'Odak ve süsleme',
+            ],
             'skins' => [
                 'name' => 'Görünümler',
                 'short' => 'Renkler',
@@ -259,6 +264,7 @@ return [
             'pass' => 'Her zamanki gibi oyna ve adım adım ödülleri aç.',
             'espionage' => 'Rakiplerini gizlice izle ve seni kimin izlediğini öğren.',
             'contract' => 'Diğer oyuncuların işlerini üstlen ve enerji kazan.',
+            'style' => 'Gezegenine bir odak ver ve onu anıtlar, ışıklar ve bayraklarla süsle.',
             'skins' => 'Dronlarına yeni renkler ver. Haritada herkes görür.',
             'referral' => 'Arkadaşlarını davet et. İkiniz de ödül kazanırsınız.',
             'season' => 'Herkesin aynı anda baştan başladığı ikinci bir galaksi. Buradaki imparatorluğun kalır.',
@@ -3673,6 +3679,89 @@ return [
         'poor' => 'Bunun için henüz yeterli enerjin yok.',
         'complete' => 'Beş yıldız! Bir bina bundan daha iyi olamaz.',
         'resting' => 'Bina hasar gördü. Yıldızların kalır, ama ancak en yüksek seviyede yeniden etki eder.',
+    ],
+
+    'focus' => [
+        'tab' => 'Odak',
+        'help' => 'Bu gezegen hangi konuda özellikle iyi olsun? Yalnızca tek bir odağı olabilir.',
+        'choose' => 'Seç',
+        'active' => 'Etkin',
+        'confirm' => '“:name” için :count enerji? Sonra :days gün boyunca değiştiremezsin.',
+        'wait' => 'Değiştirebileceğin süre',
+        'price' => 'Odağı olan her yeni gezegen daha pahalıdır.',
+        'poor' => 'Bunun için henüz yeterli enerjin yok.',
+        'failed' => 'Bu olmadı. Lütfen tekrar dene.',
+        'types' => [
+            'fortress' => [
+                'name' => 'Kale',
+                'effects' => [
+                    'first' => 'Binalar ve dronlar için +%:defense savunma',
+                ],
+            ],
+            'trade' => [
+                'name' => 'Ticaret merkezi',
+                'effects' => [
+                    'first' => '+%:storage depo alanı',
+                    'second' => '+%:mining madencilik',
+                    'third' => 'Ana gemiye yük %:trade_time daha hızlı',
+                ],
+            ],
+            'research' => [
+                'name' => 'Araştırma dünyası',
+                'effects' => [
+                    'first' => 'Araştırma %:research daha hızlı, toplamda en fazla %:research_limit',
+                    'second' => '+%:energy enerji',
+                ],
+            ],
+        ],
+    ],
+
+    'decor' => [
+        'title' => 'Gezegenini tasarla',
+        'banner' => 'Her gezegeni özel bir yer yap.',
+        'tab' => 'Süsleme',
+        'help' => 'Her ziyaretçi süslemeni görür. Seni güçlendirmez. Bir kez alınca tüm gezegenlerin için geçerlidir.',
+        'none' => 'Hiçbiri',
+        'owned' => 'Senin',
+        'place' => 'Yerleştir',
+        'remove' => 'Kaldır',
+        'placed' => 'Bu gezegende duruyor',
+        'buy' => 'Satın al',
+        'energy' => 'enerji',
+        'confirm' => '“:name” :price karşılığında alınsın mı?',
+        'main' => 'Ödeme ana oyundaki bakiyenle yapılır.',
+        'shop' => 'Gezegenlerin için anıtlar, ışıklar ve bayraklar. Tüm ziyaretçiler görür.',
+        'slots' => [
+            'monument' => 'Anıt',
+            'light' => 'Işıklar',
+            'flag' => 'Bayrak',
+        ],
+        'names' => [
+            'monument' => [
+                'statue' => 'Kaşif',
+                'obelisk' => 'Dikilitaş',
+                'fountain' => 'Çeşme',
+                'guardian' => 'Altın muhafız',
+                'crystal' => 'Süzülen kristal',
+                'globe' => 'Yerküre',
+            ],
+            'light' => [
+                'garland' => 'Işık zinciri',
+                'neon' => 'Neon çerçeve',
+                'firefly' => 'Ateş böcekleri',
+                'beam' => 'Projektörler',
+                'firework' => 'Havai fişek',
+                'crystal' => 'Kristal yol',
+            ],
+            'flag' => [
+                'star' => 'Yıldız bayrağı',
+                'sun' => 'Güneş bayrağı',
+                'skull' => 'Korsan bayrağı',
+                'rocket' => 'Roket bayrağı',
+                'dragon' => 'Ejderha bayrağı',
+                'crown' => 'Taç bayrağı',
+            ],
+        ],
     ],
 
     'speedup' => [

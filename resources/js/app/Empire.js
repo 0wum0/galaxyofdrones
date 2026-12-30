@@ -65,6 +65,10 @@ export default Modal.extend({
             }).catch(() => { this.isFailed = true; });
         },
 
+        style({ id }) {
+            this.openAfterHidden(() => EventBus.$emit('style-click', id));
+        },
+
         share(used, total) {
             return total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
         },

@@ -2,7 +2,9 @@
 
 namespace App\Transformers;
 
+use App\Game\DecorManager;
 use App\Game\EventManager;
+use App\Game\FocusManager;
 use App\Game\TechnologyManager;
 use App\Models\Grid;
 use App\Models\Planet;
@@ -44,6 +46,8 @@ class PlanetTransformer extends Transformer
             'used_supply' => $item->used_supply,
             'used_training_supply' => $item->used_training_supply,
             'is_capital' => $item->isCapital(),
+            'focus' => FocusManager::of($item),
+            'decor' => DecorManager::of($item),
             'planets' => $this->planets($item->user),
             'resources' => $this->resources($item),
             'units' => $this->units($item),

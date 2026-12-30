@@ -41,6 +41,10 @@
                                         <small v-else-if="planet.is_capital" class="highlight-warning"><i class="fas fa-star"></i> {{ __('messages.empire.capital') }}</small>
                                     </div>
                                 </header>
+                                <p v-if="planet.focus || planet.stars" class="empire-focus">
+                                    <span v-if="planet.focus" class="focus-badge" :class="`is-${planet.focus.type}`"><i class="fas" :class="planet.focus.icon"></i> @{{ planet.focus.name }}</span>
+                                    <span v-if="planet.stars" class="highlight-warning"><i class="fas fa-star"></i> @{{ planet.stars }}</span>
+                                </p>
                                 <p class="empire-facts">
                                     <span :class="{'highlight-success': planet.free}"><i class="fas fa-hammer"></i> @{{ planet.free }} {{ __('messages.empire.free') }}</span>
                                     <span><i class="fas fa-cog"></i> @{{ planet.builds }} {{ __('messages.empire.builds') }}</span>
@@ -56,6 +60,9 @@
                                 </div>
                                 <footer>
                                     <button type="button" class="btn btn-sm btn-success" @click="visit(planet)">{{ __('messages.empire.visit') }}</button>
+                                    @if (App\Game\FocusManager::isEnabled() || App\Game\DecorManager::isEnabled())
+                                        <button type="button" class="btn btn-sm btn-outline-primary" title="{{ __('messages.decor.title') }}" aria-label="{{ __('messages.decor.title') }}" @click="style(planet)"><i class="fas fa-flag"></i></button>
+                                    @endif
                                     <button type="button" class="btn btn-sm btn-outline-primary" @click="showPlanet(planet)"><i class="fas fa-map-marker-alt"></i> {{ __('messages.empire.map') }}</button>
                                 </footer>
                             </article>

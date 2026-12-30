@@ -2,10 +2,12 @@
 
 namespace App\Transformers;
 
+use App\Game\DecorManager;
 use App\Game\DiscoveryManager;
 use App\Game\EnemyManager;
 use App\Game\EspionageManager;
 use App\Game\FairnessManager;
+use App\Game\FocusManager;
 use App\Game\InvasionManager;
 use App\Game\MoonManager;
 use App\Game\NewsManager;
@@ -82,6 +84,8 @@ class PlanetShowTransformer extends Transformer
             'post' => $this->post($item),
             'is_artifact' => Universe::isArtifact($item),
             'moon' => $this->moon($item),
+            'focus' => FocusManager::badge($item),
+            'decor' => DecorManager::of($item),
             'has_world' => app(DiscoveryManager::class)->isEnabled(),
             'sector' => app(DiscoveryManager::class)->sectorAt($item->x, $item->y)?->type,
         ];

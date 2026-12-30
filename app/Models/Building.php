@@ -401,14 +401,18 @@ class Building extends Model implements TranslatableContract
     {
         $tradeTimeBonus = $this->attributes['trade_time_bonus'];
 
-        if ($this->type == static::TYPE_TRADER && $tradeTimeBonus && $this->hasLowerLevel()) {
-            return round(
-                $this->applyExpFormula($tradeTimeBonus),
-                2
-            );
+        if ($this->type != static::TYPE_TRADER || ! $tradeTimeBonus) {
+            return $tradeTimeBonus;
         }
 
-        return $this->isMasterwork(static::TYPE_TRADER) ? $this->masterworkSaving($tradeTimeBonus) : $tradeTimeBonus;
+        $tradeTimeBonus = $this->hasLowerLevel()
+            ? round($this->applyExpFormula($tradeTimeBonus), 2)
+            : ($this->isMasterwork() ? $this->masterworkSaving($tradeTimeBonus) : $tradeTimeBonus);
+
+        // The whole planet can be made for the trade.
+        return empty($this->modifiers['trade_bonus'])
+            ? $tradeTimeBonus
+            : round(1 - (1 - $tradeTimeBonus) * (1 - $this->modifiers['trade_bonus']), 3);
     }
 
     /**

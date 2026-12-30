@@ -35,6 +35,7 @@ class NewcomerManager
         'espionage' => [null, 5],
         'contract' => [null, 5],
         'skins' => [null, 6],
+        'style' => [null, 5],
         'referral' => [null, 6],
         'season' => [null, 6],
     ];

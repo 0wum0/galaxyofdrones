@@ -413,6 +413,26 @@ return [
         'bonus' => 4,
         'cost_factor' => 1.0,
     ],
+    'focus' => [
+        'is_enabled' => true,
+        // The energy for the first planet, the second one costs the double and so on.
+        'cost' => 25000,
+        // The days before it can be changed.
+        'days' => 3,
+        // In percent.
+        'defense' => 25,
+        'storage' => 25,
+        'mining' => 10,
+        'trade_time' => 20,
+        'energy' => 10,
+        // The time of the research for every planet and all together.
+        'research' => 4,
+        'research_limit' => 20,
+    ],
+    'decor' => [
+        'is_enabled' => true,
+        'price_factor' => 1.0,
+    ],
     'skin' => [
         'is_enabled' => true,
         'price_factor' => 1.0,
