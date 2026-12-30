@@ -1,0 +1,52 @@
+name: ios
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create Project
+        run: |
+          brew install --quiet xcodegen
+          mkdir -p build
+          python3 Tools/site.py
+          xcodegen --quiet
+
+      - name: Test
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r, l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'] == 'iPhone 17'][-1])")
+          echo "DEVICE=$DEVICE" >> $GITHUB_ENV
+          xcodebuild test -project GalaxyOfDrones.xcodeproj -scheme GalaxyOfDrones \
+            -destination "id=$DEVICE" -derivedDataPath build/data CODE_SIGNING_ALLOWED=NO \
+            > build/test.log 2>&1 || { grep -E "error|failed|WEBSITE|XCTAssert|Fatal|crash" -A3 build/test.log | head -150; tail -30 build/test.log; exit 1; }
+          grep -E "Test Case.*(passed|failed)|WEBSITE|warning: .*ios/(App|Notice)" -A2 build/test.log | sort -u | head -60
+
+      - name: Pictures
+        if: always()
+        run: |
+          APP=$(find build/data -name GalaxyOfDrones.app -path "*Debug-iphonesimulator*" | head -1)
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch "$DEVICE" eu.galaxyofdrones.app -AppleLanguages "(de)" -AppleLocale de_DE
+          sleep 2 && xcrun simctl io "$DEVICE" screenshot build/start.png
+          sleep 14 && xcrun simctl io "$DEVICE" screenshot build/game.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: ios/build/*.png

@@ -1,0 +1,86 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSPhotoLibraryAddUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So your battle films and pictures can be saved to your photos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit deine Schlachtfilme und Bilder in deinen Fotos gespeichert werden."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savaş filmlerin ve resimlerin fotoğraflarına kaydedilebilsin diye."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para guardar tus películas de batalla y tus imágenes en tus fotos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour enregistrer tes films de bataille et tes images dans tes photos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby zapisywać filmy z bitew i obrazy w twoich zdjęciach."
+          }
+        }
+      }
+    },
+    "NSUserTrackingUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you allow it, Google shows you ads which suit you better. The game also works without it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du es erlaubst, zeigt Google dir Werbung, die besser zu dir passt. Das Spiel läuft auch ohne."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verirsen Google sana daha uygun reklamlar gösterir. Oyun bu olmadan da çalışır."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si lo permites, Google te muestra anuncios que encajan mejor contigo. El juego también funciona sin ello."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tu l’autorises, Google te montre des publicités qui te correspondent mieux. Le jeu marche aussi sans."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli się zgodzisz, Google pokaże ci reklamy lepiej dopasowane do ciebie. Gra działa też bez tego."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

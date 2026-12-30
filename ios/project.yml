@@ -1,0 +1,93 @@
+# The project is created from this file: python3 Tools/site.py && xcodegen
+name: GalaxyOfDrones
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    exactVersion: 13.13.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: 1.1.0
+    CURRENT_PROJECT_VERSION: 2
+    GAME_URL: https://galaxyofdrones.eu
+    # The public number of Google for tests. The own one of AdMob is no secret.
+    ADMOB_APP: ca-app-pub-3940256099942544~1458002511
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+  configs:
+    Debug:
+      APS_ENVIRONMENT: development
+    Release:
+      APS_ENVIRONMENT: production
+
+targets:
+  GalaxyOfDrones:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      # Not committed: the files of the website, see Tools/site.py
+      - path: Site
+        type: folder
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: eu.galaxyofdrones.app
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: NO
+        OTHER_LDFLAGS: $(inherited) -ObjC
+    dependencies:
+      - package: GoogleMobileAds
+      - target: Notice
+
+  Notice:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Notice
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: eu.galaxyofdrones.app.notice
+    info:
+      path: build/Notice.plist
+      properties:
+        CFBundleDisplayName: Galaxy of Drones
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: eu.galaxyofdrones.app.tests
+    dependencies:
+      - target: GalaxyOfDrones
+
+schemes:
+  GalaxyOfDrones:
+    build:
+      targets:
+        GalaxyOfDrones: all
+    test:
+      targets:
+        - Tests
+    archive:
+      config: Release
