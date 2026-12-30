@@ -1,6 +1,7 @@
 import { EventBus } from '../event-bus';
 import HasTab from './HasTab';
 import Modal from './Modal';
+import ShowsPlanet from './ShowsPlanet';
 
 export default Modal.extend({
     props: [
@@ -10,7 +11,8 @@ export default Modal.extend({
     ],
 
     mixins: [
-        HasTab
+        HasTab,
+        ShowsPlanet
     ],
 
     data() {

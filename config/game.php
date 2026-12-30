@@ -429,6 +429,10 @@ return [
         'research' => 4,
         'research_limit' => 20,
     ],
+    // A look at the surface of other players.
+    'visit' => [
+        'is_enabled' => true,
+    ],
     'decor' => [
         'is_enabled' => true,
         'price_factor' => 1.0,

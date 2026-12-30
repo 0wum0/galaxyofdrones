@@ -53,6 +53,8 @@ return [
                 ['Can I plan several upgrades?', 'Yes. In the window of a building you can put the next levels into the queue. They start on their own, and you only pay when they start.'],
                 ['Is there a faster way?', 'Yes. A higher command center saves time with every construction. With Solarion you skip waiting time at once.'],
                 ['Why does it rain or snow on my planet?', 'Every kind of planet has its own weather. It only looks nice and does not change your buildings. You can turn down the effects in the settings.'],
+                ['What is a masterwork?', 'When a building is at its highest level, you can build up to five stars there. Every star makes it a little better and costs more energy. Your building then shines in gold, and with five stars a beam of light rises into the sky.'],
+                ['Can I lose the stars again?', 'If the building gets damaged, the stars stay. But they only work again once you have fully repaired it. You only lose them if you demolish the building or somebody conquers the planet.'],
             ],
         ],
         'drones' => [
@@ -88,6 +90,9 @@ return [
                 ['Can somebody take a planet from me?', 'Yes, but never your capital. Your mothership guards it. You protect the others with drones, towers and shields.'],
                 ['How do I switch between my planets?', 'Open the menu on the left and choose the planet at the top. With the pencil next to it you give it a name of your own.'],
                 ['How do I see all my planets at once?', 'Tap on Empire in the menu on the left and then on My empire. There you see all planets in one list, with free fields and full storages.'],
+                ['What are fortress, trade center and research world?', 'This is how you give a planet a focus. A fortress defends itself better. A trade center stores and mines more. A research world speeds up research and gives more energy. Tap the small flag on the left of your planet.'],
+                ['How do I decorate my planet?', 'Tap the small flag on the left and then Decoration. There you find monuments, lights and flags. Bought once, you can put them on all your planets. Decoration only looks nice and makes nobody stronger.'],
+                ['Can I visit the planets of others?', 'Yes. Tap a planet on the star map and then Visit planet. You see its buildings, masterworks and decoration. Only a scout shows you exact levels, drones and stocks.'],
             ],
         ],
         'battle' => [

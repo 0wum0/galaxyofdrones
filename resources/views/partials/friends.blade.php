@@ -100,6 +100,9 @@
                                         <small v-if="planet.fleets.length">{{ __('messages.friend.guards') }}: @{{ planet.fleets.length }}</small>
                                     </div>
                                     <div class="friend-actions">
+                                        @if (App\Game\VisitManager::isEnabled())
+                                            <button type="button" class="btn btn-sm btn-primary" @click="visitPlanet(planet)"><i class="fas fa-eye"></i> {{ __('messages.visit.open') }}</button>
+                                        @endif
                                         <button type="button" class="btn btn-sm btn-primary" @click="showPlanet(planet)"><i class="fas fa-map-marker-alt"></i> {{ __('messages.friend.show_planet') }}</button>
                                         @if (config('game.friend.can_help'))
                                             <button v-if="planets.is_enabled" type="button" class="btn btn-sm btn-success" @click="guard(planet, member)"><i class="fas fa-shield-alt"></i> {{ __('messages.friend.guard') }}</button>

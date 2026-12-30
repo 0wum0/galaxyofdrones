@@ -3,8 +3,10 @@
 namespace Tests\Feature\Api;
 
 use App\Game\CompletionManager;
+use App\Game\NewsManager;
 use App\Models\Building;
 use App\Models\Grid;
+use App\Models\News;
 use App\Models\Upgrade;
 
 class MasterworkTest extends FleetTestCase
@@ -58,6 +60,31 @@ class MasterworkTest extends FleetTestCase
 
         $this->getJson($this->url())->assertJsonPath('masterwork.next.star', 2)
             ->assertJsonPath('building.capacity', (int) round($base * 1.04));
+
+        $news = News::where('type', 'masterwork')->sole();
+        $this->assertStringContainsString($this->player->username, $news->body);
+        $this->assertStringContainsString('star 1 of 5', $news->body);
+        $this->assertStringNotContainsString(':', $news->body);
+        $this->getJson('/api/news')->assertOk()->assertJsonPath('data.0.planet_id', $this->player->capital->id);
+    }
+
+    public function testNews()
+    {
+        $manager = app(NewsManager::class);
+
+        // The same star is only news once, all stars always.
+        $manager->masterwork($this->grid, 1);
+        $manager->masterwork($this->grid, 1);
+        $manager->masterwork($this->grid, 2);
+        $manager->masterwork($this->grid, 5);
+        $manager->masterwork($this->grid, 5);
+
+        $this->assertSame(2, News::where('type', 'masterwork')->count());
+        $this->assertSame(2, News::where('type', 'masterwork_complete')->count());
+
+        $this->player->forceFill(['is_bot' => true])->save();
+        $manager->masterwork($this->grid->fresh(), 5);
+        $this->assertSame(4, News::count());
     }
 
     public function testCancel()

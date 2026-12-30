@@ -3010,6 +3010,38 @@ return [
                     'Sojusz „:alliance” ukończył poziom :level megastruktury „:structure”.',
                 ],
             ],
+            'masterwork' => [
+                'title' => [
+                    'Arcydzieło na :planet!',
+                ],
+                'body' => [
+                    'Gracz :user zbudował arcydzieło. Budynek „:building” ma teraz gwiazdę :star z :max.',
+                ],
+            ],
+            'masterwork_complete' => [
+                'title' => [
+                    'Ukończone: 5 gwiazd dla :user!',
+                ],
+                'body' => [
+                    'Lepiej się nie da: budynek „:building” na :planet ma wszystkie gwiazdy. Promień światła gracza :user sięga teraz nieba.',
+                ],
+            ],
+            'focus' => [
+                'title' => [
+                    ':planet to teraz: :focus',
+                ],
+                'body' => [
+                    'Gracz :user wybrał kierunek dla planety :planet: „:focus”.',
+                ],
+            ],
+            'monument' => [
+                'title' => [
+                    'Nowy pomnik na :planet',
+                ],
+                'body' => [
+                    'Gracz :user postawił pomnik „:monument”. Warto go odwiedzić!',
+                ],
+            ],
             'moon' => [
                 'title' => [
                     'Nowy księżyc!',
@@ -3762,6 +3794,14 @@ return [
                 'crown' => 'Flaga z koroną',
             ],
         ],
+    ],
+
+    'visit' => [
+        'open' => 'Odwiedź planetę',
+        'back' => 'Wróć',
+        'profile' => 'Pokaż gracza',
+        'secret' => 'Dokładne poziomy, drony i zapasy pokaże ci tylko zwiadowca. Obrona jest zamaskowana.',
+        'failed' => 'Tej planety nie można teraz odwiedzić.',
     ],
 
     'speedup' => [

@@ -532,6 +532,8 @@ class SettingController extends Controller
                     Field::int('game.focus.research_limit', 'Alle Forschungswelten zusammen höchstens (Prozent)', 0, 90),
                     Field::bool('game.decor.is_enabled', 'Spieler können ihre Planeten mit Denkmälern, Lichtern und Flaggen schmücken')
                         ->help('Schmuck macht niemanden stärker.'),
+                    Field::bool('game.visit.is_enabled', 'Spieler können fremde Planeten besuchen')
+                        ->help('Genaue Stufen, Drohnen, Vorräte und die Verteidigung bleiben geheim.'),
                     Field::decimal('game.decor.price_factor', 'Schmuck: Preis-Faktor', 0.1, 100)
                         ->help('Die Preise liegen bei 3 bis 12 Solarion oder 50.000 bis 1.500.000 Energie. 2 = doppelt so teuer'),
                 ],

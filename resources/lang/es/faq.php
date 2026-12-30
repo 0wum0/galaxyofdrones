@@ -99,6 +99,14 @@ return [
                     '¿Por qué llueve o nieva en mi planeta?',
                     'Cada tipo de planeta tiene su propio clima. Solo queda bonito y no cambia tus edificios. En los ajustes puedes reducir los efectos.',
                 ],
+                [
+                    '¿Qué es una obra maestra?',
+                    'Cuando un edificio está en el nivel máximo, puedes construirle hasta cinco estrellas. Cada una lo mejora un poco y cuesta más energía. El edificio brilla en dorado, y con cinco estrellas sale un rayo de luz hacia el cielo.',
+                ],
+                [
+                    '¿Puedo perder las estrellas?',
+                    'Si el edificio se daña, las estrellas se quedan. Pero solo vuelven a funcionar cuando lo reparas del todo. Solo las pierdes si derribas el edificio o alguien conquista el planeta.',
+                ],
             ],
         ],
         'drones' => [
@@ -178,6 +186,18 @@ return [
                 [
                     '¿Cómo veo todos mis planetas a la vez?',
                     'Toca Imperio en el menú de la izquierda y luego Mi imperio. Allí ves todos los planetas en una lista, con campos libres y almacenes llenos.',
+                ],
+                [
+                    '¿Qué son fortaleza, centro comercial y mundo de investigación?',
+                    'Así le das un enfoque a un planeta. Una fortaleza se defiende mejor. Un centro comercial almacena y extrae más. Un mundo de investigación investiga más rápido y da más energía. Toca la pequeña bandera a la izquierda en tu planeta.',
+                ],
+                [
+                    '¿Cómo decoro mi planeta?',
+                    'Toca la pequeña bandera a la izquierda y luego Decoración. Allí hay monumentos, luces y banderas. Los compras una vez y los colocas en todos tus planetas. La decoración solo es bonita y no hace más fuerte a nadie.',
+                ],
+                [
+                    '¿Puedo visitar planetas de otros?',
+                    'Sí. Toca un planeta en el mapa estelar y luego Visitar planeta. Ves sus edificios, obras maestras y decoración. Solo un explorador te muestra niveles exactos, drones y reservas.',
                 ],
             ],
         ],

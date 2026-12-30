@@ -533,6 +533,16 @@ $won-color: #00a888;
         gap: 8px;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
 
+        > div {
+            display: flex;
+            gap: 4px;
+            min-width: 0;
+
+            > button:first-child {
+                flex: 1;
+            }
+        }
+
         button {
             align-items: center;
             background: rgba($primary, .08);

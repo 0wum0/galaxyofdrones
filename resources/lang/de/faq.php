@@ -53,6 +53,8 @@ return [
                 ['Kann ich mehrere Ausbauten planen?', 'Ja. Im Fenster eines Gebäudes kannst du die nächsten Stufen in die Warteschlange legen. Sie starten von selbst, und bezahlt wird erst beim Start.'],
                 ['Geht es auch schneller?', 'Ja. Eine höhere Kommandozentrale spart bei jedem Bau Zeit. Mit Solarion überspringst du Wartezeit sofort.'],
                 ['Warum regnet oder schneit es auf meinem Planeten?', 'Jede Art von Planet hat ihr eigenes Wetter. Es sieht nur schön aus und ändert nichts an deinen Gebäuden. Weniger Effekte stellst du in den Einstellungen ein.'],
+                ['Was ist ein Meisterwerk?', 'Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Dein Gebäude leuchtet dann golden, und bei fünf Sternen steigt ein Lichtstrahl in den Himmel.'],
+                ['Kann ich die Sterne wieder verlieren?', 'Wird das Gebäude beschädigt, bleiben die Sterne. Sie wirken aber erst wieder, wenn du es ganz repariert hast. Verloren sind sie nur, wenn du das Gebäude abreißt oder jemand den Planeten erobert.'],
             ],
         ],
         'drones' => [
@@ -88,6 +90,9 @@ return [
                 ['Kann mir jemand einen Planeten wegnehmen?', 'Ja, aber nie deinen Hauptplaneten. Den bewacht dein Mutterschiff. Die anderen schützt du mit Drohnen, Türmen und Schilden.'],
                 ['Wie wechsle ich zwischen meinen Planeten?', 'Klappe links das Menü auf und wähle oben den Planeten aus. Mit dem Stift daneben gibst du ihm einen eigenen Namen.'],
                 ['Wie sehe ich alle meine Planeten auf einmal?', 'Tippe links im Menü auf Reich und dann auf Mein Reich. Dort siehst du alle Planeten in einer Liste, mit freien Bauplätzen und vollen Lagern.'],
+                ['Was sind Festung, Handelszentrum und Forschungswelt?', 'So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge.'],
+                ['Wie schmücke ich meinen Planeten?', 'Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker.'],
+                ['Kann ich fremde Planeten besuchen?', 'Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher.'],
             ],
         ],
         'battle' => [

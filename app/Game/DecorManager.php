@@ -140,12 +140,12 @@ class DecorManager
 
         abort_unless($current === (int) $price, 409);
 
-        Universe::inMain(fn () => DB::transaction(function () use ($user, $slot, $type, $currency, $price) {
+        $isNew = Universe::inMain(fn () => DB::transaction(function () use ($user, $slot, $type, $currency, $price) {
             $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             // Two fast taps only pay once.
             if ($this->owns($user, $slot, $type)) {
-                return;
+                return false;
             }
 
             if ($currency === static::SOLARION ? ! $user->hasSolarion($price) : ! $user->hasEnergy($price)) {
@@ -157,9 +157,15 @@ class DecorManager
             Skin::create([
                 'user_id' => $user->id, 'slot' => $slot, 'type' => $type, 'solarion' => $currency === static::SOLARION ? $price : 0,
             ]);
+
+            return true;
         }, 3));
 
         $this->put($user, $planet, $slot, $type);
+
+        if ($isNew && $slot === 'monument') {
+            app(NewsManager::class)->monument($planet, $type);
+        }
     }
 
     /**

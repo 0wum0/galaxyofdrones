@@ -7,11 +7,13 @@ use App\Models\BattleLog;
 use App\Models\CouncilSession;
 use App\Models\Enemy;
 use App\Models\GalaxyEvent;
+use App\Models\Grid;
 use App\Models\Invasion;
 use App\Models\MarketSale;
 use App\Models\Megastructure;
 use App\Models\Moon;
 use App\Models\News;
+use App\Models\Planet;
 use App\Models\Resource;
 use App\Models\Unit;
 use App\Models\User;
@@ -259,6 +261,56 @@ class NewsManager
     }
 
     /**
+     * A building has got another star. A player with many buildings must not
+     * fill the newspaper, so the same star is only news once a day.
+     */
+    public function masterwork(Grid $grid, $star)
+    {
+        $user = $grid->planet->user;
+        $isComplete = $star >= MasterworkManager::MAX_STARS;
+
+        if ($user->is_bot || (! $isComplete && ! Cache::add('news-masterwork-'.config('universe.current')."-{$user->id}-{$star}", true, Carbon::now()->addDay()))) {
+            return;
+        }
+
+        $this->write($isComplete ? 'masterwork_complete' : 'masterwork', 'masterwork', $this->place($grid->planet) + [
+            'building' => [$grid->building->name['en'] ?? $grid->building->translation('name')],
+            'star' => (int) $star,
+            'max' => MasterworkManager::MAX_STARS,
+        ]);
+    }
+
+    /**
+     * A planet has got a focus.
+     */
+    public function focus(Planet $planet, $type)
+    {
+        if (! $planet->user->is_bot) {
+            $this->write('focus', "focus-{$type}", $this->place($planet) + ['focus' => ["messages.focus.types.{$type}.name"]]);
+        }
+    }
+
+    /**
+     * A player has bought a monument.
+     */
+    public function monument(Planet $planet, $type)
+    {
+        if (! $planet->user->is_bot) {
+            $this->write('monument', 'decor', $this->place($planet) + ['monument' => ["messages.decor.names.monument.{$type}"]]);
+        }
+    }
+
+    /**
+     * Get the planet for an article which can be visited.
+     *
+     * @return array
+     */
+    protected function place(Planet $planet)
+    {
+        return ['user' => $planet->user->username, 'planet' => $planet->display_name, 'planet_id' => (string) $planet->id];
+    }
+
+    /**
      * Remember the price of a sale.
      */
     public function sale($kind, $itemId, $quantity, $price)
@@ -351,6 +403,7 @@ class NewsManager
             'image' => static::image($news->image),
             'title' => $news->title,
             'body' => $news->body,
+            'planet_id' => VisitManager::isEnabled() && isset($news->data['planet_id']) ? (int) $news->data['planet_id'] : null,
             'created_at' => $news->created_at->toDateTimeString(),
         ];
     }

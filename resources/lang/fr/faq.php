@@ -99,6 +99,14 @@ return [
                     'Pourquoi pleut-il ou neige-t-il sur ma planète ?',
                     'Chaque sorte de planète a sa propre météo. C’est juste joli et ne change pas tes bâtiments. Tu peux réduire les effets dans les réglages.',
                 ],
+                [
+                    'Qu’est-ce qu’un chef-d’œuvre ?',
+                    'Quand un bâtiment est au niveau maximal, tu peux y construire jusqu’à cinq étoiles. Chacune l’améliore un peu et coûte plus d’énergie. Ton bâtiment brille alors comme de l’or, et avec cinq étoiles, un rayon de lumière monte vers le ciel.',
+                ],
+                [
+                    'Puis-je perdre les étoiles ?',
+                    'Si le bâtiment est endommagé, les étoiles restent. Mais elles n’agissent de nouveau que lorsque tu l’as entièrement réparé. Tu ne les perds que si tu démolis le bâtiment ou si quelqu’un conquiert la planète.',
+                ],
             ],
         ],
         'drones' => [
@@ -178,6 +186,18 @@ return [
                 [
                     'Comment voir toutes mes planètes à la fois ?',
                     'Touche Empire dans le menu de gauche puis Mon empire. Tu y vois toutes les planètes dans une liste, avec les cases libres et les entrepôts pleins.',
+                ],
+                [
+                    'Que sont la forteresse, le centre commercial et le monde de recherche ?',
+                    'C’est ainsi que tu donnes une orientation à une planète. Une forteresse se défend mieux. Un centre commercial stocke et extrait plus. Un monde de recherche accélère la recherche et donne plus d’énergie. Touche le petit drapeau à gauche sur ta planète.',
+                ],
+                [
+                    'Comment décorer ma planète ?',
+                    'Touche le petit drapeau à gauche, puis Décoration. Tu y trouves des monuments, des lumières et des drapeaux. Achetés une fois, tu peux les installer sur toutes tes planètes. La décoration est seulement jolie et ne rend personne plus fort.',
+                ],
+                [
+                    'Puis-je visiter les planètes des autres ?',
+                    'Oui. Touche une planète sur la carte des étoiles, puis Visiter la planète. Tu vois ses bâtiments, ses chefs-d’œuvre et sa décoration. Seul un éclaireur te montre les niveaux exacts, les drones et les réserves.',
                 ],
             ],
         ],

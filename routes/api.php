@@ -359,6 +359,10 @@ Route::group([
         ->name('planet_show')
         ->where('planet', '\d+');
 
+    Route::get('{planet}/visit', [PlanetController::class, 'visit'])
+        ->name('planet_visit')
+        ->whereNumber('planet');
+
     Route::get('{planet}/style', [PlanetStyleController::class, 'index'])
         ->name('planet_style')
         ->whereNumber('planet');

@@ -158,6 +158,7 @@ class MasterworkManager
         $user->incrementExperience($next['experience']);
 
         app(TaskManager::class)->track($user, TaskManager::BUILD);
+        app(NewsManager::class)->masterwork($grid, $next['star']);
 
         app(PushManager::class)->notify($user, 'build', trans('messages.push.masterwork', [
             'name' => $grid->building->translation('name'),

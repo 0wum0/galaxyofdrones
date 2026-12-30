@@ -3010,6 +3010,38 @@ return [
                     'L’alliance « :alliance » a terminé le niveau :level de la mégastructure « :structure ».',
                 ],
             ],
+            'masterwork' => [
+                'title' => [
+                    'Un chef-d’œuvre sur :planet !',
+                ],
+                'body' => [
+                    ':user a construit un chef-d’œuvre. Le bâtiment « :building » a maintenant l’étoile :star sur :max.',
+                ],
+            ],
+            'masterwork_complete' => [
+                'title' => [
+                    'Accompli : 5 étoiles pour :user !',
+                ],
+                'body' => [
+                    'Impossible de faire mieux : le bâtiment « :building » sur :planet a toutes ses étoiles. Le rayon de lumière de :user monte jusqu’au ciel.',
+                ],
+            ],
+            'focus' => [
+                'title' => [
+                    ':planet devient : :focus',
+                ],
+                'body' => [
+                    ':user a choisi une orientation pour la planète :planet : « :focus ».',
+                ],
+            ],
+            'monument' => [
+                'title' => [
+                    'Nouveau monument sur :planet',
+                ],
+                'body' => [
+                    ':user a érigé le monument « :monument ». Il vaut le détour !',
+                ],
+            ],
             'moon' => [
                 'title' => [
                     'Une nouvelle lune !',
@@ -3762,6 +3794,14 @@ return [
                 'crown' => 'Drapeau à la couronne',
             ],
         ],
+    ],
+
+    'visit' => [
+        'open' => 'Visiter la planète',
+        'back' => 'Retour',
+        'profile' => 'Voir le joueur',
+        'secret' => 'Seul un éclaireur te montre les niveaux exacts, les drones et les réserves. La défense est camouflée.',
+        'failed' => 'Cette planète ne peut pas être visitée pour le moment.',
     ],
 
     'speedup' => [

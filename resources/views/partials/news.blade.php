@@ -44,6 +44,7 @@
                             <h5>@{{ item.title }}</h5>
                             <p>@{{ item.body }}</p>
                             <small>@{{ item.created_at | fromNow }}</small>
+                            <button v-if="item.planet_id" type="button" class="btn btn-sm btn-primary d-block mt-2" @click="visitPlanet({id: item.planet_id})"><i class="fas fa-eye"></i> {{ __('messages.visit.open') }}</button>
                         </div>
                     </article>
                     @include('partials.pager')

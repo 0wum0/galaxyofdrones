@@ -19,6 +19,9 @@
                             @if (App\Game\FocusManager::isEnabled() || App\Game\DecorManager::isEnabled())
                                 <button v-if="isFriendly" type="button" class="btn btn-sm btn-primary mb-3" @click="openStyle()"><i class="fas fa-flag"></i> {{ __('messages.decor.title') }}</button>
                             @endif
+                            @if (App\Game\VisitManager::isEnabled())
+                                <button v-if="data.user_id && !isFriendly" type="button" class="btn btn-sm btn-primary mb-3" @click="visit()"><i class="fas fa-eye"></i> {{ __('messages.visit.open') }}</button>
+                            @endif
                             @if (App\Game\ChatManager::isEnabled())
                                 <div class="mb-3">
                                     <button type="button" class="btn btn-sm btn-secondary" @click="share()">

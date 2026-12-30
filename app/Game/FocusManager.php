@@ -144,6 +144,7 @@ class FocusManager
             $planet->setRelation('user', $user)->update(['focus' => $type, 'focus_at' => Carbon::now()]);
 
             app(StateManager::class)->syncPlanet($planet->fresh());
+            app(NewsManager::class)->focus($planet, $type);
         }, 3);
     }
 

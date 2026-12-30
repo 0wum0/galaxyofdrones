@@ -234,14 +234,19 @@
                              :close="close" inline-template>
                     <div v-if="isEnabled" class="planet-list">
                         <div class="modal-body profile-planets">
-                            <button v-for="planet in data.data" :key="planet.id" type="button" @click="move(planet)">
-                                <span class="item item-sm" :class="planet.resource_id | item('planet')"></span>
-                                <span>
-                                    <strong>@{{ planet.name }}</strong>
-                                    <small>X @{{ planet.x }} · Y @{{ planet.y }}</small>
-                                </span>
-                                <i class="fas fa-location-arrow" title="{{ __('messages.move') }}"></i>
-                            </button>
+                            <div v-for="planet in data.data" :key="planet.id">
+                                <button type="button" @click="move(planet)">
+                                    <span class="item item-sm" :class="planet.resource_id | item('planet')"></span>
+                                    <span>
+                                        <strong>@{{ planet.name }}</strong>
+                                        <small>X @{{ planet.x }} · Y @{{ planet.y }}</small>
+                                    </span>
+                                    <i class="fas fa-location-arrow" title="{{ __('messages.move') }}"></i>
+                                </button>
+                                @if (App\Game\VisitManager::isEnabled())
+                                    <button type="button" title="{{ __('messages.visit.open') }}" aria-label="{{ __('messages.visit.open') }}" @click="visitPlanet(planet)"><i class="fas fa-eye"></i></button>
+                                @endif
+                            </div>
                         </div>
 
                         @include('partials.pager')

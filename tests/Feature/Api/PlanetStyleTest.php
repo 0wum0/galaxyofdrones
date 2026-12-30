@@ -8,6 +8,7 @@ use App\Game\StateManager;
 use App\Game\TechnologyManager;
 use App\Models\Building;
 use App\Models\Grid;
+use App\Models\News;
 use App\Models\Skin;
 
 class PlanetStyleTest extends FleetTestCase
@@ -59,6 +60,8 @@ class PlanetStyleTest extends FleetTestCase
         $this->putJson($this->url('focus/trade'), ['price' => 25000])->assertOk();
         $this->assertEqualsWithDelta($energy - 25000, $this->player->fresh()->energy, 2);
         $this->putJson($this->url('focus/fortress'), ['price' => 25000])->assertBadRequest();
+
+        $this->assertStringContainsString('Trade center', News::where('type', 'focus')->sole()->title);
 
         $this->travel(4)->days();
         $this->putJson($this->url('focus/fortress'), ['price' => 25000])->assertOk();
@@ -124,6 +127,9 @@ class PlanetStyleTest extends FleetTestCase
         $this->putJson($this->url('decor/monument'))->assertOk();
         $this->assertSame(['flag' => 'rocket'], $this->planet->fresh()->decor);
         $this->getJson('/api/planet')->assertOk()->assertJsonPath('decor.flag', 'rocket');
+
+        // Only the bought monument is news, and only once.
+        $this->assertStringContainsString('Obelisk', News::where('type', 'monument')->sole()->body);
 
         // The skins of the player do not change because of it.
         $this->getJson('/api/skin')->assertOk();

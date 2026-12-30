@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Events\PlanetUpdated;
 use App\Game\EmpireManager;
+use App\Game\VisitManager;
 use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Grid;
@@ -82,6 +83,16 @@ class PlanetController extends Controller
     public function show(Planet $planet, PlanetShowTransformer $transformer)
     {
         return $transformer->transform($planet);
+    }
+
+    /**
+     * Show the surface of a player in json format.
+     *
+     * @return array
+     */
+    public function visit(Planet $planet, VisitManager $manager)
+    {
+        return $manager->state(auth()->user(), $planet);
     }
 
     /**

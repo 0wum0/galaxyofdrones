@@ -99,6 +99,14 @@ return [
                     'Gezegenimde neden yağmur ya da kar yağıyor?',
                     'Her gezegen türünün kendi havası vardır. Yalnızca güzel görünür, binalarını değiştirmez. Efektleri ayarlardan azaltabilirsin.',
                 ],
+                [
+                    'Şaheser nedir?',
+                    'Bir bina en yüksek seviyedeyse orada beş yıldıza kadar inşa edebilirsin. Her yıldız onu biraz daha iyi yapar ve daha fazla enerji ister. Binan altın gibi parlar, beş yıldızda ise gökyüzüne bir ışık huzmesi yükselir.',
+                ],
+                [
+                    'Yıldızları kaybedebilir miyim?',
+                    'Bina hasar görürse yıldızlar kalır. Ama ancak onu tamamen onardığında yeniden etki ederler. Yalnızca binayı yıkarsan veya biri gezegeni ele geçirirse kaybolurlar.',
+                ],
             ],
         ],
         'drones' => [
@@ -178,6 +186,18 @@ return [
                 [
                     'Tüm gezegenlerimi nasıl bir arada görürüm?',
                     'Sol menüde İmparatorluk’a, sonra İmparatorluğum’a dokun. Orada boş alanlar ve dolu depolarla birlikte tüm gezegenleri tek listede görürsün.',
+                ],
+                [
+                    'Kale, ticaret merkezi ve araştırma dünyası nedir?',
+                    'Bir gezegene böyle bir odak verirsin. Kale kendini daha iyi savunur. Ticaret merkezi daha çok depolar ve çıkarır. Araştırma dünyası araştırmayı hızlandırır ve daha çok enerji verir. Gezegeninde soldaki küçük bayrağa dokun.',
+                ],
+                [
+                    'Gezegenimi nasıl süslerim?',
+                    'Soldaki küçük bayrağa, sonra Süsleme bölümüne dokun. Orada anıtlar, ışıklar ve bayraklar var. Bir kez alınca hepsini tüm gezegenlerinde kullanabilirsin. Süsleme yalnızca güzel görünür, kimseyi güçlendirmez.',
+                ],
+                [
+                    'Başkalarının gezegenlerini ziyaret edebilir miyim?',
+                    'Evet. Yıldız haritasında bir gezegene, sonra Gezegeni ziyaret et düğmesine dokun. Binalarını, şaheserlerini ve süslerini görürsün. Kesin seviyeleri, dronları ve stokları yalnızca bir gözcü gösterir.',
                 ],
             ],
         ],

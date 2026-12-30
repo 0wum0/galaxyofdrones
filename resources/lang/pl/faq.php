@@ -99,6 +99,14 @@ return [
                     'Dlaczego na mojej planecie pada deszcz lub śnieg?',
                     'Każdy rodzaj planety ma swoją pogodę. To tylko ładnie wygląda i nie zmienia budynków. W ustawieniach możesz zmniejszyć efekty.',
                 ],
+                [
+                    'Co to jest arcydzieło?',
+                    'Gdy budynek ma najwyższy poziom, możesz zbudować na nim do pięciu gwiazd. Każda trochę go ulepsza i kosztuje więcej energii. Budynek świeci wtedy na złoto, a przy pięciu gwiazdach w niebo wznosi się promień światła.',
+                ],
+                [
+                    'Czy mogę stracić gwiazdy?',
+                    'Gdy budynek zostanie uszkodzony, gwiazdy zostają. Działają jednak dopiero wtedy, gdy całkiem go naprawisz. Tracisz je tylko wtedy, gdy zburzysz budynek albo ktoś podbije planetę.',
+                ],
             ],
         ],
         'drones' => [
@@ -178,6 +186,18 @@ return [
                 [
                     'Jak zobaczyć wszystkie planety naraz?',
                     'Dotknij Imperium w menu po lewej, a potem Moje imperium. Zobaczysz tam listę wszystkich planet z wolnymi polami i pełnymi magazynami.',
+                ],
+                [
+                    'Czym są twierdza, centrum handlowe i świat badań?',
+                    'Tak nadajesz planecie kierunek. Twierdza lepiej się broni. Centrum handlowe więcej magazynuje i wydobywa. Świat badań przyspiesza badania i daje więcej energii. Dotknij małej flagi po lewej stronie na swojej planecie.',
+                ],
+                [
+                    'Jak ozdobić moją planetę?',
+                    'Dotknij małej flagi po lewej, a potem Ozdoby. Znajdziesz tam pomniki, światła i flagi. Kupujesz je raz i możesz ustawić na wszystkich swoich planetach. Ozdoby tylko ładnie wyglądają i nikogo nie wzmacniają.',
+                ],
+                [
+                    'Czy mogę odwiedzać cudze planety?',
+                    'Tak. Dotknij planety na mapie gwiazd, a potem Odwiedź planetę. Zobaczysz jej budynki, arcydzieła i ozdoby. Dokładne poziomy, drony i zapasy pokaże ci tylko zwiadowca.',
                 ],
             ],
         ],

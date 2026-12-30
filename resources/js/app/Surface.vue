@@ -13,6 +13,7 @@ import image from './Image';
 import Sprites, { levelCell, LEVELS } from './Sprites';
 import SurfaceDecor from './SurfaceDecor';
 import SurfaceLife from './SurfaceLife';
+import visit from './visitState';
 
 // The menu, the player and the guide cover the border of the surface.
 const BORDER = {
@@ -115,19 +116,32 @@ export default {
         EventBus.$on('planet-updated', this.planetUpdated);
         EventBus.$on('effects-changed', this.effectsChanged);
         EventBus.$on('guide-grid', this.locate);
+        EventBus.$on('visit-changed', this.visitChanged);
     },
 
     beforeDestroy() {
         EventBus.$off('planet-updated', this.planetUpdated);
         EventBus.$off('effects-changed', this.effectsChanged);
         EventBus.$off('guide-grid', this.locate);
+        EventBus.$off('visit-changed', this.visitChanged);
 
         this.destoryPixi();
     },
 
     methods: {
+        /**
+         * The own planet waits while the player looks at another one.
+         */
+        visitChanged() {
+            if (this.ownPlanet) {
+                this.planetUpdated(this.ownPlanet);
+                this.align();
+            }
+        },
+
         planetUpdated(planet) {
-            this.planet = planet;
+            this.ownPlanet = planet;
+            this.planet = visit.planet || planet;
 
             if (!this.stage) {
                 this.initPixi();
@@ -627,7 +641,7 @@ export default {
          * moves there once, and the other windows should not cover it.
          */
         locate(grids, callback) {
-            if (!this.renderer) {
+            if (!this.renderer || visit.planet) {
                 return;
             }
 
@@ -696,6 +710,12 @@ export default {
                 return;
             }
 
+            if (visit.planet) {
+                EventBus.$emit('visit-grid', grid.name ? grid : undefined);
+
+                return;
+            }
+
             this.gridOver(sprite);
             setTimeout(() => this.gridOut(sprite), TAP_TIME);
 
@@ -740,6 +760,11 @@ export default {
 
             if (this.stars(grid)) {
                 return this.gridStars(grid, this.stars(grid));
+            }
+
+            // Visitors do not get to know the level.
+            if (visit.planet) {
+                return undefined;
             }
 
             const text = new Text(grid.level, {

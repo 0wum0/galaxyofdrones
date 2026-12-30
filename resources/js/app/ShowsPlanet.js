@@ -5,6 +5,11 @@ import { EventBus } from '../event-bus';
  */
 export default {
     methods: {
+        visitPlanet({ id }) {
+            this.close();
+            EventBus.$emit('visit-planet', id);
+        },
+
         showPlanet({ x, y }) {
             this.close();
 

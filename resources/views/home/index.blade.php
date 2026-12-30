@@ -2,6 +2,7 @@
 
 @section('content')
     @include('partials.navigation')
+    @includeWhen(App\Game\VisitManager::isEnabled(), 'partials.visit')
 
     <router-view :width="1920"
                  :height="1080"

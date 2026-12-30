@@ -79,6 +79,10 @@ export default Modal.extend({
             );
         },
 
+        visit() {
+            this.openAfterHidden(() => EventBus.$emit('visit-planet', this.properties.id));
+        },
+
         openStyle() {
             this.openAfterHidden(() => EventBus.$emit('style-click', this.properties.id));
         },

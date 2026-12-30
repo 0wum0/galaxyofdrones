@@ -1,0 +1,115 @@
+{
+ "entries": [
+  {
+   "image": "masterwork",
+   "badge": "new",
+   "target": "empire",
+   "title": "Meisterwerke",
+   "text": "Baue bis zu fünf Sterne an deine besten Gebäude.",
+   "detail": "Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Dein Gebäude leuchtet dann golden, und bei fünf Sternen steigt ein Lichtstrahl in den Himmel.",
+   "chapter": "Ganz neu",
+   "chapter_image": "banner-planet"
+  },
+  {
+   "image": "focus-fortress",
+   "badge": "new",
+   "target": "empire",
+   "title": "Festung, Handelszentrum oder Forschungswelt",
+   "text": "Gib jedem Planeten eine eigene Stärke.",
+   "detail": "So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge."
+  },
+  {
+   "image": "decor",
+   "badge": "look",
+   "target": "empire",
+   "title": "Schmücke deine Planeten",
+   "text": "Denkmäler, Lichter und Flaggen, die alle Besucher sehen.",
+   "detail": "Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker."
+  },
+  {
+   "image": "banner-planet",
+   "badge": "new",
+   "target": null,
+   "title": "Fremde Planeten besuchen",
+   "text": "Schau dir an, was andere Spieler gebaut haben.",
+   "detail": "Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher."
+  }
+ ],
+ "translations": {
+  "en": {
+   "Ganz neu": "Brand new",
+   "Meisterwerke": "Masterworks",
+   "Baue bis zu fünf Sterne an deine besten Gebäude.": "Build up to five stars on your best buildings.",
+   "Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Dein Gebäude leuchtet dann golden, und bei fünf Sternen steigt ein Lichtstrahl in den Himmel.": "When a building is at its highest level, you can build up to five stars there. Every star makes it a little better and costs more energy. Your building then shines in gold, and with five stars a beam of light rises into the sky.",
+   "Festung, Handelszentrum oder Forschungswelt": "Fortress, trade center or research world",
+   "Gib jedem Planeten eine eigene Stärke.": "Give every planet its own strength.",
+   "So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge.": "This is how you give a planet a focus. A fortress defends itself better. A trade center stores and mines more. A research world speeds up research and gives more energy. Tap the small flag on the left of your planet.",
+   "Schmücke deine Planeten": "Decorate your planets",
+   "Denkmäler, Lichter und Flaggen, die alle Besucher sehen.": "Monuments, lights and flags which all visitors see.",
+   "Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker.": "Tap the small flag on the left and then Decoration. There you find monuments, lights and flags. Bought once, you can put them on all your planets. Decoration only looks nice and makes nobody stronger.",
+   "Fremde Planeten besuchen": "Visit other planets",
+   "Schau dir an, was andere Spieler gebaut haben.": "See what other players have built.",
+   "Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher.": "Yes. Tap a planet on the star map and then Visit planet. You see its buildings, masterworks and decoration. Only a scout shows you exact levels, drones and stocks."
+  },
+  "tr": {
+   "Ganz neu": "Yepyeni",
+   "Meisterwerke": "Şaheserler",
+   "Baue bis zu fünf Sterne an deine besten Gebäude.": "En iyi binalarına beş yıldıza kadar inşa et.",
+   "Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Dein Gebäude leuchtet dann golden, und bei fünf Sternen steigt ein Lichtstrahl in den Himmel.": "Bir bina en yüksek seviyedeyse orada beş yıldıza kadar inşa edebilirsin. Her yıldız onu biraz daha iyi yapar ve daha fazla enerji ister. Binan altın gibi parlar, beş yıldızda ise gökyüzüne bir ışık huzmesi yükselir.",
+   "Festung, Handelszentrum oder Forschungswelt": "Kale, ticaret merkezi veya araştırma dünyası",
+   "Gib jedem Planeten eine eigene Stärke.": "Her gezegene kendi gücünü ver.",
+   "So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge.": "Bir gezegene böyle bir odak verirsin. Kale kendini daha iyi savunur. Ticaret merkezi daha çok depolar ve çıkarır. Araştırma dünyası araştırmayı hızlandırır ve daha çok enerji verir. Gezegeninde soldaki küçük bayrağa dokun.",
+   "Schmücke deine Planeten": "Gezegenlerini süsle",
+   "Denkmäler, Lichter und Flaggen, die alle Besucher sehen.": "Tüm ziyaretçilerin göreceği anıtlar, ışıklar ve bayraklar.",
+   "Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker.": "Soldaki küçük bayrağa, sonra Süsleme bölümüne dokun. Orada anıtlar, ışıklar ve bayraklar var. Bir kez alınca hepsini tüm gezegenlerinde kullanabilirsin. Süsleme yalnızca güzel görünür, kimseyi güçlendirmez.",
+   "Fremde Planeten besuchen": "Başka gezegenleri ziyaret et",
+   "Schau dir an, was andere Spieler gebaut haben.": "Diğer oyuncuların neler inşa ettiğini gör.",
+   "Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher.": "Evet. Yıldız haritasında bir gezegene, sonra Gezegeni ziyaret et düğmesine dokun. Binalarını, şaheserlerini ve süslerini görürsün. Kesin seviyeleri, dronları ve stokları yalnızca bir gözcü gösterir."
+  },
+  "es": {
+   "Ganz neu": "Lo más nuevo",
+   "Meisterwerke": "Obras maestras",
+   "Baue bis zu fünf Sterne an deine besten Gebäude.": "Construye hasta cinco estrellas en tus mejores edificios.",
+   "Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Dein Gebäude leuchtet dann golden, und bei fünf Sternen steigt ein Lichtstrahl in den Himmel.": "Cuando un edificio está en el nivel máximo, puedes construirle hasta cinco estrellas. Cada una lo mejora un poco y cuesta más energía. El edificio brilla en dorado, y con cinco estrellas sale un rayo de luz hacia el cielo.",
+   "Festung, Handelszentrum oder Forschungswelt": "Fortaleza, centro comercial o mundo de investigación",
+   "Gib jedem Planeten eine eigene Stärke.": "Dale a cada planeta su propia fuerza.",
+   "So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge.": "Así le das un enfoque a un planeta. Una fortaleza se defiende mejor. Un centro comercial almacena y extrae más. Un mundo de investigación investiga más rápido y da más energía. Toca la pequeña bandera a la izquierda en tu planeta.",
+   "Schmücke deine Planeten": "Decora tus planetas",
+   "Denkmäler, Lichter und Flaggen, die alle Besucher sehen.": "Monumentos, luces y banderas que ven todos los visitantes.",
+   "Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker.": "Toca la pequeña bandera a la izquierda y luego Decoración. Allí hay monumentos, luces y banderas. Los compras una vez y los colocas en todos tus planetas. La decoración solo es bonita y no hace más fuerte a nadie.",
+   "Fremde Planeten besuchen": "Visita otros planetas",
+   "Schau dir an, was andere Spieler gebaut haben.": "Mira lo que han construido otros jugadores.",
+   "Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher.": "Sí. Toca un planeta en el mapa estelar y luego Visitar planeta. Ves sus edificios, obras maestras y decoración. Solo un explorador te muestra niveles exactos, drones y reservas."
+  },
+  "fr": {
+   "Ganz neu": "Tout nouveau",
+   "Meisterwerke": "Chefs-d’œuvre",
+   "Baue bis zu fünf Sterne an deine besten Gebäude.": "Construis jusqu’à cinq étoiles sur tes meilleurs bâtiments.",
+   "Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Dein Gebäude leuchtet dann golden, und bei fünf Sternen steigt ein Lichtstrahl in den Himmel.": "Quand un bâtiment est au niveau maximal, tu peux y construire jusqu’à cinq étoiles. Chacune l’améliore un peu et coûte plus d’énergie. Ton bâtiment brille alors comme de l’or, et avec cinq étoiles, un rayon de lumière monte vers le ciel.",
+   "Festung, Handelszentrum oder Forschungswelt": "Forteresse, centre commercial ou monde de recherche",
+   "Gib jedem Planeten eine eigene Stärke.": "Donne à chaque planète sa propre force.",
+   "So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge.": "C’est ainsi que tu donnes une orientation à une planète. Une forteresse se défend mieux. Un centre commercial stocke et extrait plus. Un monde de recherche accélère la recherche et donne plus d’énergie. Touche le petit drapeau à gauche sur ta planète.",
+   "Schmücke deine Planeten": "Décore tes planètes",
+   "Denkmäler, Lichter und Flaggen, die alle Besucher sehen.": "Des monuments, des lumières et des drapeaux que tous les visiteurs voient.",
+   "Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker.": "Touche le petit drapeau à gauche, puis Décoration. Tu y trouves des monuments, des lumières et des drapeaux. Achetés une fois, tu peux les installer sur toutes tes planètes. La décoration est seulement jolie et ne rend personne plus fort.",
+   "Fremde Planeten besuchen": "Visite d’autres planètes",
+   "Schau dir an, was andere Spieler gebaut haben.": "Regarde ce que les autres joueurs ont construit.",
+   "Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher.": "Oui. Touche une planète sur la carte des étoiles, puis Visiter la planète. Tu vois ses bâtiments, ses chefs-d’œuvre et sa décoration. Seul un éclaireur te montre les niveaux exacts, les drones et les réserves."
+  },
+  "pl": {
+   "Ganz neu": "Najnowsze",
+   "Meisterwerke": "Arcydzieła",
+   "Baue bis zu fünf Sterne an deine besten Gebäude.": "Zbuduj do pięciu gwiazd na swoich najlepszych budynkach.",
+   "Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Dein Gebäude leuchtet dann golden, und bei fünf Sternen steigt ein Lichtstrahl in den Himmel.": "Gdy budynek ma najwyższy poziom, możesz zbudować na nim do pięciu gwiazd. Każda trochę go ulepsza i kosztuje więcej energii. Budynek świeci wtedy na złoto, a przy pięciu gwiazdach w niebo wznosi się promień światła.",
+   "Festung, Handelszentrum oder Forschungswelt": "Twierdza, centrum handlowe czy świat badań",
+   "Gib jedem Planeten eine eigene Stärke.": "Nadaj każdej planecie własną siłę.",
+   "So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge.": "Tak nadajesz planecie kierunek. Twierdza lepiej się broni. Centrum handlowe więcej magazynuje i wydobywa. Świat badań przyspiesza badania i daje więcej energii. Dotknij małej flagi po lewej stronie na swojej planecie.",
+   "Schmücke deine Planeten": "Ozdób swoje planety",
+   "Denkmäler, Lichter und Flaggen, die alle Besucher sehen.": "Pomniki, światła i flagi, które widzą wszyscy goście.",
+   "Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker.": "Dotknij małej flagi po lewej, a potem Ozdoby. Znajdziesz tam pomniki, światła i flagi. Kupujesz je raz i możesz ustawić na wszystkich swoich planetach. Ozdoby tylko ładnie wyglądają i nikogo nie wzmacniają.",
+   "Fremde Planeten besuchen": "Odwiedzaj inne planety",
+   "Schau dir an, was andere Spieler gebaut haben.": "Zobacz, co zbudowali inni gracze.",
+   "Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher.": "Tak. Dotknij planety na mapie gwiazd, a potem Odwiedź planetę. Zobaczysz jej budynki, arcydzieła i ozdoby. Dokładne poziomy, drony i zapasy pokaże ci tylko zwiadowca."
+  }
+ }
+}

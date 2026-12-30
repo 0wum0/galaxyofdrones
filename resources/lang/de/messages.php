@@ -2776,6 +2776,38 @@ return [
                     'Die Allianz „:alliance“ hat den Großbau „:structure“ auf Stufe :level fertiggestellt.',
                 ],
             ],
+            'masterwork' => [
+                'title' => [
+                    'Meisterwerk auf :planet!',
+                ],
+                'body' => [
+                    ':user hat ein Meisterwerk gebaut. Das Gebäude „:building“ hat jetzt Stern :star von :max.',
+                ],
+            ],
+            'masterwork_complete' => [
+                'title' => [
+                    'Vollendet: 5 Sterne für :user!',
+                ],
+                'body' => [
+                    'Mehr geht nicht: Das Gebäude „:building“ auf :planet hat alle Sterne. Ein Lichtstrahl von :user reicht jetzt bis in den Himmel.',
+                ],
+            ],
+            'focus' => [
+                'title' => [
+                    ':planet ist jetzt: :focus',
+                ],
+                'body' => [
+                    ':user hat für den Planeten :planet eine Ausrichtung gewählt: „:focus“.',
+                ],
+            ],
+            'monument' => [
+                'title' => [
+                    'Neues Denkmal auf :planet',
+                ],
+                'body' => [
+                    ':user hat das Denkmal „:monument“ aufgestellt. Ein Besuch lohnt sich!',
+                ],
+            ],
             'moon' => [
                 'title' => [
                     'Ein neuer Mond!',
@@ -3541,6 +3573,14 @@ return [
                 'crown' => 'Kronenflagge',
             ],
         ],
+    ],
+
+    'visit' => [
+        'open' => 'Planet besuchen',
+        'back' => 'Zurück',
+        'profile' => 'Spieler ansehen',
+        'secret' => 'Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher. Verteidigung ist getarnt.',
+        'failed' => 'Dieser Planet kann gerade nicht besucht werden.',
     ],
 
     'speedup' => [

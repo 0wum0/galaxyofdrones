@@ -182,7 +182,14 @@ class AnnouncementTest extends AdminTestCase
         $migration->up();
         $migration->up();
 
+        $count = count(Announcement::whereNotNull('forum_topic_id')->sole()->content['entries']);
+        $extension = require database_path('migrations/2026_12_30_000103_extend_chronicle.php');
+        $extension->up();
+        $extension->up();
+
         $chronicle = Announcement::whereNotNull('forum_topic_id')->sole();
+        $this->assertCount($count + 4, $chronicle->content['entries']);
+        $this->assertSame('Meisterwerke', $chronicle->content['entries'][0]['title']);
         $manager = app(AnnouncementManager::class);
         $url = self::URL."/{$chronicle->id}";
 
@@ -205,7 +212,7 @@ class AnnouncementTest extends AdminTestCase
         Passport::actingAs($this->player);
         $topic = fn ($locale = 'de') => $this->withHeader('Accept-Language', $locale)->getJson("/api/forum/topic/{$chronicle->forum_topic_id}")->assertOk()->json();
         $page = $topic()['posts']['data'][0]['chronicle'];
-        $this->assertCount(10, $page['chapters']);
+        $this->assertCount(11, $page['chapters']);
         $this->assertCount(count($chronicle->content['entries']), collect($page['chapters'])->flatMap(fn ($chapter) => $chapter['entries']));
         $this->assertFalse($topic()['posts']['data'][0]['can_edit']);
 

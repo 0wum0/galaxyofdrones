@@ -2776,6 +2776,38 @@ return [
                     'The alliance ":alliance" has finished level :level of the megastructure ":structure".',
                 ],
             ],
+            'masterwork' => [
+                'title' => [
+                    'A masterwork on :planet!',
+                ],
+                'body' => [
+                    ':user has built a masterwork. The building “:building” now has star :star of :max.',
+                ],
+            ],
+            'masterwork_complete' => [
+                'title' => [
+                    'Complete: 5 stars for :user!',
+                ],
+                'body' => [
+                    'It can not get any better: the building “:building” on :planet has all stars. The beam of light of :user now reaches up into the sky.',
+                ],
+            ],
+            'focus' => [
+                'title' => [
+                    ':planet is now: :focus',
+                ],
+                'body' => [
+                    ':user has chosen a focus for the planet :planet: “:focus”.',
+                ],
+            ],
+            'monument' => [
+                'title' => [
+                    'A new monument on :planet',
+                ],
+                'body' => [
+                    ':user has put up the monument “:monument”. It is worth a visit!',
+                ],
+            ],
             'moon' => [
                 'title' => [
                     'A new moon!',
@@ -3541,6 +3573,14 @@ return [
                 'crown' => 'Crown flag',
             ],
         ],
+    ],
+
+    'visit' => [
+        'open' => 'Visit planet',
+        'back' => 'Back',
+        'profile' => 'Show player',
+        'secret' => 'Only a scout shows you exact levels, drones and stocks. Defenses are camouflaged.',
+        'failed' => 'This planet can not be visited right now.',
     ],
 
     'speedup' => [

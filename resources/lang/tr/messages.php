@@ -3010,6 +3010,38 @@ return [
                     '“:alliance” ittifakı “:structure” mega yapısının :level. seviyesini tamamladı.',
                 ],
             ],
+            'masterwork' => [
+                'title' => [
+                    ':planet: yeni bir şaheser!',
+                ],
+                'body' => [
+                    ':user bir şaheser inşa etti. “:building” binasının yıldızı: :star / :max.',
+                ],
+            ],
+            'masterwork_complete' => [
+                'title' => [
+                    'Tamamlandı: :user için 5 yıldız!',
+                ],
+                'body' => [
+                    'Daha iyisi yok: :planet üzerindeki “:building” binası tüm yıldızlara sahip. :user artık gökyüzüne uzanan bir ışık huzmesine sahip.',
+                ],
+            ],
+            'focus' => [
+                'title' => [
+                    ':planet artık: :focus',
+                ],
+                'body' => [
+                    ':user, :planet gezegeni için bir odak seçti: “:focus”.',
+                ],
+            ],
+            'monument' => [
+                'title' => [
+                    ':planet: yeni bir anıt',
+                ],
+                'body' => [
+                    ':user “:monument” anıtını dikti. Görmeye değer!',
+                ],
+            ],
             'moon' => [
                 'title' => [
                     'Yeni bir uydu!',
@@ -3762,6 +3794,14 @@ return [
                 'crown' => 'Taç bayrağı',
             ],
         ],
+    ],
+
+    'visit' => [
+        'open' => 'Gezegeni ziyaret et',
+        'back' => 'Geri',
+        'profile' => 'Oyuncuyu gör',
+        'secret' => 'Kesin seviyeleri, dronları ve stokları yalnızca bir gözcü gösterir. Savunma kamufle edilmiştir.',
+        'failed' => 'Bu gezegen şu anda ziyaret edilemez.',
     ],
 
     'speedup' => [
