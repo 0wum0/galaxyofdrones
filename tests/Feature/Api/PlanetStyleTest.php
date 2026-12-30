@@ -101,9 +101,17 @@ class PlanetStyleTest extends FleetTestCase
 
     public function testDecor()
     {
+        $world = "world-{$this->planet->resource_id}";
+
         $this->getJson($this->url('style'))->assertOk()
-            ->assertJsonPath('decor.slots.monument.0.is_owned', true)
-            ->assertJsonPath('decor.slots.monument.1.price', 4);
+            ->assertJsonPath('decor.chosen.monument', $world)
+            ->assertJsonPath('decor.slots.monument.0.is_active', true)
+            ->assertJsonPath('decor.slots.monument.1.is_owned', true)
+            ->assertJsonPath('decor.slots.monument.2.price', 4)
+            ->assertJsonPath('decor.slots.monument.7.is_epic', true);
+        $this->putJson($this->url("decor/monument/{$world}"))->assertOk()->assertJsonPath('decor.chosen.monument', $world);
+        $this->assertNull($this->planet->fresh()->decor);
+        $this->putJson($this->url('decor/monument/world-9'))->assertNotFound();
 
         $this->putJson($this->url('decor/monument/statue'))->assertOk()->assertJsonPath('decor.chosen.monument', 'statue');
         $this->putJson($this->url('decor/monument/obelisk'))->assertForbidden();
@@ -126,6 +134,7 @@ class PlanetStyleTest extends FleetTestCase
 
         $this->putJson($this->url('decor/monument'))->assertOk();
         $this->assertSame(['flag' => 'rocket'], $this->planet->fresh()->decor);
+        $this->getJson('/api/planet')->assertOk()->assertJsonPath('decor.monument', $world);
         $this->getJson('/api/planet')->assertOk()->assertJsonPath('decor.flag', 'rocket');
 
         // Only the bought monument is news, and only once.

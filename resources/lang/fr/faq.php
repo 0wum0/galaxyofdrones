@@ -199,6 +199,10 @@ return [
                     'Puis-je visiter les planètes des autres ?',
                     'Oui. Touche une planète sur la carte des étoiles, puis Visiter la planète. Tu vois ses bâtiments, ses chefs-d’œuvre et sa décoration. Seul un éclaireur te montre les niveaux exacts, les drones et les réserves.',
                 ],
+                [
+                    'Chaque planète a-t-elle son propre monument ?',
+                    'Oui. Chacun des sept mondes a son propre monument, et il se dresse gratuitement sur ta planète. Sur un monde de glace, par exemple, c’est le roi de glace qui veille. Tu veux autre chose ? Alors installe le monument de ton choix. Les monuments épiques, comme le phénix de feu, sont très grands et bougent.',
+                ],
             ],
         ],
         'battle' => [

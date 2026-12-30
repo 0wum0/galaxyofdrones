@@ -112,6 +112,12 @@ $focus-colors: (
     }
 }
 
+.decor-epic {
+    color: #ffc44d;
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(#ff9d00, .6);
+}
+
 .decor-list button > strong {
     margin-top: 4px;
 }
@@ -142,6 +148,16 @@ $focus-colors: (
         .postcard-monument {
             left: 23%;
             width: 54%;
+
+            // One picture for all of them instead of all their movements.
+            &.is-epic {
+                aspect-ratio: 1;
+                background-image: url('../images/decor-epic.webp?v=#{$cache-buster}');
+                background-size: 500% 100%;
+                bottom: 3%;
+                left: 23%;
+                width: 54%;
+            }
         }
         .postcard-flag {
             bottom: 3%;
@@ -175,6 +191,24 @@ $focus-colors: (
         left: 48%;
         position: absolute;
         width: 36%;
+
+        &.is-world {
+            background-image: url('../images/decor-world.webp?v=#{$cache-buster}');
+            background-size: 700% 100%;
+        }
+        &.is-epic {
+            animation: postcard-epic-x .5s steps(5, jump-none) infinite, postcard-epic-y 2s steps(4, jump-none) infinite;
+            aspect-ratio: 300 / 340;
+            background-size: 500% 400%;
+            bottom: 1%;
+            left: 46%;
+            width: 41%;
+        }
+        @each $type in (phoenix, dragon, portal, singularity, orrery) {
+            &.is-#{$type} {
+                background-image: url('../images/decor-epic-#{$type}.webp?v=#{$cache-buster}');
+            }
+        }
     }
     &-flag {
         animation: postcard-flag .9s steps(8, jump-none) infinite;
@@ -196,6 +230,24 @@ $focus-colors: (
 @keyframes postcard-light {
     from {
         opacity: .6;
+    }
+}
+
+@keyframes postcard-epic-x {
+    from {
+        background-position-x: 0;
+    }
+    to {
+        background-position-x: 100%;
+    }
+}
+
+@keyframes postcard-epic-y {
+    from {
+        background-position-y: 0;
+    }
+    to {
+        background-position-y: 100%;
     }
 }
 

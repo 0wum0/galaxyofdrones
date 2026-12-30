@@ -33,6 +33,11 @@ class DecorManager
             'guardian' => [self::SOLARION, 12],
             'crystal' => [self::SOLARION, 8],
             'globe' => [self::ENERGY, 1000000],
+            'phoenix' => [self::SOLARION, 20],
+            'dragon' => [self::SOLARION, 25],
+            'portal' => [self::SOLARION, 18],
+            'singularity' => [self::SOLARION, 30],
+            'orrery' => [self::ENERGY, 5000000],
         ],
         'light' => [
             'garland' => null,
@@ -53,6 +58,17 @@ class DecorManager
     ];
 
     /**
+     * They are bigger than the others and move.
+     */
+    const EPIC = ['phoenix', 'dragon', 'portal', 'singularity', 'orrery'];
+
+    /**
+     * Every world has its own monument. It stands there for free as long as
+     * the player does not choose another one.
+     */
+    const WORLD = 'world-';
+
+    /**
      * @return bool
      */
     public static function isEnabled()
@@ -63,15 +79,16 @@ class DecorManager
     /**
      * Get what stands on the planet.
      *
-     * @return array|null the types by slot
+     * @return array|null the types by slot, a planet of a player always has a monument
      */
     public static function of(?Planet $planet)
     {
-        $decor = static::isEnabled() && $planet?->user_id
-            ? array_filter((array) $planet->decor, fn ($type, $slot) => array_key_exists((string) $type, static::ITEMS[$slot] ?? []), ARRAY_FILTER_USE_BOTH)
-            : [];
+        if (! static::isEnabled() || ! $planet?->user_id) {
+            return null;
+        }
 
-        return $decor ?: null;
+        return array_filter((array) $planet->decor, fn ($type, $slot) => array_key_exists((string) $type, static::ITEMS[$slot] ?? []), ARRAY_FILTER_USE_BOTH)
+            + ['monument' => static::WORLD.$planet->resource_id];
     }
 
     /**
@@ -85,10 +102,22 @@ class DecorManager
 
         $chosen = static::of($planet) ?: [];
 
-        return Universe::inMain(function () use ($user, $chosen) {
+        $world = static::WORLD.$planet->resource_id;
+
+        return Universe::inMain(function () use ($user, $chosen, $world) {
             $user = User::findOrFail($user->id);
             $bought = Skin::where('user_id', $user->id)->get()->groupBy('slot')->map->pluck('type');
-            $slots = [];
+            $slots = [
+                'monument' => [[
+                    'type' => $world,
+                    'name' => trans("messages.decor.names.monument.{$world}"),
+                    'is_owned' => true,
+                    'is_active' => $chosen['monument'] === $world,
+                    'is_epic' => false,
+                    'currency' => null,
+                    'price' => null,
+                ]],
+            ];
 
             foreach (static::ITEMS as $slot => $items) {
                 foreach (array_keys($items) as $type) {
@@ -99,6 +128,7 @@ class DecorManager
                         'name' => trans("messages.decor.names.{$slot}.{$type}"),
                         'is_owned' => ! $price || (bool) $bought->get($slot)?->contains($type),
                         'is_active' => ($chosen[$slot] ?? null) === $type,
+                        'is_epic' => $slot === 'monument' && in_array($type, static::EPIC, true),
                         'currency' => $price[0] ?? null,
                         'price' => $price[1] ?? null,
                     ];
@@ -120,6 +150,11 @@ class DecorManager
      */
     public function choose(User $user, Planet $planet, $slot, $type = null)
     {
+        // The monument of the world is there if there is no other one.
+        if ($slot === 'monument' && $type === static::WORLD.$planet->resource_id) {
+            $type = null;
+        }
+
         $this->check($slot, $type);
 
         abort_if($type && static::price($slot, $type) && ! $this->owns($user, $slot, $type), 403);

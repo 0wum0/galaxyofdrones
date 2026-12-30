@@ -199,6 +199,10 @@ return [
                     'Czy mogę odwiedzać cudze planety?',
                     'Tak. Dotknij planety na mapie gwiazd, a potem Odwiedź planetę. Zobaczysz jej budynki, arcydzieła i ozdoby. Dokładne poziomy, drony i zapasy pokaże ci tylko zwiadowca.',
                 ],
+                [
+                    'Czy każda planeta ma własny pomnik?',
+                    'Tak. Każdy z siedmiu światów ma własny pomnik, który stoi na twojej planecie za darmo. Na lodowym świecie czuwa na przykład lodowy król. Chcesz czegoś innego? Ustaw pomnik, który ci się podoba. Epickie pomniki, takie jak ognisty feniks, są bardzo duże i się poruszają.',
+                ],
             ],
         ],
         'battle' => [

@@ -199,6 +199,10 @@ return [
                     'Başkalarının gezegenlerini ziyaret edebilir miyim?',
                     'Evet. Yıldız haritasında bir gezegene, sonra Gezegeni ziyaret et düğmesine dokun. Binalarını, şaheserlerini ve süslerini görürsün. Kesin seviyeleri, dronları ve stokları yalnızca bir gözcü gösterir.',
                 ],
+                [
+                    'Her gezegenin kendi anıtı var mı?',
+                    'Evet. Yedi dünyanın her birinin kendi anıtı vardır ve gezegeninde ücretsiz durur. Örneğin buz dünyasında buz kralı nöbet tutar. Başka bir şey mi istersin? O zaman istediğin bir anıtı dik. Ateş anka kuşu gibi destansı anıtlar çok büyüktür ve hareket eder.',
+                ],
             ],
         ],
         'battle' => [

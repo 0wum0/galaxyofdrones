@@ -199,6 +199,10 @@ return [
                     '¿Puedo visitar planetas de otros?',
                     'Sí. Toca un planeta en el mapa estelar y luego Visitar planeta. Ves sus edificios, obras maestras y decoración. Solo un explorador te muestra niveles exactos, drones y reservas.',
                 ],
+                [
+                    '¿Tiene cada planeta su propio monumento?',
+                    'Sí. Cada uno de los siete mundos tiene su propio monumento, y está gratis en tu planeta. En un mundo de hielo, por ejemplo, vigila el rey de hielo. ¿Quieres otra cosa? Entonces coloca el monumento que más te guste. Los monumentos épicos, como el fénix de fuego, son muy grandes y se mueven.',
+                ],
             ],
         ],
         'battle' => [

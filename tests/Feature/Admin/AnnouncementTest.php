@@ -246,6 +246,37 @@ class AnnouncementTest extends AdminTestCase
         $this->assertNull(Announcement::find($chronicle->id));
     }
 
+    public function testMonuments()
+    {
+        foreach (['000100_add_chronicle', '000103_extend_chronicle', '000104_announce_monuments', '000104_announce_monuments'] as $name) {
+            (require database_path("migrations/2026_12_30_{$name}.php"))->up();
+        }
+
+        $manager = app(AnnouncementManager::class);
+        $draft = Announcement::whereNull('forum_topic_id')->sole();
+        $chronicle = Announcement::whereNotNull('forum_topic_id')->sole();
+
+        $this->assertNull($draft->published_at);
+        $this->assertFileExists(public_path("images/mail/{$draft->image}.jpg"));
+
+        foreach (['en', 'tr', 'es', 'fr', 'pl'] as $locale) {
+            $this->assertSame([], $manager->missing($draft, $locale));
+        }
+
+        foreach ($draft->content['entries'] as $entry) {
+            $this->assertFileExists(public_path("images/art/{$entry['image']}.jpg"));
+            $this->assertArrayHasKey($entry['target'] ?? 'task', $manager->targets());
+        }
+
+        $this->post(self::URL."/{$draft->id}/vorschau")->assertRedirect();
+        $manager->publish($draft);
+
+        // The topic of the forum shows everything only once.
+        $titles = collect($manager->chronicle($chronicle)['chapters'])->flatMap(fn ($chapter) => array_column($chapter['entries'], 'title'));
+        $this->assertSame($titles->unique()->count(), $titles->count());
+        $this->assertTrue($titles->contains($manager->show($draft)['entries'][0]['title']));
+    }
+
     public function testTranslate()
     {
         config(['app.default_locale' => 'de', 'game.story.groq_key' => null, 'game.story.cloudflare_key' => null, 'game.story.openrouter_key' => null]);

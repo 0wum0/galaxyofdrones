@@ -93,6 +93,7 @@ return [
                 ['What are fortress, trade center and research world?', 'This is how you give a planet a focus. A fortress defends itself better. A trade center stores and mines more. A research world speeds up research and gives more energy. Tap the small flag on the left of your planet.'],
                 ['How do I decorate my planet?', 'Tap the small flag on the left and then Decoration. There you find monuments, lights and flags. Bought once, you can put them on all your planets. Decoration only looks nice and makes nobody stronger.'],
                 ['Can I visit the planets of others?', 'Yes. Tap a planet on the star map and then Visit planet. You see its buildings, masterworks and decoration. Only a scout shows you exact levels, drones and stocks.'],
+                ['Does every planet have its own monument?', 'Yes. Each of the seven worlds has its own monument, and it stands on your planet for free. On an ice world, for example, the ice king keeps watch. Would you like something else? Then put up a monument of your choice. Epic monuments like the fire phoenix are very big and move.'],
             ],
         ],
         'battle' => [

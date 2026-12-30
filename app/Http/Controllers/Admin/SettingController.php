@@ -535,7 +535,7 @@ class SettingController extends Controller
                     Field::bool('game.visit.is_enabled', 'Spieler können fremde Planeten besuchen')
                         ->help('Genaue Stufen, Drohnen, Vorräte und die Verteidigung bleiben geheim.'),
                     Field::decimal('game.decor.price_factor', 'Schmuck: Preis-Faktor', 0.1, 100)
-                        ->help('Die Preise liegen bei 3 bis 12 Solarion oder 50.000 bis 1.500.000 Energie. 2 = doppelt so teuer'),
+                        ->help('Die Preise liegen bei 3 bis 30 Solarion oder 50.000 bis 5.000.000 Energie. 2 = doppelt so teuer'),
                 ],
             ],
             'lackierungen' => [

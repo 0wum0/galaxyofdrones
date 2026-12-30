@@ -90,13 +90,14 @@
                                 @endforeach
                             </div>
                             <div class="skins-list decor-list">
-                                <button type="button" :class="{active: !shown}" :aria-pressed="`${!shown}`" @click="select(null)">
+                                <button v-if="slot !== 'monument'" type="button" :class="{active: !shown}" :aria-pressed="`${!shown}`" @click="select(null)">
                                     <span class="skins-thumb"><i class="fas fa-ban fa-2x"></i></span>
                                     <strong>{{ __('messages.decor.none') }}</strong>
                                 </button>
                                 <button v-for="item in items" :key="`${slot}-${item.type}`" type="button" :class="{active: shown && shown.type === item.type}" :aria-pressed="`${!!shown && shown.type === item.type}`" @click="select(item.type)">
                                     <postcard class="is-thumb" :class="`is-${slot}`" :resource="state.planet.resource_id" :decor="{[slot]: item.type}"></postcard>
                                     <strong>@{{ item.name }}</strong>
+                                    <small v-if="item.is_epic" class="decor-epic"><i class="fas fa-gem"></i> {{ __('messages.decor.epic') }}</small>
                                     <small v-if="item.is_active" class="highlight-success"><i class="fas fa-check"></i> {{ __('messages.focus.active') }}</small>
                                     <small v-else-if="item.is_owned">{{ __('messages.decor.owned') }}</small>
                                     <small v-else class="highlight-warning"><template v-if="item.currency === 'energy'">@{{ item.price | compact }} <i class="fas fa-bolt"></i></template><template v-else>@{{ item.price }} {{ __('messages.solarion.name') }}</template></small>

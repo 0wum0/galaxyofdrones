@@ -375,7 +375,8 @@ Route::group([
     Route::put('{planet}/decor/{slot}/{type?}', [PlanetStyleController::class, 'updateDecor'])
         ->name('planet_decor_update')
         ->whereNumber('planet')
-        ->whereAlpha(['slot', 'type']);
+        ->whereAlpha('slot')
+        ->where('type', '[a-z0-9-]+');
 
     Route::post('{planet}/decor/{slot}/{type}', [PlanetStyleController::class, 'storeDecor'])
         ->name('planet_decor_store')

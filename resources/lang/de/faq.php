@@ -93,6 +93,7 @@ return [
                 ['Was sind Festung, Handelszentrum und Forschungswelt?', 'So gibst du einem Planeten eine Ausrichtung. Eine Festung verteidigt sich besser. Ein Handelszentrum lagert und fördert mehr. Eine Forschungswelt forscht schneller und liefert mehr Energie. Tippe auf deinem Planeten links auf die kleine Flagge.'],
                 ['Wie schmücke ich meinen Planeten?', 'Tippe links auf die kleine Flagge und dann auf Schmuck. Dort findest du Denkmäler, Lichter und Flaggen. Einmal gekauft, kannst du sie auf allen deinen Planeten aufstellen. Schmuck sieht nur schön aus und macht niemanden stärker.'],
                 ['Kann ich fremde Planeten besuchen?', 'Ja. Tippe auf der Sternenkarte auf einen Planeten und dann auf Planet besuchen. Du siehst seine Gebäude, Meisterwerke und den Schmuck. Genaue Stufen, Drohnen und Vorräte zeigt dir nur ein Späher.'],
+                ['Hat jeder Planet ein eigenes Denkmal?', 'Ja. Jede der sieben Welten hat ihr eigenes Denkmal, und es steht kostenlos auf deinem Planeten. Auf einer Eiswelt wacht zum Beispiel der Eiskönig. Möchtest du etwas anderes? Dann stell ein Denkmal deiner Wahl auf. Epische Denkmäler wie der Feuerphönix sind besonders groß und bewegen sich.'],
             ],
         ],
         'battle' => [

@@ -296,7 +296,7 @@ class NewsManager
     public function monument(Planet $planet, $type)
     {
         if (! $planet->user->is_bot) {
-            $this->write('monument', 'decor', $this->place($planet) + ['monument' => ["messages.decor.names.monument.{$type}"]]);
+            $this->write('monument', in_array($type, DecorManager::EPIC, true) ? 'monument-epic' : 'decor', $this->place($planet) + ['monument' => ["messages.decor.names.monument.{$type}"]]);
         }
     }
 

@@ -152,6 +152,11 @@ TEXT;
         $recent = Announcement::whereNotNull('published_at')->whereNull('forum_topic_id')->where('id', '>', $announcement->id)
             ->orderByDesc('published_at')->limit(static::MAX_RECENT)->get();
 
+        // What is already in the topic is not shown a second time.
+        $known = array_column($announcement->content['entries'], 'title');
+        $recent = $recent->map(fn ($item) => tap($item->replicate(), fn ($copy) => $copy->content = ['entries' => array_values(array_filter($item->content['entries'], fn ($entry) => ! in_array($entry['title'], $known, true)))] + $item->content))
+            ->filter(fn ($item) => $item->content['entries'])->values();
+
         if ($recent->isNotEmpty()) {
             $chapters[] = [
                 'name' => trans('messages.updates.recent'),
@@ -306,7 +311,8 @@ TEXT;
     }
 
     /**
-     * Get the email. It shows the first point, the others are in the game.
+     * Get the email. If the first point has its own picture for emails, it is only
+     * about it. Otherwise it is an overview, the explanations are in the game.
      *
      * @return Letter
      */
@@ -315,15 +321,17 @@ TEXT;
         $data = $this->show($announcement);
         $entry = $data['entries'][0];
         $isImportant = $announcement->mail_scope !== 'wanted';
+        $isOverview = ! is_file(public_path("images/mail/{$announcement->content['entries'][0]['image']}.jpg"));
 
-        return new Letter($entry['title'], [
-            'image' => $announcement->content['entries'][0]['image'],
+        return new Letter($isOverview ? $data['title'] : $entry['title'], [
+            'image' => $isOverview ? $announcement->image : $announcement->content['entries'][0]['image'],
             'kicker' => trans($isImportant ? 'messages.letter.kicker_account' : 'messages.letter.kicker_news'),
-            'title' => $entry['title'],
+            'title' => $isOverview ? $data['title'] : $entry['title'],
             'lines' => [
                 trans('messages.letter.hello', ['name' => $user->username]),
-                ...preg_split('/\R{2,}/', $entry['detail']),
+                ...($isOverview ? [$data['intro']] : preg_split('/\R{2,}/', $entry['detail'])),
             ],
+            'boxes' => $isOverview ? array_map(fn ($entry, $source) => [$source['image'], $entry['title'], $entry['text']], $data['entries'], $announcement->content['entries']) : [],
             'button' => [trans('messages.play_now'), route('home')],
             'outro' => count($data['entries']) > 1 ? [trans('messages.letter.more')] : [],
             'notes' => [trans($isImportant ? 'messages.letter.account' : 'messages.letter.settings')],
