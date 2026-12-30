@@ -31,53 +31,74 @@ void main() {
 }`;
 
 /**
- * Clouds of gas in three depths. Their colors change on the way through the
- * galaxy, so every region looks different. From far away it is the spiral.
+ * The gas around a pixel of the screen. It lies in two depths, so it swirls when
+ * the map moves. The sky and the areas of the alliances use the same gas.
  */
-const SKY = `${HEAD}
+const GAS = `
 uniform sampler2D u_nebula;
-uniform sampler2D u_spiral;
 uniform sampler2D u_plasma;
 uniform vec2 u_offset;
-uniform vec3 u_galaxy;
-in vec2 v_pixel;
-out vec4 color;
-const vec3 GAS[6] = vec3[6](vec3(.1, .42, 1.), vec3(.78, .16, .95), vec3(.05, .8, .85),
-    vec3(1., .3, .42), vec3(.32, .25, 1.), vec3(1., .58, .2));
-vec3 gas(float t) {
-    t = mod(t, 6.);
-    int i = int(t);
-    return mix(GAS[i], GAS[(i + 1) % 6], smoothstep(.15, .85, fract(t)));
-}
+struct Gas {
+    vec2 wind;
+    float back;
+    float front;
+    float dust;
+    float body;
+    float veil;
+    float thread;
+};
 float cloud(vec2 p) {
     return dot(texture(u_nebula, p).rgb, vec3(.45, .55, .5));
 }
-void main() {
+Gas gasAt(vec2 pixel) {
+    Gas g;
     vec2 flow = vec2(sin(u_time * .021), cos(u_time * .017)) * 14.;
-    vec2 deep = v_pixel + u_offset * .1 + flow;
-    vec2 near = v_pixel + u_offset * .3 - flow * 1.6;
-    vec2 wind = texture(u_plasma, deep / 2100.).gb - .5;
-    float back = cloud(deep / 1250. + wind * .1);
-    float front = cloud(near.yx * vec2(-1., 1.) / 1500. + wind * .16 + .37);
-    float fine = texture(u_plasma, near / 520. + wind * .3).r;
-    float dust = texture(u_plasma, near / 1350. + wind * .22 + .5).g;
+    vec2 deep = pixel + u_offset * .1 + flow;
+    vec2 near = pixel + u_offset * .3 - flow * 1.6;
+    g.wind = texture(u_plasma, deep / 2100.).gb - .5;
+    g.back = cloud(deep / 1250. + g.wind * .1);
+    g.front = cloud(near.yx * vec2(-1., 1.) / 1500. + g.wind * .16 + .37);
+    float fine = texture(u_plasma, near / 520. + g.wind * .3).r;
+    g.dust = texture(u_plasma, near / 1350. + g.wind * .22 + .5).g;
+    float breath = .92 + .08 * sin(u_time * .12 + pixel.x * .004);
+    float mist = texture(u_plasma, deep / 1900. + g.wind * .2 + .3).b;
+    g.body = smoothstep(.12, .62, g.back + mist * .36);
+    g.veil = smoothstep(.12, .7, g.front + fine * mist * .5) * breath;
+    g.thread = pow(fine, 2.4) * g.veil;
+    return g;
+}
+`;
+
+/**
+ * Clouds of gas in three depths. Their colors change on the way through the
+ * galaxy, so every region looks different. From far away it is the spiral.
+ */
+const SKY = `${HEAD}${GAS}
+uniform sampler2D u_spiral;
+uniform vec3 u_galaxy;
+in vec2 v_pixel;
+out vec4 color;
+const vec3 TONES[6] = vec3[6](vec3(.1, .42, 1.), vec3(.78, .16, .95), vec3(.05, .8, .85),
+    vec3(1., .3, .42), vec3(.32, .25, 1.), vec3(1., .58, .2));
+vec3 toneAt(float t) {
+    t = mod(t, 6.);
+    int i = int(t);
+    return mix(TONES[i], TONES[(i + 1) % 6], smoothstep(.15, .85, fract(t)));
+}
+void main() {
+    Gas g = gasAt(v_pixel);
     // The place decides about the colors.
     vec2 zone = (u_offset * .3 + v_pixel) / 1500.;
     float tone = zone.x * .9 + zone.y * .55 + sin(zone.y * 1.3) + sin(zone.x * 1.7 + 1.) * .8 + 60.;
-    vec3 low = gas(tone + wind.x * 1.4);
-    vec3 high = gas(tone + 1.35 + wind.y * 1.6 + front * 1.2);
-    float breath = .92 + .08 * sin(u_time * .12 + v_pixel.x * .004);
-    float mist = texture(u_plasma, deep / 1900. + wind * .2 + .3).b;
-    float body = smoothstep(.12, .62, back + mist * .36);
-    float veil = smoothstep(.12, .7, front + fine * mist * .5) * breath;
-    float thread = pow(fine, 2.4) * veil;
+    vec3 low = toneAt(tone + g.wind.x * 1.4);
+    vec3 high = toneAt(tone + 1.35 + g.wind.y * 1.6 + g.front * 1.2);
     vec3 sky = vec3(.008, .011, .03) + low * low * .06;
-    sky += low * body * (.3 + .6 * back);
-    sky += high * veil * (.24 + .5 * front) + mix(high, vec3(1.), .45) * thread * .6;
+    sky += low * g.body * (.3 + .6 * g.back);
+    sky += high * g.veil * (.24 + .5 * g.front) + mix(high, vec3(1.), .45) * g.thread * .6;
     // The dark dust lies in front of the light.
-    sky *= 1. - .72 * smoothstep(.55, .9, dust) * (1. - thread);
+    sky *= 1. - .72 * smoothstep(.55, .9, g.dust) * (1. - g.thread);
     // The heart of a cloud glows.
-    sky += mix(high, vec3(1., .85, .75), .4) * pow(front * body, 2.) * .95;
+    sky += mix(high, vec3(1., .85, .75), .4) * pow(g.front * g.body, 2.) * .95;
     sky = mix(vec3(dot(sky, vec3(.3, .5, .2))), sky, 1.2);
     sky = max(sky, 0.) / (1. + max(sky.r, max(sky.g, sky.b)) * .55);
     if (u_galaxy.z > .001) {
@@ -101,25 +122,26 @@ void main() {
 }`;
 
 /**
- * The areas of the alliances are clouds like in the sky, but they belong to the
- * map: they move and grow together with the planets.
+ * The areas of the alliances dye the clouds of the sky. The place belongs to the
+ * map, but the gas in it swirls like everywhere else.
  */
 const AREA_VERTEX = `${HEAD}${PLACE}
 uniform vec4 u_area;
 in vec2 a_corner;
 out vec2 v_world;
+out vec2 v_pixel;
 void main() {
     v_world = u_area.xy + (a_corner * .5 + .5) * u_area.zw;
-    gl_Position = place(screen(v_world));
+    v_pixel = screen(v_world);
+    gl_Position = place(v_pixel);
 }`;
 
-const AREA = `${HEAD}
+const AREA = `${HEAD}${GAS}
 uniform sampler2D u_areas;
-uniform sampler2D u_nebula;
-uniform sampler2D u_plasma;
 uniform vec4 u_area;
 uniform vec2 u_cells;
 in vec2 v_world;
+in vec2 v_pixel;
 out vec4 color;
 // Four soft steps, so the cells are never visible.
 vec4 area(vec2 world) {
@@ -138,47 +160,29 @@ vec4 area(vec2 world) {
     return mix(mix(textureLod(u_areas, low, 0.), textureLod(u_areas, vec2(high.x, low.y), 0.), side.x),
         mix(textureLod(u_areas, vec2(low.x, high.y), 0.), textureLod(u_areas, high, 0.), side.x), side.y);
 }
-float cloud(vec2 p, float period) {
-    float lod = max(0., log2(1024. / (period * u_scale * u_ratio)));
-    return dot(textureLod(u_nebula, p / period, lod).rgb, vec3(.45, .55, .5));
-}
-vec3 gas(vec2 p, float period) {
-    float lod = max(0., log2(float(textureSize(u_plasma, 0).x) / (period * u_scale * u_ratio)));
-    return textureLod(u_plasma, p / period, lod).rgb;
-}
 void main() {
-    vec2 flow = vec2(sin(u_time * .021), cos(u_time * .017)) * 14.;
-    vec3 wind = gas(v_world + flow, 2300.);
-    // The wind tears the edge into threads.
-    vec4 at = area(v_world + (wind.gb - .5) * 420.);
+    // Finer than the sky, so there is a cloud in every area.
+    Gas g = gasAt(v_pixel * 1.9 + vec2(640., -380.));
+    // The wind blows the edge away, but never far on the screen.
+    vec2 tear = vec2(g.wind.x + g.front - .35, g.wind.y + g.back - .35);
+    vec4 at = area(v_world + tear * min(420., 50. / u_scale));
     if (at.a < .02) {
         discard;
     }
     vec3 ink = at.rgb / at.a;
     ink = ink / max(.2, max(ink.r, max(ink.g, ink.b)));
-    vec3 fine3 = gas(v_world - flow * 1.6 + wind.gb * 300., 1050.);
-    float thin = gas(v_world + flow * 2. + wind.br * 120., 330.).r;
-    float back = cloud(v_world + wind.gb * 190. + flow, 1700.);
-    float front = cloud(v_world.yx * vec2(-1., 1.) + wind.br * 240. - flow, 1150.);
-    float fine = mix(fine3.r, thin, .22);
-    float strength = at.a + (fine - .45) * .15 + (back - .3) * .14;
-    float inside = smoothstep(.04, .5, strength) * smoothstep(.02, .14, at.a);
-    float edge = strength - .3;
-    float rim = exp(-edge * edge * 75.) * smoothstep(.02, .14, at.a);
-    float body = smoothstep(.1, .62, back + wind.r * .36);
-    float veil = smoothstep(.1, .68, front + fine * .3) * (.92 + .08 * sin(u_time * .12 + v_world.x * .004));
-    float thread = pow(fine, 2.4) * veil;
-    // The same color in many tones: deep in the back, bright in the front.
-    vec3 low = mix(ink * ink, ink.brg * .55, .2) * .95 + .015;
-    vec3 high = mix(ink, ink.gbr, .16) + .06;
-    vec3 light = low * (.16 + body * (.4 + .8 * back));
-    light += high * veil * (.2 + .55 * front) + mix(high, vec3(1.), .4) * thread * .55;
-    light *= 1. - .45 * smoothstep(.55, .9, fine3.g) * (1. - thread);
-    light += mix(high, vec3(1.), .35) * pow(front * body, 2.) * .8;
-    light = light * inside + mix(ink, vec3(1.), .25) * rim * (.16 + .66 * fine * (.4 + front));
+    float gas = clamp(g.body * .4 + g.veil * .5 + g.thread * .4, 0., 1.);
+    // Thick gas reaches further than thin gas, so there is no line at the end.
+    float inside = smoothstep(.02, .6, at.a + (gas - .4) * .4) * smoothstep(.02, .22, at.a);
+    vec3 low = mix(ink * ink, ink.brg * .5, .14);
+    vec3 high = mix(ink, ink.gbr, .12) + .04;
+    vec3 light = ink * .07 + low * g.body * (.2 + .5 * g.back);
+    light += high * g.veil * (.16 + .45 * g.front) + mix(high, vec3(1.), .35) * g.thread * .4;
+    light *= 1. - .4 * smoothstep(.55, .9, g.dust) * (1. - g.thread);
     light = light / (1. + max(light.r, max(light.g, light.b)) * .5);
-    float vignette = 1. - length(gl_FragCoord.xy / (u_view * u_ratio) - .5) * .4;
-    color = vec4(light * vignette, inside * .84);
+    // The sky behind it always shines through.
+    float vignette = 1. - length(v_pixel / u_view) * .4;
+    color = vec4(light * vignette, .18 + .37 * gas) * inside;
 }`;
 
 /** Other galaxies, very far away. */
