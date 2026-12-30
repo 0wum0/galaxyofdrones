@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /api/
 Disallow: /admin
 
-Sitemap: https://god.makeit.uno/sitemap.xml
+Sitemap: https://galaxyofdrones.eu/sitemap.xml

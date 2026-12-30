@@ -27,6 +27,7 @@ class GameConfig
     const KEYS = [
         'app.speed',
         'app.sync_interval',
+        'app.url',
         'auth.verify_email',
         'mail.default',
         'mail.from.address',

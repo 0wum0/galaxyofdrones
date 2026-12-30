@@ -69,6 +69,11 @@ class AppServiceProvider extends ServiceProvider
         if (Str::startsWith(config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
+
+        // The cronjob has no request, so its links need the address of the configuration.
+        if ($this->app->runningInConsole()) {
+            URL::forceRootUrl(config('app.url'));
+        }
     }
 
     /**

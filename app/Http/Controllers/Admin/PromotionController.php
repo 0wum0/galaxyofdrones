@@ -15,15 +15,15 @@ class PromotionController extends Controller
     const VIDEOS = [
         'promo-schlacht' => [
             '12 gegen 32',
-            "12 Drohnen gegen 32. Was hättest du anders gemacht? 👇\n\nGalaxy of Drones: kostenloses Weltraum-Strategiespiel, direkt im Browser.\ngod.makeit.uno\n\n#weltraum #strategiespiel #browsergame #scifi #gaming #gamingdeutschland #kostenlosspielen",
+            "12 Drohnen gegen 32. Was hättest du anders gemacht? 👇\n\nGalaxy of Drones: kostenloses Weltraum-Strategiespiel, direkt im Browser.\ngalaxyofdrones.eu\n\n#weltraum #strategiespiel #browsergame #scifi #gaming #gamingdeutschland #kostenlosspielen",
         ],
         'promo-kommandanten' => [
             '8 Kommandanten',
-            "8 Kommandanten. Wen schickst du los? Schreib den Namen in die Kommentare 👇\n\nDer erste ist geschenkt. Kostenlos im Browser: god.makeit.uno\n\n#scifi #weltraum #gaming #browsergame #strategiespiel #handygame #gamingdeutschland",
+            "8 Kommandanten. Wen schickst du los? Schreib den Namen in die Kommentare 👇\n\nDer erste ist geschenkt. Kostenlos im Browser: galaxyofdrones.eu\n\n#scifi #weltraum #gaming #browsergame #strategiespiel #handygame #gamingdeutschland",
         ],
         'promo-reich' => [
             'Vom Planeten zum Reich',
-            "Du startest mit einem einzigen Planeten. Wie weit kommst du? 🚀\n\nKostenlos im Browser, ohne Download: god.makeit.uno\n\n#weltraum #aufbauspiel #strategiespiel #browsergame #scifi #indiegame #gamingdeutschland",
+            "Du startest mit einem einzigen Planeten. Wie weit kommst du? 🚀\n\nKostenlos im Browser, ohne Download: galaxyofdrones.eu\n\n#weltraum #aufbauspiel #strategiespiel #browsergame #scifi #indiegame #gamingdeutschland",
         ],
     ];
 

@@ -19,5 +19,16 @@ Options -Indexes
     # Für die Ausstellung des SSL-Zertifikats
     RewriteRule ^\.well-known/ - [L]
 
+    # Das Spiel ist umgezogen: Die alten Adressen landen auf der neuen. Die
+    # Zahlungsdienste folgen keiner Umleitung, ihre Meldungen gelten weiter. Ein
+    # noch offenes Spiel lädt nach der Antwort 401 neu und zieht so mit um.
+    RewriteCond %{HTTP_HOST} ^((www\.)?god\.makeit\.uno|www\.galaxyofdrones\.eu)$ [NC]
+    RewriteCond %{HTTP:X-Requested-With} =XMLHttpRequest
+    RewriteRule !^shop/meldung/ - [R=401,L]
+
+    RewriteCond %{HTTP_HOST} ^((www\.)?god\.makeit\.uno|www\.galaxyofdrones\.eu)$ [NC]
+    RewriteCond %{REQUEST_URI} !^/shop/meldung/
+    RewriteRule ^(.*)$ https://galaxyofdrones.eu/$1 [R=301,L]
+
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

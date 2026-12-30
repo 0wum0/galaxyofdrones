@@ -60,7 +60,7 @@ return new class extends Migration
         });
 
         // The first ads belong to this one website, not to every copy of the game.
-        if (parse_url((string) config('app.url'), PHP_URL_HOST) === 'god.makeit.uno') {
+        if (parse_url((string) config('app.url'), PHP_URL_HOST) === 'galaxyofdrones.eu') {
             DB::table('house_ads')->insert(array_map(fn ($ad) => $ad + [
                 'name' => 'leiu', 'url' => 'https://leiu.de/', 'created_at' => now(), 'updated_at' => now(),
             ], static::ADS));
