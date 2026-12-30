@@ -23,17 +23,23 @@
     &.mothership {
         .armory-summary,
         .cargo-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 0;
+            justify-content: center;
+
+            h6,
+            p {
+                width: 100%;
+            }
             .item {
-                margin: 0 20px;
+                flex: 0 0 25%;
+                margin: 0;
+                max-width: 100px;
             }
             .summary-hint {
-                margin: 10px 0 0;
+                margin: 0;
             }
-        }
-        .completion-goals {
-            list-style: none;
-            margin: 10px 0;
-            padding: 0;
         }
         .fleet-time {
             margin-left: 10px;
@@ -111,6 +117,73 @@
             &:last-child {
                 margin-right: 0;
             }
+        }
+    }
+}
+
+// What a mission or an expedition needs and gives.
+.completion {
+    margin: 0 auto;
+    max-width: 640px;
+
+    &-head,
+    &-line {
+        align-items: baseline;
+        display: flex;
+        gap: 5px 15px;
+        justify-content: space-between;
+    }
+    &-head {
+        flex-wrap: wrap;
+    }
+    &-time,
+    &-amount {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    &-reward {
+        display: flex;
+        gap: 12px;
+        white-space: nowrap;
+    }
+    &-goals {
+        display: grid;
+        gap: 10px;
+        list-style: none;
+        margin: 12px 0 15px;
+        padding: 0;
+    }
+    &-goal {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+    }
+    &-item {
+        flex-shrink: 0;
+        height: 48px;
+        overflow: hidden;
+        width: 48px;
+    }
+    &-info {
+        flex: 1;
+        min-width: 0;
+    }
+    &-amount {
+        color: $warning;
+    }
+    .progress {
+        height: 5px;
+        margin-top: 6px;
+    }
+    .progress-bar {
+        background: $warning;
+    }
+    .done {
+        .completion-amount {
+            color: $success;
+        }
+        .progress-bar {
+            background: $success;
         }
     }
 }

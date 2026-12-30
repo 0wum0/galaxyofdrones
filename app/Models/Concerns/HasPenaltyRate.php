@@ -2,11 +2,31 @@
 
 namespace App\Models\Concerns;
 
+use App\Game\TechnologyManager;
 use App\Models\Planet;
 use App\Support\Bounds;
 
 trait HasPenaltyRate
 {
+    /**
+     * The factor of the prices for buildings, it stays the same during a request.
+     *
+     * @var float|null
+     */
+    protected $purchaseFactor;
+
+    /**
+     * Get the penalty for the costs of the buildings. It is negative if a technology makes them cheaper.
+     *
+     * @return float
+     */
+    public function constructionPenalty()
+    {
+        $this->purchaseFactor ??= app(TechnologyManager::class)->saving($this, TechnologyManager::PURCHASE);
+
+        return (1 + $this->penalty_rate) * $this->purchaseFactor - 1;
+    }
+
     /**
      * Calculate the penalty rate.
      *

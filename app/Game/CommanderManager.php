@@ -370,7 +370,10 @@ class CommanderManager
         }
 
         // Nobody learns much from a fight against a weak opponent.
-        $this->teach($commander, (int) round($min + ($max - $min) * max(0, min(1, $strength * 2))));
+        $this->teach($commander, (int) round(
+            ($min + ($max - $min) * max(0, min(1, $strength * 2)))
+                * app(TechnologyManager::class)->factor($commander->user, TechnologyManager::ACADEMY)
+        ));
     }
 
     /**

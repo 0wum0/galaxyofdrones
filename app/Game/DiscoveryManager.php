@@ -467,16 +467,18 @@ class DiscoveryManager
      */
     protected function equip(User $user, $units, Wreck $wreck)
     {
-        app(TechnologyManager::class)->tune($user, $units);
+        $technologyManager = app(TechnologyManager::class);
+        $technologyManager->tune($user, $units);
+        $factor = $technologyManager->factor($user, TechnologyManager::SALVAGE);
 
         if (! $wreck->is_asteroid) {
-            return collect($units);
+            return collect($units)->each(fn (Unit $unit) => $unit->load_factor = $factor);
         }
 
         $drill = fn (Unit $unit) => app(DesignManager::class)->special($user, $unit->id, 'drill');
 
         return collect($units)->filter(fn (Unit $unit) => $drill($unit) > 0)->values()
-            ->each(fn (Unit $unit) => $unit->load_factor = 1 + $drill($unit) / 100);
+            ->each(fn (Unit $unit) => $unit->load_factor = $factor * (1 + $drill($unit) / 100));
     }
 
     /**

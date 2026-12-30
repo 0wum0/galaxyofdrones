@@ -4,9 +4,11 @@ namespace App\Game;
 
 use App\Models\Movement;
 use App\Models\Unit;
+use App\Models\User;
 
 /**
- * The repair drones save a part of the lost drones after a won battle.
+ * The repair drones and the recovery teams save a part of the lost drones
+ * after a won battle.
  */
 class RepairManager
 {
@@ -25,11 +27,16 @@ class RepairManager
      *
      * @param iterable $units the units with their quantities as [unit, quantity]
      * @param Movement|null $movement the fleet, its commander can save drones too
+     * @param User|null $user the owner of the units, if there is no fleet
      *
      * @return float
      */
-    public function rate($rate, iterable $units, ?Movement $movement = null)
+    public function rate($rate, iterable $units, ?Movement $movement = null, ?User $user = null)
     {
+        if ($rate < 1) {
+            $rate *= app(TechnologyManager::class)->saving($movement ? $movement->user : $user, TechnologyManager::RECOVERY);
+        }
+
         if ($movement && $rate < 1) {
             $rate *= 1 - app(CommanderManager::class)->bonus($movement, CommanderManager::RESCUE);
         }

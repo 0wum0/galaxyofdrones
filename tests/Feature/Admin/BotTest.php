@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Game\BotManager;
+use App\Game\TechnologyManager;
 use App\Models\Building;
 use App\Models\Construction;
 use App\Models\Contract;
@@ -104,8 +105,8 @@ class BotTest extends AdminTestCase
 
         $bot = $this->bot(3, 1, 0);
 
-        foreach (['mining' => 5, 'energy' => 5, 'construction' => 5, 'storage' => 5, 'engine' => 5, 'training' => 5] as $type => $level) {
-            UserTechnology::create(['user_id' => $bot->id, 'type' => $type, 'level' => $level]);
+        foreach (array_merge(...TechnologyManager::BASICS) as $type) {
+            UserTechnology::create(['user_id' => $bot->id, 'type' => $type, 'level' => TechnologyManager::MAX_LEVEL]);
         }
 
         // The luck decides, whether a bot thinks about it.

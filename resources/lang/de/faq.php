@@ -26,6 +26,7 @@ return [
             'items' => [
                 ['Worum geht es im Spiel?', 'Du baust deinen Planeten aus, produzierst Drohnen und holst dir weitere Planeten. Du kannst kämpfen, handeln, forschen oder dich mit anderen verbünden. Was du daraus machst, entscheidest du.'],
                 ['Was mache ich zuerst?', 'Folge der Einführung. Sie führt dich mit einem Pfeil durch jeden Schritt und belohnt dich dafür. Zuerst baust du eine Mine, dann ein Kraftwerk.'],
+                ['Und was mache ich nach der Einführung?', 'Schau rechts oben auf den Hinweis Was jetzt. Dort steht immer dein bester nächster Schritt. Tippe darauf, und du landest direkt an der richtigen Stelle.'],
                 ['Läuft das Spiel weiter, wenn ich weg bin?', 'Ja. Minen graben, Gebäude werden fertig und Flotten fliegen, auch wenn du schläfst. Kommst du zurück, zeigt dir ein Fenster, was inzwischen passiert ist.'],
                 ['Kann mich jemand gleich angreifen?', 'Nein. Am Anfang stehst du unter Neulingsschutz. Er endet, wenn seine Zeit um ist, wenn du eine bestimmte Stufe erreichst oder wenn du selbst einen Spieler angreifst.'],
                 ['Wo finde ich alles?', 'Links ist das Menü mit deinem Planeten, der Karte und fünf Gruppen. Tippe auf eine Gruppe, und du siehst alles, was dazugehört. Mit der Nadel heftest du deine Lieblingsfenster direkt links an. Oben rechts findest du dein Postfach, das Forum und die Einstellungen.'],
@@ -39,7 +40,7 @@ return [
                 ['Woher bekomme ich Energie?', 'Aus dem Kraftwerk. Tippe darauf und wandle deine Rohstoffe um. Außerdem liefern deine Gebäude von allein etwas Energie, und du bekommst sie für Aufgaben und Missionen.'],
                 ['Wofür brauche ich Energie?', 'Für fast alles: Gebäude, Ausbauten, Drohnen und Forschung. Wie viel du hast, siehst du oben rechts neben dem Blitz.'],
                 ['Warum kommt nichts mehr dazu?', 'Wahrscheinlich ist dein Lager voll. Wandle Rohstoffe um, schicke sie zum Mutterschiff oder baue ein größeres Lagerhaus.'],
-                ['Was ist Solarion?', 'Solarion ist ein seltener, leuchtender Kristall. Damit überspringst du Wartezeit. Du findest ihn auf Sternen, bei Missionen und Aufgaben oder im Shop. Alles im Spiel erreichst du auch ohne Kauf.'],
+                ['Was ist Solarion?', 'Solarion ist ein seltener, leuchtender Kristall. Damit überspringst du Wartezeit. Du findest ihn auf Sternen, bei Missionen und Aufgaben, für freiwillig angesehene Werbung oder im Shop. Alles im Spiel erreichst du auch ohne Kauf.'],
             ],
         ],
         'buildings' => [
@@ -51,6 +52,7 @@ return [
                 ['Welches Gebäude ist am wichtigsten?', 'Die Kommandozentrale. Je höher ihre Stufe, desto schneller baust du und desto mehr Energie bekommst du. Halte sie immer gut ausgebaut.'],
                 ['Kann ich mehrere Ausbauten planen?', 'Ja. Im Fenster eines Gebäudes kannst du die nächsten Stufen in die Warteschlange legen. Sie starten von selbst, und bezahlt wird erst beim Start.'],
                 ['Geht es auch schneller?', 'Ja. Eine höhere Kommandozentrale spart bei jedem Bau Zeit. Mit Solarion überspringst du Wartezeit sofort.'],
+                ['Warum regnet oder schneit es auf meinem Planeten?', 'Jede Art von Planet hat ihr eigenes Wetter. Es sieht nur schön aus und ändert nichts an deinen Gebäuden. Weniger Effekte stellst du in den Einstellungen ein.'],
             ],
         ],
         'drones' => [
@@ -72,7 +74,7 @@ return [
                 ['Wie schicke ich eine Flotte los?', 'Tippe auf einen Planeten und wähle zum Beispiel Spähen, Angreifen oder Besetzen. Gib ein, wie viele Drohnen fliegen sollen, und schicke sie ab.'],
                 ['Wie lange dauert ein Flug?', 'Das hängt von der Entfernung ab und davon, wie schnell deine Drohnen sind. Die langsamste Drohne bestimmt das Tempo. Die Ankunftszeit siehst du vor dem Start.'],
                 ['Was kann ich dort noch entdecken?', 'Asteroiden mit Erz, Trümmerfelder mit Beute, geheime Verstecke und Wurmlöcher. Durch ein Wurmloch kommen deine Flotten viel schneller ans andere Ende.'],
-                ['Wo sehe ich meine Flotten?', 'Auf der Sternenkarte fliegen sie als kleine Symbole. In deinem Radar steht, wann sie ankommen.'],
+                ['Wo sehe ich meine Flotten?', 'Auf der Sternenkarte fliegen sie als kleine Symbole. Tippe links im Menü auf Flotte und dann auf Flotten. Dort steht, was gerade fliegt und wann es ankommt.'],
             ],
         ],
         'planets' => [
@@ -129,7 +131,9 @@ return [
             'items' => [
                 ['Was mache ich im Mutterschiff?', 'Du erforschst neue Drohnen und Rohstoffe, lagerst Fracht und schließt Missionen ab. Tippe links im Menü auf Flotte und dann auf Mutterschiff.'],
                 ['Wie bringe ich etwas dorthin?', 'Mit dem Handelsposten. Tippe darauf und schicke Rohstoffe oder Drohnen zum Mutterschiff. Für Rohstoffe brauchst du Frachter.'],
-                ['Was sind Technologien?', 'Verbesserungen für dein ganzes Reich, zum Beispiel schnellere Flüge oder stärkere Waffen. Es läuft immer nur eine Forschung gleichzeitig.'],
+                ['Was sind Technologien?', 'Verbesserungen für dein ganzes Reich. Es gibt dreißig davon, zum Beispiel schnellere Flüge, billigere Gebäude oder einen Bunker, der deine Rohstoffe schützt. Es läuft immer nur eine Forschung gleichzeitig.'],
+                ['Welche Technologie erforsche ich zuerst?', 'Am Anfang helfen dir Abbautechnik und Reaktortechnik, damit du mehr Rohstoffe und Energie bekommst. Danach lohnt sich das Forschungslabor, denn es macht jede weitere Forschung schneller.'],
+                ['Was ist mein Pfad?', 'Hast du genug Grundlagen erforscht, wählst du einen Pfad: Händler, Krieger oder Entdecker. Jeder hat eigene Technologien. Die erste Wahl ist kostenlos, ein späterer Wechsel kostet Solarion.'],
                 ['Was sind Missionen?', 'Die Missionszentrale bittet dich um Rohstoffe. Lieferst du sie rechtzeitig, bekommst du Energie und Erfahrung. Neue Missionen findest du im Postfach.'],
                 ['Was sind Expeditionen?', 'Du schickst Drohnen zu einem fernen Stern. Von dort bringen sie Solarion und Erfahrung mit.'],
             ],
@@ -139,6 +143,7 @@ return [
             'intro' => 'Allein bist du gut. Zusammen seid ihr richtig stark.',
             'items' => [
                 ['Was bringt mir eine Allianz?', 'Mitglieder greifen sich nicht an. Ihr schickt euch Rohstoffe und Drohnen, sprecht im Chat und besiegt gemeinsam große Gegner.'],
+                ['Kann ich auch einfach Freunde hinzufügen?', 'Ja. Tippe links im Menü auf Spieler und dann auf Freunde. Suche nach dem Namen und schicke eine Anfrage. Freunde können sich beschenken und mit Drohnen helfen.'],
                 ['Wie trete ich einer bei?', 'Tippe links im Menü auf Spieler und dann auf Allianz. Dort siehst du alle Allianzen und kannst beitreten oder dich bewerben. Du kannst auch selbst eine gründen.'],
                 ['Was sind Weltraumbosse?', 'Riesige Gegner, die für einen allein zu stark sind. Greift gemeinsam an. Der Schaden bleibt, und jeder bekommt seinen Anteil an der Belohnung.'],
                 ['Was ist der Titan?', 'Einmal in der Woche greift abends ein riesiger Gegner alle Spieler an. Neben deinem Hauptplaneten öffnet sich ein Riss. Greif ihn an, so oft du willst: Der Schaden von allen zählt zusammen. Wann es losgeht, siehst du unter „Feinde“ im Reiter „Titan“.'],
@@ -177,6 +182,7 @@ return [
                 ['Was bekomme ich jeden Tag?', 'Ein Geschenk für deinen Besuch und neue Aufgaben. Kommst du jeden Tag, wird das Geschenk immer größer.'],
                 ['Wie steige ich auf?', 'Für fast alles bekommst du Erfahrung: bauen, forschen, kämpfen und Missionen. Ist der Balken oben rechts voll, steigst du eine Stufe auf.'],
                 ['Was sind Erfolge?', 'Ziele, die du nebenbei erreichst. Du bekommst dafür Titel, die alle in deinem Profil sehen können.'],
+                ['Was ist das Turnier?', 'Jede Woche gibt es ein neues Ziel, zum Beispiel Piraten besiegen oder Gebäude bauen. Für jede geschaffte Stufe bekommst du eine Belohnung, und die Besten gewinnen Pokale. Du findest es links im Menü unter Spieler.'],
                 ['Was ist die Geschichte?', 'Ein Abenteuer in mehreren Kapiteln, mit Kommandantin Voss und mir. Tippe links im Menü auf Reich und dann auf Geschichte.'],
                 ['Was ist eine Saison?', 'Eine schnelle Runde in einer eigenen Galaxie. Alle fangen dort bei null an. Dein Hauptspiel läuft daneben ganz normal weiter.'],
             ],

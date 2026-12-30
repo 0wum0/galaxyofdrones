@@ -3,9 +3,11 @@
 namespace Tests\Feature\Api;
 
 use App\Game\CompletionManager;
+use App\Game\EspionageManager;
 use App\Game\MarketManager;
 use App\Game\StateManager;
 use App\Game\TechnologyManager;
+use App\Models\BattleLog;
 use App\Models\Building;
 use App\Models\Grid;
 use App\Models\Mission;
@@ -245,6 +247,134 @@ class TechnologyTest extends AdminTestCase
         $this->getJson('/api/mission')->assertJsonPath('missions.0.energy', 130)->assertJsonPath('missions.0.experience', 260);
         $this->postJson("/api/mission/{$mission->id}")->assertOk();
         $this->assertSame([130, 260], [(int) $this->player->fresh()->energy, (int) $this->player->fresh()->experience]);
+    }
+
+    public function testTree()
+    {
+        $types = array_keys(TechnologyManager::TECHNOLOGIES);
+        $this->assertCount(30, $types);
+
+        $all = array_merge(TechnologyManager::BASICS, ...array_column(TechnologyManager::PATHS, 1));
+        $this->assertEqualsCanonicalizing($types, array_merge(...$all));
+
+        foreach ($all as [$first, $second, $third]) {
+            $this->assertSame([null, $first, $second], array_map([TechnologyManager::class, 'parentOf'], [$first, $second, $third]));
+        }
+
+        $this->learn(['mining' => 2, 'storage' => 1]);
+        $this->postJson('/api/technology/vault')->assertStatus(400);
+        $this->learn(['storage' => 2]);
+        $this->postJson('/api/technology/vault')->assertOk()->assertJsonPath('running.type', 'vault');
+    }
+
+    public function testLaboratory()
+    {
+        $this->learn(['laboratory' => 5]);
+        $this->getJson('/api/technology')->assertOk()->assertJsonPath('basics.0.0.time', 510);
+        $this->postJson('/api/technology/mining')->assertOk()->assertJsonPath('running.remaining', 510);
+
+        // Everything comes back right after the start.
+        $this->deleteJson('/api/technology')->assertOk();
+        $this->assertSame(10000, (int) $this->player->fresh()->energy);
+
+        $unit = $this->player->fresh()->findAvailableUnits()->sortBy('research_cost')->first();
+        User::whereKey($this->player->id)->toBase()->update(['energy' => 1000000]);
+        Passport::actingAs($this->player->fresh());
+
+        $time = (int) round($unit->getRawOriginal('research_time') * 0.85);
+        $this->assertSame($time, collect($this->getJson('/api/research')->json('units'))->firstWhere('id', $unit->id)['research_time']);
+        $this->postJson("/api/research/{$unit->id}")->assertOk();
+        $this->assertEquals($time, collect($this->getJson('/api/research')->json('units'))->firstWhere('id', $unit->id)['remaining']);
+        $this->deleteJson("/api/research/{$unit->id}")->assertOk();
+        $this->assertSame(1000000, (int) $this->player->fresh()->energy);
+    }
+
+    public function testPurchase()
+    {
+        $grid = Grid::where('planet_id', $this->player->capital_id)->whereNull('building_id')->where('type', Grid::TYPE_PLAIN)->first();
+        $cost = $grid->constructionBuildings()->keyBy('id');
+        $this->learn(['purchase' => 5], 'trader');
+        Passport::actingAs($this->player->fresh());
+
+        $building = $grid->fresh()->constructionBuildings()->first();
+        $this->assertEquals(round($cost[$building->id]->construction_cost * 0.9), $building->construction_cost);
+
+        $this->postJson("/api/construction/{$grid->id}/{$building->id}")->assertOk();
+        $this->assertEquals(10000 - $building->construction_cost, $this->player->fresh()->energy);
+
+        // Nobody earns energy with it.
+        $this->deleteJson("/api/construction/{$grid->id}")->assertOk();
+        $this->assertSame(10000, (int) $this->player->fresh()->energy);
+    }
+
+    public function testPlanetProtection()
+    {
+        $planet = $this->player->capital;
+        app(StateManager::class)->syncPlanet($planet);
+        $before = $planet->fresh();
+
+        $this->learn(['hangar' => 5, 'fortress' => 5]);
+        $this->manager()->sync($this->player->id);
+        $after = $planet->fresh();
+
+        $this->assertEquals(round($before->supply * 1.15), $after->supply);
+        $this->assertEqualsWithDelta((1 + $before->defense_bonus) * 1.15 - 1, $after->defense_bonus, 0.0001);
+
+        $scout = Unit::where('type', Unit::TYPE_SCOUT)->first();
+        Population::create(['planet_id' => $planet->id, 'unit_id' => $scout->id, 'quantity' => 100]);
+        $detection = app(EspionageManager::class)->detection($planet->fresh());
+        $this->learn(['counter' => 5]);
+        $this->assertEqualsWithDelta($detection * 1.3, app(EspionageManager::class)->detection($planet->fresh()), 1);
+    }
+
+    public function testVaultAndRecovery()
+    {
+        $enemy = $this->start(User::factory()->create(), 1400);
+        Grid::where('planet_id', $enemy->capital_id)->update(['building_id' => null, 'level' => null]);
+
+        $fight = function () use ($enemy) {
+            Population::query()->delete();
+            Movement::query()->delete();
+            Stock::where('planet_id', $enemy->capital_id)->delete();
+            Stock::create(['planet_id' => $enemy->capital_id, 'resource_id' => 1, 'quantity' => 1000, 'last_quantity_changed' => now()]);
+            Population::create(['planet_id' => $this->player->capital_id, 'unit_id' => 3, 'quantity' => 1000]);
+            Population::create(['planet_id' => $enemy->capital_id, 'unit_id' => 3, 'quantity' => 1000]);
+
+            Passport::actingAs($this->player->fresh());
+            $this->postJson("/api/movement/attack/{$enemy->capital_id}", ['quantity' => [3 => 1000]])->assertOk();
+            $this->travel(2)->days();
+            app(CompletionManager::class)->finishExpired();
+
+            $battleLog = BattleLog::latest('id')->first();
+
+            return [(int) $battleLog->attackerUnits()->first()->pivot->losses, (int) $battleLog->resources()->first()->pivot->losses];
+        };
+
+        [$losses, $loot] = $fight();
+        $this->assertGreaterThan(100, $losses);
+        $this->assertSame(1000, $loot);
+
+        $this->learn(['vault' => 5], null, $enemy);
+        $this->learn(['recovery' => 5], 'warrior');
+
+        [$saved, $loot] = $fight();
+        $this->assertEqualsWithDelta($losses * 0.8, $saved, 1);
+        $this->assertSame(800, $loot);
+    }
+
+    public function testSpeed()
+    {
+        $this->learn(['convoy' => 5, 'assault' => 5], 'warrior');
+        $units = Unit::orderBy('id')->get();
+        [$transporter, $scout, $fighter] = $units;
+        $speed = [$transporter->speed, $scout->speed, $fighter->speed];
+
+        $this->manager()->tune($this->player->fresh(), $units);
+        $this->assertEquals([$speed[0], $speed[1], round($speed[2] * 1.2, 2)], [$transporter->speed, $scout->speed, $fighter->speed]);
+
+        $this->learn([], 'trader');
+        $this->manager()->tune($this->player->fresh(), $units);
+        $this->assertEquals([round($speed[0] * 1.3, 2), $speed[2]], [$transporter->speed, $fighter->speed]);
     }
 
     public function testAdmin()

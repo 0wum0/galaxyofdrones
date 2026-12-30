@@ -48,6 +48,7 @@ class ResearchManager
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
 
+        $researchable->researchFactor = app(TechnologyManager::class)->saving($user, TechnologyManager::LABORATORY);
         $user->decrementEnergy($researchable->getResearchCostAttribute());
 
         $research = new Research([
@@ -101,6 +102,8 @@ class ResearchManager
     {
         /** @var \App\Models\User $user */
         $user = $this->auth->guard()->user();
+
+        $research->researchable->researchFactor = app(TechnologyManager::class)->saving($user, TechnologyManager::LABORATORY);
 
         $energy = round(
             $research->remaining / max(1, $research->researchable->getResearchTimeAttribute()) * $research->researchable->getResearchCostAttribute()

@@ -1442,6 +1442,54 @@ return [
                 'name' => 'Piratenjagd',
                 'effect' => '+:value % Lohn für Piraten und Bosse',
             ],
+            'vault' => [
+                'name' => 'Schutzbunker',
+                'effect' => ':value % der Rohstoffe sind bei Angriffen sicher',
+            ],
+            'hangar' => [
+                'name' => 'Hangartechnik',
+                'effect' => '+:value % Platz für Drohnen',
+            ],
+            'laboratory' => [
+                'name' => 'Forschungslabor',
+                'effect' => '−:value % Zeit für alle Forschungen',
+            ],
+            'fortress' => [
+                'name' => 'Festungsbau',
+                'effect' => '+:value % Verteidigung deiner Planeten',
+            ],
+            'counter' => [
+                'name' => 'Gegenspionage',
+                'effect' => '+:value % Schutz vor fremden Spähern',
+            ],
+            'academy' => [
+                'name' => 'Kommandoakademie',
+                'effect' => '+:value % Kampferfahrung für Kommandanten',
+            ],
+            'convoy' => [
+                'name' => 'Eilfracht',
+                'effect' => '+:value % Tempo der Transporter',
+            ],
+            'purchase' => [
+                'name' => 'Großeinkauf',
+                'effect' => '−:value % Baukosten für Gebäude',
+            ],
+            'assault' => [
+                'name' => 'Blitzangriff',
+                'effect' => '+:value % Tempo der Kampfeinheiten',
+            ],
+            'recovery' => [
+                'name' => 'Bergungstrupp',
+                'effect' => '−:value % Verluste bei einem Sieg',
+            ],
+            'cloak' => [
+                'name' => 'Tarnfeld',
+                'effect' => '−:value % Aufklärung des Gegners gegen deine Späher',
+            ],
+            'salvage' => [
+                'name' => 'Bergungstechnik',
+                'effect' => '+:value % Ladung aus Wracks und Asteroiden',
+            ],
         ],
     ],
 

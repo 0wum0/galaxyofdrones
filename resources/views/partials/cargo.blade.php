@@ -37,48 +37,40 @@
                     :is-completable="isCompletable"
                     :store="store" inline-template>
             <div class="modal-body separator">
-                <div class="row compact-row">
-                    <div class="col-lg-6 text-center text-lg-left">
-                        <span v-for="resource in completion.resources"
-                              class="item item-sm"
-                              :class="resource | item('resource')"
-                              v-popover="{placement: 'top', trigger: 'hover', title: resource.name, content: `${available(resource)} / ${resource.quantity}`}">
-                            @{{ resource.quantity | number }}
+                <div class="completion">
+                    <div class="completion-head">
+                        <span class="completion-time"><i class="far fa-clock"></i> @{{ remaining | timer }}</span>
+                        <span class="completion-reward">
+                            <span v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('validation.attributes.experience') }}'}">
+                                <i class="fas fa-flask"></i> @{{ completion.experience | number | sign(completion.experience) }}
+                            </span>
+                            <span class="highlight-warning" v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('validation.attributes.energy') }}'}">
+                                <i class="fas fa-bolt"></i> @{{ completion.energy | number | sign(completion.energy) }}
+                            </span>
                         </span>
-                        <ul class="completion-goals">
-                            <li v-for="resource in completion.resources"
-                                :class="available(resource) >= resource.quantity ? 'highlight-success' : 'highlight-warning'">
-                                <i class="fas" :class="available(resource) >= resource.quantity ? 'fa-check' : 'fa-angle-right'"></i>
-                                @{{ resource.name }}: @{{ available(resource) | number }} / @{{ resource.quantity | number }}
-                            </li>
-                        </ul>
                     </div>
-                    <div class="col-lg-3 pt-lg-2 text-center">
-                        <h5>
-                            <i class="far fa-clock"></i>
-                        </h5>
-                        <h5>
-                            @{{ remaining | timer }}
-                        </h5>
-                    </div>
-                    <div class="col-lg-3 text-center">
-                        <ul class="list-inline">
-                            <li class="list-inline-item" v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('validation.attributes.experience') }}'}">
-                                <i class="fas fa-flask"></i>
-                                @{{ completion.experience | number | sign(completion.experience) }}
-                            </li>
-                            <li class="list-inline-item highlight-warning"
-                                v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('validation.attributes.energy') }}'}">
-                                <i class="fas fa-bolt"></i>
-                                @{{ completion.energy | number| sign(completion.energy) }}
-                            </li>
-                        </ul>
-                        <button class="btn btn-success btn-block"
-                                :disabled="!isCompletable(completion)"
-                                @click="store(completion)">
-                            {{ __('messages.complete') }}
-                        </button>
-                    </div>
+                    <ul class="completion-goals">
+                        <li v-for="resource in completion.resources" :key="resource.id" class="completion-goal" :class="{done: available(resource) >= resource.quantity}">
+                            <span class="completion-item"><span class="item item-sm" :class="resource | item('resource')"></span></span>
+                            <span class="completion-info">
+                                <span class="completion-line">
+                                    <strong>@{{ resource.name }}</strong>
+                                    <span class="completion-amount">
+                                        @{{ available(resource) | number }} / @{{ resource.quantity | number }}
+                                        <i v-if="available(resource) >= resource.quantity" class="fas fa-check"></i>
+                                    </span>
+                                </span>
+                                <span class="progress">
+                                    <span class="progress-bar" :style="{width: `${Math.min(100, (available(resource) / resource.quantity) * 100)}%`}"></span>
+                                </span>
+                            </span>
+                        </li>
+                    </ul>
+                    <button class="btn btn-success btn-block"
+                            :disabled="!isCompletable(completion)"
+                            @click="store(completion)">
+                        {{ __('messages.complete') }}
+                    </button>
                 </div>
             </div>
         </completion>

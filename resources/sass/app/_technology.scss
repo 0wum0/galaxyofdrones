@@ -7,12 +7,19 @@
         margin-top: 15px;
     }
     &-branch {
-        display: flex;
-        flex-direction: column;
+        align-content: start;
+        display: grid;
+        gap: 24px;
+        grid-template-columns: minmax(0, 1fr);
+
+        // All rows are as high as the biggest card, but on phones it is only as high as necessary.
+        @include media-breakpoint-up(sm) {
+            align-content: stretch;
+            grid-auto-rows: 1fr;
+        }
 
         // The line from a technology to the one which needs it.
         .technology-item + .technology-item {
-            margin-top: 24px;
             position: relative;
 
             &::before {
@@ -24,9 +31,6 @@
                 position: absolute;
                 width: 2px;
             }
-        }
-        .technology-item {
-            flex: 1;
         }
     }
     &-item {
@@ -53,6 +57,16 @@
         align-items: center;
         display: flex;
         gap: 10px;
+
+        > div {
+            min-width: 0;
+        }
+        strong {
+            display: block;
+            hyphens: auto;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
     }
     &-icon {
         flex-shrink: 0;

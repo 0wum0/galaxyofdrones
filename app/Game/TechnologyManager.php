@@ -26,21 +26,33 @@ class TechnologyManager
     const ENGINE = 'engine';
     const CONSTRUCTION = 'construction';
     const TRAINING = 'training';
+    const VAULT = 'vault';
+    const HANGAR = 'hangar';
+    const LABORATORY = 'laboratory';
+    const FORTRESS = 'fortress';
+    const COUNTER = 'counter';
+    const ACADEMY = 'academy';
 
     const CARGO = 'cargo';
     const NETWORK = 'network';
     const REFINERY = 'refinery';
     const CONTRACT = 'contract';
+    const CONVOY = 'convoy';
+    const PURCHASE = 'purchase';
 
     const WEAPON = 'weapon';
     const PLUNDER = 'plunder';
     const ARMOR = 'armor';
     const DOCKYARD = 'dockyard';
+    const ASSAULT = 'assault';
+    const RECOVERY = 'recovery';
 
     const SENSOR = 'sensor';
     const JUMP = 'jump';
     const FIELDWORK = 'fieldwork';
     const HUNT = 'hunt';
+    const CLOAK = 'cloak';
+    const SALVAGE = 'salvage';
 
     const MAX_LEVEL = 5;
 
@@ -50,18 +62,19 @@ class TechnologyManager
     const PARENT_LEVEL = 2;
 
     /**
-     * The branches of the tree, the second needs the first.
+     * The branches of the tree, each needs the one before.
      */
     const BASICS = [
-        [self::MINING, self::STORAGE],
-        [self::ENERGY, self::ENGINE],
-        [self::CONSTRUCTION, self::TRAINING],
+        [self::MINING, self::STORAGE, self::VAULT],
+        [self::ENERGY, self::ENGINE, self::HANGAR],
+        [self::CONSTRUCTION, self::TRAINING, self::LABORATORY],
+        [self::FORTRESS, self::COUNTER, self::ACADEMY],
     ];
 
     const PATHS = [
-        'trader' => ['fa-balance-scale', [[self::CARGO, self::NETWORK], [self::REFINERY, self::CONTRACT]]],
-        'warrior' => ['fa-crosshairs', [[self::WEAPON, self::PLUNDER], [self::ARMOR, self::DOCKYARD]]],
-        'explorer' => ['fa-compass', [[self::SENSOR, self::JUMP], [self::FIELDWORK, self::HUNT]]],
+        'trader' => ['fa-balance-scale', [[self::CARGO, self::NETWORK, self::CONVOY], [self::REFINERY, self::CONTRACT, self::PURCHASE]]],
+        'warrior' => ['fa-crosshairs', [[self::WEAPON, self::PLUNDER, self::ASSAULT], [self::ARMOR, self::DOCKYARD, self::RECOVERY]]],
+        'explorer' => ['fa-compass', [[self::SENSOR, self::JUMP, self::CLOAK], [self::FIELDWORK, self::HUNT, self::SALVAGE]]],
     ];
 
     /**
@@ -75,18 +88,30 @@ class TechnologyManager
         self::ENGINE => ['fa-rocket', 3],
         self::CONSTRUCTION => ['fa-hammer', 3],
         self::TRAINING => ['fa-industry', 3],
+        self::VAULT => ['fa-lock', 4],
+        self::HANGAR => ['fa-layer-group', 3],
+        self::LABORATORY => ['fa-atom', 3],
+        self::FORTRESS => ['fa-chess-rook', 3],
+        self::COUNTER => ['fa-eye-slash', 6],
+        self::ACADEMY => ['fa-user-graduate', 6],
         self::CARGO => ['fa-boxes', 10],
         self::NETWORK => ['fa-store', 2],
         self::REFINERY => ['fa-fire', 4],
         self::CONTRACT => ['fa-file-signature', 20],
+        self::CONVOY => ['fa-shipping-fast', 6],
+        self::PURCHASE => ['fa-cubes', 2],
         self::WEAPON => ['fa-crosshairs', 3],
         self::PLUNDER => ['fa-hand-rock', 10],
         self::ARMOR => ['fa-shield-alt', 3],
         self::DOCKYARD => ['fa-tools', 5],
+        self::ASSAULT => ['fa-fighter-jet', 4],
+        self::RECOVERY => ['fa-first-aid', 4],
         self::SENSOR => ['fa-satellite-dish', 8],
         self::JUMP => ['fa-space-shuttle', 8],
         self::FIELDWORK => ['fa-star', 6],
         self::HUNT => ['fa-skull-crossbones', 6],
+        self::CLOAK => ['fa-user-secret', 5],
+        self::SALVAGE => ['fa-recycle', 8],
     ];
 
     /**
@@ -113,8 +138,8 @@ class TechnologyManager
     public static function parentOf($type)
     {
         foreach (array_merge(static::BASICS, ...array_column(static::PATHS, 1)) as $branch) {
-            if ($branch[1] === $type) {
-                return $branch[0];
+            if ($index = array_search($type, $branch, true)) {
+                return $branch[$index - 1];
             }
         }
 
@@ -180,6 +205,16 @@ class TechnologyManager
     }
 
     /**
+     * Get the factor of a technology which makes something smaller, for example 0.88.
+     *
+     * @return float
+     */
+    public function saving(?User $user, $type)
+    {
+        return max(0, 1 - $this->values($user)[$type] / 100);
+    }
+
+    /**
      * Give the units the values of their owner.
      *
      * @param iterable|Unit $units
@@ -198,10 +233,12 @@ class TechnologyManager
             $isFighter = in_array($unit->type, [Unit::TYPE_FIGHTER, Unit::TYPE_HEAVY_FIGHTER]);
             $isPioneer = in_array($unit->type, [Unit::TYPE_SCOUT, Unit::TYPE_SETTLER]);
 
+            $isTransporter = $unit->type == Unit::TYPE_TRANSPORTER;
             $design = $designs[$unit->id] ?? [];
 
             $modifiers = [
-                'speed_factor' => 1 + ($values[static::ENGINE] + ($isPioneer ? $values[static::JUMP] : 0)) / 100,
+                'speed_factor' => 1 + ($values[static::ENGINE] + ($isPioneer ? $values[static::JUMP] : 0)
+                    + ($isFighter ? $values[static::ASSAULT] : 0) + ($isTransporter ? $values[static::CONVOY] : 0)) / 100,
                 'attack_factor' => 1 + $values[static::WEAPON] / 100,
                 'defense_factor' => 1 + $values[static::ARMOR] / 100,
                 'detection_factor' => 1 + $values[static::SENSOR] / 100,
@@ -241,17 +278,19 @@ class TechnologyManager
     }
 
     /**
-     * Get the seconds for the level.
+     * Get the seconds for the level. The laboratory of the player makes it faster.
      *
      * @return int
      */
-    public function time($type, $level)
+    public function time($type, $level, ?User $user = null)
     {
         $time = static::pathOf($type) === null
             ? 600 * 2.2 ** ($level - 1)
             : 3600 * 2 ** ($level - 1);
 
-        return (int) max(1, round($time * config('game.technology.time_factor') / config('app.speed')));
+        return (int) max(1, round(
+            $time * config('game.technology.time_factor') * $this->saving($user, static::LABORATORY) / config('app.speed')
+        ));
     }
 
     /**
@@ -265,6 +304,9 @@ class TechnologyManager
         $running = $technologies->firstWhere('ended_at', '!=', null);
         $count = $this->basicLevel($technologies);
         $needed = (int) config('game.technology.path_level');
+
+        // The laboratory works for every time in the tree, so it is only asked once.
+        $user = (clone $user)->setRelation('technologies', $technologies->values());
 
         $branches = fn ($branches) => array_map(
             fn ($branch) => array_map(fn ($type) => $this->transform($user, $type, $technologies), $branch), $branches
@@ -355,7 +397,7 @@ class TechnologyManager
             $level = $technology->level + 1;
 
             $user->incrementEnergy((int) round(
-                $this->cost($technology->type, $level) * min(1, $technology->remaining / $this->time($technology->type, $level))
+                $this->cost($technology->type, $level) * min(1, $technology->remaining / $this->time($technology->type, $level, $user))
             ));
 
             $technology->update(['ended_at' => null]);
@@ -490,7 +532,7 @@ class TechnologyManager
             'effect' => $level ? $effect($level) : null,
             'next_effect' => $isDone ? null : $effect($level + 1),
             'cost' => $isDone ? null : $this->cost($type, $level + 1),
-            'time' => $isDone ? null : $this->time($type, $level + 1),
+            'time' => $isDone ? null : $this->time($type, $level + 1, $user),
             'requirement' => $hasParent ? null : trans('messages.technology.requirement', [
                 'name' => trans("messages.technology.types.{$parent}.name"),
                 'level' => static::PARENT_LEVEL,

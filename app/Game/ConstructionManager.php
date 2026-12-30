@@ -96,6 +96,8 @@ class ConstructionManager
     {
         $construction->building->applyModifiers([
             'level' => $construction->level,
+            'construction_time_bonus' => $construction->grid->planet->construction_time_bonus,
+            'construction_cost_penalty' => $construction->grid->planet->user->constructionPenalty(),
         ]);
 
         $energy = round(

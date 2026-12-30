@@ -49,51 +49,44 @@
                     :is-completable="isCompletable"
                     :store="store" inline-template>
             <div class="modal-body separator">
-                <div class="row">
-                    <div class="col-lg-6 text-center text-lg-left">
-                        <span class="item item-sm star">
-                            @{{ completion.star }}
+                <div class="completion">
+                    <div class="completion-head">
+                        <span class="completion-time"><i class="far fa-clock"></i> @{{ remaining | timer }}</span>
+                        <span class="completion-reward">
+                            <span v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('validation.attributes.experience') }}'}">
+                                <i class="fas fa-flask"></i> @{{ completion.experience | number | sign(completion.experience) }}
+                            </span>
+                            <span class="highlight-warning" v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('messages.solarion.name') }}'}">
+                                <i class="far fa-sun"></i> @{{ completion.solarion | number | sign(completion.solarion) }}
+                            </span>
                         </span>
-                        <span v-for="unit in completion.units"
-                              class="item item-sm"
-                              :class="unit | item('unit')"
-                              v-popover="{placement: 'top', trigger: 'hover', title: unit.name, content: `${available(unit)} / ${unit.quantity}`}">
-                            @{{ unit.quantity | number }}
-                        </span>
-                        <ul class="completion-goals">
-                            <li v-for="unit in completion.units"
-                                :class="available(unit) >= unit.quantity ? 'highlight-success' : 'highlight-warning'">
-                                <i class="fas" :class="available(unit) >= unit.quantity ? 'fa-check' : 'fa-angle-right'"></i>
-                                @{{ unit.name }}: @{{ available(unit) | number }} / @{{ unit.quantity | number }}
-                            </li>
-                        </ul>
                     </div>
-                    <div class="col-lg-3 pt-lg-2 text-center">
-                        <h5>
-                            <i class="far fa-clock"></i>
-                        </h5>
-                        <h5>
-                            @{{ remaining | timer }}
-                        </h5>
-                    </div>
-                    <div class="col-lg-3 text-center">
-                        <ul class="list-inline">
-                            <li class="list-inline-item" v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('validation.attributes.experience') }}'}">
-                                <i class="fas fa-flask"></i>
-                                @{{ completion.experience | number | sign(completion.experience) }}
-                            </li>
-                            <li class="list-inline-item highlight-warning"
-                                v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('messages.solarion.name') }}'}">
-                                <i class="far fa-sun"></i>
-                                @{{ completion.solarion | number| sign(completion.solarion) }}
-                            </li>
-                        </ul>
-                        <button class="btn btn-success btn-block"
-                                :disabled="!isCompletable(completion)"
-                                @click="store(completion)">
-                            {{ __('messages.complete') }}
-                        </button>
-                    </div>
+                    <ul class="completion-goals">
+                        <li class="completion-goal">
+                            <span class="completion-item"><span class="item item-sm star"></span></span>
+                            <strong class="completion-info">@{{ completion.star }}</strong>
+                        </li>
+                        <li v-for="unit in completion.units" :key="unit.id" class="completion-goal" :class="{done: available(unit) >= unit.quantity}">
+                            <span class="completion-item"><span class="item item-sm" :class="unit | item('unit')"></span></span>
+                            <span class="completion-info">
+                                <span class="completion-line">
+                                    <strong>@{{ unit.name }}</strong>
+                                    <span class="completion-amount">
+                                        @{{ available(unit) | number }} / @{{ unit.quantity | number }}
+                                        <i v-if="available(unit) >= unit.quantity" class="fas fa-check"></i>
+                                    </span>
+                                </span>
+                                <span class="progress">
+                                    <span class="progress-bar" :style="{width: `${Math.min(100, (available(unit) / unit.quantity) * 100)}%`}"></span>
+                                </span>
+                            </span>
+                        </li>
+                    </ul>
+                    <button class="btn btn-success btn-block"
+                            :disabled="!isCompletable(completion)"
+                            @click="store(completion)">
+                        {{ __('messages.complete') }}
+                    </button>
                 </div>
             </div>
         </completion>

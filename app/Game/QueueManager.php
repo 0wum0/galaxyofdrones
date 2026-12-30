@@ -275,7 +275,7 @@ class QueueManager
         $building = $grid->currentBuilding()->replicate()->applyModifiers([
             'level' => $level,
             'construction_time_bonus' => $grid->planet->construction_time_bonus,
-            'construction_cost_penalty' => $grid->planet->user->penalty_rate,
+            'construction_cost_penalty' => $grid->planet->user->constructionPenalty(),
         ]);
 
         return [

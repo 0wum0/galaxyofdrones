@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Game\TechnologyManager;
 use Illuminate\Contracts\Auth\Factory as Auth;
 
 class UnitAvailableTransformer extends UnitTransformer
@@ -34,6 +35,8 @@ class UnitAvailableTransformer extends UnitTransformer
         $research = $user
             ? $item->findResearchByUser($user)
             : null;
+
+        $item->researchFactor = app(TechnologyManager::class)->saving($user, TechnologyManager::LABORATORY);
 
         return array_merge(parent::transform($item), [
             'remaining' => $research

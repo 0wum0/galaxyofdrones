@@ -1442,6 +1442,54 @@ return [
                 'name' => 'Pirate Hunt',
                 'effect' => '+:value% reward for pirates and bosses',
             ],
+            'vault' => [
+                'name' => 'Vault',
+                'effect' => ':value% of the resources are safe during attacks',
+            ],
+            'hangar' => [
+                'name' => 'Hangar Technology',
+                'effect' => '+:value% room for drones',
+            ],
+            'laboratory' => [
+                'name' => 'Research Laboratory',
+                'effect' => '−:value% time for all researches',
+            ],
+            'fortress' => [
+                'name' => 'Fortification',
+                'effect' => '+:value% defense of your planets',
+            ],
+            'counter' => [
+                'name' => 'Counterespionage',
+                'effect' => '+:value% protection against foreign scouts',
+            ],
+            'academy' => [
+                'name' => 'Command Academy',
+                'effect' => '+:value% battle experience for commanders',
+            ],
+            'convoy' => [
+                'name' => 'Express Freight',
+                'effect' => '+:value% speed of transporters',
+            ],
+            'purchase' => [
+                'name' => 'Bulk Purchase',
+                'effect' => '−:value% construction costs of buildings',
+            ],
+            'assault' => [
+                'name' => 'Lightning Strike',
+                'effect' => '+:value% speed of combat units',
+            ],
+            'recovery' => [
+                'name' => 'Recovery Team',
+                'effect' => '−:value% losses in a won battle',
+            ],
+            'cloak' => [
+                'name' => 'Cloaking Field',
+                'effect' => '−:value% detection of the enemy against your scouts',
+            ],
+            'salvage' => [
+                'name' => 'Salvage Technology',
+                'effect' => '+:value% cargo from wrecks and asteroids',
+            ],
         ],
     ],
 

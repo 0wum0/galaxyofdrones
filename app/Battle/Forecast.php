@@ -87,7 +87,7 @@ class Forecast
             'attack' => (int) round($attack),
             'defense' => [(int) round($low), (int) round($high)],
             'result' => $attack ? $this->result($attack, $low, $high) : null,
-        ] + ($attack ? $this->outcome($units, $report, $this->rates($attack, $low), $this->rates($attack, $high), app(CommanderManager::class)->chosen($user)) : []);
+        ] + ($attack ? $this->outcome($units, $report, $this->rates($attack, $low), $this->rates($attack, $high), app(CommanderManager::class)->chosen($user), $user) : []);
     }
 
     /**
@@ -138,13 +138,13 @@ class Forecast
      *
      * @return array
      */
-    protected function outcome(Collection $units, BattleLog $report, array $good, array $bad, ?Commander $commander)
+    protected function outcome(Collection $units, BattleLog $report, array $good, array $bad, ?Commander $commander, User $user)
     {
         $own = $units->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity]);
         $other = $report->defenderUnits->map(fn (Unit $unit) => [$unit, $unit->pivot->quantity - $unit->pivot->losses]);
         $rescue = $commander ? app(CommanderManager::class)->effects($commander)[CommanderManager::RESCUE] ?? 0 : 0;
         $losses = array_map(
-            fn ($rates) => $this->losses($own, $rates[0] < 1 ? $rates[0] * (1 - $rescue / 100) : 1), [$good, $bad]
+            fn ($rates) => $this->losses($own, $rates[0] < 1 ? $rates[0] * (1 - $rescue / 100) : 1, $user), [$good, $bad]
         );
 
         $capacity = $units->sum(fn (Unit $unit) => $unit->capacity * ($unit->pivot->quantity - $losses[0][$unit->id]));
@@ -182,9 +182,9 @@ class Forecast
      *
      * @return int[]
      */
-    protected function losses(Collection $units, $rate)
+    protected function losses(Collection $units, $rate, ?User $user = null)
     {
-        $rate = app(RepairManager::class)->rate($rate, $units);
+        $rate = app(RepairManager::class)->rate($rate, $units, user: $user);
 
         return $units->mapWithKeys(fn ($item) => [$item[0]->id => (int) round($item[1] * $rate)])->all();
     }

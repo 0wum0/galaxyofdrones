@@ -84,12 +84,17 @@ class StateManager
             'mining_rate' => TechnologyManager::MINING,
             'production_rate' => TechnologyManager::ENERGY,
             'capacity' => TechnologyManager::STORAGE,
+            'supply' => TechnologyManager::HANGAR,
         ];
 
         foreach ($technologies as $name => $type) {
             if (! empty($attributes[$name]) && $values[$type]) {
                 $attributes[$name] = (int) round($attributes[$name] * (1 + $values[$type] / 100));
             }
+        }
+
+        if (array_key_exists('defense_bonus', $attributes) && $values[TechnologyManager::FORTRESS]) {
+            $attributes['defense_bonus'] = (1 + $attributes['defense_bonus']) * (1 + $values[TechnologyManager::FORTRESS] / 100) - 1;
         }
 
         if (array_key_exists('construction_time_bonus', $attributes) && $values[TechnologyManager::CONSTRUCTION]) {

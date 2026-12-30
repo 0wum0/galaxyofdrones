@@ -254,6 +254,10 @@ class Simulator implements SimulatorContract
 
         $detection += $this->guards->sum(fn (Movement $fleet) => $fleet->units->sum(fn (Unit $unit) => $unit->detection * $unit->pivot->quantity));
 
+        $technologyManager = app(TechnologyManager::class);
+        $detection *= $technologyManager->factor($this->movement->end->user, TechnologyManager::COUNTER)
+            * $technologyManager->saving($this->movement->user, TechnologyManager::CLOAK);
+
         // Hidden scouts are harder to find.
         return $detection * (1 - app(DesignManager::class)->average($this->movement->user, $this->movement->units, 'stealth'));
     }
@@ -425,7 +429,8 @@ class Simulator implements SimulatorContract
     protected function calculateDefenderUnits()
     {
         $lossRate = app(RepairManager::class)->rate(
-            $this->defenderLossRate, $this->populations->map(fn (Population $population) => [$population->unit, $this->quantity($population)])
+            $this->defenderLossRate, $this->populations->map(fn (Population $population) => [$population->unit, $this->quantity($population)]),
+            user: $this->movement->end->user
         );
 
         // The report shows the ships of all defenders together.
@@ -486,8 +491,10 @@ class Simulator implements SimulatorContract
         }, 0);
 
         if ($total > 0) {
+            // The rest is safe in the vault.
+            $share = app(TechnologyManager::class)->saving($this->movement->end->user, TechnologyManager::VAULT);
             $capacity = min(
-                $total, round($this->capacity * $this->defenderLossRate)
+                floor($total * $share), round($this->capacity * $this->defenderLossRate)
             );
 
             foreach ($this->stocks as $stock) {

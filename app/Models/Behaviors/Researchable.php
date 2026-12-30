@@ -9,6 +9,13 @@ trait Researchable
     use MorphManyResearch;
 
     /**
+     * The laboratory of the player makes the research faster.
+     *
+     * @var float
+     */
+    public $researchFactor = 1;
+
+    /**
      * Get the research experience attribute.
      *
      * @return int
@@ -36,7 +43,7 @@ trait Researchable
     public function getResearchTimeAttribute()
     {
         return round(
-            $this->getAttributeFromArray($this->researchTimeKey()) / config('app.speed')
+            $this->getAttributeFromArray($this->researchTimeKey()) * $this->researchFactor / config('app.speed')
         );
     }
 

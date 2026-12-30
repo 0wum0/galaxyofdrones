@@ -385,8 +385,10 @@ class EspionageManager
         $grids = $planet->grids()->with('building')->whereNotNull('building_id')->get()
             ->filter(fn (Grid $grid) => $grid->building->type == Building::TYPE_SCOUT);
 
-        return (int) ($this->units($planet)->sum(fn (Unit $unit) => $unit->detection * $unit->available)
-            + $grids->sum(fn (Grid $grid) => $grid->building->applyModifiers(['level' => $grid->level])->detection));
+        $factor = app(TechnologyManager::class)->factor($planet->user, TechnologyManager::COUNTER);
+
+        return (int) round($factor * ($this->units($planet)->sum(fn (Unit $unit) => $unit->detection * $unit->available)
+            + $grids->sum(fn (Grid $grid) => $grid->building->applyModifiers(['level' => $grid->level])->detection)));
     }
 
     /**
