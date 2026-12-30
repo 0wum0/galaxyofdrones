@@ -96,6 +96,11 @@ class TaskManager
     const TOUR = 'tour';
 
     /**
+     * The production can lock the same stock at the same time.
+     */
+    const CLAIM_ATTEMPTS = 3;
+
+    /**
      * Nobody has to wait during the guided steps.
      */
     const GUIDED_SECONDS = 10;
@@ -417,7 +422,7 @@ class TaskManager
                 'experience' => $user->experience + $reward['experience'],
                 'solarion' => $user->solarion + $reward['solarion'],
             ]);
-        });
+        }, static::CLAIM_ATTEMPTS);
     }
 
     /**
