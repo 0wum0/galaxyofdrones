@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   pictures:
-    runs-on: macos-26-intel
+    # Not the Intel one: Homebrew has no finished MariaDB for it and compiles for hours.
+    runs-on: macos-26
     timeout-minutes: 90
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -31,7 +32,8 @@ jobs:
       - name: Build App
         run: |
           (brew install --quiet mariadb && mysql.server start && echo ready > /tmp/database) > /tmp/database.log 2>&1 &
-          brew install --quiet xcodegen
+          .github/scripts/xcodegen.sh
+          export PATH="$RUNNER_TEMP/xcodegen/bin:$PATH"
           cd ios
           mkdir -p build
           python3 Tools/site.py
