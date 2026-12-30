@@ -30,23 +30,56 @@ void main() {
     gl_Position = vec4(a_corner.x, -a_corner.y, 0., 1.);
 }`;
 
-/** Two clouds of gas in a different depth and the whole galaxy from far away. */
+/**
+ * Clouds of gas in three depths. Their colors change on the way through the
+ * galaxy, so every region looks different. From far away it is the spiral.
+ */
 const SKY = `${HEAD}
 uniform sampler2D u_nebula;
 uniform sampler2D u_spiral;
+uniform sampler2D u_plasma;
 uniform vec2 u_offset;
 uniform vec3 u_galaxy;
 in vec2 v_pixel;
 out vec4 color;
+const vec3 GAS[6] = vec3[6](vec3(.1, .42, 1.), vec3(.78, .16, .95), vec3(.05, .8, .85),
+    vec3(1., .3, .42), vec3(.32, .25, 1.), vec3(1., .58, .2));
+vec3 gas(float t) {
+    t = mod(t, 6.);
+    int i = int(t);
+    return mix(GAS[i], GAS[(i + 1) % 6], smoothstep(.15, .85, fract(t)));
+}
+float cloud(vec2 p) {
+    return dot(texture(u_nebula, p).rgb, vec3(.45, .55, .5));
+}
 void main() {
-    vec2 flow = vec2(sin(u_time * .021), cos(u_time * .017)) * 9.;
-    vec3 back = texture(u_nebula, (v_pixel + u_offset * .05 + flow) / 1150.).rgb;
-    vec3 front = texture(u_nebula, (v_pixel.yx * vec2(-1., 1.) + u_offset.yx * vec2(-.11, .11)
-        - flow * 1.7) / 1700. + .37).rgb;
-    float breath = .9 + .1 * sin(u_time * .12 + v_pixel.x * .004);
-    vec3 sky = back * back * 1.05 + back * .12 + front * front * .95 * breath;
-    // Strong colors, a grey fog looks dull.
-    sky = max(vec3(0.), mix(vec3(dot(sky, vec3(.3, .5, .2))), sky, 1.35));
+    vec2 flow = vec2(sin(u_time * .021), cos(u_time * .017)) * 14.;
+    vec2 deep = v_pixel + u_offset * .1 + flow;
+    vec2 near = v_pixel + u_offset * .3 - flow * 1.6;
+    vec2 wind = texture(u_plasma, deep / 2100.).gb - .5;
+    float back = cloud(deep / 1250. + wind * .1);
+    float front = cloud(near.yx * vec2(-1., 1.) / 1500. + wind * .16 + .37);
+    float fine = texture(u_plasma, near / 520. + wind * .3).r;
+    float dust = texture(u_plasma, near / 1350. + wind * .22 + .5).g;
+    // The place decides about the colors.
+    vec2 zone = (u_offset * .3 + v_pixel) / 1500.;
+    float tone = zone.x * .9 + zone.y * .55 + sin(zone.y * 1.3) + sin(zone.x * 1.7 + 1.) * .8 + 60.;
+    vec3 low = gas(tone + wind.x * 1.4);
+    vec3 high = gas(tone + 1.35 + wind.y * 1.6 + front * 1.2);
+    float breath = .92 + .08 * sin(u_time * .12 + v_pixel.x * .004);
+    float mist = texture(u_plasma, deep / 1900. + wind * .2 + .3).b;
+    float body = smoothstep(.12, .62, back + mist * .36);
+    float veil = smoothstep(.12, .7, front + fine * mist * .5) * breath;
+    float thread = pow(fine, 2.4) * veil;
+    vec3 sky = vec3(.008, .011, .03) + low * low * .06;
+    sky += low * body * (.3 + .6 * back);
+    sky += high * veil * (.24 + .5 * front) + mix(high, vec3(1.), .45) * thread * .6;
+    // The dark dust lies in front of the light.
+    sky *= 1. - .72 * smoothstep(.55, .9, dust) * (1. - thread);
+    // The heart of a cloud glows.
+    sky += mix(high, vec3(1., .85, .75), .4) * pow(front * body, 2.) * .95;
+    sky = mix(vec3(dot(sky, vec3(.3, .5, .2))), sky, 1.2);
+    sky = max(sky, 0.) / (1. + max(sky.r, max(sky.g, sky.b)) * .55);
     if (u_galaxy.z > .001) {
         vec2 q = v_pixel / u_scale + u_center - u_galaxy.xy;
         float turn = u_time * .003;
@@ -64,7 +97,195 @@ void main() {
         }
     }
     float edge = length(v_pixel / u_view);
-    color = vec4(sky * (1. - edge * .55), 1.);
+    color = vec4(sky * (1. - edge * .4), 1.);
+}`;
+
+/** Other galaxies, very far away. */
+const ISLAND_VERTEX = `${HEAD}${PLACE}
+uniform vec2 u_offset;
+in vec2 a_corner;
+in vec4 a_star;
+in vec3 a_tint;
+out vec2 v_p;
+flat out vec3 v_color;
+void main() {
+    vec2 area = max(u_view * 2.2, vec2(1500.));
+    vec2 pixel = mod(a_star.xy * area - u_offset * .06, area) - area * .5;
+    float size = 26. + a_star.z * a_star.z * 90.;
+    float angle = a_star.w * 6.28;
+    v_p = a_corner;
+    v_color = a_tint;
+    vec2 p = a_corner * vec2(1., .3 + .5 * fract(a_star.w * 7.)) * size;
+    p = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * p;
+    gl_Position = place(pixel + p);
+}`;
+
+const ISLAND = `${HEAD}
+uniform sampler2D u_spiral;
+uniform float u_alpha;
+in vec2 v_p;
+flat in vec3 v_color;
+out vec4 color;
+void main() {
+    float r = length(v_p);
+    vec3 arms = texture(u_spiral, v_p * .3 + .5).rgb;
+    vec3 light = arms * arms * mix(vec3(1., .9, .75), v_color, smoothstep(.1, .7, r)) * 1.1;
+    light += v_color * exp(-r * 5.) * .35;
+    color = vec4(light * smoothstep(1., .55, r) * u_alpha, 0.);
+}`;
+
+/** The light of a sun in the dust around it and in the lens. */
+const GLOW_VERTEX = `${HEAD}${PLACE}
+in vec2 a_corner;
+in vec4 a_place;
+in vec4 a_look;
+out vec2 v_p;
+flat out vec3 v_color;
+flat out float v_seed;
+const vec3 SUNS[5] = vec3[5](vec3(1., .42, .1), vec3(1., .62, .2), vec3(1., .22, .08),
+    vec3(.25, .5, 1.), vec3(1., .8, .6));
+void main() {
+    v_p = a_corner * 9.;
+    v_color = SUNS[int(a_place.w + .5)];
+    v_seed = a_look.x;
+    gl_Position = place(screen(a_place.xy) + v_p * a_place.z * u_scale);
+}`;
+
+const GLOW = `${HEAD}
+uniform sampler2D u_plasma;
+in vec2 v_p;
+flat in vec3 v_color;
+flat in float v_seed;
+out vec4 color;
+void main() {
+    float r = length(v_p);
+    float fade = smoothstep(9., 2., r);
+    float gas = texture(u_plasma, v_p * .045 + v_seed + u_time * .0011).r;
+    float light = exp(-r * .52) * (.18 + 1.05 * gas * gas) * .8;
+    float pulse = 1. + .08 * sin(u_time * .8 + v_seed * 40.);
+    float streak = exp(-abs(v_p.y) * 11.) * exp(-abs(v_p.x) * .5) * .34;
+    color = vec4(v_color * (light + streak * pulse) * fade, 0.);
+}`;
+
+/** Fine dust close to the ship. It becomes a line when the map moves. */
+const DUST_VERTEX = `${HEAD}${PLACE}
+uniform vec2 u_offset;
+uniform vec2 u_speed;
+in vec2 a_corner;
+in vec4 a_star;
+in vec3 a_tint;
+out vec2 v_p;
+flat out vec3 v_color;
+void main() {
+    vec2 area = max(u_view, vec2(700.)) + 160.;
+    float depth = 1.15 + a_star.z * 1.2;
+    vec2 pixel = mod(a_star.xy * area - u_offset * depth, area) - area * .5;
+    vec2 way = -u_speed * depth * .045;
+    float len = length(way);
+    way = len > 90. ? way * 90. / len : way;
+    len = min(len, 90.);
+    vec2 along = len > .01 ? way / len : vec2(1., 0.);
+    float width = .8 + a_star.z * 1.1;
+    v_p = a_corner;
+    v_color = a_tint * (.16 + min(.5, len * .02)) * (.4 + .6 * a_star.w);
+    gl_Position = place(pixel + along * a_corner.x * (len * .5 + width)
+        + vec2(-along.y, along.x) * a_corner.y * width);
+}`;
+
+const DUST = `${HEAD}
+in vec2 v_p;
+flat in vec3 v_color;
+out vec4 color;
+void main() {
+    vec2 q = 1. - v_p * v_p;
+    color = vec4(v_color * q.x * q.y, 0.);
+}`;
+
+/** How deep is this pixel inside of the sensors? The strongest one wins. */
+const RANGE_VERTEX = `${HEAD}${PLACE}
+in vec2 a_corner;
+in vec3 a_circle;
+out vec2 v_pixel;
+flat out float v_radius;
+void main() {
+    v_radius = a_circle.z * u_scale;
+    v_pixel = a_corner * (v_radius + 14.);
+    gl_Position = place(screen(a_circle.xy) + v_pixel);
+}`;
+
+const RANGE = `${HEAD}
+in vec2 v_pixel;
+flat in float v_radius;
+out vec4 color;
+void main() {
+    float r = length(v_pixel);
+    // The wave starts at the tower and gets lost on the way.
+    float share = fract(u_time * .11);
+    float behind = share * v_radius - r;
+    float wave = behind > 0. ? exp(-behind / (v_radius * .05 + 3.)) : exp(behind * .9);
+    wave *= (1. - share) * smoothstep(0., .08, share) * step(r, v_radius);
+    color = vec4(clamp((v_radius - r) / 64. + .25, 0., 1.), wave, 0., 1.);
+}`;
+
+/** One common border for all sensors. */
+const SENSOR = `${HEAD}
+uniform sampler2D u_range;
+in vec2 v_pixel;
+out vec4 color;
+void main() {
+    vec2 uv = vec2(v_pixel.x, -v_pixel.y) / u_view + .5;
+    vec2 range = texture(u_range, uv).rg;
+    float inside = (range.r - .25) * 64.;
+    float line = exp(-inside * inside * .5) * .75;
+    float inner = inside > 0. ? exp(-inside * .13) * .17 : exp(inside * .7) * .17;
+    color = vec4(vec3(.3, .72, 1.) * (range.r > .003 ? line + inner : 0.)
+        + vec3(.25, .65, 1.) * range.g * .1, 0.);
+}`;
+
+/** The borders of the alliances and the ways of the fleets. */
+const LINE_VERTEX = `${HEAD}${PLACE}
+in vec2 a_corner;
+in vec4 a_ends;
+in vec4 a_ink;
+in vec2 a_length;
+out vec2 v_pixel;
+flat out vec2 v_end;
+flat out vec4 v_ink;
+flat out float v_start;
+void main() {
+    vec2 start = screen(a_ends.xy);
+    vec2 end = screen(a_ends.zw);
+    vec2 way = end - start;
+    float len = max(length(way), .0001);
+    vec2 along = way / len;
+    float reach = a_ink.w > .5 ? 16. : 5.;
+    float at = a_corner.x > 0. ? len + reach : -reach;
+    v_pixel = vec2(at, a_corner.y * reach);
+    v_end = vec2(len, reach);
+    v_ink = a_ink;
+    v_start = a_length.x * u_scale;
+    gl_Position = place(start + along * at + vec2(-along.y, along.x) * v_pixel.y);
+}`;
+
+const LINE = `${HEAD}
+in vec2 v_pixel;
+flat in vec2 v_end;
+flat in vec4 v_ink;
+flat in float v_start;
+out vec4 color;
+void main() {
+    float x = clamp(v_pixel.x, 0., v_end.x);
+    float r = length(v_pixel - vec2(x, 0.));
+    float light;
+    if (v_ink.w > .5) {
+        float flow = .8 + .2 * sin((v_start + x) * .012 - u_time * 1.4);
+        light = (exp(-r * r * .7) * .85 + exp(-r * .28) * .3 * flow) * smoothstep(v_end.y, v_end.y * .5, r);
+    } else {
+        // The dots fly to the destination.
+        float at = fract((v_start + x) / 11. - u_time * .8) - .5;
+        light = exp(-(at * at * 60. + r * r * .75)) * .95 + exp(-r * r * .6) * .16;
+    }
+    color = vec4(v_ink.rgb * light, 0.);
 }`;
 
 const STAR_VERTEX = `${HEAD}${PLACE}
@@ -413,7 +634,13 @@ void main() {
 
 export default {
     sky: [SKY_VERTEX, SKY],
+    islands: [ISLAND_VERTEX, ISLAND],
     stars: [STAR_VERTEX, STAR],
+    glow: [GLOW_VERTEX, GLOW],
+    dust: [DUST_VERTEX, DUST],
+    range: [RANGE_VERTEX, RANGE],
+    sensor: [SKY_VERTEX, SENSOR],
+    lines: [LINE_VERTEX, LINE],
     dots: [DOT_VERTEX, DOT],
     suns: [SUN_VERTEX, SUN],
     planets: [PLANET_VERTEX, PLANET],

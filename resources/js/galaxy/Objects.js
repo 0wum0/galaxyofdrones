@@ -70,7 +70,7 @@ export default class Objects {
             id,
             x,
             y,
-            radius: isSun ? 46 * (0.85 + 0.3 * random(id * 3)) : 15 + size * 8,
+            radius: isSun ? 56 * (0.85 + 0.35 * random(id * 3)) : 18 + size * 9.5,
             kind: isSun ? sunKind(random(id * 7)) : kind,
             seed,
             sunX: 0.7,

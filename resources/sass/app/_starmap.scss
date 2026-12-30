@@ -214,12 +214,12 @@
     .leaflet-icon-object.star:before {
         display: none;
     }
+    // The suns of the app are larger.
+    .leaflet-icon-object.star span {
+        bottom: -16%;
+    }
 
     .leaflet-sector {
         animation: none;
-    }
-
-    .leaflet-sensor {
-        fill-opacity: .015;
     }
 }

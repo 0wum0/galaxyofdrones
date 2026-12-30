@@ -278,6 +278,12 @@ export default {
 
             features.forEach(feature => {
                 const { type, kind, id } = feature.properties;
+
+                // The galaxy of the app paints them itself.
+                if (this.galaxy && (type === 'sensor' || feature.geometry.type === 'LineString')) {
+                    return;
+                }
+
                 const key = id === undefined
                     ? `${type}-${JSON.stringify(feature.geometry)}`
                     : `${type}-${kind || ''}-${id}`;
@@ -387,6 +393,8 @@ export default {
                 attributionControl: false,
                 boxZoom: false,
                 crs: L.CRS.Simple,
+                // The lines must not end at the edge while the map moves.
+                renderer: L.svg({ padding: 0.6 }),
                 minZoom: 0,
                 maxZoom: this.maxZoom + (hasGalaxy ? NEAR_ZOOMS : 0),
                 zoomControl: false
@@ -508,6 +516,9 @@ export default {
 
                     if (this.map) {
                         this.showTiles();
+                        // The map has to paint the lines now.
+                        this.redraw();
+                        this.fetchTerritories();
                     }
                 }
             });
@@ -534,16 +545,22 @@ export default {
             const layers = [];
             const point = ([x, y]) => this.map.unproject([x, y], this.maxZoom);
 
-            this.territoryNames = territoryShapes(data).map(({ id, rings, top }) => {
+            const shapes = territoryShapes(data);
+
+            if (this.galaxy) {
+                this.galaxy.setBorders(shapes.map(({ id, rings }) => ({
+                    rings, color: alliances[id].color
+                })));
+            }
+
+            this.territoryNames = shapes.map(({ id, rings, top }) => {
                 const { color, tag, name } = alliances[id];
                 const shape = rings.map(ring => ring.map(point));
 
-                TERRITORY_LINES.forEach(style => layers.push(L.polygon(shape, {
+                (this.galaxy ? [] : TERRITORY_LINES).forEach(style => layers.push(L.polygon(shape, {
                     fill: false,
                     smoothFactor: 0.3,
                     ...style,
-                    // Only the border shines, the galaxy behind it stays dark.
-                    fillOpacity: this.galaxy ? 0.02 : style.fillOpacity,
                     pane: 'territory',
                     interactive: false,
                     color
@@ -814,10 +831,12 @@ export default {
             marker.on('click', () => EventBus.$emit('fleet-click', properties.id));
 
             // The way through a wormhole has two parts.
-            const lines = properties.path.map(part => L.polyline(part.map(coordsToLatLng), {
-                className: `leaflet-movement ${properties.status}`,
-                interactive: false
-            }));
+            const lines = this.galaxy ? [] : properties.path.map(
+                part => L.polyline(part.map(coordsToLatLng), {
+                    className: `leaflet-movement ${properties.status}`,
+                    interactive: false
+                })
+            );
 
             return L.featureGroup([...lines, marker]);
         },

@@ -1,4 +1,5 @@
 import Objects from './Objects';
+import Overlay from './Overlay';
 import shaders from './shaders';
 import Traffic from './Traffic';
 
@@ -9,8 +10,14 @@ import Traffic from './Traffic';
 const LAYER_WIDTH = 1024;
 const LAYER_HEIGHT = 512;
 const PLANET_KINDS = 7;
-const STAR_COUNT = 900;
+const STAR_COUNT = 1300;
 const ROCK_COUNT = 70;
+const ISLAND_COUNT = 9;
+const DUST_COUNT = 90;
+// The range of the sensors is soft, so a small picture is enough.
+const RANGE_RATIO = 0.5;
+// How fast the lines of the dust follow the finger.
+const SPEED_FADE = 0.09;
 const MAX_STREAKS = 24;
 const MAX_RATIO = 2;
 // Leaflet needs this time for one step of the zoom.
@@ -20,7 +27,7 @@ const FAR = 0.13;
 const PLANET_DOTS = 0.03;
 // The picture gets smaller until the device is fast enough.
 const QUALITIES = [1, 0.8, 0.65, 0.5];
-const SLOW = 1 / 38;
+const SLOW = 1 / 45;
 const IDLE_TIME = 6000;
 const CORNERS = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
 
@@ -67,7 +74,9 @@ export default class GalaxyView {
         });
 
         this.traffic = new Traffic();
-        this.offset = [0, 0];
+        this.overlay = new Overlay();
+        this.offset = undefined;
+        this.speed = [0, 0];
         this.time = Math.random() * 200;
         this.quality = 0;
         this.frames = [];
@@ -85,7 +94,7 @@ export default class GalaxyView {
         this.canvas.addEventListener('webglcontextrestored', () => this.prepare());
 
         this.zoomStarted = event => this.startZoom(event);
-        this.touched = () => { this.touchedAt = performance.now(); };
+        this.touched = () => this.moved();
         map.on('zoomanim', this.zoomStarted);
         map.on('move zoom', this.touched);
 
@@ -136,10 +145,30 @@ export default class GalaxyView {
      */
     update(features) {
         this.features = features;
+        this.overlay.update(features);
 
         if (this.objects) {
             this.objects.update(features, this.options.kinds);
         }
+    }
+
+    /**
+     * The map moves its names with its own timer. If it does that after us, the
+     * planets would always be one picture behind, so we get in line again.
+     */
+    moved() {
+        const { currentTime } = document.timeline || {};
+
+        this.touchedAt = performance.now();
+
+        if (this.frame && currentTime && currentTime === this.tickedAt) {
+            cancelAnimationFrame(this.frame);
+            this.frame = requestAnimationFrame(now => this.tick(now));
+        }
+    }
+
+    setBorders(areas) {
+        this.overlay.setBorders(areas);
     }
 
     prepare() {
@@ -169,6 +198,11 @@ export default class GalaxyView {
 
         this.corners = this.buffer(CORNERS);
         this.stars = this.buffer(GalaxyView.starData());
+        this.dust = this.buffer(GalaxyView.dustData());
+        this.lines = this.buffer();
+        this.circles = this.buffer();
+        this.range = undefined;
+        this.overlayVersion = undefined;
         this.rocks = this.buffer(Float32Array.from({ length: ROCK_COUNT * 4 }, (value, index) => (
             index % 4 ? Math.random() : Math.random() * Math.PI * 2
         )));
@@ -190,13 +224,27 @@ export default class GalaxyView {
         for (let i = 0; i < STAR_COUNT; i += 1) {
             const depth = Math.random();
             const isBright = i % 70 === 0;
-            const light = isBright ? 0.75 : 0.35 + 0.65 * Math.random() ** 2;
+            const light = isBright ? 0.75 : 0.4 + 0.75 * Math.random() ** 2;
             const color = colors[Math.floor(Math.random() * colors.length)];
 
             data.push(
-                Math.random(), Math.random(), 0.05 + depth * 0.3,
+                Math.random(), Math.random(), 0.08 + depth * 0.5,
                 isBright ? 6 + Math.random() * 7 : 1.1 + depth * 2,
                 ...color.map(value => value * light)
+            );
+        }
+
+        return new Float32Array(data);
+    }
+
+    static dustData() {
+        const colors = [[0.6, 0.8, 1], [1, 0.85, 0.7], [0.85, 0.7, 1]];
+        const data = [];
+
+        for (let i = 0; i < DUST_COUNT; i += 1) {
+            data.push(
+                Math.random(), Math.random(), Math.random(), Math.random(),
+                ...colors[i % colors.length]
             );
         }
 
@@ -365,6 +413,8 @@ export default class GalaxyView {
     tick(now) {
         this.frame = requestAnimationFrame(next => this.tick(next));
 
+        this.tickedAt = now;
+
         const passed = now - this.last;
         const isIdle = now - this.touchedAt > IDLE_TIME;
         const { level } = this.effects;
@@ -488,13 +538,23 @@ export default class GalaxyView {
         const { x, y, scale } = this.camera(now);
         const center = [(width / 2 - x) / scale, (height / 2 - y) / scale];
 
+        // The same place always has the same sky.
+        this.offset = this.offset || center.slice();
+
         if (this.view) {
             // The sky far away follows slowly, but not during the zoom.
             [0, 1].forEach(index => {
                 const way = (center[index] - this.view.center[index]) * scale;
 
-                if (Math.abs(way) < 400) {
-                    this.offset[index] += way;
+                const isSame = scale === this.view.scale;
+                const isMove = isSame && Math.abs(way) < 400;
+
+                this.offset[index] += isSame ? way : 0;
+
+                if (seconds > 0) {
+                    const share = Math.min(1, seconds / SPEED_FADE);
+
+                    this.speed[index] += ((isMove ? way / seconds : 0) - this.speed[index]) * share;
                 }
             });
         }
@@ -504,9 +564,10 @@ export default class GalaxyView {
         };
 
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+        this.uploadOverlay();
         this.drawSky();
 
-        const margin = 200;
+        const margin = 450;
         const halfX = width / 2 / scale + margin;
         const halfY = height / 2 / scale + margin;
         const visible = this.objects.visible(
@@ -522,6 +583,13 @@ export default class GalaxyView {
         }
 
         const planetCount = visible.planets.length;
+
+        if (scale >= FAR) {
+            this.drawGlow(visible.sunCount);
+        }
+
+        this.drawOverlay();
+        this.drawDust();
 
         // The planets are nearer than the comets.
         this.drawStreaks(seconds, visible.planets);
@@ -551,11 +619,149 @@ export default class GalaxyView {
         gl.uniform3f(program.uniforms.u_galaxy, this.size / 2, this.size / 2, isFar);
         this.bind(program, 'u_nebula', this.textures.nebula, 0);
         this.bind(program, 'u_spiral', this.textures.spiral, 1);
+        this.bind(program, 'u_plasma', this.textures.plasma, 2);
         this.attributes(program, this.corners, [['a_corner', 2]]);
         this.paint(gl.TRIANGLE_STRIP, 4);
 
+        if (isFar < 1) {
+            const islands = this.use('islands');
+
+            gl.uniform1f(islands.uniforms.u_alpha, 1 - isFar);
+            this.bind(islands, 'u_spiral', this.textures.spiral, 0);
+            this.attributes(islands, this.corners, [['a_corner', 2]]);
+            this.attributes(islands, this.dust, [['a_star', 4], ['a_tint', 3]], 1);
+            this.paint(gl.TRIANGLE_STRIP, 4, ISLAND_COUNT);
+        }
+
         this.attributes(this.use('stars'), this.stars, [['a_star', 4], ['a_tint', 3]]);
         this.paint(gl.POINTS, STAR_COUNT);
+    }
+
+    uploadOverlay() {
+        const { gl, overlay } = this;
+
+        if (this.overlayVersion !== overlay.version) {
+            this.overlayVersion = overlay.version;
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.lines);
+            gl.bufferData(gl.ARRAY_BUFFER, overlay.lines || new Float32Array(0), gl.DYNAMIC_DRAW);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.circles);
+            gl.bufferData(gl.ARRAY_BUFFER, overlay.circles, gl.DYNAMIC_DRAW);
+        }
+
+        this.hasRange = overlay.circleCount > 0;
+
+        if (this.hasRange) {
+            this.drawRange(overlay.circleCount);
+        }
+    }
+
+    /**
+     * Join all sensors in a small picture, so only their common border is left.
+     */
+    drawRange(count) {
+        const { gl, canvas } = this;
+        const width = Math.ceil(canvas.width * RANGE_RATIO);
+        const height = Math.ceil(canvas.height * RANGE_RATIO);
+
+        if (!this.range || this.range.width !== width || this.range.height !== height) {
+            this.createRange(width, height);
+        }
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.range.frame);
+        gl.viewport(0, 0, width, height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.blendEquation(gl.MAX);
+
+        const program = this.use('range');
+
+        this.attributes(program, this.corners, [['a_corner', 2]]);
+        this.attributes(program, this.circles, [['a_circle', 3]], 1);
+        this.paint(gl.TRIANGLE_STRIP, 4, count);
+
+        gl.blendEquation(gl.FUNC_ADD);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    createRange(width, height) {
+        const { gl } = this;
+
+        if (this.range) {
+            gl.deleteTexture(this.range.texture);
+            gl.deleteFramebuffer(this.range.frame);
+        }
+
+        const texture = gl.createTexture();
+        const frame = gl.createFramebuffer();
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+        [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(
+            name => gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR)
+        );
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(
+            name => gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE)
+        );
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+        gl.framebufferTexture2D(
+            gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0
+        );
+
+        this.range = {
+            texture, frame, width, height
+        };
+    }
+
+    drawOverlay() {
+        const { gl, overlay } = this;
+
+        if (this.hasRange) {
+            const program = this.use('sensor');
+
+            this.bind(program, 'u_range', this.range.texture, 0);
+            this.attributes(program, this.corners, [['a_corner', 2]]);
+            this.paint(gl.TRIANGLE_STRIP, 4);
+        }
+
+        if (overlay.lineCount) {
+            const program = this.use('lines');
+
+            // The joints of the lines must not be brighter.
+            gl.blendEquation(gl.MAX);
+            this.attributes(program, this.corners, [['a_corner', 2]]);
+            this.attributes(program, this.lines, [
+                ['a_ends', 4], ['a_ink', 4], ['a_length', 2]
+            ], 1);
+            this.paint(gl.TRIANGLE_STRIP, 4, overlay.lineCount);
+            gl.blendEquation(gl.FUNC_ADD);
+        }
+    }
+
+    drawGlow(count) {
+        const { gl } = this;
+        const program = this.use('glow');
+
+        this.bind(program, 'u_plasma', this.textures.plasma, 0);
+        this.attributes(program, this.corners, [['a_corner', 2]]);
+        this.attributes(program, this.suns, [['a_place', 4], ['a_look', 4]], 1);
+        this.paint(gl.TRIANGLE_STRIP, 4, count);
+    }
+
+    drawDust() {
+        const { gl } = this;
+
+        if (this.effects.level !== 'high') {
+            return;
+        }
+
+        const program = this.use('dust');
+
+        gl.uniform2f(program.uniforms.u_speed, ...this.speed);
+        this.attributes(program, this.corners, [['a_corner', 2]]);
+        this.attributes(program, this.dust, [['a_star', 4], ['a_tint', 3]], 1);
+        this.paint(gl.TRIANGLE_STRIP, 4, DUST_COUNT);
     }
 
     drawDots(buffer, count, size, alpha) {
