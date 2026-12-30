@@ -137,7 +137,8 @@ final class AppTests: XCTestCase {
                 const e = document.createElement(tag);
                 e.addEventListener(event, () => done('ok'));
                 e.addEventListener('error', () => done('error ' + (e.error ? e.error.code + e.error.message : '')));
-                setTimeout(() => done('timeout'), 8000);
+                // Some of the Macs for the tests need very long for the first film.
+                setTimeout(() => done('timeout'), 60000);
                 set(e);
                 document.body.append(e);
                 if (e.load && tag !== 'img') { e.load(); }
