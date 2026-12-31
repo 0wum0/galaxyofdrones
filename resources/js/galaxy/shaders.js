@@ -171,18 +171,24 @@ void main() {
     }
     vec3 ink = at.rgb / at.a;
     ink = ink / max(.2, max(ink.r, max(ink.g, ink.b)));
+    // Dark blue would look like a shadow.
+    ink = mix(ink, vec3(1.), .16 * (1. - dot(ink, vec3(.3, .6, .1))));
     float gas = clamp(g.body * .4 + g.veil * .5 + g.thread * .4, 0., 1.);
     // Thick gas reaches further than thin gas, so there is no line at the end.
-    float inside = smoothstep(.02, .6, at.a + (gas - .4) * .4) * smoothstep(.02, .22, at.a);
+    float inside = smoothstep(.02, .85, at.a + (gas - .4) * .45) * smoothstep(.02, .4, at.a);
     vec3 low = mix(ink * ink, ink.brg * .5, .14);
     vec3 high = mix(ink, ink.gbr, .12) + .04;
-    vec3 light = ink * .07 + low * g.body * (.2 + .5 * g.back);
-    light += high * g.veil * (.16 + .45 * g.front) + mix(high, vec3(1.), .35) * g.thread * .4;
-    light *= 1. - .4 * smoothstep(.55, .9, g.dust) * (1. - g.thread);
-    light = light / (1. + max(light.r, max(light.g, light.b)) * .5);
+    // A calm color everywhere, or the area is lost between the clouds of the sky.
+    vec3 light = ink * (.34 + .16 * g.back) + low * g.body * (.26 + .6 * g.back);
+    light += high * g.veil * (.22 + .55 * g.front) + mix(high, vec3(1.), .35) * g.thread * .45;
+    light *= 1. - .3 * smoothstep(.55, .9, g.dust) * (1. - g.thread);
+    // The border glows softly.
+    float rim = smoothstep(.1, .3, at.a) * (1. - smoothstep(.3, .75, at.a));
+    light += ink * rim * (.1 + .2 * gas);
+    light = light / (1. + max(light.r, max(light.g, light.b)) * .45);
     // The sky behind the gas always shines through.
     float vignette = 1. - length(v_pixel / u_view) * .4;
-    color = vec4(light * vignette, .18 + .37 * gas) * inside;
+    color = vec4(light * vignette, .44 + .22 * gas) * inside;
 }`;
 
 /** Other galaxies, very far away. */
