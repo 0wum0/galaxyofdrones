@@ -632,7 +632,9 @@ class SettingController extends Controller
                 'title' => 'Offiziere',
                 'fields' => [
                     Field::bool('game.officer.is_enabled', 'Spieler können Offiziere anheuern')
-                        ->help('Der Energie-Offizier tauscht Rohstoffe in Energie, der Fracht-Offizier schickt sie zum Mutterschiff. Sie arbeiten nur im Hauptspiel.'),
+                        ->help('Neun Offiziere nehmen den Spielern Arbeit ab: Energie, Fracht, Bau, Werft, Wache, Forschung, Missionen, Handel und Verteilung. Sie arbeiten nur im Hauptspiel.'),
+                    Field::bool('game.officer.has_trial', 'Kostenloser Probetag')
+                        ->help('Jeder Spieler darf jeden Offizier einmal einen Tag lang kostenlos testen.'),
                     Field::decimal('game.officer.price_factor', 'Preis-Faktor', 0.1, 100)
                         ->help('1 Tag kostet 1 Solarion, 3 Tage 3, 7 Tage 6, 14 Tage 10 und 30 Tage 18. 2 = doppelt so teuer'),
                     Field::int('game.officer.interval', 'Sie arbeiten alle (Minuten)', 1, 1440),

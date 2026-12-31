@@ -47,15 +47,17 @@ class OfficerController extends Controller
     }
 
     /**
-     * Change the share of the resources.
+     * Change the share of the resources or the settings.
      *
      * @return array
      */
     public function update(Request $request, $type)
     {
-        $data = $request->validate(['percent' => 'required|integer|between:0,100']);
+        $data = $request->validate([
+            'percent' => 'nullable|integer|between:0,100', 'settings' => 'nullable|array|max:10',
+        ]);
 
-        $this->manager->update($request->user(), $type, $data['percent']);
+        $this->manager->update($request->user(), $type, $data['percent'] ?? null, $data['settings'] ?? null);
 
         return $this->manager->state($request->user());
     }

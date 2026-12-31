@@ -43,7 +43,7 @@
                         <div v-if="data.building.type === {{ $type }}" class="modal-body separator officer-link">
                             <img src="{{ App\Game\NewsManager::image("officer-{$officer}") }}" alt="">
                             <p>{{ __("messages.officer.types.{$officer}.hint") }}</p>
-                            <button type="button" class="btn btn-sm btn-primary" @click="openOfficers()">{{ __('messages.officer.open') }}</button>
+                            <button type="button" class="btn btn-sm btn-primary" @click="openOfficers('{{ $officer }}')">{{ __('messages.officer.open') }}</button>
                         </div>
                     @endforeach
                 @endif

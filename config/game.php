@@ -487,6 +487,8 @@ return [
     'officer' => [
         'is_enabled' => true,
         'price_factor' => 1.0,
+        // Everybody can try each officer for one day.
+        'has_trial' => true,
         // The minutes between two rounds.
         'interval' => 15,
     ],

@@ -290,7 +290,7 @@ class QueueManager
      *
      * @return Unit
      */
-    protected function unit(Grid $grid, Unit $unit)
+    public function unit(Grid $grid, Unit $unit)
     {
         $grid->building->applyModifiers($grid->modifiers());
 
