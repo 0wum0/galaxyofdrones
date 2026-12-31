@@ -34,6 +34,11 @@ class Store(context: Context) {
         get() = values.getStringSet("alerts", emptySet())!!.toSet()
         set(value) = values.edit { putStringSet("alerts", value) }
 
+    /** The saved fleets which are already shown. */
+    var rescues: Set<String>
+        get() = values.getStringSet("rescues", emptySet())!!.toSet()
+        set(value) = values.edit { putStringSet("rescues", value) }
+
     /** The address for the messages, as the server wants it. */
     var push: String?
         get() = values.getString("push", null)

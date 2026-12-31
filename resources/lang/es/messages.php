@@ -4928,5 +4928,10 @@ return [
         'enough' => 'Ya hay suficientes naves en camino.',
         'no_ships' => 'En este planeta no hay naves que puedan volar.',
         'no_target' => 'No tienes otro planeta que esté a salvo ahora mismo.',
+        'no_rescue' => 'Estas naves ya no se pueden traer de vuelta.',
+        'still_attacked' => 'Tu planeta sigue bajo ataque. Espera a que termine.',
+        'landing' => 'La flota está aterrizando. Inténtalo de nuevo en un momento.',
+        'hunted' => 'Alguien persigue esta flota. Ahora no puede dar la vuelta.',
+        'no_room' => 'En casa ya no queda sitio para estas naves.',
     ],
 ];

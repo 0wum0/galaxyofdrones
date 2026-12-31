@@ -69,6 +69,12 @@
     <string name="save_text">%1$s Schiffe nach %2$s</string>
     <string name="save_other">Zu einem anderen Planeten:</string>
     <string name="save_none">Du hast keinen anderen sicheren Planeten.</string>
+    <string name="save_resources">+ %1$s Rohstoffe</string>
+    <string name="save_room">Dort haben nur %1$s von %2$s Schiffen Platz.</string>
+    <string name="back">Flotte zurückholen</string>
+    <string name="back_title">Der Angriff ist vorbei</string>
+    <string name="back_text">%1$s Schiffe nach %2$s</string>
+    <string name="back_done">Deine Flotte kommt nach Hause!</string>
     <string name="save_done">Flotte ist in Sicherheit unterwegs!</string>
     <string name="shield">Schild</string>
     <string name="shield_buy">Schild für %1$d Solarion</string>

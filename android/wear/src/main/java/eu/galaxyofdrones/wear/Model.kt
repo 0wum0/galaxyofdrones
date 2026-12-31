@@ -13,6 +13,9 @@ class Empire(json: JSONObject, val loadedAt: Long) {
 
     /** The attack of a friend is an attack. */
     val friends = json.getJSONObject("fleets").list("friends") { Fleet(it) }.filter { fleet -> threats.none { it.id == fleet.id } }
+
+    /** The saved ships which can come home. */
+    val rescues = json.optJSONArray("rescues")?.objects { Rescue(it) }.orEmpty()
     val progress = json.list("progress") { Progress(it) }
     val claimable = json.getJSONObject("tasks").getInt("claimable")
     val login = json.getJSONObject("tasks").optJSONObject("login")?.let { Login(it) }
@@ -152,12 +155,24 @@ class Building(json: JSONObject) {
     val remaining = if (json.isNull("remaining")) null else json.getInt("remaining")
 }
 
+/** Ships which left their planet because of an attack. */
+class Rescue(json: JSONObject) {
+    val id = json.getInt("id")
+    val from: String = json.getString("from")
+    val to: String = json.getString("to")
+    val ships = json.getLong("ships")
+    val isFlying = json.getBoolean("is_flying")
+    val seconds = json.getInt("seconds")
+}
+
 /** What helps against an attack. */
 class Defense(json: JSONObject) {
     class Target(json: JSONObject) {
         val id = json.getInt("id")
         val name: String = json.getString("name")
         val seconds = json.getInt("seconds")
+        val ships = json.getLong("ships")
+        val resources = json.optLong("resources")
     }
 
     private val defend = json.optJSONObject("defend")

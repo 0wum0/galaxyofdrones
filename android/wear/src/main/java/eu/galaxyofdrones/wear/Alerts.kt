@@ -69,20 +69,43 @@ object Alerts {
         val ids = attacks.map { it.id.toString() }.toSet()
         val known = game.store.alerts
 
-        (known - ids).forEach { NotificationManagerCompat.from(context).cancel(tag(it.toInt()), 1) }
+        (known - ids).forEach { NotificationManagerCompat.from(context).cancel(tag(ATTACK, it.toInt()), 1) }
 
         val shown = attacks.filter { it.id.toString() !in known }.filter { attack ->
             val defense = runCatching { Defense(game.send("GET", "threat/${attack.id}")) }.getOrNull() ?: return@filter false
 
             // The attack now has its own message with buttons.
             listOf("galaxy-attack", "season-attack").forEach { NotificationManagerCompat.from(context).cancel(it, 1) }
-            show(context, tag(attack.id), attack(context, empire, attack, defense))
+            show(context, tag(ATTACK, attack.id), attack(context, empire, attack, defense))
             true
         }.map { it.id.toString() }
 
         // Without the buttons it tries again next time.
         game.store.alerts = (known intersect ids) + shown
+
+        // Right after the attack it is time to call the ships back.
+        empire.attacks.forEach { RefreshWorker.after(context, it.id, empire.left(it.remaining)) }
+        checkRescues(context, game, empire)
     }
+
+    private fun checkRescues(context: Context, game: Game, empire: Empire) {
+        val rescues = if (game.store.hasAttacks) empire.rescues.take(MAX) else emptyList()
+        val ids = rescues.map { it.id.toString() }.toSet()
+        val known = game.store.rescues
+
+        (known - ids).forEach { NotificationManagerCompat.from(context).cancel(tag(OrderWorker.BACK, it.toInt()), 1) }
+        rescues.filter { it.id.toString() !in known }.forEach { show(context, tag(OrderWorker.BACK, it.id), rescue(context, it)) }
+        game.store.rescues = ids
+    }
+
+    private fun rescue(context: Context, rescue: Rescue) = build(
+        context, NEWS, context.getString(R.string.back_title),
+        context.getString(R.string.back_text, Format.number(rescue.ships), rescue.to) + " · " + Format.time(rescue.seconds), null,
+    ).setLargeIcon(picture(context, R.drawable.menu_save)).addAction(
+        NotificationCompat.Action.Builder(
+            R.drawable.ic_save, context.getString(R.string.back), order(context, OrderWorker.BACK, rescue.id),
+        ).build(),
+    ).build()
 
     fun attack(context: Context, empire: Empire, attack: Fleet, defense: Defense): Notification {
         val lines = listOfNotNull(
@@ -119,15 +142,15 @@ object Alerts {
         else -> R.string.outlook_bad
     }
 
-    fun sending(context: Context, fleet: Int) = show(
-        context, tag(fleet),
-        build(context, NEWS, context.getString(R.string.app_name), context.getString(R.string.working), "threat/$fleet")
+    fun sending(context: Context, order: String, fleet: Int) = show(
+        context, tag(order, fleet),
+        build(context, NEWS, context.getString(R.string.app_name), context.getString(R.string.working), screen(order, fleet))
             .setProgress(0, 0, true).setSilent(true).build(),
     )
 
-    fun answer(context: Context, fleet: Int, text: String, isDone: Boolean) = show(
-        context, tag(fleet),
-        build(context, if (isDone) NEWS else ATTACK, context.getString(R.string.app_name), text, "threat/$fleet").build(),
+    fun answer(context: Context, order: String, fleet: Int, text: String, isDone: Boolean) = show(
+        context, tag(order, fleet),
+        build(context, if (isDone) NEWS else ATTACK, context.getString(R.string.app_name), text, screen(order, fleet)).build(),
     )
 
     /** Only the old watches show this while they work. */
@@ -137,7 +160,9 @@ object Alerts {
 
     fun clear(context: Context) = NotificationManagerCompat.from(context).cancelAll()
 
-    private fun tag(fleet: Int) = "threat-$fleet"
+    private fun tag(order: String, fleet: Int) = if (order == OrderWorker.BACK) "rescue-$fleet" else "threat-$fleet"
+
+    private fun screen(order: String, fleet: Int) = if (order == OrderWorker.BACK) null else "threat/$fleet"
 
     private fun build(context: Context, channel: String, title: String, text: String, screen: String?) =
         NotificationCompat.Builder(context, channel)

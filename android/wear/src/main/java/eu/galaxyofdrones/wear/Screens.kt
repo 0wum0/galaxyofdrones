@@ -215,9 +215,13 @@ fun ThreatScreen(empire: Empire, command: Command, id: Int) {
                     plan.targets.firstOrNull()?.let { target ->
                         item {
                             Line(
-                                spec, stringResource(R.string.save), stringResource(R.string.save_text, Format.number(plan.savedShips), target.name) + " · " + Format.time(target.seconds),
+                                spec, stringResource(R.string.save), stringResource(R.string.save_text, Format.number(target.ships), target.name) + " · " + Format.time(target.seconds) +
+                                    if (target.resources > 0) "\n" + stringResource(R.string.save_resources, Format.number(target.resources)) else "",
                                 R.drawable.menu_save, true, Color(0xFF17406F), LightBlue,
                             ) { fly(target) }
+                        }
+                        if (target.ships < plan.savedShips) {
+                            note(spec, Gold) { stringResource(R.string.save_room, Format.number(target.ships), Format.number(plan.savedShips)) }
                         }
                     } ?: note(spec) { stringResource(R.string.save_none) }
 

@@ -69,6 +69,12 @@
     <string name="save_text">%1$s naves a %2$s</string>
     <string name="save_other">A otro planeta:</string>
     <string name="save_none">No tienes otro planeta seguro.</string>
+    <string name="save_resources">+ %1$s recursos</string>
+    <string name="save_room">Allí solo caben %1$s de %2$s naves.</string>
+    <string name="back">Traer la flota</string>
+    <string name="back_title">El ataque ha terminado</string>
+    <string name="back_text">%1$s naves a %2$s</string>
+    <string name="back_done">¡Tu flota vuelve a casa!</string>
     <string name="save_done">¡La flota vuela a un lugar seguro!</string>
     <string name="shield">Escudo</string>
     <string name="shield_buy">Escudo por %1$d Solarion</string>

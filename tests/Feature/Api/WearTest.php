@@ -4,11 +4,15 @@ namespace Tests\Feature\Api;
 
 use App\Game\AccountManager;
 use App\Game\WearManager;
+use App\Models\Grid;
 use App\Models\Movement;
 use App\Models\Planet;
 use App\Models\Population;
 use App\Models\PushSubscription;
+use App\Models\Rescue;
+use App\Models\Resource;
 use App\Models\Shield;
+use App\Models\Stock;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Wearable;
@@ -46,7 +50,10 @@ class WearTest extends FleetTestCase
 
     protected function secondPlanet()
     {
-        return Planet::factory()->create(['user_id' => $this->player->id, 'x' => 5000, 'y' => 5000]);
+        $planet = Planet::factory()->create(['user_id' => $this->player->id, 'x' => 5000, 'y' => 5000, 'supply' => 5000]);
+        Grid::factory()->create(['planet_id' => $planet->id, 'building_id' => null, 'level' => null]);
+
+        return $planet;
     }
 
     public function testPairing()
@@ -220,6 +227,112 @@ class WearTest extends FleetTestCase
         $this->fleet($this->enemy, $planet->id, Movement::TYPE_ATTACK, [$this->fighter->id => 900]);
         Population::updateOrCreate(['planet_id' => $this->player->capital_id, 'unit_id' => $scout->id], ['quantity' => 7]);
         $this->assertSame([], $this->watch($token, 'GET', $path)->json('save.targets'));
+    }
+
+    protected function rescue($supply = 5000)
+    {
+        $token = $this->connect();
+        $freighter = Unit::findByType(Unit::TYPE_TRANSPORTER);
+        $freighter->update(['speed' => 1, 'capacity' => 100]);
+        Population::updateOrCreate(['planet_id' => $this->player->capital_id, 'unit_id' => $freighter->id], ['quantity' => 3]);
+        $this->player->capital->update(['capacity' => 5000]);
+        $resource = Resource::firstOrFail();
+        Stock::where('planet_id', $this->player->capital_id)->delete();
+        Stock::insert(['planet_id' => $this->player->capital_id, 'resource_id' => $resource->id, 'quantity' => 1000, 'last_quantity_changed' => now()]);
+        $attack = $this->fleet($this->enemy, $this->player->capital_id, Movement::TYPE_ATTACK, [$this->fighter->id => 900], 60);
+        $refuge = $this->secondPlanet();
+        $refuge->update(['capacity' => 250, 'supply' => $supply]);
+
+        // The other storage is smaller than the freighters.
+        $supply < 5000 || $this->assertSame(250, $this->watch($token, 'GET', "threat/{$attack->id}")->json('save.targets.0.resources'));
+        $this->watch($token, 'POST', "threat/{$attack->id}/save")->assertNoContent();
+
+        return [$token, $refuge, $resource, $attack];
+    }
+
+    protected function amount($planetId, $resource)
+    {
+        return (int) Stock::where('planet_id', $planetId)->where('resource_id', $resource->id)->first()?->getRawOriginal('quantity');
+    }
+
+    public function testTurnAround()
+    {
+        [$token, $refuge, $resource, $attack] = $this->rescue();
+        $flight = Movement::where('user_id', $this->player->id)->sole();
+        $this->assertSame(250, (int) $flight->resources->sum('pivot.quantity'));
+        $this->assertSame(750, $this->amount($this->player->capital_id, $resource));
+
+        // Not while the attack is still coming.
+        $id = Rescue::sole()->id;
+        $this->assertSame([], $this->watch($token, 'GET', 'state')->assertOk()->json('rescues'));
+        $this->watch($token, 'POST', "rescue/{$id}")->assertStatus(422);
+
+        Carbon::setTestNow(now()->addSeconds(100));
+        $attack->delete();
+        $rescue = $this->watch($token, 'GET', 'state')->assertOk()->json('rescues.0');
+        $this->assertSame([$id, 103, true, 100], [$rescue['id'], $rescue['ships'], $rescue['is_flying'], $rescue['seconds']]);
+        $this->watch($this->connect($this->enemy), 'POST', "rescue/{$id}")->assertStatus(422);
+
+        $before = $flight->fresh()->position();
+        $this->watch($token, 'POST', "rescue/{$id}")->assertNoContent();
+        $flight = $flight->fresh();
+        $this->assertSame([$refuge->id, $this->player->capital_id, 100], [$flight->start_id, $flight->end_id, $flight->remaining]);
+        $this->assertEqualsWithDelta($before[0], $flight->position()[0], 2);
+        $this->assertSame(0, Rescue::count());
+        $this->watch($token, 'POST', "rescue/{$id}")->assertStatus(422);
+
+        Carbon::setTestNow(now()->addSeconds(101));
+        $this->finishAll();
+        $this->assertSame(0, Movement::count());
+        $units = $this->player->units()->get()->pluck('pivot.quantity', 'id');
+        $this->assertSame(100, (int) $units[$this->fighter->id]);
+    }
+
+    public function testRefugeWithoutRoom()
+    {
+        [$token, $refuge, , $attack] = $this->rescue(20);
+        $this->assertSame(20, (int) Movement::where('user_id', $this->player->id)->sole()->units->sum(fn ($unit) => $unit->pivot->quantity * $unit->supply));
+
+        // The ships on the way have already taken the places.
+        $this->assertSame([], $this->watch($token, 'GET', "threat/{$attack->id}")->json('save.targets'));
+        $this->watch($token, 'POST', "threat/{$attack->id}/save")->assertStatus(422);
+
+        Movement::where('user_id', $this->player->id)->update(['ended_at' => now()]);
+        Carbon::setTestNow(now()->addSeconds(5));
+        $this->finishAll();
+        $this->assertSame(20, (int) $refuge->fresh()->used_supply);
+    }
+
+    public function testHuntedFleet()
+    {
+        [$token, , , $attack] = $this->rescue();
+        $attack->delete();
+        $flight = Movement::where('user_id', $this->player->id)->sole();
+        $this->fleet($this->enemy, $this->player->capital_id, Movement::TYPE_INTERCEPT, [$this->fighter->id => 5])->update(['target_id' => $flight->id]);
+        $this->watch($token, 'POST', 'rescue/'.Rescue::sole()->id)->assertStatus(422);
+        $this->assertSame($this->player->capital_id, $flight->fresh()->start_id);
+    }
+
+    public function testComeBack()
+    {
+        [$token, $refuge, $resource, $attack] = $this->rescue();
+        $attack->delete();
+        Movement::query()->update(['ended_at' => now()]);
+        Carbon::setTestNow(now()->addSeconds(5));
+        $this->finishAll();
+        $this->assertSame(250, $this->amount($refuge->id, $resource));
+
+        // Some ships are lost and some are new.
+        Population::where('planet_id', $refuge->id)->where('unit_id', $this->fighter->id)->update(['quantity' => 40]);
+        $rescue = $this->watch($token, 'GET', 'state')->json('rescues.0');
+        $this->assertSame([43, false], [$rescue['ships'], $rescue['is_flying']]);
+
+        $this->watch($token, 'POST', "rescue/{$rescue['id']}")->assertNoContent();
+        $flight = Movement::sole();
+        $this->assertSame([$refuge->id, $this->player->capital_id], [$flight->start_id, $flight->end_id]);
+        $this->assertSame([43, 250], [(int) $flight->units->sum('pivot.quantity'), (int) $flight->resources->sum('pivot.quantity')]);
+        $this->assertSame(0, $this->amount($refuge->id, $resource));
+        $this->assertSame([], $this->watch($token, 'GET', 'state')->assertOk()->json('rescues'));
     }
 
     public function testShield()

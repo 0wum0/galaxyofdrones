@@ -69,6 +69,12 @@
     <string name="save_text">%1$s vaisseaux vers %2$s</string>
     <string name="save_other">Vers une autre planète :</string>
     <string name="save_none">Tu n’as pas d’autre planète sûre.</string>
+    <string name="save_resources">+ %1$s ressources</string>
+    <string name="save_room">Seuls %1$s vaisseaux sur %2$s y trouvent de la place.</string>
+    <string name="back">Rappeler la flotte</string>
+    <string name="back_title">L’attaque est terminée</string>
+    <string name="back_text">%1$s vaisseaux vers %2$s</string>
+    <string name="back_done">Ta flotte rentre à la maison !</string>
     <string name="save_done">La flotte file à l’abri !</string>
     <string name="shield">Bouclier</string>
     <string name="shield_buy">Bouclier pour %1$d Solarion</string>

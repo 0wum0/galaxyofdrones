@@ -4928,5 +4928,10 @@ return [
         'enough' => 'Wystarczająco dużo statków jest już w drodze.',
         'no_ships' => 'Na tej planecie nie ma statków, które mogą latać.',
         'no_target' => 'Nie masz innej planety, która jest teraz bezpieczna.',
+        'no_rescue' => 'Tych statków nie można już sprowadzić.',
+        'still_attacked' => 'Twoja planeta jest nadal atakowana. Poczekaj, aż atak się skończy.',
+        'landing' => 'Flota właśnie ląduje. Spróbuj ponownie za chwilę.',
+        'hunted' => 'Ktoś ściga tę flotę. Teraz nie może zawrócić.',
+        'no_room' => 'W domu nie ma już miejsca dla tych statków.',
     ],
 ];

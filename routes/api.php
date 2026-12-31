@@ -1131,6 +1131,7 @@ Route::group([
     Route::post('threat/{fleet}/defend', [WearController::class, 'defend'])->name('wear_defend')->whereNumber('fleet');
     Route::post('threat/{fleet}/save', [WearController::class, 'save'])->name('wear_save')->whereNumber('fleet');
     Route::post('threat/{fleet}/call', [FleetController::class, 'call'])->name('wear_call')->whereNumber('fleet');
+    Route::post('rescue/{rescue}', [WearController::class, 'comeBack'])->name('wear_rescue')->whereNumber('rescue');
     Route::post('shield/{planet}', [ShieldController::class, 'store'])->name('wear_shield')->whereNumber('planet');
 
     Route::post('login', [TaskController::class, 'claimLogin'])->name('wear_login');

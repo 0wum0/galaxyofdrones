@@ -59,6 +59,17 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             )
         }
 
+        /** Look again as soon as the attack is over. */
+        fun after(context: Context, attack: Int, seconds: Int) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "refresh-$attack", ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<RefreshWorker>()
+                    .setConstraints(online)
+                    .setInitialDelay(seconds + 20L, TimeUnit.SECONDS)
+                    .build(),
+            )
+        }
+
         fun cancel(context: Context) {
             runCatching { WorkManager.getInstance(context).cancelUniqueWork(PERIODIC) }
         }
@@ -76,15 +87,16 @@ class OrderWorker(context: Context, parameters: WorkerParameters) : CoroutineWor
         val body = inputData.getInt(PLANET, 0).takeIf { it > 0 }?.let { JSONObject().put("planet_id", it) }
 
         try {
-            game.order("threat/$fleet/$order", body)
-            Alerts.answer(applicationContext, fleet, applicationContext.getString(when (order) {
+            game.order(if (order == BACK) "rescue/$fleet" else "threat/$fleet/$order", body)
+            Alerts.answer(applicationContext, order, fleet, applicationContext.getString(when (order) {
                 DEFEND -> R.string.defend_done
                 SAVE -> R.string.save_done
+                BACK -> R.string.back_done
                 else -> R.string.call_done
             }), true)
         } catch (e: ApiError) {
             // It is not sent again: nobody knows whether the first order arrived.
-            Alerts.answer(applicationContext, fleet, game.message(e), false)
+            Alerts.answer(applicationContext, order, fleet, game.message(e), false)
         }
 
         return Result.success()
@@ -93,6 +105,7 @@ class OrderWorker(context: Context, parameters: WorkerParameters) : CoroutineWor
     companion object {
         const val DEFEND = "defend"
         const val SAVE = "save"
+        const val BACK = "back"
         const val ORDER = "order"
         const val FLEET = "fleet"
         const val PLANET = "planet"
@@ -115,7 +128,7 @@ class ActionReceiver : BroadcastReceiver() {
         val order = intent.getStringExtra(OrderWorker.ORDER) ?: return
         val fleet = intent.getIntExtra(OrderWorker.FLEET, 0)
 
-        Alerts.sending(context, fleet)
+        Alerts.sending(context, order, fleet)
         OrderWorker.start(context, order, fleet, intent.getIntExtra(OrderWorker.PLANET, 0))
     }
 }

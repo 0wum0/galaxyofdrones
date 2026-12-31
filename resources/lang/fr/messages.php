@@ -4928,5 +4928,10 @@ return [
         'enough' => 'Assez de vaisseaux sont déjà en route.',
         'no_ships' => 'Aucun vaisseau de cette planète ne peut voler.',
         'no_target' => 'Tu n’as pas d’autre planète en sécurité pour le moment.',
+        'no_rescue' => 'Ces vaisseaux ne peuvent plus être rappelés.',
+        'still_attacked' => 'Ta planète est encore attaquée. Attends la fin de l’attaque.',
+        'landing' => 'La flotte est en train d’atterrir. Réessaie dans un instant.',
+        'hunted' => 'Quelqu’un poursuit cette flotte. Elle ne peut pas faire demi-tour maintenant.',
+        'no_room' => 'Il n’y a plus de place chez toi pour ces vaisseaux.',
     ],
 ];

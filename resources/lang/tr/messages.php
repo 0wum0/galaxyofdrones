@@ -4928,5 +4928,10 @@ return [
         'enough' => 'Yeterince gemi zaten yolda.',
         'no_ships' => 'Bu gezegende uçabilecek gemi yok.',
         'no_target' => 'Şu anda güvende olan başka gezegenin yok.',
+        'no_rescue' => 'Bu gemiler artık geri getirilemez.',
+        'still_attacked' => 'Gezegenin hâlâ saldırı altında. Saldırı bitene kadar bekle.',
+        'landing' => 'Filo şu anda iniyor. Birazdan tekrar dene.',
+        'hunted' => 'Biri bu filonun peşinde. Şimdi geri dönemez.',
+        'no_room' => 'Evde bu gemiler için yer kalmadı.',
     ],
 ];

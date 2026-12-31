@@ -106,6 +106,18 @@ fun HomeScreen(empire: Empire, command: Command, open: (String) -> Unit) = ListS
         note(spec, Gold) { command.failure.orEmpty() + "\n" + stringResource(R.string.offline) }
     }
 
+    empire.rescues.forEach { rescue ->
+        item(key = "rescue-${rescue.id}") {
+            val done = stringResource(R.string.back_done)
+
+            Line(
+                spec, stringResource(R.string.back),
+                stringResource(R.string.back_text, Format.number(rescue.ships), rescue.to) + " · " + Format.time(rescue.seconds),
+                R.drawable.menu_save, true, Color(0xFF17406F), LightBlue,
+            ) { command.order("rescue/${rescue.id}", done) }
+        }
+    }
+
     val lines = listOf(
         Entry("radar", R.string.radar, R.drawable.menu_radar, empire.fleets.size + empire.threats.size, empire.threats.isNotEmpty()),
         Entry("progress", R.string.progress, R.drawable.menu_progress, empire.progress.size),
@@ -143,6 +155,7 @@ private fun Hero(empire: Empire, command: Command, open: (String) -> Unit) {
     var index by rememberSaveable { mutableIntStateOf(empire.planets.indexOfFirst { it.isCurrent }.coerceAtLeast(0)) }
     val planet = empire.planets.getOrNull(index % empire.planets.size.coerceAtLeast(1))
     val attack = empire.attacks.firstOrNull()
+    val rescue = empire.rescues.firstOrNull()
     val height = screenHeight()
 
     Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.TopCenter) {
@@ -170,6 +183,17 @@ private fun Hero(empire: Empire, command: Command, open: (String) -> Unit) {
                 ) {
                     Image(painterResource(R.drawable.ic_defend), null, Modifier.padding(end = 6.dp).size(18.dp))
                     Text(Format.time(empire.left(attack.remaining, now)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+            } else if (rescue != null) {
+                val done = stringResource(R.string.back_done)
+
+                Row(
+                    Modifier.clip(CircleShape).background(Blue).clickable { command.order("rescue/${rescue.id}", done) }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(painterResource(R.drawable.ic_save), null, Modifier.padding(end = 5.dp).size(15.dp))
+                    Text(stringResource(R.string.back), maxLines = 1, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                 }
             } else {
                 Text(

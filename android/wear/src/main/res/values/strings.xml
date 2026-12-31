@@ -70,6 +70,12 @@
     <string name="save_text">%1$s ships to %2$s</string>
     <string name="save_other">Fly to another planet:</string>
     <string name="save_none">You have no other planet which is safe.</string>
+    <string name="save_resources">+ %1$s resources</string>
+    <string name="save_room">Only %1$s of %2$s ships find room there.</string>
+    <string name="back">Bring fleet back</string>
+    <string name="back_title">The attack is over</string>
+    <string name="back_text">%1$s ships to %2$s</string>
+    <string name="back_done">Your fleet is coming home!</string>
     <string name="save_done">Fleet is safe on its way!</string>
     <string name="shield">Shield</string>
     <string name="shield_buy">Shield for %1$d Solarion</string>

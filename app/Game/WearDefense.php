@@ -4,6 +4,9 @@ namespace App\Game;
 
 use App\Models\Movement;
 use App\Models\Planet;
+use App\Models\Rescue;
+use App\Models\Resource;
+use App\Models\Stock;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Universe;
@@ -31,6 +34,11 @@ class WearDefense
 
     const GOOD = 1.5;
     const CLOSE = 0.8;
+
+    /**
+     * After that the ships have found a new home.
+     */
+    const RESCUE_DAYS = 7;
 
     const SHIPS = [
         Unit::TYPE_TRANSPORTER, Unit::TYPE_SCOUT, Unit::TYPE_FIGHTER,
@@ -123,23 +131,283 @@ class WearDefense
                 $this->fail('no_target');
             }
 
-            // The manager takes the ships from the current planet of the player.
-            $planet->setRelation('user', $user);
-            $guard = $this->auth->guard();
-            $before = $guard->user();
+            $refuge = $user->planets()->findOrFail($target['id']);
+            $ships = $this->fitting($user, $refuge, $ships);
+            $quantities = $ships->pluck('available', 'id')->toBase();
+            $cargo = $this->cargo($user, $planet, $refuge, $ships);
+            $fleet = $this->fly($user, $planet, $refuge, $quantities, $cargo);
 
-            try {
-                $guard->setUser($user->setRelation('current', $planet));
-
-                $this->movementManager->createSupport(
-                    $user->planets()->findOrFail($target['id']),
-                    Unit::findAllByIds($ships->pluck('id')),
-                    $ships->pluck('available', 'id')->toBase()
-                );
-            } finally {
-                $guard->setUser($before);
-            }
+            Rescue::create([
+                'user_id' => $user->id,
+                'movement_id' => $fleet->id,
+                'home_id' => $planet->id,
+                'refuge_id' => $refuge->id,
+                'units' => $quantities->all(),
+                'resources' => $cargo->all(),
+            ]);
         });
+    }
+
+    /**
+     * Get the saved ships which can go home, because nobody attacks it anymore.
+     *
+     * @return array
+     */
+    public function rescues(User $user)
+    {
+        $attacked = $this->attacked($user);
+
+        return Rescue::with('home', 'refuge', 'movement')
+            ->where('user_id', $user->id)
+            ->where('created_at', '>', Carbon::now()->subDays(static::RESCUE_DAYS))
+            ->latest('id')
+            ->get()
+            ->filter(fn (Rescue $rescue) => $rescue->home?->user_id == $user->id
+                && $rescue->refuge?->user_id == $user->id && ! $attacked->contains($rescue->home_id))
+            ->map(function (Rescue $rescue) use ($user) {
+                $fleet = $this->fleetOf($rescue);
+
+                if ($fleet && $fleet->remaining < 2) {
+                    return;
+                }
+
+                $ships = $fleet ? collect() : $this->returning($user, $rescue);
+                $quantity = $fleet ? $fleet->units->sum('pivot.quantity') : $ships->sum('available');
+
+                return $quantity ? [
+                    'id' => $rescue->id,
+                    'from' => $rescue->refuge->display_name,
+                    'to' => $rescue->home->display_name,
+                    'ships' => (int) $quantity,
+                    'is_flying' => (bool) $fleet,
+                    'seconds' => $fleet
+                        ? max(1, (int) $fleet->created_at->diffInSeconds(Carbon::now(), true))
+                        : $this->flightTime($rescue->refuge, $rescue->home, $ships),
+                ] : null;
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Bring the saved ships home. A fleet which still flies turns around.
+     */
+    public function comeBack(User $user, $rescueId)
+    {
+        DB::transaction(function () use ($user, $rescueId) {
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $rescue = Rescue::where('user_id', $user->id)->find($rescueId);
+
+            if (! $rescue || $rescue->home?->user_id != $user->id || $rescue->refuge?->user_id != $user->id) {
+                $this->fail('no_rescue');
+            }
+
+            if ($this->attacked($user)->contains($rescue->home_id)) {
+                $this->fail('still_attacked');
+            }
+
+            $fleet = Movement::whereKey($rescue->movement_id)->lockForUpdate()->first();
+
+            if ($fleet) {
+                $this->turnAround($user, $fleet);
+            } else {
+                $ships = $this->returning($user, $rescue);
+
+                if ($ships->isEmpty()) {
+                    $this->fail('no_rescue');
+                }
+
+                $this->fly(
+                    $user, $rescue->refuge, $rescue->home, $ships->pluck('available', 'id')->toBase(),
+                    $this->cargo($user, $rescue->refuge, $rescue->home, $ships, $rescue->resources)
+                );
+            }
+
+            $rescue->delete();
+        });
+    }
+
+    /**
+     * The way back takes as long as the fleet has been flying.
+     */
+    protected function turnAround(User $user, Movement $fleet)
+    {
+        if ($fleet->remaining < 2) {
+            $this->fail('landing');
+        }
+
+        // Somebody who already hunts the fleet has calculated the old way.
+        if ($this->fleetManager->followers($fleet, Movement::TYPE_INTERCEPT)->isNotEmpty()) {
+            $this->fail('hunted');
+        }
+
+        // New ships could have taken the places at home.
+        if ($fleet->start_id != $user->capital_id && $this->room($user, $fleet->start) < $this->supply($fleet)) {
+            $this->fail('no_room');
+        }
+
+        $now = Carbon::now();
+        $elapsed = max(1, (int) $fleet->created_at->diffInSeconds($now, true));
+        $passage = $fleet->passage() ?: [null, null, null, null];
+
+        // As if it had started at the other end, so it stays where it is on the starmap.
+        $fleet->forceFill([
+            'start_id' => $fleet->end_id,
+            'end_id' => $fleet->start_id,
+            'via_x' => $passage[2],
+            'via_y' => $passage[3],
+            'out_x' => $passage[0],
+            'out_y' => $passage[1],
+            'created_at' => $now->copy()->subSeconds($fleet->remaining),
+            'ended_at' => $now->copy()->addSeconds($elapsed),
+        ])->save();
+
+        $this->movementManager->launch($fleet->fresh());
+    }
+
+    /**
+     * Send ships and their cargo from one own planet to another one.
+     *
+     * @return Movement
+     */
+    protected function fly(User $user, Planet $from, Planet $to, Collection $quantities, Collection $cargo)
+    {
+        // The manager takes the ships from the current planet of the player.
+        $from->setRelation('user', $user);
+        $guard = $this->auth->guard();
+        $before = $guard->user();
+
+        try {
+            $guard->setUser($user->setRelation('current', $from));
+            $movement = $this->movementManager->createSupport($to, Unit::findAllByIds($quantities->keys()), $quantities);
+
+            foreach (Resource::findAllByIds($cargo->keys()) as $resource) {
+                $this->storageManager->decrementStock($from, $resource, $cargo->get($resource->id));
+                $movement->resources()->attach($resource->id, ['quantity' => $cargo->get($resource->id)]);
+            }
+
+            return $movement;
+        } finally {
+            $guard->setUser($before);
+        }
+    }
+
+    /**
+     * Load the most valuable resources, as much as the freighters carry and the other storage takes.
+     *
+     * @param array|null $limits only these resources, keyed by the id
+     *
+     * @return Collection the quantities, keyed by the resource id
+     */
+    protected function cargo(User $user, Planet $from, Planet $to, Collection $ships, ?array $limits = null)
+    {
+        $room = (int) $ships->where('type', Unit::TYPE_TRANSPORTER)->sum(fn (Unit $unit) => $unit->available * $unit->capacity);
+
+        // The storage of the mothership has no limit.
+        if ($to->id != $user->capital_id) {
+            $room = min($room, max(0, (int) $to->free_capacity));
+        }
+
+        $stored = $limits !== null && $from->id == $user->capital_id
+            ? $user->resources()->get()->pluck('pivot.quantity', 'id')
+            : collect();
+        $quantities = $from->stocks()->get()
+            ->mapWithKeys(fn (Stock $stock) => [$stock->resource_id => (int) $stock->setRelation('planet', $from)->quantity]);
+
+        foreach ($stored as $id => $quantity) {
+            $quantities[$id] = $quantities->get($id, 0) + (int) $quantity;
+        }
+
+        $cargo = collect();
+
+        foreach (Resource::whereKey($quantities->keys())->orderByDesc('efficiency')->orderBy('id')->get() as $resource) {
+            $quantity = min($room, $quantities->get($resource->id), $limits === null ? PHP_INT_MAX : (int) ($limits[$resource->id] ?? 0));
+
+            if ($quantity > 0) {
+                $cargo[$resource->id] = $quantity;
+                $room -= $quantity;
+            }
+        }
+
+        return $cargo;
+    }
+
+    /**
+     * Get the ships which find a place, the most expensive ones first. Without supply they would be lost.
+     */
+    protected function fitting(User $user, Planet $target, Collection $ships)
+    {
+        // The hangar of the mothership has no limit.
+        if ($target->id == $user->capital_id) {
+            return $ships;
+        }
+
+        $room = $this->room($user, $target);
+
+        return $ships->sortByDesc('train_cost')
+            ->map(function (Unit $unit) use (&$room) {
+                $unit = clone $unit;
+                $unit->available = $unit->supply > 0 ? min($unit->available, max(0, (int) floor($room / $unit->supply))) : $unit->available;
+                $room -= $unit->available * $unit->supply;
+
+                return $unit;
+            })
+            ->filter(fn (Unit $unit) => $unit->available > 0)
+            ->values();
+    }
+
+    /**
+     * Get the free supply without the ships which are already on the way.
+     */
+    protected function room(User $user, Planet $target)
+    {
+        return $target->free_supply - Movement::with('units')
+            ->where('user_id', $user->id)
+            ->where('end_id', $target->id)
+            ->where('type', Movement::TYPE_SUPPORT)
+            ->get()
+            ->sum(fn (Movement $fleet) => $this->supply($fleet));
+    }
+
+    protected function supply(Movement $fleet)
+    {
+        return $fleet->units->sum(fn (Unit $unit) => $unit->pivot->quantity * $unit->supply);
+    }
+
+    /**
+     * Get the ships of the rescue which are still on the other planet and find a place at home.
+     */
+    protected function returning(User $user, Rescue $rescue)
+    {
+        $ships = $this->ships($user, $rescue->refuge)
+            ->each(fn (Unit $unit) => $unit->available = min($unit->available, (int) ($rescue->units[$unit->id] ?? 0)))
+            ->filter(fn (Unit $unit) => $unit->available > 0)
+            ->values();
+
+        return $this->fitting($user, $rescue->home, $ships);
+    }
+
+    protected function fleetOf(Rescue $rescue)
+    {
+        return $rescue->movement?->loadMissing('units');
+    }
+
+    protected function flightTime(Planet $from, Planet $to, Collection $ships)
+    {
+        return (int) round($to->travelTimeTo($from) / max(0.01, (float) $ships->min('speed')));
+    }
+
+    /**
+     * Get the ids of the planets with an attack.
+     */
+    protected function attacked(User $user)
+    {
+        return Movement::whereIn('type', [Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY])
+            ->where('user_id', '!=', $user->id)
+            ->where('ended_at', '>', Carbon::now())
+            ->whereIn('end_id', $user->planets()->pluck('id'))
+            ->pluck('end_id');
     }
 
     /**
@@ -257,24 +525,27 @@ class WearDefense
     }
 
     /**
-     * Get the own planets without an attack, the nearest one first.
+     * Get the own planets without an attack, the one with the most room first and then the nearest one.
      */
     protected function targets(User $user, Planet $planet, Collection $ships)
     {
-        $attacked = Movement::whereIn('type', [Movement::TYPE_ATTACK, Movement::TYPE_OCCUPY])
-            ->where('user_id', '!=', $user->id)
-            ->where('ended_at', '>', Carbon::now())
-            ->pluck('end_id');
-        $speed = max(0.01, (float) $ships->min('speed'));
+        return $user->planets()->whereKeyNot($planet->id)->whereNotIn('id', $this->attacked($user))->get()
+            ->map(function (Planet $target) use ($user, $planet, $ships) {
+                $fitting = $this->fitting($user, $target, $ships);
 
-        return $user->planets()->whereKeyNot($planet->id)->whereNotIn('id', $attacked)->get()
-            ->map(fn (Planet $target) => [
-                'id' => $target->id,
-                'name' => $target->display_name,
-                'resource_id' => $target->resource_id,
-                'seconds' => (int) round($target->travelTimeTo($planet) / $speed),
-            ])
-            ->sortBy('seconds')
+                return $fitting->isEmpty() ? null : [
+                    'id' => $target->id,
+                    'name' => $target->display_name,
+                    'resource_id' => $target->resource_id,
+                    'seconds' => $this->flightTime($planet, $target, $fitting),
+                    // Where not everybody finds a place, the others stay at home.
+                    'ships' => (int) $fitting->sum('available'),
+                    // What the freighters take along.
+                    'resources' => (int) $this->cargo($user, $planet, $target, $fitting)->sum(),
+                ];
+            })
+            ->filter()
+            ->sortBy([['ships', 'desc'], ['seconds', 'asc']])
             ->values();
     }
 

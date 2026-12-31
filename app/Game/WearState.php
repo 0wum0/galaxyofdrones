@@ -65,6 +65,7 @@ class WearState
                 'shield' => $shields->get($planet['id'], 0),
             ] + $planet, $this->empireManager->state($user)),
             'fleets' => $this->fleets($user),
+            'rescues' => app(WearDefense::class)->rescues($user),
             'progress' => $this->progress($user),
             'tasks' => $this->tasks($user),
             'missions' => $this->missions($user),

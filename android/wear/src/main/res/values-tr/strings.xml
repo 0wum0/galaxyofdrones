@@ -69,6 +69,12 @@
     <string name="save_text">%1$s gemi, hedef %2$s</string>
     <string name="save_other">Başka bir gezegene:</string>
     <string name="save_none">Güvende olan başka gezegenin yok.</string>
+    <string name="save_resources">+ %1$s kaynak</string>
+    <string name="save_room">Orada yalnızca %1$s / %2$s gemiye yer var.</string>
+    <string name="back">Filoyu geri getir</string>
+    <string name="back_title">Saldırı bitti</string>
+    <string name="back_text">%1$s gemi, hedef %2$s</string>
+    <string name="back_done">Filon eve dönüyor!</string>
     <string name="save_done">Filo güvene doğru yolda!</string>
     <string name="shield">Kalkan</string>
     <string name="shield_buy">%1$d Solarion karşılığında kalkan</string>

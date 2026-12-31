@@ -65,6 +65,8 @@
                     float: left;
                     margin-right: 10px;
                     padding-right: 0;
+                    // The other column reaches below this one and would take the taps on its buttons.
+                    z-index: 1;
                 }
             }
             > [class*="col-"]:first-child > .item {

@@ -20,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.protolayout.LayoutElementBuilders
@@ -293,6 +295,43 @@ class WearTest {
         state.getJSONObject("fleets").put("threats", org.json.JSONArray())
         answers["GET /api/wear/state"] = json(state.toString())
         screen("peace", 1) { HomeScreen(it, command) {} }
+    }
+
+    private fun rescued() {
+        val state = JSONObject(file("state"))
+        state.getJSONObject("fleets").put("threats", org.json.JSONArray())
+        state.put("rescues", org.json.JSONArray("""[{"id":5,"from":"Klaklios","to":"Phodrios","ships":1240,"is_flying":true,"seconds":95}]"""))
+        answers["GET /api/wear/state"] = json(state.toString())
+    }
+
+    @Test fun rescue() {
+        rescued()
+        screen("rescue", 1) { HomeScreen(it, command) {} }
+        compose.onRoot().performTouchInput { swipe(center, center.copy(y = 20f), 1200) }
+        compose.mainClock.advanceTimeBy(1500)
+        picture("rescue-2")
+        compose.onAllNodesWithText("Flotte zurückholen")[0].performClick()
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(listOf("/api/wear/rescue/5"), posts())
+        compose.onNodeWithText("Deine Flotte kommt nach Hause!").assertExists()
+    }
+
+    @Test
+    fun comeBack() = runBlocking {
+        rescued()
+        val worker = TestListenableWorkerBuilder<RefreshWorker>(context).build()
+        worker.doWork()
+        val back = notifications().single()
+        assertEquals("Flotte zurückholen", back.actions.single().title.toString())
+
+        ActionReceiver().onReceive(context, shadowOf(back.actions[0].actionIntent).savedIntent)
+        assertEquals(listOf("/api/wear/rescue/5"), posts())
+        assertEquals("Deine Flotte kommt nach Hause!", notifications().single().extras.getCharSequence("android.text").toString())
+
+        // It is told only once.
+        context.getSystemService(NotificationManager::class.java).cancelAll()
+        worker.doWork()
+        assertEquals(0, notifications().size)
     }
 
     @Test fun radar() = screen("radar") { RadarScreen(it) {} }

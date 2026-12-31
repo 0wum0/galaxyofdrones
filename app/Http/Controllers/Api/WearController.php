@@ -110,6 +110,18 @@ class WearController extends Controller
     }
 
     /**
+     * Bring the saved ships home.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function comeBack(Request $request, WearDefense $defense, $rescue)
+    {
+        $defense->comeBack($request->user(), $rescue);
+
+        return response()->noContent();
+    }
+
+    /**
      * Save where the messages for the watch have to go.
      *
      * @return \Illuminate\Http\Response

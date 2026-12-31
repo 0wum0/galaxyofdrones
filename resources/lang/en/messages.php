@@ -4636,5 +4636,10 @@ return [
         'enough' => 'Enough ships are already on their way.',
         'no_ships' => 'There are no ships on this planet which can fly.',
         'no_target' => 'You have no other planet which is safe right now.',
+        'no_rescue' => 'These ships cannot be brought back anymore.',
+        'still_attacked' => 'Your planet is still under attack. Wait until the attack is over.',
+        'landing' => 'The fleet is landing right now. Try again in a moment.',
+        'hunted' => 'Somebody is hunting this fleet. It cannot turn around now.',
+        'no_room' => 'There is no room left at home for these ships.',
     ],
 ];

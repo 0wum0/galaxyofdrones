@@ -4636,5 +4636,10 @@ return [
         'enough' => 'Es sind schon genug Schiffe unterwegs.',
         'no_ships' => 'Auf diesem Planeten stehen keine Schiffe, die fliegen können.',
         'no_target' => 'Du hast keinen anderen Planeten, der gerade sicher ist.',
+        'no_rescue' => 'Diese Schiffe können nicht mehr zurückgeholt werden.',
+        'still_attacked' => 'Dein Planet wird noch angegriffen. Warte, bis der Angriff vorbei ist.',
+        'landing' => 'Die Flotte landet gerade. Versuche es gleich noch einmal.',
+        'hunted' => 'Jemand jagt diese Flotte. Sie kann jetzt nicht umkehren.',
+        'no_room' => 'Zu Hause ist kein Platz mehr für diese Schiffe.',
     ],
 ];
