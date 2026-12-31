@@ -98,6 +98,10 @@ export default Modal.extend({
             this.fetchData(true);
         },
 
+        openOfficers() {
+            this.openAfterHidden(() => EventBus.$emit('officers-click'));
+        },
+
         openDemolish() {
             this.openAfterHidden(
                 () => EventBus.$emit('demolish-open', this.grid)

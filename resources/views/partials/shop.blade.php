@@ -67,6 +67,16 @@
                         </div>
                     </div>
                 @endif
+                @if (App\Game\OfficerManager::isEnabled())
+                    <div class="modal-body separator shop-balance">
+                        <img src="{{ NewsManager::image('officer-energy') }}" alt="">
+                        <div>
+                            <strong>{{ __('messages.officer.title') }}</strong>
+                            <p class="mb-1">{{ __('messages.officer.shop') }}</p>
+                            <button type="button" class="btn btn-sm btn-primary" @click="openOfficers()"><i class="fas fa-user-tie"></i> {{ __('messages.officer.open') }}</button>
+                        </div>
+                    </div>
+                @endif
                 @if (config('game.skin.is_enabled'))
                     <div class="modal-body separator shop-balance">
                         <img src="{{ NewsManager::image('skins') }}" alt="">

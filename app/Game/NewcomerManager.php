@@ -34,6 +34,7 @@ class NewcomerManager
         'pass' => [null, 5],
         'espionage' => [null, 5],
         'contract' => [null, 5],
+        'officers' => [null, 5],
         'skins' => [null, 6],
         'style' => [null, 5],
         'referral' => [null, 6],

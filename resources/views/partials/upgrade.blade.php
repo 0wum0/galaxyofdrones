@@ -38,6 +38,15 @@
                 @include('partials.scout')
                 @include('partials.trader')
                 @include('partials.trainer')
+                @if (App\Game\OfficerManager::isEnabled())
+                    @foreach (['energy' => App\Models\Building::TYPE_PRODUCER, 'cargo' => App\Models\Building::TYPE_TRADER] as $officer => $type)
+                        <div v-if="data.building.type === {{ $type }}" class="modal-body separator officer-link">
+                            <img src="{{ App\Game\NewsManager::image("officer-{$officer}") }}" alt="">
+                            <p>{{ __("messages.officer.types.{$officer}.hint") }}</p>
+                            <button type="button" class="btn btn-sm btn-primary" @click="openOfficers()">{{ __('messages.officer.open') }}</button>
+                        </div>
+                    @endforeach
+                @endif
             </div>
         </div>
     </div>

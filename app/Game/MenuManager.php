@@ -24,6 +24,7 @@ class MenuManager
         ]],
         'empire' => ['fa-th-large', [
             'empire' => ['fa-th-large', 'banner-empire'],
+            'officers' => ['fa-user-tie', 'banner-officers'],
             'style' => ['fa-flag', 'banner-planet'],
             'task' => ['fa-tasks', 'banner-task'],
             'campaign' => ['fa-book-open', 'campaign-1'],
@@ -101,6 +102,7 @@ class MenuManager
             'campaign' => CampaignManager::isEnabled(),
             'commanders' => (bool) config('game.commander.is_enabled'),
             'friends' => (bool) config('game.friend.is_enabled'),
+            'officers' => OfficerManager::isEnabled(),
             'pass' => (bool) config('game.pass.is_enabled'),
             'referral' => config('game.referral.is_enabled') && ! Universe::isSeason(),
             'skins' => (bool) config('game.skin.is_enabled'),

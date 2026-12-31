@@ -1,0 +1,151 @@
+.officer {
+    &-list {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+
+        article {
+            --officer: #{$warning};
+            background: rgba($primary, .08);
+            border: 1px solid rgba($primary, .25);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+
+            &.is-cargo {
+                --officer: #6fd6ff;
+            }
+            &.is-active {
+                border-color: var(--officer);
+                box-shadow: 0 0 18px -6px var(--officer);
+            }
+            > img {
+                height: 170px;
+                object-fit: cover;
+                object-position: center 22%;
+                width: 100%;
+            }
+            > div {
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                padding: 12px;
+            }
+        }
+        h5 {
+            color: $white;
+
+            .fas {
+                color: var(--officer);
+            }
+        }
+        p {
+            margin-bottom: 8px;
+        }
+        label {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+            margin-bottom: 0;
+
+            strong {
+                color: var(--officer);
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+        }
+        .custom-range {
+            // The finger scrolls the window, only sideways it moves the slider.
+            touch-action: pan-y;
+        }
+    }
+    &-error {
+        grid-column: 1 / -1;
+    }
+    &-total strong {
+        color: $white;
+    }
+    &-label {
+        margin-top: auto;
+    }
+    &-offers {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(5, 1fr);
+
+        .btn {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            line-height: 1.2;
+            padding: .4rem .15rem;
+        }
+        strong {
+            white-space: nowrap;
+        }
+    }
+    &-solarion {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+    }
+    &-planets {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+
+        > div {
+            align-items: flex-start;
+            display: flex;
+            gap: 10px;
+            min-width: 0;
+        }
+        .item {
+            flex: none;
+        }
+        strong {
+            color: $white;
+        }
+        strong,
+        small {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+        .is-missing {
+            opacity: .75;
+        }
+    }
+    &-rules {
+        padding-left: 1.1rem;
+
+        li + li {
+            margin-top: 4px;
+        }
+    }
+    &-link {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+
+        img {
+            border-radius: 50%;
+            height: 48px;
+            object-fit: cover;
+            object-position: center 15%;
+            width: 48px;
+        }
+        p {
+            flex: 1;
+            margin: 0;
+        }
+    }
+}
+
+@media (min-width: 576px) and (max-height: 540px) and (orientation: landscape) {
+    .officer-list article > img {
+        height: 110px;
+    }
+}

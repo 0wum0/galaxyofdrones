@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\MissionLogController;
 use App\Http\Controllers\Api\MonitorController;
 use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\NewsController;
+use App\Http\Controllers\Api\OfficerController;
 use App\Http\Controllers\Api\PassController;
 use App\Http\Controllers\Api\PictureController;
 use App\Http\Controllers\Api\PlanetController;
@@ -902,6 +903,12 @@ Route::prefix('chat')->group(function () {
         ->whereAlpha('channel')->whereNumber('id')->middleware('throttle:40,1,chat-react');
     Route::post('{channel}/{id}/translate', [ChatController::class, 'translate'])->name('chat_translate')
         ->whereAlpha('channel')->whereNumber('id')->middleware('throttle:15,1,chat-translate');
+});
+
+Route::prefix('officer')->group(function () {
+    Route::get('/', [OfficerController::class, 'index'])->name('officer');
+    Route::post('{type}', [OfficerController::class, 'store'])->name('officer_store')->whereAlpha('type');
+    Route::put('{type}', [OfficerController::class, 'update'])->name('officer_update')->whereAlpha('type');
 });
 
 Route::prefix('skin')->group(function () {

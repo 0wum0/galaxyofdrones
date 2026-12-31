@@ -628,6 +628,16 @@ class SettingController extends Controller
                         ->help('Die Preise liegen bei 3 bis 30 Solarion oder 50.000 bis 5.000.000 Energie. 2 = doppelt so teuer'),
                 ],
             ],
+            'offiziere' => [
+                'title' => 'Offiziere',
+                'fields' => [
+                    Field::bool('game.officer.is_enabled', 'Spieler können Offiziere anheuern')
+                        ->help('Der Energie-Offizier tauscht Rohstoffe in Energie, der Fracht-Offizier schickt sie zum Mutterschiff. Sie arbeiten nur im Hauptspiel.'),
+                    Field::decimal('game.officer.price_factor', 'Preis-Faktor', 0.1, 100)
+                        ->help('1 Tag kostet 1 Solarion, 3 Tage 3, 7 Tage 6, 14 Tage 10 und 30 Tage 18. 2 = doppelt so teuer'),
+                    Field::int('game.officer.interval', 'Sie arbeiten alle (Minuten)', 1, 1440),
+                ],
+            ],
             'lackierungen' => [
                 'title' => 'Lackierungen',
                 'fields' => [

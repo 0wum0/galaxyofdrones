@@ -54,6 +54,7 @@ import SeasonBar from './app/SeasonBar';
 import Setting from './app/Setting';
 import Shop from './app/Shop';
 import Sidebar from './app/Sidebar';
+import Officers from './app/Officers';
 import Skins from './app/Skins';
 import Visit from './app/Visit';
 import PlanetStyle from './app/PlanetStyle';
@@ -131,6 +132,7 @@ const router = new VueRouter({
 Vue.component('commander-picker', CommanderPicker);
 Vue.component('pass', Pass);
 Vue.component('territory', Territory);
+Vue.component('officers', Officers);
 Vue.component('skins', Skins);
 Vue.component('visit', Visit);
 Vue.component('planet-style', PlanetStyle);

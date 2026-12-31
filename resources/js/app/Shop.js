@@ -78,6 +78,10 @@ export default Modal.extend({
             this.openAfterHidden(() => EventBus.$emit('pass-click'));
         },
 
+        openOfficers() {
+            this.openAfterHidden(() => EventBus.$emit('officers-click'));
+        },
+
         openStyle() {
             this.openAfterHidden(() => EventBus.$emit('style-click', 'decor'));
         },

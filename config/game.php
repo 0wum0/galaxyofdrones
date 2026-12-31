@@ -484,6 +484,12 @@ return [
         'is_enabled' => true,
         'price_factor' => 1.0,
     ],
+    'officer' => [
+        'is_enabled' => true,
+        'price_factor' => 1.0,
+        // The minutes between two rounds.
+        'interval' => 15,
+    ],
     'skin' => [
         'is_enabled' => true,
         'price_factor' => 1.0,

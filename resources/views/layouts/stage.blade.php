@@ -58,6 +58,7 @@
         @include('partials.fleets')
         @include('partials.empire')
         @includeWhen(config('game.commander.is_enabled'), 'partials.commanders')
+        @includeWhen(App\Game\OfficerManager::isEnabled(), 'partials.officers')
         @includeWhen(config('game.pass.is_enabled'), 'partials.pass')
         @includeWhen(config('game.territory.is_enabled'), 'partials.territory')
         @includeWhen(config('game.skin.is_enabled'), 'partials.skins')
