@@ -355,3 +355,74 @@ body .swal2-container .swal2-popup {
 .input-group-append .btn {
     border-radius: 0 8px 8px 0;
 }
+
+// Between a phone and a computer the big windows use the whole width, not only
+// the 500 pixels of a small one.
+@media (min-width: 576px) and (max-width: 991px) {
+    .modal-lg,
+    .modal-xl {
+        max-width: min(860px, calc(100vw - 2rem));
+    }
+}
+
+// A phone in landscape has only a few lines, so everything around the text is flat.
+@media (min-width: 576px) and (max-height: 540px) and (orientation: landscape) {
+    .modal {
+        &-dialog {
+            margin-bottom: .5rem;
+            margin-top: .5rem;
+
+            &:not(.modal-lg):not(.modal-xl) {
+                max-width: 620px;
+            }
+        }
+        // Hidden would keep the title from staying at the top.
+        &-content {
+            overflow: clip;
+
+            > .modal-header {
+                background: linear-gradient(90deg, rgba($primary, .3), rgba($primary, .04) 70%), #0f1826;
+                padding-bottom: .45rem;
+                padding-top: .45rem;
+                position: sticky;
+                top: 0;
+                z-index: 5;
+            }
+        }
+        .art-banner:not(.art-banner-square) {
+            background-position: center;
+            height: 84px;
+            min-height: 0;
+        }
+    }
+    .mail-nav {
+        align-self: flex-start;
+        position: sticky;
+        top: 56px;
+        width: 180px;
+
+        button {
+            padding-bottom: 7px;
+            padding-top: 7px;
+        }
+    }
+    .logbook .art:not(.art-sm) {
+        height: 104px;
+        width: 104px;
+    }
+    .mail-item > small {
+        flex: none;
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767px) and (max-height: 540px) and (orientation: landscape) {
+    .mail-nav {
+        position: static;
+        width: auto;
+
+        &,
+        .modal & {
+            grid-template-columns: repeat(6, 1fr);
+        }
+    }
+}
