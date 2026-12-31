@@ -22,7 +22,7 @@ class SelectUniverse
      * The forum and the team belong to the main game, also for the players of
      * the season.
      */
-    const MAIN_API = ['api/forum', 'api/forum/*', 'api/ticket', 'api/ticket/*', 'api/team', 'api/team/*'];
+    const MAIN_API = ['api/forum', 'api/forum/*', 'api/ticket', 'api/ticket/*', 'api/team', 'api/team/*', 'api/wear/*', 'api/wearable', 'api/wearable/*'];
 
     /**
      * Handle an incoming request.

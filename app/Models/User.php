@@ -6,7 +6,9 @@ use App\Events\UserUpdated;
 use App\Game\FriendManager;
 use App\Game\NewsManager;
 use App\Game\PictureManager;
+use App\Game\WearManager;
 use App\Support\Language;
+use App\Support\Universe;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Notifications\Dispatcher as NotificationDispatcher;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -254,6 +256,19 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'alliance_joined_at' => 'datetime',
         'alliance_read_id' => 'int',
     ];
+
+    /**
+     * {@inheritdoc}
+     */
+    protected static function booted()
+    {
+        // Whoever has a new password wants to lock out the others.
+        static::updated(function (self $user) {
+            if ($user->wasChanged('password') && ! Universe::isSeason()) {
+                app(WearManager::class)->forget($user);
+            }
+        });
+    }
 
     /**
      * Get the language of the mails.

@@ -72,6 +72,8 @@ use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\TrainerController;
 use App\Http\Controllers\Api\UpgradeController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\WearableController;
+use App\Http\Controllers\Api\WearController;
 
 Route::group([
     'prefix' => 'battle-log',
@@ -1103,4 +1105,43 @@ Route::group([
     Route::middleware('throttle:30,1,discovery')->delete('moon/{moon}', [DiscoveryController::class, 'leaveMoon'])
         ->name('discovery_moon_leave')
         ->where('moon', '\d+');
+});
+
+Route::group([
+    'prefix' => 'wearable',
+], function () {
+    Route::get('/', [WearableController::class, 'index'])->name('wearable');
+    Route::get('code', [WearableController::class, 'show'])->name('wearable_code');
+    Route::post('/', [WearableController::class, 'store'])->name('wearable_store');
+    Route::delete('{id}', [WearableController::class, 'destroy'])->name('wearable_destroy')->whereNumber('id');
+});
+
+// The key of a smartwatch only opens these routes.
+Route::group([
+    'prefix' => 'wear',
+], function () {
+    Route::post('code', [WearController::class, 'code'])->name('wear_code');
+    Route::post('token', [WearController::class, 'token'])->name('wear_token');
+    Route::delete('device', [WearController::class, 'destroy'])->name('wear_destroy');
+    Route::put('push', [WearController::class, 'push'])->name('wear_push');
+    Route::get('state', [WearController::class, 'index'])->name('wear_state');
+    Route::get('planet/{planet}', [WearController::class, 'planet'])->name('wear_planet')->whereNumber('planet');
+
+    Route::get('threat/{fleet}', [WearController::class, 'threat'])->name('wear_threat')->whereNumber('fleet');
+    Route::post('threat/{fleet}/defend', [WearController::class, 'defend'])->name('wear_defend')->whereNumber('fleet');
+    Route::post('threat/{fleet}/save', [WearController::class, 'save'])->name('wear_save')->whereNumber('fleet');
+    Route::post('threat/{fleet}/call', [FleetController::class, 'call'])->name('wear_call')->whereNumber('fleet');
+    Route::post('shield/{planet}', [ShieldController::class, 'store'])->name('wear_shield')->whereNumber('planet');
+
+    Route::post('login', [TaskController::class, 'claimLogin'])->name('wear_login');
+    Route::post('daily/{id}', [TaskController::class, 'claimDaily'])->name('wear_daily')->whereNumber('id');
+    Route::post('mission/{mission}', [MissionController::class, 'store'])->name('wear_mission')->whereNumber('mission');
+    Route::post('expedition/{expedition}', [ExpeditionController::class, 'store'])->name('wear_expedition')->whereNumber('expedition');
+    Route::post('officer/{type}', [OfficerController::class, 'store'])->name('wear_officer');
+    Route::post('upgrade/{grid}', [UpgradeController::class, 'store'])->name('wear_upgrade')->whereNumber('grid');
+    Route::post('speedup/{type}/{id}', [ShopController::class, 'speedup'])->name('wear_speedup');
+
+    Route::get('conversation', [ConversationController::class, 'index'])->name('wear_conversations');
+    Route::get('conversation/{user}', [ConversationController::class, 'show'])->name('wear_conversation');
+    Route::post('message', [MessageController::class, 'store'])->name('wear_message');
 });

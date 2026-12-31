@@ -16,7 +16,7 @@ class WatchPlayer
     /**
      * These requests are sent by the page itself.
      */
-    const IGNORED = ['api/message/read', 'api/push*', 'api/voice*', 'api/forum/*', 'api/away*', 'api/mailbox*', 'api/celebration*'];
+    const IGNORED = ['api/message/read', 'api/push*', 'api/wear/push', 'api/wear/code', 'api/wear/token', 'api/voice*', 'api/forum/*', 'api/away*', 'api/mailbox*', 'api/celebration*'];
 
     public function __construct(protected PresenceManager $presenceManager, protected WatchManager $watchManager)
     {

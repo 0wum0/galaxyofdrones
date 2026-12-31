@@ -17,4 +17,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "GalaxyOfDrones"
-include(":app")
+include(":app", ":wear")

@@ -122,6 +122,13 @@
     </p>
 @endif
 
+<h2>Smartwatch</h2>
+<p>
+    Only if you connect a watch to your account, we store its name (the model), a hash of its key and when you last used it. The app on
+    the watch loads your game from our server and keeps it on the watch until you disconnect it. This is based on the performance of
+    the contract (Art. 6(1)(b) GDPR). You can disconnect the watch at any time in the settings on “Smartwatch”, then we delete this data.
+</p>
+
 @if (config('game.push.is_enabled'))
     <h2>Push messages</h2>
     <p>

@@ -1,0 +1,239 @@
+{
+ "id": 39,
+ "resources": [
+  {
+   "image": 1,
+   "name": "Alginit",
+   "quantity": 17490
+  },
+  {
+   "image": 4,
+   "name": "Titan",
+   "quantity": 700
+  },
+  {
+   "image": 5,
+   "name": "Selen",
+   "quantity": 700
+  },
+  {
+   "image": 6,
+   "name": "Thorium",
+   "quantity": 700
+  },
+  {
+   "image": 7,
+   "name": "Adamantin",
+   "quantity": 700
+  }
+ ],
+ "buildings": [
+  {
+   "id": 952,
+   "image": 8,
+   "name": "Drohnenfabrik",
+   "level": 10,
+   "cost": null,
+   "time": null,
+   "remaining": null
+  },
+  {
+   "id": 973,
+   "image": 8,
+   "name": "Drohnenfabrik",
+   "level": 8,
+   "cost": 14245,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 967,
+   "image": 4,
+   "name": "Drohnenhangar",
+   "level": 8,
+   "cost": 5378,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 956,
+   "image": 4,
+   "name": "Drohnenhangar",
+   "level": 5,
+   "cost": 2390,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 951,
+   "image": 7,
+   "name": "Handelsposten",
+   "level": 9,
+   "cost": 8421,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 971,
+   "image": 7,
+   "name": "Handelsposten",
+   "level": 5,
+   "cost": 3032,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 963,
+   "image": 1,
+   "name": "Kommandozentrale",
+   "level": 10,
+   "cost": null,
+   "time": null,
+   "remaining": null
+  },
+  {
+   "id": 970,
+   "image": 1,
+   "name": "Kommandozentrale",
+   "level": 6,
+   "cost": 4011,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 959,
+   "image": 3,
+   "name": "Kraftwerk",
+   "level": 8,
+   "cost": 5211,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 958,
+   "image": 3,
+   "name": "Kraftwerk",
+   "level": 7,
+   "cost": 4117,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 974,
+   "image": 3,
+   "name": "Kraftwerk",
+   "level": 7,
+   "cost": 4117,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 957,
+   "image": 3,
+   "name": "Kraftwerk",
+   "level": 2,
+   "cost": 579,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 968,
+   "image": 5,
+   "name": "Lagerhaus",
+   "level": 8,
+   "cost": 4269,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 962,
+   "image": 5,
+   "name": "Lagerhaus",
+   "level": 5,
+   "cost": 1897,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 965,
+   "image": 2,
+   "name": "Mine",
+   "level": 10,
+   "cost": null,
+   "time": null,
+   "remaining": null
+  },
+  {
+   "id": 964,
+   "image": 2,
+   "name": "Mine",
+   "level": 8,
+   "cost": 4066,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 955,
+   "image": 2,
+   "name": "Mine",
+   "level": 2,
+   "cost": 452,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 954,
+   "image": 9,
+   "name": "Raketenturm",
+   "level": 8,
+   "cost": 4915,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 966,
+   "image": 9,
+   "name": "Raketenturm",
+   "level": 6,
+   "cost": 2973,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 969,
+   "image": 10,
+   "name": "Schildgenerator",
+   "level": 8,
+   "cost": 15795,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 972,
+   "image": 10,
+   "name": "Schildgenerator",
+   "level": 7,
+   "cost": 12480,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 953,
+   "image": 6,
+   "name": "Sensorturm",
+   "level": 8,
+   "cost": 10013,
+   "time": 0,
+   "remaining": null
+  },
+  {
+   "id": 961,
+   "image": 6,
+   "name": "Sensorturm",
+   "level": 5,
+   "cost": 4450,
+   "time": 0,
+   "remaining": null
+  }
+ ]
+}

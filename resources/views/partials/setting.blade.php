@@ -15,7 +15,7 @@
                 </div>
                 <div class="modal-body">
                     <ul class="nav nav-tabs nav-fill">
-                        @foreach (App\Support\Universe::isSeason() ? ['sound' => 'messages.sound.plural', 'effect' => 'messages.effect.plural'] + ($pushKey ? ['push' => 'messages.push.singular'] : []) : ['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'effect' => 'messages.effect.plural', 'discord' => 'Discord'] + ($pushKey ? ['push' => 'messages.push.singular'] : []) + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)
+                        @foreach (App\Support\Universe::isSeason() ? ['sound' => 'messages.sound.plural', 'effect' => 'messages.effect.plural'] + ($pushKey ? ['push' => 'messages.push.singular'] : []) : ['profile' => 'messages.profile', 'sound' => 'messages.sound.plural', 'effect' => 'messages.effect.plural', 'discord' => 'Discord', 'wear' => 'messages.wear.title'] + ($pushKey ? ['push' => 'messages.push.singular'] : []) + (auth()->user()->can('viewDeveloperSetting') ? ['developer' => 'messages.developer'] : []) as $tab => $title)
                             <li class="nav-item">
                                 <a class="nav-link"
                                    :class="{active: isSelectedTab('{{ $tab }}')}"
@@ -38,6 +38,7 @@
                         @include('partials.setting-account')
                     @endunless
                     @include('partials.setting-discord')
+                    @include('partials.setting-wear')
                 @endunless
 
                 @include('partials.setting-sound')

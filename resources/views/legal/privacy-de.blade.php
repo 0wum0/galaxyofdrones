@@ -123,6 +123,14 @@
     </p>
 @endif
 
+<h2>Smartwatch</h2>
+<p>
+    Nur wenn du eine Uhr mit deinem Konto verbindest, speichern wir ihren Namen (das Modell), von ihrem Schlüssel nur
+    einen Prüfwert und wann du sie zuletzt benutzt hast. Die App auf der Uhr lädt deinen Spielstand von unserem Server und
+    speichert ihn auf der Uhr, bis du sie trennst. Grundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 Buchst. b DSGVO).
+    In den Einstellungen unter „Smartwatch“ kannst du die Uhr jederzeit trennen, dann löschen wir diese Angaben.
+</p>
+
 @if (config('game.push.is_enabled'))
     <h2>Push-Nachrichten</h2>
     <p>

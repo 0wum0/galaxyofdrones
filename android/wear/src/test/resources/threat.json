@@ -1,0 +1,29 @@
+{
+ "id": 122,
+ "defend": {
+  "ships": 136,
+  "planets": [
+   "Phodrios"
+  ],
+  "seconds": 2463,
+  "outlook": "good"
+ },
+ "flying": 0,
+ "save": {
+  "ships": 288,
+  "targets": [
+   {
+    "id": 19623,
+    "name": "Sosion",
+    "resource_id": 2,
+    "seconds": 77848
+   }
+  ]
+ },
+ "shield": {
+  "planet_id": 39,
+  "price": 1,
+  "can_buy": true
+ },
+ "can_call": true
+}

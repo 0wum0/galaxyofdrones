@@ -45,6 +45,7 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
+            \App\Http\Middleware\AuthenticateWear::class,
             \App\Http\Middleware\SetLanguage::class.':api',
             \App\Http\Middleware\WatchPlayer::class,
             'throttle:api',

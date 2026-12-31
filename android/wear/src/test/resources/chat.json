@@ -1,0 +1,84 @@
+{
+ "current_page": 1,
+ "data": [
+  {
+   "id": 73,
+   "message": "Kommst du mit? 379",
+   "link": {
+    "type": "planet",
+    "id": 39,
+    "title": "Phodrios",
+    "text": "64860 | 65152",
+    "x": 64860,
+    "y": 65152,
+    "kind": "planet",
+    "item": 1,
+    "is_here": true
+   },
+   "created_at": "2026-12-29 22:26:26",
+   "is_own": true
+  },
+  {
+   "id": 72,
+   "message": "Kommst du mit? 458",
+   "link": null,
+   "created_at": "2026-12-29 22:26:19",
+   "is_own": true
+  },
+  {
+   "id": 19,
+   "message": "Test",
+   "link": null,
+   "created_at": "2026-12-28 20:55:46",
+   "is_own": false
+  },
+  {
+   "id": 10,
+   "message": "Meine Sensoren haben deine Nachricht empfangen.",
+   "link": null,
+   "created_at": "2026-12-28 13:19:04",
+   "is_own": false
+  },
+  {
+   "id": 7,
+   "message": "Testgruß",
+   "link": null,
+   "created_at": "2026-12-28 11:57:09",
+   "is_own": true
+  }
+ ],
+ "first_page_url": "http://localhost/api/wear/conversation/Void_Raider?page=1",
+ "from": 1,
+ "last_page": 1,
+ "last_page_url": "http://localhost/api/wear/conversation/Void_Raider?page=1",
+ "links": [
+  {
+   "url": null,
+   "label": "&laquo; Zurück",
+   "page": null,
+   "active": false
+  },
+  {
+   "url": "http://localhost/api/wear/conversation/Void_Raider?page=1",
+   "label": "1",
+   "page": 1,
+   "active": true
+  },
+  {
+   "url": null,
+   "label": "Weiter &raquo;",
+   "page": null,
+   "active": false
+  }
+ ],
+ "next_page_url": null,
+ "path": "http://localhost/api/wear/conversation/Void_Raider",
+ "per_page": 20,
+ "prev_page_url": null,
+ "to": 5,
+ "total": 5,
+ "partner": {
+  "username": "Void_Raider",
+  "avatar": "http://localhost/images/art/avatar-reptile.jpg"
+ }
+}

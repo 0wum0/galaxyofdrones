@@ -1,0 +1,24 @@
+.wear-code {
+    font-family: monospace;
+    font-size: 1.3rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+}
+
+.wear-device {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    padding: 6px 0;
+
+    > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    strong,
+    small {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+}

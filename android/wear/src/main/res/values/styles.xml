@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#000000</color>
+
+    <style name="Theme.Galaxy" parent="android:Theme.DeviceDefault">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+
+    <style name="Theme.Galaxy.Start" parent="Theme.SplashScreen">
+        <item name="postSplashScreenTheme">@style/Theme.Galaxy</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenBackground">@color/background</item>
+    </style>
+</resources>

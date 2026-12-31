@@ -1,0 +1,349 @@
+{
+ "push_key": "BE7mWqSVSTg6C5W0oH2Yn6B8pXXsc2rUboMAOjlkAsMyPUOgRBELtEORV2Ry0CWPkRG_lJ156LMZ6Xt3JdosNpk",
+ "user": {
+  "username": "Captain_Nova",
+  "level": 13,
+  "energy": 4938496,
+  "production_rate": 1751,
+  "solarion": 63,
+  "experience": 105389,
+  "level_experience": 90000,
+  "next_level_experience": 105625,
+  "unread": 0
+ },
+ "planets": [
+  {
+   "image": 1,
+   "shield": 331030,
+   "id": 39,
+   "name": "Phodrios",
+   "resource_id": 1,
+   "x": 64860,
+   "y": 65152,
+   "is_capital": true,
+   "is_current": false,
+   "focus": {
+    "type": "trade",
+    "icon": "fa-dolly",
+    "name": "Handelszentrum",
+    "image": "http://localhost/images/art/focus-trade.jpg"
+   },
+   "stars": 0,
+   "fields": 25,
+   "free": 2,
+   "builds": 0,
+   "trainings": 0,
+   "capacity": 29700,
+   "used_capacity": 20290,
+   "is_full": false,
+   "supply": 21780,
+   "used_supply": 2044,
+   "ships": 288,
+   "mining_rate": 1730,
+   "production_rate": 1645,
+   "threats": 1
+  },
+  {
+   "image": 2,
+   "shield": 0,
+   "id": 19623,
+   "name": "Sosion",
+   "resource_id": 2,
+   "x": 113240,
+   "y": 77055,
+   "is_capital": false,
+   "is_current": false,
+   "focus": null,
+   "stars": 0,
+   "fields": 25,
+   "free": 24,
+   "builds": 0,
+   "trainings": 0,
+   "capacity": 1320,
+   "used_capacity": 50,
+   "is_full": false,
+   "supply": 1000,
+   "used_supply": 10,
+   "ships": 2,
+   "mining_rate": 0,
+   "production_rate": 49,
+   "threats": 0
+  },
+  {
+   "image": 3,
+   "shield": 0,
+   "id": 5351,
+   "name": "Klaklios",
+   "resource_id": 3,
+   "x": 64949,
+   "y": 64882,
+   "is_capital": false,
+   "is_current": true,
+   "focus": null,
+   "stars": 0,
+   "fields": 25,
+   "free": 24,
+   "builds": 0,
+   "trainings": 0,
+   "capacity": 1200,
+   "used_capacity": 0,
+   "is_full": false,
+   "supply": 1000,
+   "used_supply": 65,
+   "ships": 49,
+   "mining_rate": 0,
+   "production_rate": 57,
+   "threats": 1
+  }
+ ],
+ "fleets": {
+  "threats": [
+   {
+    "id": 122,
+    "title": "Angriff",
+    "username": "neu30716",
+    "image": 3,
+    "quantity": 40,
+    "from": "Ciblia",
+    "to": "Phodrios",
+    "planet_id": 39,
+    "remaining": 5398,
+    "duration": 5400,
+    "is_mine": true,
+    "is_return": false
+   },
+   {
+    "id": 123,
+    "title": "Angriff",
+    "username": "neu12593",
+    "image": 3,
+    "quantity": 900,
+    "from": "Nedia",
+    "to": "Klaklios",
+    "planet_id": 5351,
+    "remaining": 8998,
+    "duration": 9000,
+    "is_mine": true,
+    "is_return": false
+   }
+  ],
+  "own": [
+   {
+    "id": 124,
+    "title": "Spähen",
+    "username": "Captain_Nova",
+    "image": 2,
+    "quantity": 5,
+    "from": "Phodrios",
+    "to": "Sretrio",
+    "planet_id": 1129,
+    "remaining": 2398,
+    "duration": 2400,
+    "is_mine": false,
+    "is_return": false
+   }
+  ],
+  "friends": []
+ },
+ "progress": [
+  {
+   "type": "resource",
+   "id": 4,
+   "picture": "resource",
+   "image": 4,
+   "name": "Titan",
+   "text": "Forschung",
+   "level": null,
+   "remaining": 7559
+  }
+ ],
+ "tasks": {
+  "claimable": 4,
+  "login": {
+   "is_claimable": true,
+   "streak": 7,
+   "shields": 0
+  },
+  "daily": [
+   {
+    "id": 52,
+    "title": "Liefere 3.088 Rohstoffe an das Mutterschiff",
+    "count": 3088,
+    "target": 3088,
+    "is_claimed": false,
+    "is_claimable": true
+   },
+   {
+    "id": 53,
+    "title": "Schließe eine Mission ab",
+    "count": 1,
+    "target": 1,
+    "is_claimed": false,
+    "is_claimable": true
+   },
+   {
+    "id": 54,
+    "title": "Schließe eine Expedition ab",
+    "count": 1,
+    "target": 1,
+    "is_claimed": false,
+    "is_claimable": true
+   }
+  ]
+ },
+ "missions": [
+  {
+   "id": 10,
+   "remaining": 81811,
+   "energy": 204120,
+   "experience": 102060,
+   "can_finish": false,
+   "items": [
+    {
+     "image": 1,
+     "name": "Alginit",
+     "quantity": 9000,
+     "available": 23193
+    },
+    {
+     "image": 2,
+     "name": "Kobalt",
+     "quantity": 46390,
+     "available": 586
+    },
+    {
+     "image": 6,
+     "name": "Thorium",
+     "quantity": 3212,
+     "available": 2000
+    }
+   ]
+  }
+ ],
+ "expeditions": [],
+ "officers": {
+  "offers": [
+   {
+    "days": 1,
+    "price": 1
+   },
+   {
+    "days": 3,
+    "price": 3
+   },
+   {
+    "days": 7,
+    "price": 6
+   },
+   {
+    "days": 14,
+    "price": 10
+   },
+   {
+    "days": 30,
+    "price": 18
+   }
+  ],
+  "officers": [
+   {
+    "type": "energy",
+    "name": "Energie-Offizierin",
+    "text": "Sie macht im Kraftwerk aus deinen Rohstoffen Energie, auf allen deinen Planeten.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:11:50"
+   },
+   {
+    "type": "cargo",
+    "name": "Fracht-Offizier",
+    "text": "Er schickt deine Rohstoffe mit Frachtern zum Mutterschiff, von allen deinen Planeten.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:11:52"
+   },
+   {
+    "type": "build",
+    "name": "Bau-Offizierin",
+    "text": "Sie baut deine Gebäude weiter aus, sobald genug Energie da ist.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:11:53"
+   },
+   {
+    "type": "yard",
+    "name": "Werft-Offizier",
+    "text": "Er baut Drohnen nach, bis du wieder so viele hast, wie du willst.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:11:55"
+   },
+   {
+    "type": "guard",
+    "name": "Wach-Offizierin",
+    "text": "Sie passt auf, wenn dich jemand angreift, auch mitten in der Nacht.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:11:57"
+   },
+   {
+    "type": "research",
+    "name": "Forschungs-Offizier",
+    "text": "Er startet die nächste Forschung von deiner Liste.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:11:58"
+   },
+   {
+    "type": "mission",
+    "name": "Missions-Offizierin",
+    "text": "Sie erledigt Missionen und Expeditionen, sobald alles dafür da ist.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:12:00"
+   },
+   {
+    "type": "market",
+    "name": "Handels-Offizier",
+    "text": "Er kauft und verkauft auf dem Marktplatz zu deinen Preisen.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:12:02"
+   },
+   {
+    "type": "supply",
+    "name": "Verteil-Offizierin",
+    "text": "Sie bringt Rohstoffe dorthin, wo sie gerade fehlen.",
+    "is_active": true,
+    "can_try": false,
+    "expires_at": "2027-01-01 01:12:04"
+   }
+  ]
+ },
+ "advices": [
+  {
+   "title": "Angriff auf „Klaklios“",
+   "text": "Fremde Flotten sind unterwegs. Sieh nach und schütze dich."
+  },
+  {
+   "title": "Freies Feld: „Klaklios“",
+   "text": "Hier ist noch Platz für ein neues Gebäude."
+  },
+  {
+   "title": "Freies Feld: „Phodrios“",
+   "text": "Hier ist noch Platz für ein neues Gebäude."
+  },
+  {
+   "title": "„Schutzbunker“ erforschen",
+   "text": "Die Forschung steht still, und du hast genug Energie."
+  },
+  {
+   "title": "Drohnen bauen",
+   "text": "„Drohnenfabrik“ auf „Phodrios“ steht still."
+  }
+ ],
+ "prices": {
+  "shield": 1,
+  "speedup": 1,
+  "speedup_seconds": 3600
+ }
+}

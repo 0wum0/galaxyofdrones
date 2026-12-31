@@ -10,6 +10,7 @@ import PushSetting from './PushSetting';
 import SoundSetting from './SoundSetting';
 import TwoFactorSetting from './TwoFactorSetting';
 import VacationSetting from './VacationSetting';
+import WearSetting from './WearSetting';
 
 export default Form.extend({
     components: {
@@ -21,7 +22,8 @@ export default Form.extend({
         PushSetting,
         SoundSetting,
         TwoFactorSetting,
-        VacationSetting
+        VacationSetting,
+        WearSetting
     },
 
     mixins: [
