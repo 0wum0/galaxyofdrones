@@ -15,14 +15,9 @@
                     <p>{{ __('messages.mothership.description') }}</p>
                 </div>
                 <div class="modal-body mothership-jump">
-                    <select class="form-control"
-                            aria-label="{{ __('messages.planet.singular') }}"
-                            v-model="selected"
-                            :disabled="data.incoming_capital_movement_count || remaining">
-                        <option :value="planet.id" v-for="planet in data.planets">
-                            @{{ planet.name }}
-                        </option>
-                    </select>
+                    <planet-picker v-model="selected" :planets="data.planets"
+                                   label="{{ __('validation.attributes.planet') }}"
+                                   :disabled="!!(data.incoming_capital_movement_count || remaining)"></planet-picker>
                     <h5 v-if="remaining">
                         @{{ remaining | timer }}
                     </h5>

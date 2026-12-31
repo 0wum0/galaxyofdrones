@@ -97,6 +97,7 @@ export default Modal.extend({
             this.openAfterHidden(() => EventBus.$emit('contract-click', {
                 id: this.properties.id,
                 name: this.properties.name,
+                resource_id: this.data.resource_id,
                 username: this.data.username
             }));
         },

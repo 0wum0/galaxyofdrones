@@ -34,6 +34,7 @@ class UserCapitalTransformer extends Transformer
             ->transform(function (Planet $planet) {
                 return [
                     'id' => $planet->id,
+                    'resource_id' => $planet->resource_id,
                     'name' => $planet->display_name,
                 ];
             });

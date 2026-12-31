@@ -105,6 +105,7 @@ class UserTest extends TestCase
                 'planets' => [
                     [
                         'id' => $planet->id,
+                        'resource_id' => $planet->resource_id,
                         'name' => $planet->display_name,
                     ],
                 ],

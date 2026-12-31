@@ -40,13 +40,9 @@
                         </li>
                     </ul>
                     <div class="input-group">
-                        <select class="form-control"
-                                v-model="selected"
-                                :disabled="!data.can_store">
-                            <option :value="planet.id" v-for="planet in planets">
-                                @{{ planet.name }}
-                            </option>
-                        </select>
+                        <planet-picker v-model="selected" :planets="planets"
+                                       label="{{ __('validation.attributes.planet') }}"
+                                       :disabled="!data.can_store"></planet-picker>
                         <div class="input-group-append">
                             <button class="btn btn-success"
                                     :disabled="!data.can_store"

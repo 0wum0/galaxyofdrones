@@ -97,9 +97,7 @@
                             </div>
                             <div v-if="form.type === 'scout' && planets.length" class="form-group">
                                 <label for="contract-planet">{{ __('validation.attributes.planet') }}</label>
-                                <select id="contract-planet" class="form-control" v-model="form.planet_id" required>
-                                    <option v-for="planet in planets" :key="planet.id" :value="planet.id">@{{ planet.name }}</option>
-                                </select>
+                                <planet-picker id="contract-planet" v-model="form.planet_id" :planets="planets"></planet-picker>
                                 <small v-if="error('planet_id')" class="highlight-danger" role="alert">@{{ error('planet_id') }}</small>
                             </div>
                         </template>

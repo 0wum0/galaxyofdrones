@@ -8,7 +8,7 @@
          :max-pins="{{ $menu::MAX_PINS }}" inline-template>
     <div class="sidebar" :class="{active: isActive}">
         <div class="sidebar-content" ref="scrollbar">
-            <div class="sidebar-block" v-cloak>
+            <div class="sidebar-block sidebar-planet" v-cloak>
                 <input v-if="isEditActive"
                        class="form-control"
                        v-model="name"
@@ -17,11 +17,7 @@
                        @blur="renamePlanet()"
                        @keyup.13="renamePlanet()">
                 <div v-else class="input-group">
-                    <select class="form-control" v-model="selected">
-                        <option :value="planet.id" v-for="planet in data.planets">
-                            @{{ planet.name }}
-                        </option>
-                    </select>
+                    <planet-picker v-model="selected" :planets="data.planets" label="{{ __('validation.attributes.planet') }}"></planet-picker>
                     <div class="input-group-append">
                         <button class="btn btn-success"
                                 href="#"

@@ -60,6 +60,7 @@ import Visit from './app/Visit';
 import PlanetStyle from './app/PlanetStyle';
 import Postcard from './app/Postcard';
 import Star from './app/Star';
+import PlanetPicker from './app/PlanetPicker.vue';
 import Starmap from './app/Starmap.vue';
 import Surface from './app/Surface.vue';
 import GalaxyEvent from './app/GalaxyEvent';
@@ -130,6 +131,7 @@ const router = new VueRouter({
 
 // The windows which send a fleet all use it.
 Vue.component('commander-picker', CommanderPicker);
+Vue.component('planet-picker', PlanetPicker);
 Vue.component('pass', Pass);
 Vue.component('territory', Territory);
 Vue.component('officers', Officers);
