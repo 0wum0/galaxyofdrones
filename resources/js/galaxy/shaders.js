@@ -99,7 +99,8 @@ void main() {
     sky *= 1. - .72 * smoothstep(.55, .9, g.dust) * (1. - g.thread);
     // The heart of a cloud glows.
     sky += mix(high, vec3(1., .85, .75), .4) * pow(g.front * g.body, 2.) * .95;
-    sky = mix(vec3(dot(sky, vec3(.3, .5, .2))), sky, 1.2);
+    // It is only the background, the areas of the alliances have the strong colors.
+    sky = mix(vec3(dot(sky, vec3(.3, .5, .2))), sky, .95) * .42;
     sky = max(sky, 0.) / (1. + max(sky.r, max(sky.g, sky.b)) * .55);
     if (u_galaxy.z > .001) {
         vec2 q = v_pixel / u_scale + u_center - u_galaxy.xy;
@@ -111,7 +112,7 @@ void main() {
             // Old and warm in the middle, young and blue outside.
             vec3 tint = mix(vec3(1.2, .92, .66), vec3(.3, .55, 1.3), smoothstep(.01, .15, length(q)));
             arms = mix(vec3(dot(arms, vec3(.4, .4, .2))), arms, .35);
-            arms *= arms * tint * 1.7;
+            arms *= arms * tint * 1.15;
             sky = mix(sky, sky * .14 + arms, u_galaxy.z);
         } else {
             sky *= 1. - .86 * u_galaxy.z;
@@ -179,16 +180,16 @@ void main() {
     vec3 low = mix(ink * ink, ink.brg * .5, .14);
     vec3 high = mix(ink, ink.gbr, .12) + .04;
     // A calm color everywhere, or the area is lost between the clouds of the sky.
-    vec3 light = ink * (.34 + .16 * g.back) + low * g.body * (.26 + .6 * g.back);
-    light += high * g.veil * (.22 + .55 * g.front) + mix(high, vec3(1.), .35) * g.thread * .45;
+    vec3 light = ink * (.5 + .2 * g.back) + low * g.body * (.34 + .7 * g.back);
+    light += high * g.veil * (.28 + .6 * g.front) + mix(high, vec3(1.), .35) * g.thread * .45;
     light *= 1. - .3 * smoothstep(.55, .9, g.dust) * (1. - g.thread);
     // The border glows softly.
     float rim = smoothstep(.1, .3, at.a) * (1. - smoothstep(.3, .75, at.a));
-    light += ink * rim * (.1 + .2 * gas);
-    light = light / (1. + max(light.r, max(light.g, light.b)) * .45);
+    light += ink * rim * (.16 + .26 * gas);
+    light = light / (1. + max(light.r, max(light.g, light.b)) * .4);
     // The sky behind the gas always shines through.
     float vignette = 1. - length(v_pixel / u_view) * .4;
-    color = vec4(light * vignette, .44 + .22 * gas) * inside;
+    color = vec4(light * vignette, .52 + .24 * gas) * inside;
 }`;
 
 /** Other galaxies, very far away. */
