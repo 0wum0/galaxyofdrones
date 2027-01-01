@@ -3874,6 +3874,8 @@ return [
     ],
 
     'ad' => [
+        'unmute' => 'Sound on',
+        'mute' => 'Sound off',
         'app_info' => 'Google asks you for your consent in the app itself. You can change it here at any time.',
         'app_options' => 'Open ad settings',
         'app_none' => 'There is nothing to set for you right now.',

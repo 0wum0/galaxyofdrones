@@ -4094,6 +4094,8 @@ return [
         'failed' => 'No ha funcionado. Inténtalo de nuevo.',
     ],
     'ad' => [
+        'unmute' => 'Activar sonido',
+        'mute' => 'Silenciar',
         'app_info' => 'Google te pide tu consentimiento en la propia app. Puedes cambiarlo aquí en cualquier momento.',
         'app_options' => 'Abrir ajustes de anuncios',
         'app_none' => 'Ahora mismo no hay nada que ajustar para ti.',

@@ -206,7 +206,7 @@
 
 <h2 id="eigene-werbung">Eigene Werbung im Spiel</h2>
 <p>
-    Du kannst freiwillig Anzeigen ansehen, die wir selbst ins Spiel gestellt haben, und bekommst dafür Solarion. Bild und Text kommen von
+    Du kannst freiwillig Anzeigen ansehen, die wir selbst ins Spiel gestellt haben, und bekommst dafür Solarion. Bild, Video und Text kommen von
     unserem eigenen Server. Dabei gehen keine Daten an den Werbenden, und es werden keine Cookies gesetzt. Erst wenn du den Knopf
     in der Anzeige antippst, öffnet dein Browser die fremde Website. Dort gilt deren Datenschutzerklärung.
 </p>

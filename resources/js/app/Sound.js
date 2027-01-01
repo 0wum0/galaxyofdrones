@@ -28,6 +28,7 @@ export default {
     ambient: undefined,
     interval: undefined,
     incoming: 0,
+    isQuiet: false,
 
     start() {
         try {
@@ -341,6 +342,14 @@ export default {
         return player;
     },
 
+    /**
+     * The music waits while a video plays.
+     */
+    setQuiet(isQuiet) {
+        this.isQuiet = isQuiet;
+        this.updateAmbient();
+    },
+
     updateAmbient() {
         if (!this.context) {
             return;
@@ -351,7 +360,8 @@ export default {
         }
 
         if (this.ambient) {
-            const volume = this.settings.ambient && !document.hidden ? this.volume(0.25) : 0;
+            const isHeard = this.settings.ambient && !this.isQuiet && !document.hidden;
+            const volume = isHeard ? this.volume(0.25) : 0;
 
             this.ambient.gain.setTargetAtTime(volume, this.context.currentTime, 0.8);
         }

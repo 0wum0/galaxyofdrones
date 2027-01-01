@@ -4094,6 +4094,8 @@ return [
         'failed' => 'Ça n’a pas marché. Réessaie.',
     ],
     'ad' => [
+        'unmute' => 'Activer le son',
+        'mute' => 'Couper le son',
         'app_info' => 'Google te demande ton accord directement dans l’application. Tu peux le modifier ici à tout moment.',
         'app_options' => 'Ouvrir les réglages des publicités',
         'app_none' => 'Il n’y a rien à régler pour toi en ce moment.',

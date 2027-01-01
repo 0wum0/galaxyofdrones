@@ -4094,6 +4094,8 @@ return [
         'failed' => 'Nie udało się. Spróbuj jeszcze raz.',
     ],
     'ad' => [
+        'unmute' => 'Włącz dźwięk',
+        'mute' => 'Wycisz',
         'app_info' => 'W aplikacji Google samo pyta cię o zgodę. Możesz ją tutaj zmienić w każdej chwili.',
         'app_options' => 'Otwórz ustawienia reklam',
         'app_none' => 'W tej chwili nie masz nic do ustawienia.',

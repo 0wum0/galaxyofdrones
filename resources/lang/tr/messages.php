@@ -4094,6 +4094,8 @@ return [
         'failed' => 'Olmadı. Lütfen tekrar dene.',
     ],
     'ad' => [
+        'unmute' => 'Sesi aç',
+        'mute' => 'Sesi kapat',
         'app_info' => 'Google, uygulamada onayını kendisi sorar. Onayını burada istediğin zaman değiştirebilirsin.',
         'app_options' => 'Reklam ayarlarını aç',
         'app_none' => 'Şu anda senin için ayarlanacak bir şey yok.',

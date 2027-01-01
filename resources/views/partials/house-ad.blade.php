@@ -8,7 +8,15 @@
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            <img class="house-ad-image" :src="ad.image" alt="">
+            <div v-if="hasVideo" class="house-ad-video">
+                <video ref="video" :src="ad.video" :poster="ad.image" :muted.prop="isMuted" playsinline preload="auto" disablepictureinpicture
+                       @timeupdate="tickVideo()" @ended="remaining = 0" v-on:error="showImage()"></video>
+                <button type="button" :aria-label="isMuted ? '{{ __('messages.ad.unmute') }}' : '{{ __('messages.ad.mute') }}'" @click="toggleSound()">
+                    <i class="fas" :class="isMuted ? 'fa-volume-mute' : 'fa-volume-up'"></i>
+                    <span v-if="isMuted">{{ __('messages.ad.unmute') }}</span>
+                </button>
+            </div>
+            <img v-else class="house-ad-image" :src="ad.image" alt="">
             <div class="house-ad-text">
                 <p class="house-ad-name" aria-hidden="true">@{{ ad.name }}<i></i></p>
                 <h2>@{{ ad.title }}</h2>

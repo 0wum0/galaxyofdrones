@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Game\AccountManager;
+use App\Game\AdManager;
 use App\Game\AwayManager;
 use App\Game\ConstructionManager;
 use App\Game\ShopManager;
@@ -173,6 +174,43 @@ class ShopTest extends AdminTestCase
 
         config(['game.ads.house_enabled' => false]);
         $this->getJson('/api/shop')->assertJson(['ads' => ['is_enabled' => false]]);
+    }
+
+    public function testHouseAdsHaveRandomLengths()
+    {
+        config(['game.ads.daily_limit' => 1000]);
+        $ad = ['name' => 'leiu', 'title' => 'Titel', 'text' => 'Text', 'button' => 'Los', 'url' => 'https://example.com/', 'image' => 'banner-shop'];
+
+        foreach ([1, 2, 3] as $number) {
+            HouseAd::create($ad + ['seconds' => 10]);
+        }
+
+        HouseAd::create($ad + ['seconds' => 15, 'video' => 'ad-leiu-15']);
+        HouseAd::create($ad + ['seconds' => 30, 'video' => 'ad-leiu-30']);
+
+        $counts = [];
+
+        for ($i = 0; $i < 90; $i++) {
+            $data = app(AdManager::class)->start($this->player, true)['ad'];
+            $counts[$data['seconds']] = ($counts[$data['seconds']] ?? 0) + 1;
+            $data['seconds'] === 10
+                ? $this->assertNull($data['video'])
+                : $this->assertStringContainsString("videos/ad-leiu-{$data['seconds']}.mp4", $data['video']);
+            AdView::query()->delete();
+        }
+
+        // Every length is as likely, although there are more pictures.
+        ksort($counts);
+        $this->assertSame([10, 15, 30], array_keys($counts));
+        $this->assertGreaterThan(10, min($counts));
+
+        // A video has to be seen to the end.
+        HouseAd::where('seconds', '!=', 30)->delete();
+        $token = $this->postJson('/api/shop/ad', ['source' => 'house'])->json('token');
+        $this->travel(20)->seconds();
+        $this->postJson("/api/shop/ad/{$token}")->assertStatus(400);
+        $this->travel(10)->seconds();
+        $this->postJson("/api/shop/ad/{$token}")->assertOk();
     }
 
     public function testShopIsClosed()

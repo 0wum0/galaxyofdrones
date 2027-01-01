@@ -203,7 +203,7 @@
 
 <h2 id="eigene-werbung">Our own ads in the game</h2>
 <p>
-    You can voluntarily watch ads which we have put into the game ourselves and get Solarion for it. The picture and the text come from our own
+    You can voluntarily watch ads which we have put into the game ourselves and get Solarion for it. The picture, the video and the text come from our own
     server. No data goes to the advertiser, and no cookies are set. Only when you tap on the button in the ad, your browser opens the other
     website. Its privacy policy applies there.
 </p>

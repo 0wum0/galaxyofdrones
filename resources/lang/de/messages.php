@@ -3874,6 +3874,8 @@ return [
     ],
 
     'ad' => [
+        'unmute' => 'Ton an',
+        'mute' => 'Ton aus',
         'app_info' => 'Google fragt dich in der App selbst nach deiner Zustimmung. Du kannst sie hier jederzeit ändern.',
         'app_options' => 'Werbe-Einstellungen öffnen',
         'app_none' => 'Für dich gibt es gerade nichts einzustellen.',

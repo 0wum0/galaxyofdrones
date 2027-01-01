@@ -150,11 +150,13 @@ class AdManager
 
         return ['token' => $view->token, 'ad' => $ad ? [
             'image' => NewsManager::image($ad->image),
+            'video' => $ad->video ? (string) mix("videos/{$ad->video}.mp4") : null,
         ] + $ad->only('name', 'title', 'text', 'button', 'url', 'color', 'seconds') : null];
     }
 
     /**
-     * Take a random ad, but not the last one again.
+     * Take a random length and then a random ad with it, but not the last ad
+     * again. So every length is seen as often, no matter how many ads it has.
      *
      * @return HouseAd
      */
@@ -163,7 +165,7 @@ class AdManager
         $last = AdView::where('user_id', $user->id)->whereNotNull('house_ad_id')->latest('id')->value('house_ad_id');
         $ads = HouseAd::where('is_enabled', true)->get();
 
-        return $ads->where('id', '!=', $last)->whenEmpty(fn () => $ads)->random();
+        return $ads->where('id', '!=', $last)->whenEmpty(fn () => $ads)->groupBy('seconds')->random()->random();
     }
 
     /**
