@@ -277,8 +277,17 @@
     This section only applies in our Android app from version 1.1 on. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland.
 </p>
 <p>
+    <strong>Google Play:</strong> If you get the app from Google Play, Google processes your Google account, your device and the installation as a controller of
+    its own. There we only see numbers and, if you allow Android to share usage and diagnostics data, reports about crashes without your name. If you write a
+    review, we see it with the name that Google shows with it (Art. 6(1)(f) GDPR, our interest is an app without errors).
+</p>
+<p>
+    <strong>No Google login:</strong> In the game you only sign in with your game account. We get neither the name nor the email address of your Google account.
+</p>
+<p>
     <strong>Ads (Google AdMob):</strong> They only start if you tap on “Watch ad”. Google then asks for your consent in a window of its own. For this and
-    for the ad, Google gets your IP address, details of your device and the app, the advertising ID of your phone and which ad you have seen. You decide in
+    for the ad, Google gets your IP address and from it your rough location, details of your device and the app, the advertising ID of your phone and an identifier for our
+    app (app set ID), which ad you have seen or tapped on, and technical data, for example about crashes. You decide in
     that window if the ads are personalized. The legal basis is your consent (Art. 6(1)(a) GDPR, § 25(1) TDDDG). You change it in the shop or in the settings under
     “Profile”. You can delete the advertising ID in the settings of Android. Everything else is explained under <a href="#werbung">ads of Google</a>.
 </p>
@@ -289,8 +298,8 @@
 </p>
 <p>
     <strong>Google Play Games:</strong> If you have a profile there, Google signs you in when the app starts, otherwise only when you tap on “Connect” in the
-    game. We then transfer your achievements, your experience, your won battles and the number of your planets. You decide in Google Play Games who can see
-    this. The legal basis is our interest in offering the usual features of Android games (Art. 6(1)(f) GDPR). You can turn it off in the settings of Google Play Games.
+    game. We then transfer your achievements, your experience, your won battles and the number of your planets to your profile there. You decide in Google Play Games who can see
+    this. We do not connect your profile of Google with your game account, and we store nothing of it. The legal basis is our interest in offering the usual features of Android games (Art. 6(1)(f) GDPR). You can turn it off in the settings of Google Play Games.
 </p>
 
 <h2 id="ios">Apple and Google in the app for iPhone and iPad</h2>

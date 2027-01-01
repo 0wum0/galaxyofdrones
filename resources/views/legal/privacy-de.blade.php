@@ -284,9 +284,18 @@
     Dieser Abschnitt gilt nur in unserer Android-App ab Version 1.1. Anbieter ist jeweils die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.
 </p>
 <p>
+    <strong>Google Play:</strong> Lädst du die App bei Google Play, verarbeitet Google dein Google-Konto, dein Gerät und die Installation in eigener
+    Verantwortung. Wir sehen dort nur Zahlen und, wenn du in Android das Teilen von Nutzungs- und Diagnosedaten erlaubst, Berichte über Abstürze ohne deinen
+    Namen. Schreibst du eine Bewertung, sehen wir sie mit dem Namen, den Google dazu anzeigt (Art. 6 Abs. 1 Buchst. f DSGVO, unser Interesse ist eine App ohne Fehler).
+</p>
+<p>
+    <strong>Kein Google-Login:</strong> Im Spiel meldest du dich nur mit deinem Spielkonto an. Wir bekommen weder den Namen noch die E-Mail-Adresse
+    deines Google-Kontos.
+</p>
+<p>
     <strong>Werbung (Google AdMob):</strong> Sie läuft nur, wenn du auf „Werbung ansehen“ tippst. Google fragt dich dann in einem eigenen Fenster
-    nach deiner Zustimmung. Dafür und für die Anzeige bekommt Google deine IP-Adresse, Angaben zu Gerät und App, die Werbe-ID deines
-    Handys und welche Anzeige du gesehen hast. Ob die Werbung auf dich zugeschnitten ist, entscheidest du in dem Fenster. Rechtsgrundlage ist deine
+    nach deiner Zustimmung. Dafür und für die Anzeige bekommt Google deine IP-Adresse und daraus deinen ungefähren Ort, Angaben zu Gerät und App, die Werbe-ID deines
+    Handys und eine Kennung für unsere App (App-Set-ID), welche Anzeige du gesehen oder angetippt hast und technische Daten, zum Beispiel über Abstürze. Ob die Werbung auf dich zugeschnitten ist, entscheidest du in dem Fenster. Rechtsgrundlage ist deine
     Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 Abs. 1 TDDDG). Du änderst sie im Shop oder in den Einstellungen unter „Profil“. Die
     Werbe-ID kannst du in den Einstellungen von Android löschen. Alles andere steht unter <a href="#werbung">Werbung von Google</a>.
 </p>
@@ -298,8 +307,9 @@
 </p>
 <p>
     <strong>Google Play Games:</strong> Hast du dort ein Profil, meldet dich Google beim Start der App von selbst an, sonst erst wenn du im Spiel auf
-    „Verbinden“ tippst. Dann übertragen wir deine Erfolge, deine Erfahrung, deine gewonnenen Schlachten und die Zahl deiner Planeten. Wer das sehen kann,
+    „Verbinden“ tippst. Dann übertragen wir an dein Profil dort deine Erfolge, deine Erfahrung, deine gewonnenen Schlachten und die Zahl deiner Planeten. Wer das sehen kann,
     stellst du in Google Play Games ein. Rechtsgrundlage ist unser Interesse, die üblichen Funktionen von Android-Spielen anzubieten (Art. 6 Abs. 1 Buchst. f DSGVO).
+    Dein Profil von Google verbinden wir nicht mit deinem Spielkonto, und wir speichern nichts davon.
     Ausschalten kannst du es in den Einstellungen von Google Play Games.
 </p>
 
