@@ -29,7 +29,7 @@ class OfficerTest extends FleetTestCase
     {
         parent::setUp();
 
-        $this->player->update(['solarion' => 30, 'energy' => 0, 'last_energy_changed' => now(), 'production_rate' => 0]);
+        $this->player->update(['solarion' => 60, 'energy' => 0, 'last_energy_changed' => now(), 'production_rate' => 0]);
         $this->player->capital->update(['mining_rate' => 0, 'capacity' => 10000]);
         $this->stock($this->player->capital, 1000);
         $this->by($this->player);
@@ -45,7 +45,7 @@ class OfficerTest extends FleetTestCase
         $planet->grids()->whereNull('building_id')->first()->update(['building_id' => Building::where('type', $type)->first()->id, 'level' => 1]);
     }
 
-    protected function hire($type, $days = 1, $price = 1, $expiresAt = null)
+    protected function hire($type, $days = 1, $price = 2, $expiresAt = null)
     {
         return $this->postJson("/api/officer/{$type}", ['days' => $days, 'price' => $price, 'expires_at' => $expiresAt]);
     }
@@ -81,24 +81,24 @@ class OfficerTest extends FleetTestCase
     public function testHire()
     {
         $this->getJson('/api/officer')->assertOk()
-            ->assertJsonPath('solarion', 30)
+            ->assertJsonPath('solarion', 60)
             ->assertJsonPath('officers.0.is_active', false)
-            ->assertJsonPath('offers.4', ['days' => 30, 'price' => 18]);
+            ->assertJsonPath('offers.4', ['days' => 30, 'price' => 36]);
 
         $this->hire('energy', 7, 1)->assertStatus(409);
         $this->hire('energy', 2, 2)->assertNotFound();
         $this->hire('unknown')->assertNotFound();
 
-        $until = $this->hire('energy', 7, 6)->assertOk()->assertJsonPath('solarion', 24)->json('officers.0.expires_at');
+        $until = $this->hire('energy', 7, 12)->assertOk()->assertJsonPath('solarion', 48)->json('officers.0.expires_at');
         $this->assertSame(now()->addDays(7)->toDateTimeString(), $until);
 
         // The second of two fast taps does not cost anything.
-        $this->hire('energy', 7, 6)->assertStatus(409);
-        $this->hire('energy', 1, 1, $until)->assertOk()->assertJsonPath('solarion', 23)
+        $this->hire('energy', 7, 12)->assertStatus(409);
+        $this->hire('energy', 1, 2, $until)->assertOk()->assertJsonPath('solarion', 46)
             ->assertJsonPath('officers.0.expires_at', now()->addDays(8)->toDateTimeString());
 
-        $this->hire('cargo', 30, 18)->assertOk()->assertJsonPath('solarion', 5);
-        $this->hire('cargo', 14, 10, now()->addDays(30)->toDateTimeString())->assertStatus(402);
+        $this->hire('cargo', 30, 36)->assertOk()->assertJsonPath('solarion', 10);
+        $this->hire('cargo', 14, 20, now()->addDays(30)->toDateTimeString())->assertStatus(402);
     }
 
     public function testShare()
@@ -277,14 +277,14 @@ class OfficerTest extends FleetTestCase
     {
         $this->getJson('/api/officer')->assertJsonPath('officers.2.can_try', true);
         $this->hire('build', 3, 0)->assertStatus(409);
-        $this->hire('build', 1, 0)->assertOk()->assertJsonPath('solarion', 30)
+        $this->hire('build', 1, 0)->assertOk()->assertJsonPath('solarion', 60)
             ->assertJsonPath('officers.2.is_active', true)->assertJsonPath('officers.2.can_try', false)
             ->assertJsonPath('officers.3.can_try', true);
         $this->hire('build', 1, 0, now()->addDay()->toDateTimeString())->assertStatus(409);
 
         $this->travel(2)->days();
         $this->hire('build', 1, 0)->assertStatus(409);
-        $this->hire('build')->assertOk()->assertJsonPath('solarion', 29);
+        $this->hire('build')->assertOk()->assertJsonPath('solarion', 58);
 
         config(['game.officer.has_trial' => false]);
         $this->hire('yard', 1, 0)->assertStatus(409);
@@ -366,7 +366,7 @@ class OfficerTest extends FleetTestCase
         $this->artisan('officer:run');
         $this->artisan('officer:run');
         $this->assertTrue(Shield::sole()->ended_at->gt($movement->ended_at));
-        $this->assertSame(28, $this->player->fresh()->solarion);
+        $this->assertSame(57, $this->player->fresh()->solarion);
         $this->assertSame(1, Officer::first()->total);
         $this->assertSame(1, Message::where('recipient_id', $this->player->id)->count());
         $this->assertSame(1000, $this->left($capital));

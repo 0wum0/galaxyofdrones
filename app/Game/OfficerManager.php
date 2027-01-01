@@ -84,7 +84,7 @@ class OfficerManager
     /**
      * The days => the Solarion.
      */
-    const PRICES = [1 => 1, 3 => 3, 7 => 6, 14 => 10, 30 => 18];
+    const PRICES = [1 => 2, 3 => 6, 7 => 12, 14 => 20, 30 => 36];
 
     const DEFAULT_PERCENT = 50;
 
