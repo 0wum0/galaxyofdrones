@@ -119,6 +119,8 @@ return [
     'ads' => [
         // The ads of our own from the admin panel.
         'house_enabled' => true,
+        // So many of 100 ads are our own if Google has ads, too.
+        'house_percent' => 50,
         'is_enabled' => false,
         'client' => '',
         'is_test' => false,

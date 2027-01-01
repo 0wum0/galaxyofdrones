@@ -420,6 +420,8 @@ class SettingController extends Controller
                         ->help('Ein eigener Anzeigenblock der Art „Mit Prämie“.'),
                     Field::bool('game.ads.house_enabled', 'Eigene Werbung zeigen')
                         ->help('Die Anzeigen bearbeitest du links im Menü unter „Handel“ → „Eigene Werbung“. Sie laufen ohne Google.'),
+                    Field::int('game.ads.house_percent', 'Anteil der eigenen Werbung in Prozent', 0, 100)
+                        ->help('Gilt, wenn auch Google Werbung hat, in den Apps und auf der Website. 50 = immer abwechselnd, 0 = eigene Werbung nur als Ersatz, 100 = nur eigene Werbung.'),
                     Field::bool('game.ads.is_enabled', 'Website: Werbung von Google zeigen')
                         ->help('Läuft erst, wenn das Impressum ausgefüllt ist und Google deine Website freigegeben hat.'),
                     Field::text('game.ads.client', 'Website: Google-AdSense-Nummer')->rules('regex:/^ca-pub-\d{10,20}$/D')->optional()

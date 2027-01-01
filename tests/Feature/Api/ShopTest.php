@@ -149,7 +149,7 @@ class ShopTest extends AdminTestCase
         HouseAd::create(['title' => 'Zwei'] + $ad);
         HouseAd::create(['title' => 'Aus', 'is_enabled' => false] + $ad);
 
-        $this->getJson('/api/shop')->assertJson(['ads' => ['is_enabled' => true, 'has_google' => false, 'has_house' => true, 'left' => 2]]);
+        $this->getJson('/api/shop')->assertJson(['ads' => ['is_enabled' => true, 'has_google' => false, 'has_house' => true, 'house_percent' => 50, 'left' => 2]]);
         $this->postJson('/api/shop/ad')->assertNotFound();
 
         $before = $this->solarion();

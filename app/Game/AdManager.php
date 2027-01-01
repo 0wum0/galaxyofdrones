@@ -120,6 +120,7 @@ class AdManager
             'has_google' => static::hasGoogle(),
             'app' => static::appAds(),
             'has_house' => static::hasHouseAds(),
+            'house_percent' => (int) config('game.ads.house_percent'),
             'reward' => (int) config('game.ads.reward'),
             'limit' => (int) config('game.ads.daily_limit'),
             'left' => $this->left($user),

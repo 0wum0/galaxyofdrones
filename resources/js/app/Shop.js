@@ -278,7 +278,7 @@ export default Modal.extend({
         },
 
         watch(callback) {
-            if (!this.data.ads.has_google) {
+            if (!this.data.ads.has_google || this.isHouseTurn()) {
                 this.showHouseAd(callback);
 
                 return;
@@ -305,6 +305,28 @@ export default Modal.extend({
                     this.showAd(callback);
                 }
             });
+        },
+
+        /**
+         * Our own ads and the ones of Google take turns, as often as the
+         * administrator wants. The first one is random.
+         */
+        isHouseTurn() {
+            const { has_house: hasHouse, house_percent: percent } = this.data.ads;
+
+            if (!hasHouse) {
+                return false;
+            }
+
+            this.share = (this.share === undefined ? Math.random() * 100 : this.share) + percent;
+
+            if (this.share < 100) {
+                return false;
+            }
+
+            this.share -= 100;
+
+            return true;
         },
 
         showAd(callback) {
