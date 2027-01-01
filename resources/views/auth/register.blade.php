@@ -133,6 +133,9 @@
                             <small>
                                 {{ __('messages.legal.register') }}
                                 <a href="{{ route('privacy') }}" target="_blank">{{ __('messages.legal.privacy') }}</a>
+                                <br>
+                                {{ __('messages.legal.accept') }}
+                                <a href="{{ route('terms') }}" target="_blank">{{ __('messages.legal.terms') }}</a>
                             </small>
                         </p>
                     @endif

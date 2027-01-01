@@ -131,6 +131,9 @@ Route::get('impressum', [LegalController::class, 'imprint'])
 Route::get('datenschutz', [LegalController::class, 'privacy'])
     ->name('privacy');
 
+Route::get('konto-loeschen', [LegalController::class, 'deletion'])
+    ->name('deletion');
+
 Route::get('agb', [LegalController::class, 'terms'])
     ->name('terms');
 

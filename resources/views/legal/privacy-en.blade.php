@@ -393,6 +393,7 @@
     progress and the messages disappear immediately. We replace your name in the texts of other players. The backups on our
     server still have the data for at most {{ max(1, (int) config('game.backup.keep_days')) + 1 }} days. So that a backup
     does not bring back a deleted account, we remember only its number for {{ App\Game\AccountManager::KEEP_DAYS }} days.
+    All steps are on the page <a href="{{ route('deletion') }}">{{ __('messages.legal.deletion') }}</a>.
 </p>
 
 <h2>Your rights</h2>

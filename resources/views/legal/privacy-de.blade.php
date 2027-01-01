@@ -407,6 +407,7 @@
     Sicherungen auf unserem Server sind die Daten noch höchstens
     {{ max(1, (int) config('game.backup.keep_days')) + 1 }} Tage enthalten. Damit eine Sicherung ein gelöschtes Konto nicht
     zurückbringt, merken wir uns {{ App\Game\AccountManager::KEEP_DAYS }} Tage lang nur dessen Nummer.
+    Alle Schritte stehen auf der Seite <a href="{{ route('deletion') }}">{{ __('messages.legal.deletion') }}</a>.
 </p>
 
 <h2>Deine Rechte</h2>

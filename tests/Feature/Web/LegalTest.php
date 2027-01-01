@@ -20,7 +20,7 @@ class LegalTest extends TestCase
 
     public function testIsHiddenWithoutDetails()
     {
-        foreach (['imprint', 'privacy'] as $name) {
+        foreach (['imprint', 'privacy', 'deletion'] as $name) {
             $this->get(route($name))->assertNotFound();
         }
 
@@ -40,6 +40,9 @@ class LegalTest extends TestCase
         foreach (['de', 'en'] as $locale) {
             app()->setLocale($locale);
 
+            // Google wants the page without a login and with the name of the app.
+            $this->get(route('deletion'))->assertOk()->assertSee('Galaxy of Drones')->assertSee('post@example.com')->assertSee(route('login'));
+
             foreach (['imprint', 'privacy'] as $name) {
                 $this->get(route($name))->assertOk()
                     ->assertSee('Erika <b>Muster</b>')
@@ -51,7 +54,7 @@ class LegalTest extends TestCase
                 ->assertSee('Google Ireland')->assertSee('id="werbung"', false)->assertSee('<ad-consent', false)->assertSee('id="anticheat"', false);
         }
 
-        $this->get(route('register'))->assertSee(route('privacy'));
+        $this->get(route('register'))->assertSee(route('privacy'))->assertSee(route('terms'));
     }
 
     public function testAddressOfTheGameIsUsed()

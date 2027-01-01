@@ -68,6 +68,14 @@ class LegalController extends Controller
     }
 
     /**
+     * Show how to delete the account, also without the app.
+     */
+    public function deletion()
+    {
+        return $this->page('deletion');
+    }
+
+    /**
      * Show the rules of the game and the shop.
      */
     public function terms()
