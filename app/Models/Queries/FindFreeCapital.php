@@ -3,33 +3,55 @@
 namespace App\Models\Queries;
 
 use App\Models\Planet;
+use App\Models\User;
 use App\Starmap\Generator;
-use App\Support\Bounds;
 
 trait FindFreeCapital
 {
     /**
-     * Find a free capital.
+     * Find a free capital. Most players get neighbors, the others start
+     * anywhere in the galaxy, but nobody starts right next to somebody else.
      *
-     * @return Planet
+     * @return Planet|null
      */
     public static function findFreeCapital()
     {
-        $center = Generator::SIZE / 2;
-        $bounds = new Bounds();
+        $free = Planet::starter()->toBase()->get(['id', 'x', 'y'])->shuffle();
 
-        for ($i = Planet::FIND_STEP; $i < $center; $i += Planet::FIND_STEP) {
-            $bounds->setMinXY($center - $i)->setMaxXY($center + $i);
+        if ($free->isEmpty()) {
+            return null;
+        }
 
-            $capital = Planet::starter()
-                ->inBounds($bounds)
-                ->first();
+        $taken = Planet::whereNotNull('user_id')->toBase()->get(['id', 'x', 'y']);
+        $gap = (int) config('game.start.gap');
+        $isNear = fn ($planet, $x, $y, $distance) => ($planet->x - $x) ** 2 + ($planet->y - $y) ** 2 < $distance ** 2;
+        $areas = [];
 
-            if ($capital) {
-                return $capital;
+        if (mt_rand(1, 100) <= config('game.start.neighbor_chance')) {
+            $home = $taken->whereIn('id', User::whereNotNull('started_at')->pluck('capital_id'))->shuffle()->first();
+
+            if ($home) {
+                $areas[] = [$home->x, $home->y, (int) config('game.start.neighbor_distance')];
             }
         }
 
-        return null;
+        // At the edge of the galaxy there are too few planets around.
+        $center = Generator::SIZE / 2;
+        $areas[] = [$center, $center, Generator::SCALE * config('starmap.scale') * config('game.start.edge')];
+
+        foreach ([$gap, $gap / 2, $gap / 4] as $distance) {
+            foreach ($areas as [$x, $y, $radius]) {
+                $planet = $free->first(
+                    fn ($planet) => $isNear($planet, $x, $y, $radius)
+                        && ! $taken->contains(fn ($other) => $isNear($planet, $other->x, $other->y, $distance))
+                );
+
+                if ($planet) {
+                    return Planet::find($planet->id);
+                }
+            }
+        }
+
+        return Planet::find($free->first()->id);
     }
 }

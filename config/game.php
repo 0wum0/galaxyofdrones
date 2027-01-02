@@ -41,6 +41,15 @@ return [
         'capital_change_cooldown' => 86400,
     ],
 
+    // Where the new players start: the distance to other players, and the share
+    // and distance of those who get a neighbor. The edge is a share of the galaxy.
+    'start' => [
+        'gap' => 1200,
+        'neighbor_chance' => 50,
+        'neighbor_distance' => 6000,
+        'edge' => 0.85,
+    ],
+
     'planet' => [
         'settler_count' => 1,
         'penalty_step' => 4096,
