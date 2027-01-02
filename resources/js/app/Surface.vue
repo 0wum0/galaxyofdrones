@@ -330,10 +330,13 @@ export default {
 
             this.container.addChild(
                 this.fieldLayer,
-                this.decor.ground,
-                ...this.life.layers,
+                ..._.without(this.life.layers, ...this.life.front),
                 this.decor.lights,
-                this.labels
+                // The names and the stars belong to the buildings, so the
+                // monument and the ships are in front of them.
+                this.labels,
+                this.decor.ground,
+                ...this.life.front
             );
             this.backgroundKey = hasBackground ? this.backgroundName() : undefined;
         },
@@ -345,7 +348,7 @@ export default {
             const field = this.fields[grid.id] || {};
             const look = JSON.stringify([
                 grid.x, grid.y, grid.type, grid.building_id, grid.level, grid.masterwork,
-                _.get(grid.construction, 'building_id')
+                _.get(grid.construction, 'building_id'), grid.name
             ]);
 
             if (field.look !== look) {
@@ -353,6 +356,7 @@ export default {
                 field.look = look;
                 field.sprite = this.gridSprite(grid);
                 field.level = this.gridLevel(grid);
+                field.name = this.gridName(grid);
                 field.timer = undefined;
                 this.fields[grid.id] = field;
                 this.fieldLayer.addChild(field.sprite);
@@ -369,7 +373,8 @@ export default {
             const field = this.fields[id];
 
             if (field) {
-                _.compact([field.sprite, field.level, field.timer]).forEach(item => item.destroy());
+                _.compact([field.sprite, field.level, field.name, field.timer])
+                    .forEach(item => item.destroy());
                 delete this.fields[id];
             }
         },
@@ -438,7 +443,7 @@ export default {
             }
 
             this.life.animate((time - (this.lastTime || time)) / 1000);
-            this.decor.animate(time / 1000);
+            this.decor.animate(time / 1000, this.life.tint);
             this.lastTime = time;
 
             const x = this.containerX();
@@ -798,6 +803,27 @@ export default {
             );
 
             return this.labels.addChild(stars);
+        },
+
+        // Everybody sees at once which building it is.
+        gridName(grid) {
+            if (!grid.name) {
+                return undefined;
+            }
+
+            const text = new Text(grid.name, {
+                ...this.textStyle,
+                fontSize: '13px',
+                fontWeight: '700',
+                fill: this.stars(grid) ? '#ffe08a' : '#e6f3ff'
+            });
+
+            text.position.set(
+                Math.round(this.gridX(grid) + (Sprites.plain.width - text.width) / 2),
+                this.gridY(grid) + Sprites.plain.height - 63
+            );
+
+            return this.labels.addChild(text);
         },
 
         gridLevel(grid) {

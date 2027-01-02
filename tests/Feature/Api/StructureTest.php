@@ -154,5 +154,11 @@ class StructureTest extends FleetTestCase
         $this->assertContains($academy->id, $names());
         $this->postJson("{$url}/{$academy->id}")->assertOk();
         $this->assertDatabaseHas('constructions', ['grid_id' => $grid->id, 'building_id' => $academy->id]);
+
+        // The surface shows the names, the one of a building site too.
+        $fields = collect($this->getJson('/api/planet')->assertOk()->json('grids'))->keyBy('id');
+        $this->assertSame('Research Academy', $fields[$grid->id]['name']);
+        $this->assertSame($other->fresh()->building->name['en'] ?? $other->fresh()->building->name, $fields[$other->id]['name']);
+        $this->assertEmpty($fields->whereNull('building_id')->whereNull('construction')->pluck('name')->filter());
     }
 }

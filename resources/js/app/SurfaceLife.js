@@ -84,6 +84,7 @@ export default class SurfaceLife {
         this.time = 0;
         this.flyover = 6;
         this.isReady = false;
+        this.tint = 0xffffff;
 
         this.glow = Texture.from(glowCanvas(64, [[0, 1], [0.25, 0.55], [1, 0]]));
         this.puff = Texture.from(glowCanvas(64, [[0, 0.55], [0.5, 0.3], [1, 0]]));
@@ -98,9 +99,11 @@ export default class SurfaceLife {
         this.sparkLayer = new Container();
         this.weather = new Weather(width, height, this.glow, this.puff);
         this.layers = [
-            this.smokeLayer, this.droneLayer, this.sky, this.lightLayer, this.sparkLayer,
+            this.smokeLayer, this.sky, this.lightLayer, this.sparkLayer, this.droneLayer,
             this.weather.layer
         ];
+        // They are in front of the names of the buildings.
+        this.front = [this.droneLayer, this.weather.layer];
         this.layers.forEach(layer => { layer.interactiveChildren = false; });
     }
 
@@ -267,6 +270,7 @@ export default class SurfaceLife {
 
             drone.body.position.set(x, y);
             drone.body.rotation = -Math.sin(builder.angle) * 0.14;
+            drone.body.tint = this.tint;
             drone.body.children[0].alpha = 0.6 + 0.3 * Math.sin(this.time * 14 + drone.phase);
             drone.shadow.position.set(x + 10, site.y + TILE.y + Math.sin(builder.angle) * 30 + 14);
 
@@ -336,6 +340,7 @@ export default class SurfaceLife {
     updateSky() {
         if (Effects.isOff()) {
             this.sky.visible = false;
+            this.tint = 0xffffff;
 
             return 0;
         }
@@ -348,6 +353,8 @@ export default class SurfaceLife {
 
         this.sky.tint = toHex(color);
         this.sky.visible = color[0] + color[1] + color[2] < 760;
+        // What is in front of the names is not under the sky.
+        this.tint = this.sky.visible ? this.sky.tint : 0xffffff;
 
         return 1 - color[0] / 255;
     }
@@ -547,6 +554,7 @@ export default class SurfaceLife {
 
             drone.body.position.set(drone.x, drone.y - height);
             drone.shadow.position.set(drone.x + 14, drone.y + 6);
+            drone.body.tint = this.tint;
             drone.body.children[0].alpha = 0.6 + 0.3 * Math.sin(this.time * 14 + drone.phase);
         });
     }
@@ -592,6 +600,7 @@ export default class SurfaceLife {
         ship.x -= 150 * step * ship.direction;
         ship.y += 75 * step;
         ship.body.position.set(ship.x, ship.y);
+        ship.body.tint = this.tint;
         ship.shadow.position.set(ship.x + 40, ship.y + 190);
 
         if (ship.x < -200 || ship.x > this.width + 200) {

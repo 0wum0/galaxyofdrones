@@ -120,7 +120,9 @@ export default class SurfaceDecor {
         return this.textures[key];
     }
 
-    animate(time) {
+    animate(time, tint) {
+        this.ground.children.forEach(sprite => { sprite.tint = tint; });
+
         if (Effects.isOff()) {
             return;
         }

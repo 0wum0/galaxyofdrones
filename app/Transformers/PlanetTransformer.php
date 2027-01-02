@@ -164,10 +164,12 @@ class PlanetTransformer extends Transformer
     protected function grids(Planet $planet)
     {
         return $planet->findGrids()
+            ->loadMissing('building', 'construction.building')
             ->map(function (Grid $grid) {
                 return [
                     'id' => $grid->id,
                     'building_id' => $grid->building_id,
+                    'name' => ($grid->construction?->building ?? $grid->building)?->translation('name'),
                     'x' => $grid->x,
                     'y' => $grid->y,
                     'level' => $grid->level,
