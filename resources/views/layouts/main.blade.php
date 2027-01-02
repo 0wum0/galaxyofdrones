@@ -39,7 +39,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ $canonical ?: route('home') }}">
-        <meta property="og:image" content="{{ asset('images/og-start.jpg') }}">
+        <meta property="og:image" content="{{ asset('images/og-start.jpg') }}?v=2">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:description" content="{{ $description ?: $title }}">
