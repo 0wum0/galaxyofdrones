@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Game\ReferralManager;
 use App\Game\StartManager;
 use App\Http\Controllers\Controller;
 use App\Models\Planet;
@@ -39,12 +40,11 @@ class StartController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function store(StartManager $manager)
+    public function store(StartManager $manager, ReferralManager $referralManager)
     {
-        $capital = Planet::findFreeCapital();
-
         /** @var \App\Models\User $user */
         $user = auth()->user();
+        $capital = Planet::findFreeCapital($referralManager->inviterId($user));
 
         if (! $capital || ! $user->canOccupy($capital)) {
             return back();

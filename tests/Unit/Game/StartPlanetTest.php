@@ -76,6 +76,29 @@ class StartPlanetTest extends TestCase
         $this->assertEquals([$far->id], $this->found());
     }
 
+    public function testFriend()
+    {
+        config(['game.start.neighbor_chance' => 0]);
+
+        $inviter = $this->home(20000, 0)->user_id;
+        $this->planet(20500, 0);
+        $near = $this->planet(23000, 0);
+        $next = $this->planet(29000, 0);
+        $far = $this->planet(-20000, 0);
+
+        $find = fn () => collect(range(1, 20))->map(fn () => Planet::findFreeCapital($inviter)->id)->unique()->values()->all();
+
+        $this->assertEquals([$near->id], $find());
+        $near->delete();
+        $this->assertEquals([$next->id], $find());
+        $next->delete();
+        $this->assertEquals([$far->id], $find());
+
+        // The friend has no planet yet.
+        User::whereKey($inviter)->update(['capital_id' => null]);
+        $this->assertEquals([$far->id], $find());
+    }
+
     public function testFull()
     {
         $this->assertNull(Planet::findFreeCapital());

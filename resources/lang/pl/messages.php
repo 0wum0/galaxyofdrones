@@ -4558,7 +4558,7 @@ return [
         'video_failed' => 'Nie udało się wczytać filmu. Spróbuj jeszcze raz.',
         'title' => 'Zaproś znajomych',
         'banner' => 'Galaktyka jest większa w towarzystwie. Przyprowadź znajomych do gry!',
-        'help' => 'Wyślij znajomym swój link. Kto z niego skorzysta, zacznie z prezentem. Dostaniesz nagrodę, jeśli ta osoba będzie dalej grać.',
+        'help' => 'Wyślij znajomym swój link. Kto z niego skorzysta, zacznie z prezentem. Dostaniesz nagrodę, jeśli ta osoba będzie dalej grać. Twój znajomy zaczyna blisko ciebie.',
         'link' => 'Twój link',
         'copy' => 'Kopiuj',
         'copied' => 'Skopiowane',

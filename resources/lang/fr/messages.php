@@ -4558,7 +4558,7 @@ return [
         'video_failed' => 'La vidéo n’a pas pu être chargée. Réessaie.',
         'title' => 'Inviter des amis',
         'banner' => 'La galaxie est plus grande à plusieurs. Amène tes amis dans le jeu !',
-        'help' => 'Envoie ton lien à des amis. Celui qui l’utilise commence avec un cadeau. Tu reçois une récompense si ton ami continue à jouer.',
+        'help' => 'Envoie ton lien à des amis. Celui qui l’utilise commence avec un cadeau. Tu reçois une récompense si ton ami continue à jouer. Ton ami commence tout près de toi.',
         'link' => 'Ton lien',
         'copy' => 'Copier',
         'copied' => 'Copié',

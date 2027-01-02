@@ -60,6 +60,21 @@ class ReferralTest extends AdminTestCase
         $this->assertDatabaseHas('referrals', ['user_id' => $this->player->id, 'friend_id' => $friend->id, 'claimed' => 0]);
     }
 
+    public function testFriendStartsNearThePlayer()
+    {
+        foreach ([40000, 50000, 60000, 70000, 80000] as $position) {
+            $this->planet($position);
+        }
+
+        $near = $this->planet(3000);
+
+        $friend = User::factory()->create(['started_at' => null]);
+        app(ReferralManager::class)->register($friend, $this->player);
+
+        $this->actingAs($friend)->post('/start')->assertRedirect(route('home'));
+        $this->assertSame($near->id, (int) $friend->fresh()->capital_id);
+    }
+
     public function testInvitationIsIgnored()
     {
         $this->get('/einladung/niemand')->assertRedirect(route('register'));

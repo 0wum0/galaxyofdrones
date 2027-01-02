@@ -11,10 +11,13 @@ trait FindFreeCapital
     /**
      * Find a free capital. Most players get neighbors, the others start
      * anywhere in the galaxy, but nobody starts right next to somebody else.
+     * An invited player starts near the friend.
+     *
+     * @param int|null $friendId
      *
      * @return Planet|null
      */
-    public static function findFreeCapital()
+    public static function findFreeCapital($friendId = null)
     {
         $free = Planet::starter()->toBase()->get(['id', 'x', 'y'])->shuffle();
 
@@ -27,7 +30,13 @@ trait FindFreeCapital
         $isNear = fn ($planet, $x, $y, $distance) => ($planet->x - $x) ** 2 + ($planet->y - $y) ** 2 < $distance ** 2;
         $areas = [];
 
-        if (mt_rand(1, 100) <= config('game.start.neighbor_chance')) {
+        $friend = $friendId ? $taken->firstWhere('id', User::whereKey($friendId)->value('capital_id')) : null;
+
+        if ($friend) {
+            // If it is full there, a bit further away is still better than far away.
+            $distance = (int) config('game.start.neighbor_distance');
+            $areas = [[$friend->x, $friend->y, $distance], [$friend->x, $friend->y, $distance * 2]];
+        } elseif (mt_rand(1, 100) <= config('game.start.neighbor_chance')) {
             $home = $taken->whereIn('id', User::whereNotNull('started_at')->pluck('capital_id'))->shuffle()->first();
 
             if ($home) {

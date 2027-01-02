@@ -207,8 +207,9 @@ class SeasonManager
     {
         $season = Season::running() ?: $this->fail('closed');
         $account = $this->account($user->id);
+        $friendId = app(ReferralManager::class)->inviterId($user);
 
-        Universe::inSeason($season, fn () => DB::transaction(function () use ($user, $account) {
+        Universe::inSeason($season, fn () => DB::transaction(function () use ($user, $account, $friendId) {
             $player = User::lockForUpdate()->find($user->id);
 
             if ($player) {
@@ -230,7 +231,7 @@ class SeasonManager
             }
 
             if (! $player->isStarted()) {
-                $capital = Planet::findFreeCapital() ?: $this->fail('full');
+                $capital = Planet::findFreeCapital($friendId) ?: $this->fail('full');
 
                 app(StartManager::class)->start($player, $capital);
             }

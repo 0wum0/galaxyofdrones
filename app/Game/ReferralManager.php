@@ -86,6 +86,16 @@ class ReferralManager
     }
 
     /**
+     * Get the player who has invited, also in a season.
+     *
+     * @return int|null
+     */
+    public function inviterId(User $friend)
+    {
+        return Universe::inMain(fn () => Referral::where('friend_id', $friend->id)->value('user_id'));
+    }
+
+    /**
      * Can the player invite one more?
      *
      * @return bool

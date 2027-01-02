@@ -4558,7 +4558,7 @@ return [
         'video_failed' => 'Video yüklenemedi. Tekrar dene.',
         'title' => 'Arkadaş davet et',
         'banner' => 'Galaksi birlikte daha büyük. Arkadaşlarını oyuna getir!',
-        'help' => 'Bağlantını arkadaşlarına gönder. Onu kullanan hediyeyle başlar. Arkadaşın oynamaya devam ederse sen de ödül alırsın.',
+        'help' => 'Bağlantını arkadaşlarına gönder. Onu kullanan hediyeyle başlar. Arkadaşın oynamaya devam ederse sen de ödül alırsın. Arkadaşın sana yakın bir yerde başlar.',
         'link' => 'Bağlantın',
         'copy' => 'Kopyala',
         'copied' => 'Kopyalandı',

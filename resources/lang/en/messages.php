@@ -4288,7 +4288,7 @@ return [
         'video_failed' => 'The video could not be loaded. Try it again.',
         'title' => 'Invite friends',
         'banner' => 'The galaxy is bigger together. Bring your friends into the game!',
-        'help' => 'Send your link to friends. Whoever uses it starts with a gift. You get a reward if your friend keeps playing.',
+        'help' => 'Send your link to friends. Whoever uses it starts with a gift. You get a reward if your friend keeps playing. Your friend starts close to you.',
         'link' => 'Your link',
         'copy' => 'Copy',
         'copied' => 'Copied',

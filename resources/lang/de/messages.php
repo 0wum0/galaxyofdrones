@@ -4288,7 +4288,7 @@ return [
         'video_failed' => 'Das Video ließ sich nicht laden. Versuche es noch einmal.',
         'title' => 'Freunde einladen',
         'banner' => 'Gemeinsam ist die Galaxie größer. Hol deine Freunde ins Spiel!',
-        'help' => 'Schick deinen Link an Freunde. Wer darüber beginnt, startet mit einem Geschenk. Du bekommst eine Belohnung, wenn dein Freund weiterspielt.',
+        'help' => 'Schick deinen Link an Freunde. Wer darüber beginnt, startet mit einem Geschenk. Du bekommst eine Belohnung, wenn dein Freund weiterspielt. Dein Freund startet ganz in deiner Nähe.',
         'link' => 'Dein Link',
         'copy' => 'Kopieren',
         'copied' => 'Kopiert',
