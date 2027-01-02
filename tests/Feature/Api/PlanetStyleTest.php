@@ -141,6 +141,8 @@ class PlanetStyleTest extends FleetTestCase
         foreach ([User::RANK_OWNER, User::ROLE_ADMIN, User::ROLE_MODERATOR] as $rank) {
             foreach (['monument', 'flag', 'light', 'glow', 'thumb', 'emblem', 'banner'] as $name) {
                 $this->assertFileExists(public_path("images/team/{$name}-{$rank}.webp"));
+                // A copy outside of the folder would be packed into the apps.
+                $this->assertFileDoesNotExist(public_path("images/{$name}-{$rank}.webp"));
             }
 
             foreach (array_keys(DecorManager::ITEMS) as $slot) {

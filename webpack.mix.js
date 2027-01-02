@@ -12,7 +12,7 @@ const glob = require('glob');
  |
  */
 
-glob.sync('resources/images/!(favicon.ico|art|galaxy|mail)').map(
+glob.sync('resources/images/!(favicon.ico|art|galaxy|mail|team)').map(
     file => mix.copy(file, 'public/images')
 );
 
