@@ -159,6 +159,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      */
     const ROLE_ADMIN = 'admin';
     const ROLE_MODERATOR = 'moderator';
+
+    /**
+     * Only the first player, nobody can get this one.
+     */
+    const RANK_OWNER = 'owner';
     const ROLES = [self::ROLE_ADMIN, self::ROLE_MODERATOR];
 
     /**
@@ -429,6 +434,50 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         }
 
         return $this->is_enabled && in_array($this->role, static::ROLES, true) ? $this->role : null;
+    }
+
+    /**
+     * Get what the other players see. The operator is more than a game admin.
+     *
+     * @return string|null
+     */
+    public function teamRank()
+    {
+        // A season does not know the team, its players have the same ids.
+        if (Universe::isSeason()) {
+            return static::ranksInSeason()[$this->id] ?? null;
+        }
+
+        return $this->isAdmin() ? static::RANK_OWNER : $this->teamRole();
+    }
+
+    /**
+     * Get the whole team, the most important ones first.
+     *
+     * @return array the ranks by the ids of the players
+     */
+    public static function teamRanks()
+    {
+        $order = [static::RANK_OWNER, static::ROLE_ADMIN, static::ROLE_MODERATOR];
+
+        return Universe::inMain(fn () => static::whereKey(static::ADMIN_ID)
+            ->orWhereIn('role', static::ROLES)
+            ->orderBy('username')
+            ->get()
+            ->mapWithKeys(fn (self $user) => [$user->id => $user->teamRank()])
+            ->filter()
+            ->sortBy(fn ($rank) => array_search($rank, $order, true))
+            ->all());
+    }
+
+    /**
+     * Many players are shown at once, but the team is only needed once.
+     *
+     * @return array
+     */
+    protected static function ranksInSeason()
+    {
+        return once(fn () => static::teamRanks());
     }
 
     /**

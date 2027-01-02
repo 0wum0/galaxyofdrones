@@ -88,8 +88,7 @@
                                 <div class="chat-name">
                                     <button type="button" :disabled="!item.username" @click="openUser(item.username)">@{{ item.username || '–' }}</button>
                                     <span v-if="item.tag" class="chat-tag">[@{{ item.tag }}]</span>
-                                    <span v-if="item.role === 'admin'" class="chat-role">{{ __('messages.team.admin') }}</span>
-                                    <span v-else-if="item.role" class="chat-role">{{ __('messages.team.moderator') }}</span>
+                                    @include('partials.rank-badge', ['role' => 'item.role'])
                                     <time>@{{ time(item.created_at) }}</time>
                                 </div>
                                 <p v-if="item.message"><span v-for="part in parts(item.isTranslated ? item.translation : item.message)" :class="{'chat-mention': part.name, 'is-me': isMe(part.name)}">@{{ part.text }}</span></p>

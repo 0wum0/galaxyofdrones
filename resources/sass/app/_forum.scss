@@ -140,9 +140,6 @@
     &.new {
         background: rgba($primary, .1);
     }
-    &.team {
-        border-left: 3px solid $primary;
-    }
     header {
         align-items: center;
         display: flex;
@@ -186,11 +183,6 @@
 
 .badge-danger {
     background: $danger;
-    color: $white;
-}
-
-.badge-team {
-    background: $primary;
     color: $white;
 }
 

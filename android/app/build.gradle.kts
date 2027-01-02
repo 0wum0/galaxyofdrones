@@ -127,7 +127,7 @@ abstract class SiteFiles : DefaultTask() {
     fun run() {
         val root = source.get().asFile
         val output = target.get().asFile.apply { deleteRecursively() }
-        val skipped = Regex("^(images/mail/|images/og-|(css|js)/(admin|screenshot)|.*\\.txt$)")
+        val skipped = Regex("^(images/(mail|team)/|images/og-|(css|js)/(admin|screenshot)|.*\\.txt$)")
         val folders = setOf("css", "fonts", "images", "js", "videos")
         val hashes = sortedMapOf<String, String>()
 

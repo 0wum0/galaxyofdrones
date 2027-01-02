@@ -1,3 +1,4 @@
+$team-ranks: (owner, admin, moderator);
 $focus-colors: (
     fortress: #ff6a5c,
     trade: #ffc14d,
@@ -159,6 +160,11 @@ $focus-colors: (
                 width: 54%;
             }
         }
+        @each $rank in $team-ranks {
+            .postcard-monument.is-team-#{$rank} {
+                background: url('../images/team/thumb-#{$rank}.webp?v=#{$cache-buster}') center / contain no-repeat;
+            }
+        }
         .postcard-flag {
             bottom: 3%;
             left: 36%;
@@ -184,6 +190,12 @@ $focus-colors: (
             }
         }
     }
+    @each $rank in $team-ranks {
+        &-light.is-team-#{$rank} {
+            background: url('../images/team/light-#{$rank}.webp?v=#{$cache-buster}') center / 100% 100% no-repeat,
+                url('../images/team/glow-#{$rank}.webp?v=#{$cache-buster}') center / 100% 100% no-repeat;
+        }
+    }
     &-monument {
         aspect-ratio: 1;
         background: url('../images/decor-monument.webp?v=#{$cache-buster}') 0 0 / 600% 100% no-repeat;
@@ -204,6 +216,11 @@ $focus-colors: (
             left: 46%;
             width: 41%;
         }
+        @each $rank in $team-ranks {
+            &.is-team-#{$rank} {
+                background-image: url('../images/team/monument-#{$rank}.webp?v=#{$cache-buster}');
+            }
+        }
         @each $type in (phoenix, dragon, portal, singularity, orrery) {
             &.is-#{$type} {
                 background-image: url('../images/decor-epic-#{$type}.webp?v=#{$cache-buster}');
@@ -218,6 +235,15 @@ $focus-colors: (
         left: 18%;
         position: absolute;
         width: 23%;
+
+        @each $rank in $team-ranks {
+            &.is-team-#{$rank} {
+                animation: postcard-flag 1s steps(10, jump-none) infinite;
+                aspect-ratio: 220 / 320;
+                background: url('../images/team/flag-#{$rank}.webp?v=#{$cache-buster}') 0 0 / 1000% 100% no-repeat;
+                width: 29%;
+            }
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {

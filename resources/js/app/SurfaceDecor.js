@@ -3,7 +3,7 @@ import {
 } from 'pixi.js';
 
 import {
-    EPICS, FLAGS, MONUMENTS, WORLDS
+    EPICS, FLAGS, MONUMENTS, TEAM, teamFile, WORLDS
 } from './decorItems';
 import Effects from './Effects';
 
@@ -13,6 +13,9 @@ const EPIC = {
 };
 const FLAG = {
     width: 160, height: 240, frames: 8, speed: 9, x: 515, y: 935
+};
+const TEAM_FLAG = {
+    width: 220, height: 320, frames: 10, speed: 10, x: 480, y: 940
 };
 const SIZES = {
     'decor-monument': MONUMENT.size * MONUMENTS.length,
@@ -48,17 +51,24 @@ export default class SurfaceDecor {
         this.key = key;
         this.moving = [];
         this.light = undefined;
+        this.glow = undefined;
         this.ground.removeChildren().forEach(sprite => sprite.destroy());
         this.lights.removeChildren().forEach(sprite => sprite.destroy());
 
-        if (flag) {
+        if (TEAM.includes(flag)) {
+            this.move(TEAM_FLAG, _.times(TEAM_FLAG.frames, index => this.texture(teamFile('flag', flag), new Rectangle(
+                index * TEAM_FLAG.width, 0, TEAM_FLAG.width, TEAM_FLAG.height
+            ), TEAM_FLAG.width * TEAM_FLAG.frames)));
+        } else if (flag) {
             this.move(FLAG, _.times(FLAG.frames, index => this.texture('decor-flag', new Rectangle(
                 index * FLAG.width, FLAGS.indexOf(flag) * FLAG.height, FLAG.width, FLAG.height
             ))));
         }
 
-        if (EPICS.includes(monument)) {
-            this.move(EPIC, _.times(EPIC.frames, index => this.texture(`decor-epic-${monument}`, new Rectangle(
+        if (EPICS.concat(TEAM).includes(monument)) {
+            const name = TEAM.includes(monument) ? teamFile('monument', monument) : `decor-epic-${monument}`;
+
+            this.move(EPIC, _.times(EPIC.frames, index => this.texture(name, new Rectangle(
                 (index % EPIC.columns) * EPIC.width,
                 Math.floor(index / EPIC.columns) * EPIC.height,
                 EPIC.width,
@@ -76,12 +86,22 @@ export default class SurfaceDecor {
         }
 
         if (light) {
-            this.light = new Sprite(Texture.from(`${this.imagePath}/decor-light-${light}.webp`));
-            this.light.width = this.width;
-            this.light.height = this.height;
-            this.light.blendMode = BLEND_MODES.ADD;
-            this.lights.addChild(this.light);
+            const isTeam = TEAM.includes(light);
+
+            this.light = this.shine(isTeam ? teamFile('light', light) : `decor-light-${light}`);
+            // The second picture of the team shines while the first one rests.
+            this.glow = isTeam ? this.shine(teamFile('glow', light)) : undefined;
         }
+    }
+
+    shine(name) {
+        const sprite = new Sprite(Texture.from(`${this.imagePath}/${name}.webp`));
+
+        sprite.width = this.width;
+        sprite.height = this.height;
+        sprite.blendMode = BLEND_MODES.ADD;
+
+        return this.lights.addChild(sprite);
     }
 
     move({ speed, ...place }, frames) {
@@ -97,13 +117,11 @@ export default class SurfaceDecor {
         return this.ground.addChild(sprite);
     }
 
-    texture(name, frame) {
+    texture(name, frame, width = SIZES[name] || EPIC.width * EPIC.columns) {
         const { baseTexture } = Texture.from(`${this.imagePath}/${name}.webp`);
         const key = `${name}-${frame.x}-${frame.y}`;
         // A CDN may deliver a smaller image than the original one.
-        const resize = () => baseTexture.setResolution(
-            baseTexture.realWidth / (SIZES[name] || EPIC.width * EPIC.columns)
-        );
+        const resize = () => baseTexture.setResolution(baseTexture.realWidth / width);
 
         this.textures = this.textures || {};
 
@@ -133,6 +151,10 @@ export default class SurfaceDecor {
 
         if (this.light) {
             this.light.alpha = 0.78 + Math.sin(time * 1.7) * 0.22;
+        }
+
+        if (this.glow) {
+            this.glow.alpha = 0.55 - Math.sin(time * 1.7) * 0.45;
         }
     }
 }

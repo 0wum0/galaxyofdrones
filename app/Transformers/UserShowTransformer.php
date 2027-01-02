@@ -57,7 +57,7 @@ class UserShowTransformer extends Transformer
                 'level' => $item->level,
             ]),
             'title' => AchievementManager::title($item->title),
-            'role' => $item->teamRole(),
+            'role' => $item->teamRank(),
             'is_bot' => $item->isVisibleBot(),
             'avatar' => $item->avatar(),
             'frame' => SkinManager::chosen($item, SkinManager::FRAME),

@@ -22,6 +22,8 @@ mix.copyDirectory('resources/images/galaxy', 'public/images/galaxy');
 
 mix.copyDirectory('resources/images/mail', 'public/images/mail');
 
+mix.copyDirectory('resources/images/team', 'public/images/team');
+
 mix.copyDirectory('resources/fonts', 'public/fonts');
 
 mix.copyDirectory('resources/video', 'public/videos');

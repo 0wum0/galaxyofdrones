@@ -64,7 +64,33 @@ class RankManager
             'best' => $best ? $this->value($best, $column) : 0,
             'me' => $this->own($board, $user, $column),
             'online_count' => $this->query('online')->count(),
+            'team' => $this->ids === null ? $this->team() : [],
         ];
+    }
+
+    /**
+     * Get the people behind the game, the most important ones first.
+     *
+     * @return array
+     */
+    protected function team()
+    {
+        $ranks = User::teamRanks();
+        $users = User::whereKey(array_keys($ranks))->get()->keyBy('id');
+
+        return collect($ranks)
+            ->map(fn ($rank, $id) => $users->get($id))
+            ->filter()
+            ->map(fn (User $user) => [
+                'user_id' => $user->id,
+                'username' => $user->username,
+                'avatar' => $user->avatar(),
+                'frame' => SkinManager::chosen($user, SkinManager::FRAME),
+                'role' => $ranks[$user->id],
+                'is_online' => static::isOnline($user),
+            ])
+            ->values()
+            ->all();
     }
 
     /**
@@ -185,7 +211,7 @@ class RankManager
             'level' => $user->level,
             'alliance' => $user->alliance?->tag,
             'title' => AchievementManager::title($user->title),
-            'role' => $user->teamRole(),
+            'role' => $user->teamRank(),
             'is_bot' => $user->isVisibleBot(),
             'is_online' => static::isOnline($user),
             'before' => $before,

@@ -150,6 +150,22 @@ class SeasonTest extends AdminTestCase
         $this->assertSame('', DB::getTablePrefix());
     }
 
+    public function testTeamIsTheSame()
+    {
+        $member = $this->start(User::factory()->create(), 3000);
+        $member->forceFill(['role' => User::ROLE_MODERATOR])->save();
+        $this->startSeason();
+        Passport::actingAs($member);
+        $this->postJson('/api/season/join')->assertOk();
+
+        $this->assertSame(User::ROLE_MODERATOR, $this->inSeason(fn () => User::find($member->id)->teamRank()));
+        Passport::actingAs($this->inSeason(fn () => User::find($member->id)));
+        $this->season('GET', '/api/planet')->assertOk()->assertJsonPath('decor.flag', 'team-moderator');
+        $this->season('PUT', '/api/planet/'.$this->inSeason(fn () => User::find($member->id)->capital_id).'/decor/flag')
+            ->assertOk()->assertJsonMissingPath('decor.chosen.flag');
+        $this->assertContains($member->id, $this->season('GET', '/api/rank/pve')->assertOk()->json('team.*.user_id'));
+    }
+
     public function testFriendsAreTheSame()
     {
         $friend = $this->start(User::factory()->create(['username' => 'kumpel']), 3000);

@@ -467,7 +467,7 @@ TEXT;
             'avatar' => $message->user ? $message->user->avatar() : asset('images/app-icon-apple.png'),
             'frame' => SkinManager::chosen($message->user, SkinManager::FRAME),
             'tag' => $channel === static::GLOBAL ? $message->user?->alliance?->tag : null,
-            'role' => $message->user?->teamRole(),
+            'role' => $message->user?->teamRank(),
             'message' => empty($message->link['is_alone']) ? $message->message : '',
             'link' => $this->links->show($message->link, $galaxy),
             'reactions' => $this->reactions($user, $message),

@@ -3976,6 +3976,9 @@ return [
         ],
         'names' => [
             'monument' => [
+                'team-owner' => 'Yıldız İmparatoru’nun Tahtı',
+                'team-admin' => 'Obsidyen Şövalye',
+                'team-moderator' => 'Kristal Aslan',
                 'statue' => 'Kaşif',
                 'obelisk' => 'Dikilitaş',
                 'fountain' => 'Çeşme',
@@ -3996,6 +3999,9 @@ return [
                 'orrery' => 'Planetaryum',
             ],
             'light' => [
+                'team-owner' => 'Güneş Tacı',
+                'team-admin' => 'Alev Duvarı',
+                'team-moderator' => 'Safir Kalkan',
                 'garland' => 'Işık zinciri',
                 'neon' => 'Neon çerçeve',
                 'firefly' => 'Ateş böcekleri',
@@ -4004,6 +4010,9 @@ return [
                 'crystal' => 'Kristal yol',
             ],
             'flag' => [
+                'team-owner' => 'Süper Yönetici Sancağı',
+                'team-admin' => 'Adminlerin Sancağı',
+                'team-moderator' => 'Moderatörlerin Sancağı',
                 'star' => 'Yıldız bayrağı',
                 'sun' => 'Güneş bayrağı',
                 'skull' => 'Korsan bayrağı',
@@ -4685,6 +4694,8 @@ return [
     'team' => [
         'admin' => 'Yönetici',
         'moderator' => 'Moderatör',
+        'owner' => 'Süper Yönetici',
+        'crew' => 'Oyunun arkasındaki ekip',
         'message' => [
             'admin' => "Ekibe hoş geldin! Artık oyun yöneticisisin.\n\nForumda gönderileri düzenleyebilir, silebilir, sabitleyebilir ve taşıyabilirsin. Sol menüde “Yardım” → “Destek” altında oyuncuların sorularını yanıtlar ve bildirimlere karar verirsin.\n\nÜstteki alet simgesi yönetim panelinin sana ait kısmını açar (Almanca): hesaplar, bildirimler ve hile koruması.",
             'moderator' => "Ekibe hoş geldin! Artık moderatörsün.\n\nForumda gönderileri düzenleyebilir, silebilir, sabitleyebilir ve taşıyabilirsin. Sol menüde “Yardım” → “Destek” altında oyuncuların sorularını yanıtlar ve bildirimlere karar verirsin.",

@@ -533,7 +533,7 @@ class ForumManager
             'name' => $item->is_official ? setting('title') : ($user?->username ?? trans('messages.forum.deleted_player')),
             'username' => $user?->username,
             'avatar' => $user ? $user->avatar() : asset('images/app-icon-apple.png'),
-            'role' => $item->is_official ? User::ROLE_ADMIN : $user?->teamRole(),
+            'role' => $item->is_official ? User::ROLE_ADMIN : $user?->teamRank(),
             'is_muted' => (bool) $user?->isMuted(),
         ];
     }

@@ -3755,6 +3755,9 @@ return [
         ],
         'names' => [
             'monument' => [
+                'team-owner' => 'Throne of the Star Emperor',
+                'team-admin' => 'Obsidian Knight',
+                'team-moderator' => 'Crystal Lion',
                 'statue' => 'Explorer',
                 'obelisk' => 'Obelisk',
                 'fountain' => 'Fountain',
@@ -3775,6 +3778,9 @@ return [
                 'orrery' => 'Planetarium',
             ],
             'light' => [
+                'team-owner' => 'Solar Crown',
+                'team-admin' => 'Wall of Flames',
+                'team-moderator' => 'Sapphire Shield',
                 'garland' => 'Fairy lights',
                 'neon' => 'Neon border',
                 'firefly' => 'Fireflies',
@@ -3783,6 +3789,9 @@ return [
                 'crystal' => 'Crystal path',
             ],
             'flag' => [
+                'team-owner' => 'Banner of the Super Administrator',
+                'team-admin' => 'Banner of the Admins',
+                'team-moderator' => 'Banner of the Moderators',
                 'star' => 'Star flag',
                 'sun' => 'Sun flag',
                 'skull' => 'Pirate flag',
@@ -4419,6 +4428,8 @@ return [
     'team' => [
         'admin' => 'Admin',
         'moderator' => 'Moderator',
+        'owner' => 'Super Administrator',
+        'crew' => 'The team behind the game',
         'message' => [
             'admin' => "Welcome to the team! You are a game admin now.\n\nIn the forum you can edit, delete, pin and move posts. In the menu on the left under “Help” → “Support” you answer the questions of the players and decide about reports.\n\nThe tool symbol at the top opens your part of the admin panel (in German): accounts, reports and anti-cheat.",
             'moderator' => "Welcome to the team! You are a moderator now.\n\nIn the forum you can edit, delete, pin and move posts. In the menu on the left under “Help” → “Support” you answer the questions of the players and decide about reports.",

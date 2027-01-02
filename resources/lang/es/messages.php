@@ -3976,6 +3976,9 @@ return [
         ],
         'names' => [
             'monument' => [
+                'team-owner' => 'Trono del emperador estelar',
+                'team-admin' => 'Caballero de obsidiana',
+                'team-moderator' => 'León de cristal',
                 'statue' => 'Explorador',
                 'obelisk' => 'Obelisco',
                 'fountain' => 'Fuente',
@@ -3996,6 +3999,9 @@ return [
                 'orrery' => 'Planetario',
             ],
             'light' => [
+                'team-owner' => 'Corona solar',
+                'team-admin' => 'Muralla de llamas',
+                'team-moderator' => 'Escudo de zafiro',
                 'garland' => 'Guirnalda',
                 'neon' => 'Borde de neón',
                 'firefly' => 'Luciérnagas',
@@ -4004,6 +4010,9 @@ return [
                 'crystal' => 'Sendero de cristal',
             ],
             'flag' => [
+                'team-owner' => 'Estandarte del superadministrador',
+                'team-admin' => 'Estandarte de los admins',
+                'team-moderator' => 'Estandarte de los moderadores',
                 'star' => 'Bandera estelar',
                 'sun' => 'Bandera solar',
                 'skull' => 'Bandera pirata',
@@ -4685,6 +4694,8 @@ return [
     'team' => [
         'admin' => 'Admin',
         'moderator' => 'Moderador',
+        'owner' => 'Superadministrador',
+        'crew' => 'El equipo detrás del juego',
         'message' => [
             'admin' => "¡Bienvenido al equipo! Ahora eres administrador del juego.\n\nEn el foro puedes editar, borrar, fijar y mover mensajes. En el menú de la izquierda, en “Ayuda” → “Soporte”, respondes las preguntas de los jugadores y decides sobre las denuncias.\n\nEl símbolo de herramientas de arriba abre tu parte del panel de administración (en alemán): cuentas, denuncias y antitrampas.",
             'moderator' => "¡Bienvenido al equipo! Ahora eres moderador.\n\nEn el foro puedes editar, borrar, fijar y mover mensajes. En el menú de la izquierda, en “Ayuda” → “Soporte”, respondes las preguntas de los jugadores y decides sobre las denuncias.",

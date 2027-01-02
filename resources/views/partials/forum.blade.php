@@ -155,7 +155,7 @@
                     </form>
 
                     <article v-for="post in topic.posts.data" :key="post.id" :data-post="post.id" class="modal-body separator tile forum-post"
-                             :class="{new: post.is_new, team: post.author.role}">
+                             :class="[{new: post.is_new}, post.author.role && `is-team is-${post.author.role}`]">
                         <div v-if="post.is_blocked && !shownIds.includes(post.id)">
                             <i class="fas fa-ban"></i> {{ __('messages.forum.blocked') }}
                             <button type="button" class="btn btn-sm btn-link" @click="shownIds.push(post.id)">{{ __('messages.forum.show') }}</button>
@@ -167,9 +167,7 @@
                                     <strong>
                                         <a v-if="post.author.username" href="#" @click.prevent="openUser(post.author.username)">@{{ post.author.name }}</a>
                                         <template v-else>@{{ post.author.name }}</template>
-                                        @foreach (['admin', 'moderator'] as $role)
-                                            <span v-if="post.author.role === '{{ $role }}'" class="badge badge-team"><i class="fas fa-user-shield"></i> {{ __("messages.team.{$role}") }}</span>
-                                        @endforeach
+                                        @include('partials.rank-badge', ['role' => 'post.author.role'])
                                         <span v-if="post.is_new" class="badge badge-danger">{{ __('messages.forum.new') }}</span>
                                     </strong>
                                     <small>

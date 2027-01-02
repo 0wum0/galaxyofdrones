@@ -3976,6 +3976,9 @@ return [
         ],
         'names' => [
             'monument' => [
+                'team-owner' => 'Trône de l’empereur des étoiles',
+                'team-admin' => 'Chevalier d’obsidienne',
+                'team-moderator' => 'Lion de cristal',
                 'statue' => 'Explorateur',
                 'obelisk' => 'Obélisque',
                 'fountain' => 'Fontaine',
@@ -3996,6 +3999,9 @@ return [
                 'orrery' => 'Planétarium',
             ],
             'light' => [
+                'team-owner' => 'Couronne solaire',
+                'team-admin' => 'Rempart de flammes',
+                'team-moderator' => 'Bouclier de saphir',
                 'garland' => 'Guirlande',
                 'neon' => 'Bordure néon',
                 'firefly' => 'Lucioles',
@@ -4004,6 +4010,9 @@ return [
                 'crystal' => 'Chemin de cristal',
             ],
             'flag' => [
+                'team-owner' => 'Bannière du super-administrateur',
+                'team-admin' => 'Bannière des admins',
+                'team-moderator' => 'Bannière des modérateurs',
                 'star' => 'Drapeau étoilé',
                 'sun' => 'Drapeau solaire',
                 'skull' => 'Drapeau pirate',
@@ -4685,6 +4694,8 @@ return [
     'team' => [
         'admin' => 'Admin',
         'moderator' => 'Modérateur',
+        'owner' => 'Super-administrateur',
+        'crew' => 'L’équipe derrière le jeu',
         'message' => [
             'admin' => "Bienvenue dans l’équipe ! Tu es maintenant admin du jeu.\n\nDans le forum, tu peux modifier, supprimer, épingler et déplacer des messages. Dans le menu de gauche sous « Aide » → « Support », tu réponds aux questions des joueurs et décides des signalements.\n\nLe symbole d’outils en haut ouvre ta partie du panneau d’administration (en allemand) : comptes, signalements et anti-triche.",
             'moderator' => "Bienvenue dans l’équipe ! Tu es maintenant modérateur.\n\nDans le forum, tu peux modifier, supprimer, épingler et déplacer des messages. Dans le menu de gauche sous « Aide » → « Support », tu réponds aux questions des joueurs et décides des signalements.",

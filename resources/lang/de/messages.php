@@ -3755,6 +3755,9 @@ return [
         ],
         'names' => [
             'monument' => [
+                'team-owner' => 'Thron des Sternenkaisers',
+                'team-admin' => 'Obsidianritter',
+                'team-moderator' => 'Kristalllöwe',
                 'statue' => 'Entdecker',
                 'obelisk' => 'Obelisk',
                 'fountain' => 'Brunnen',
@@ -3775,6 +3778,9 @@ return [
                 'orrery' => 'Planetarium',
             ],
             'light' => [
+                'team-owner' => 'Sonnenkrone',
+                'team-admin' => 'Flammenwall',
+                'team-moderator' => 'Saphirschild',
                 'garland' => 'Lichterkette',
                 'neon' => 'Neonrand',
                 'firefly' => 'Glühwürmchen',
@@ -3783,6 +3789,9 @@ return [
                 'crystal' => 'Kristallpfad',
             ],
             'flag' => [
+                'team-owner' => 'Banner des Superadministrators',
+                'team-admin' => 'Banner der Admins',
+                'team-moderator' => 'Banner der Moderatoren',
                 'star' => 'Sternenflagge',
                 'sun' => 'Sonnenflagge',
                 'skull' => 'Piratenflagge',
@@ -4419,6 +4428,8 @@ return [
     'team' => [
         'admin' => 'Admin',
         'moderator' => 'Moderator/in',
+        'owner' => 'Superadministrator',
+        'crew' => 'Das Team hinter dem Spiel',
         'message' => [
             'admin' => "Willkommen im Team! Du bist jetzt Spiel-Admin.\n\nIm Forum kannst du Beiträge ändern, löschen, anheften und verschieben. Links im Menü unter „Hilfe“ → „Support“ beantwortest du Fragen der Spieler und entscheidest über Meldungen.\n\nMit dem Werkzeug-Symbol oben öffnest du deinen Bereich im Admin-Panel: Konten, Meldungen und Anti-Cheat.",
             'moderator' => "Willkommen im Team! Du bist jetzt Moderator/in.\n\nIm Forum kannst du Beiträge ändern, löschen, anheften und verschieben. Links im Menü unter „Hilfe“ → „Support“ beantwortest du Fragen der Spieler und entscheidest über Meldungen.",

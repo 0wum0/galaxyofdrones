@@ -298,14 +298,6 @@ $chat-private: #c9a2ff;
         color: $warning;
         font-family: $chat-mono;
     }
-    &-role {
-        border: 1px solid rgba($warning, .6);
-        color: $warning;
-        font-size: .65rem;
-        line-height: 1.3;
-        padding: 0 4px;
-        text-transform: uppercase;
-    }
     &-actions {
         display: flex;
         flex: none;

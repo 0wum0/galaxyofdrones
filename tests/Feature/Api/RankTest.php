@@ -63,6 +63,32 @@ class RankTest extends TestCase
             ]);
     }
 
+    public function testTeam()
+    {
+        auth()->user()->forceFill(['is_admin' => true])->save();
+
+        $team = collect([User::ROLE_MODERATOR, User::ROLE_ADMIN, null])->map(function ($role) {
+            $user = User::factory()->create(['started_at' => Carbon::now()]);
+            $user->forceFill(['role' => $role])->save();
+            Rank::factory()->create(['user_id' => $user->id]);
+
+            return $user;
+        });
+        $blocked = User::factory()->create(['is_enabled' => false]);
+        $blocked->forceFill(['role' => User::ROLE_ADMIN])->save();
+
+        $answer = $this->getJson('/api/rank/pve')->assertOk()
+            ->assertJsonPath('team.*.user_id', [auth()->id(), $team[1]->id, $team[0]->id])
+            ->assertJsonPath('team.*.role', [User::RANK_OWNER, User::ROLE_ADMIN, User::ROLE_MODERATOR]);
+
+        $this->assertSame(
+            [$team[0]->id => 'moderator', $team[1]->id => 'admin', $team[2]->id => null],
+            collect($answer->json('data'))->pluck('role', 'user_id')->sortKeys()->all()
+        );
+        $this->getJson("/api/user/{$team[0]->username}")->assertOk()->assertJsonPath('role', 'moderator');
+        $this->getJson('/api/rank/pve?friends=1')->assertOk()->assertJsonPath('team', []);
+    }
+
     public function testPlacesAndOnline()
     {
         $user = auth()->user();

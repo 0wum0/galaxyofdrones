@@ -69,6 +69,17 @@ class DecorManager
     const WORLD = 'world-';
 
     /**
+     * The things of the team. They stand on the planets of its members by
+     * themselves and nobody can buy them. Their images are not in the apps.
+     */
+    const TEAM = 'team-';
+
+    /**
+     * A member of the team has put the own thing away.
+     */
+    const NOTHING = 'none';
+
+    /**
      * @return bool
      */
     public static function isEnabled()
@@ -87,8 +98,24 @@ class DecorManager
             return null;
         }
 
-        return array_filter((array) $planet->decor, fn ($type, $slot) => array_key_exists((string) $type, static::ITEMS[$slot] ?? []), ARRAY_FILTER_USE_BOTH)
+        $decor = (array) $planet->decor;
+        $team = static::team($planet->user);
+
+        return array_filter($decor, fn ($type, $slot) => array_key_exists((string) $type, static::ITEMS[$slot] ?? []), ARRAY_FILTER_USE_BOTH)
+            + ($team ? array_diff_key(array_fill_keys(array_keys(static::ITEMS), $team), array_filter($decor, fn ($type) => $type === static::NOTHING)) : [])
             + ['monument' => static::WORLD.$planet->resource_id];
+    }
+
+    /**
+     * Get the thing which belongs to the rank of the player.
+     *
+     * @return string|null
+     */
+    public static function team(?User $user)
+    {
+        $rank = $user?->teamRank();
+
+        return $rank ? static::TEAM.$rank : null;
     }
 
     /**
@@ -117,9 +144,23 @@ class DecorManager
                     'currency' => null,
                     'price' => null,
                 ]],
+                'light' => [],
+                'flag' => [],
             ];
 
             foreach (static::ITEMS as $slot => $items) {
+                if ($team = static::team($user)) {
+                    array_unshift($slots[$slot], [
+                        'type' => $team,
+                        'name' => trans("messages.decor.names.{$slot}.{$team}"),
+                        'is_owned' => true,
+                        'is_active' => ($chosen[$slot] ?? null) === $team,
+                        'is_epic' => true,
+                        'currency' => null,
+                        'price' => null,
+                    ]);
+                }
+
                 foreach (array_keys($items) as $type) {
                     $price = static::price($slot, $type);
 
@@ -153,6 +194,20 @@ class DecorManager
         // The monument of the world is there if there is no other one.
         if ($slot === 'monument' && $type === static::WORLD.$planet->resource_id) {
             $type = null;
+        }
+
+        $isEmpty = $type === null;
+
+        // The things of the team are there if there is nothing else.
+        if ($team = static::team($user)) {
+            $type = $type === $team ? null : $type;
+
+            if ($isEmpty) {
+                $this->check($slot, null);
+                $this->put($user, $planet, $slot, static::NOTHING);
+
+                return;
+            }
         }
 
         $this->check($slot, $type);

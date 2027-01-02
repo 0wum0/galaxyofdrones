@@ -76,7 +76,7 @@
                             <h5 class="tournament-title">{{ __('messages.tournament.ranking') }}</h5>
                             <p v-if="!data.players.length" class="tournament-title">{{ __('messages.tournament.no_players') }}</p>
                             <div v-if="podium.length" class="rank-podium">
-                                <button v-for="user in podium" :key="user.user_id" type="button" :class="`is-${user.place}`" @click="openUser(user.username)">
+                                <button v-for="user in podium" :key="user.user_id" type="button" :class="[`is-${user.place}`, user.role && `is-team is-${user.role}`]" @click="openUser(user.username)">
                                     @foreach (range(1, 3) as $place)
                                         <img v-if="user.place === {{ $place }}" class="tournament-cup" src="{{ NewsManager::image("cup-{$place}") }}" alt="">
                                     @endforeach
@@ -89,12 +89,12 @@
                                 </button>
                             </div>
                             <div v-if="rows.length || !isOwnShown" class="rank-list">
-                                <button v-for="user in rows" :key="user.user_id" type="button" class="rank-row" :class="{'is-own': data.me && data.me.user_id === user.user_id}" @click="openUser(user.username)">
+                                <button v-for="user in rows" :key="user.user_id" type="button" class="rank-row" :class="[{'is-own': data.me && data.me.user_id === user.user_id}, user.role && `is-team is-${user.role}`]" @click="openUser(user.username)">
                                     @include('partials.tournament-row')
                                 </button>
                                 <template v-if="!isOwnShown">
                                     <span class="rank-gap">{{ __('messages.rank.you') }}</span>
-                                    <button v-for="user in [data.me]" :key="`own-${user.user_id}`" type="button" class="rank-row is-own" @click="openUser(user.username)">
+                                    <button v-for="user in [data.me]" :key="`own-${user.user_id}`" type="button" class="rank-row is-own" :class="user.role && `is-team is-${user.role}`" @click="openUser(user.username)">
                                         @include('partials.tournament-row')
                                     </button>
                                 </template>

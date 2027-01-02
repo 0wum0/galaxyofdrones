@@ -1,0 +1,212 @@
+// Everybody can see who belongs to the team. The images are not in the apps.
+$team-colors: (owner: #ffc247, admin: #ff5a48, moderator: #58b8ff);
+
+.rank-badge {
+    align-items: center;
+    animation: team-shine 4s linear infinite;
+    border: 1px solid var(--team);
+    border-radius: 20px;
+    color: #fff;
+    display: inline-flex;
+    font-size: .74rem;
+    font-weight: 700;
+    gap: 5px;
+    letter-spacing: .04em;
+    line-height: 1.3;
+    max-width: 100%;
+    padding: 2px 10px 2px 3px;
+    text-shadow: 0 1px 2px #000;
+    text-transform: uppercase;
+    vertical-align: middle;
+
+    i {
+        background: center / contain no-repeat;
+        flex: none;
+        height: 22px;
+        width: 22px;
+    }
+}
+
+@each $rank, $color in $team-colors {
+    .rank-badge.is-#{$rank},
+    .is-team.is-#{$rank} {
+        --team: #{$color};
+        --team-glow: #{rgba($color, .55)};
+    }
+
+    .rank-badge.is-#{$rank} {
+        background: linear-gradient(100deg, mix($color, #05070c, 38%) 35%, mix($color, #05070c, 80%) 50%, mix($color, #05070c, 38%) 65%) 0 0 / 300% 100%;
+        box-shadow: 0 0 10px rgba($color, .5);
+
+        i {
+            background-image: url('../images/team/emblem-#{$rank}.webp?v=#{$cache-buster}');
+        }
+    }
+
+    .rank-row.is-team.is-#{$rank},
+    .rank-team > .is-#{$rank},
+    .profile-head.is-team.is-#{$rank} {
+        background: linear-gradient(90deg, rgba(#05070c, .9) 30%, rgba(#05070c, .5)), url('../images/team/banner-#{$rank}.webp?v=#{$cache-buster}') center / cover;
+    }
+}
+
+.rank-row.is-team {
+    animation: team-glow 3s ease-in-out infinite alternate;
+    border: 1px solid var(--team);
+    border-radius: 10px;
+    margin: 6px 8px;
+    width: calc(100% - 16px);
+
+    &:hover,
+    &:focus {
+        filter: brightness(1.2);
+    }
+
+    .rank-badge {
+        margin: 3px 0 2px;
+    }
+
+    .rank-name strong,
+    .rank-name b,
+    .rank-numbers {
+        color: #fff;
+        text-shadow: 0 0 4px #000, 0 1px 3px #000;
+    }
+
+    .rank-bar i {
+        background: var(--team);
+    }
+}
+
+.rank-row,
+.rank-podium button,
+.rank-team button,
+.profile-head,
+.forum-post {
+    &.is-team .rank-avatar img,
+    &.is-team .rank-winner {
+        border-color: var(--team);
+    }
+}
+
+.rank-podium .is-team {
+    .rank-avatar img {
+        box-shadow: 0 0 22px var(--team);
+    }
+
+    .rank-winner {
+        text-shadow: 0 0 10px var(--team);
+    }
+
+    .rank-badge {
+        font-size: .64rem;
+        letter-spacing: 0;
+        margin: 3px 0;
+    }
+}
+
+.rank-team {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
+    padding: 4px 16px 14px;
+
+    h6 {
+        color: #fff;
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    button {
+        align-items: center;
+        animation: team-glow 3s ease-in-out infinite alternate;
+        border: 1px solid var(--team);
+        border-radius: 10px;
+        color: inherit;
+        display: flex;
+        gap: 12px;
+        min-width: 0;
+        padding: 9px 12px;
+        text-align: left;
+
+        &:hover,
+        &:focus {
+            filter: brightness(1.2);
+        }
+
+        > span:last-child {
+            min-width: 0;
+        }
+    }
+
+    .rank-badge {
+        font-size: .66rem;
+        letter-spacing: 0;
+    }
+
+    strong {
+        color: #fff;
+        display: block;
+        margin-bottom: 3px;
+        overflow-wrap: anywhere;
+        text-shadow: 0 1px 3px #000;
+    }
+}
+
+.profile-head.is-team {
+    box-shadow: inset 0 0 0 1px var(--team), inset 0 0 26px var(--team-glow);
+
+    .profile-name .rank-badge {
+        font-size: .85rem;
+        margin-bottom: 6px;
+    }
+
+    .profile-name .rank-badge i {
+        height: 30px;
+        width: 30px;
+    }
+}
+
+.forum-post.is-team {
+    border-left: 3px solid var(--team);
+    box-shadow: inset 12px 0 18px -12px var(--team);
+}
+
+.chat .rank-badge {
+    font-size: .62rem;
+    letter-spacing: 0;
+    padding: 0 7px 0 2px;
+
+    i {
+        height: 16px;
+        width: 16px;
+    }
+}
+
+@keyframes team-shine {
+    from {
+        background-position-x: 100%;
+    }
+
+    to {
+        background-position-x: -50%;
+    }
+}
+
+@keyframes team-glow {
+    from {
+        box-shadow: 0 0 5px var(--team-glow);
+    }
+
+    to {
+        box-shadow: 0 0 16px var(--team-glow);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rank-badge,
+    .rank-row.is-team,
+    .rank-team button {
+        animation: none;
+    }
+}

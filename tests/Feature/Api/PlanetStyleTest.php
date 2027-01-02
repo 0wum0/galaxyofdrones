@@ -10,6 +10,8 @@ use App\Models\Building;
 use App\Models\Grid;
 use App\Models\News;
 use App\Models\Skin;
+use App\Models\User;
+use Illuminate\Support\Facades\Lang;
 
 class PlanetStyleTest extends FleetTestCase
 {
@@ -97,6 +99,58 @@ class PlanetStyleTest extends FleetTestCase
 
         config(['game.focus.is_enabled' => false]);
         $this->assertEqualsWithDelta($before, $saving(), 0.0001);
+    }
+
+    public function testTeamDecor()
+    {
+        $user = $this->planet->user;
+        $user->forceFill(['role' => User::ROLE_MODERATOR])->save();
+        $this->by($user->fresh());
+
+        $this->getJson('/api/planet')->assertOk()
+            ->assertJsonPath('decor', ['monument' => 'team-moderator', 'light' => 'team-moderator', 'flag' => 'team-moderator']);
+        $this->getJson($this->url('style'))->assertOk()
+            ->assertJsonPath('decor.slots.flag.0.type', 'team-moderator')
+            ->assertJsonPath('decor.slots.flag.0.is_active', true)
+            ->assertJsonPath('decor.slots.light.0.is_owned', true)
+            ->assertJsonPath('decor.slots.monument.1.type', "world-{$this->planet->resource_id}");
+
+        // Everything can be changed and comes back.
+        $this->putJson($this->url('decor/light'))->assertOk()->assertJsonMissingPath('decor.chosen.light');
+        $this->putJson($this->url("decor/monument/world-{$this->planet->resource_id}"))->assertOk()
+            ->assertJsonPath('decor.chosen.monument', "world-{$this->planet->resource_id}");
+        $this->putJson($this->url('decor/flag/star'))->assertOk()->assertJsonPath('decor.chosen.flag', 'star');
+        $this->putJson($this->url('decor/light/team-moderator'))->assertOk()->assertJsonPath('decor.chosen.light', 'team-moderator');
+        $this->putJson($this->url('decor/flag/team-moderator'))->assertOk()->assertJsonPath('decor.chosen.flag', 'team-moderator');
+        $this->putJson($this->url('decor/flag/team-owner'))->assertNotFound();
+        $this->putJson($this->url('decor/flag/none'))->assertNotFound();
+
+        $this->by($this->enemy)->getJson("/api/planet/{$this->planet->id}")->assertOk()->assertJsonPath('decor.flag', 'team-moderator');
+
+        // Nobody keeps them without the role.
+        $user->forceFill(['role' => null])->save();
+        $this->by($user->fresh())->getJson('/api/planet')->assertOk()
+            ->assertJsonPath('decor', ['monument' => "world-{$this->planet->resource_id}"]);
+        $this->putJson($this->url('decor/flag/team-moderator'))->assertNotFound();
+        $this->postJson($this->url('decor/flag/team-moderator'), ['price' => 0])->assertMethodNotAllowed();
+        $this->assertStringNotContainsString('team-', $this->getJson($this->url('style'))->getContent());
+    }
+
+    public function testImagesOfTheTeam()
+    {
+        foreach ([User::RANK_OWNER, User::ROLE_ADMIN, User::ROLE_MODERATOR] as $rank) {
+            foreach (['monument', 'flag', 'light', 'glow', 'thumb', 'emblem', 'banner'] as $name) {
+                $this->assertFileExists(public_path("images/team/{$name}-{$rank}.webp"));
+            }
+
+            foreach (array_keys(DecorManager::ITEMS) as $slot) {
+                $this->assertTrue(Lang::hasForLocale("messages.decor.names.{$slot}.team-{$rank}", 'pl'));
+            }
+        }
+
+        // The apps load them from the website.
+        $this->assertStringContainsString('(mail|team)', file_get_contents(base_path('ios/Tools/site.py')));
+        $this->assertStringContainsString('(mail|team)', file_get_contents(base_path('android/app/build.gradle.kts')));
     }
 
     public function testDecor()

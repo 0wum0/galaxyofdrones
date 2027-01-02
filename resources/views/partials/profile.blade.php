@@ -28,7 +28,7 @@
                         &times;
                     </button>
                 </div>
-                <div class="profile-head" :class="data.card && `card-${data.card.type}`" :style="{backgroundImage: `url('${data.card ? data.card.image : '{{ App\Game\NewsManager::image('banner-fame') }}'}')`}">
+                <div class="profile-head" :class="[data.card && `card-${data.card.type}`, data.role && `is-team is-${data.role}`]" :style="(data.card || !data.role) && {backgroundImage: `url('${data.card ? data.card.image : '{{ App\Game\NewsManager::image('banner-fame') }}'}')`}">
                     <figure class="profile-avatar" :class="data.frame && `avatar-frame frame-${data.frame}`">
                         <svg viewBox="0 0 120 120" aria-hidden="true">
                             <circle cx="60" cy="60" r="55" />
@@ -40,15 +40,13 @@
                     </figure>
                     <div class="profile-name">
                         <h4>@{{ username }}</h4>
+                        @include('partials.rank-badge', ['role' => 'data.role'])
                         <p v-if="data.title" class="highlight-warning"><i class="fas fa-medal"></i> @{{ data.title }}</p>
                         <p v-if="data.alliance">
                             <a href="#" @click.prevent="openAlliance()"><img :src="data.alliance.logo" alt=""> [@{{ data.alliance.tag }}] @{{ data.alliance.name }}</a>
                         </p>
                         <p class="profile-badges">
                             <span v-if="data.is_online" class="highlight-success"><i class="is-online"></i> {{ __('messages.rank.online') }}</span>
-                            @foreach (['admin', 'moderator'] as $role)
-                                <span v-if="data.role === '{{ $role }}'" class="badge badge-team"><i class="fas fa-user-shield"></i> {{ __("messages.team.{$role}") }}</span>
-                            @endforeach
                             <span v-if="data.is_bot"><i class="fas fa-robot"></i> {{ __('messages.bot.singular') }}</span>
                             <span v-if="data.is_on_vacation" class="highlight-success"><i class="fas fa-umbrella-beach"></i> {{ __('messages.vacation.badge') }}</span>
                             <span v-if="data.is_newcomer" class="highlight-success"><i class="fas fa-shield-alt"></i> {{ __('messages.fairness.newcomer') }}</span>

@@ -3976,6 +3976,9 @@ return [
         ],
         'names' => [
             'monument' => [
+                'team-owner' => 'Tron gwiezdnego cesarza',
+                'team-admin' => 'Obsydianowy rycerz',
+                'team-moderator' => 'Kryształowy lew',
                 'statue' => 'Odkrywca',
                 'obelisk' => 'Obelisk',
                 'fountain' => 'Fontanna',
@@ -3996,6 +3999,9 @@ return [
                 'orrery' => 'Planetarium',
             ],
             'light' => [
+                'team-owner' => 'Korona słoneczna',
+                'team-admin' => 'Wał płomieni',
+                'team-moderator' => 'Szafirowa tarcza',
                 'garland' => 'Lampki',
                 'neon' => 'Neonowa ramka',
                 'firefly' => 'Świetliki',
@@ -4004,6 +4010,9 @@ return [
                 'crystal' => 'Kryształowa ścieżka',
             ],
             'flag' => [
+                'team-owner' => 'Sztandar superadministratora',
+                'team-admin' => 'Sztandar adminów',
+                'team-moderator' => 'Sztandar moderatorów',
                 'star' => 'Flaga z gwiazdą',
                 'sun' => 'Flaga słońca',
                 'skull' => 'Flaga piratów',
@@ -4685,6 +4694,8 @@ return [
     'team' => [
         'admin' => 'Administrator',
         'moderator' => 'Moderator',
+        'owner' => 'Superadministrator',
+        'crew' => 'Zespół tworzący grę',
         'message' => [
             'admin' => "Witamy w zespole! Masz teraz rolę administratora gry.\n\nNa forum możesz edytować, usuwać, przypinać i przenosić wpisy. W menu po lewej w „Pomoc” → „Wsparcie” odpowiadasz na pytania graczy i decydujesz o zgłoszeniach.\n\nSymbol narzędzi u góry otwiera twoją część panelu administratora (po niemiecku): konta, zgłoszenia i ochronę przed oszustwami.",
             'moderator' => "Witamy w zespole! Masz teraz rolę moderatora.\n\nNa forum możesz edytować, usuwać, przypinać i przenosić wpisy. W menu po lewej w „Pomoc” → „Wsparcie” odpowiadasz na pytania graczy i decydujesz o zgłoszeniach.",

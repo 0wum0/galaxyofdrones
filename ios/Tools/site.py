@@ -9,7 +9,7 @@ import shutil
 IOS = pathlib.Path(__file__).resolve().parent.parent
 PUBLIC = IOS.parent / 'public'
 TARGET = IOS / 'Site'
-SKIPPED = re.compile(r'^(images/mail/|images/og-|.*\.txt$)')
+SKIPPED = re.compile(r'^(images/(mail|team)/|images/og-|.*\.txt$)')
 
 shutil.rmtree(TARGET, ignore_errors=True)
 hashes = {}
