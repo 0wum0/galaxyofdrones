@@ -24,7 +24,7 @@ class LexiconManager
     /**
      * The values of the buildings in percent.
      */
-    const BUILDING_BONUSES = ['defense_bonus', 'construction_time_bonus', 'trade_time_bonus', 'train_time_bonus'];
+    const BUILDING_BONUSES = ['defense_bonus', 'construction_time_bonus', 'trade_time_bonus', 'train_time_bonus', 'mining_bonus', 'repair_bonus', 'research_time_bonus'];
 
     /**
      * Get the whole lexicon.

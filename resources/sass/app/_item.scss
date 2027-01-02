@@ -142,6 +142,18 @@
         background-image: url('../images/building-level.webp?v=#{$cache-buster}');
         background-size: 2048px 1440px;
     }
+    // The later buildings have an own sheet with a row for every look.
+    @for $i from 11 through 18 {
+        &.building-#{$i}:not(.item-sm):before {
+            background: url('../images/building-structure.webp?v=#{$cache-buster}') (-256px * ($i - 11) - 8px) 0 / 2048px 1200px no-repeat;
+        }
+        @for $tier from 2 through 4 {
+            &.building-#{$i}.building-#{$i}-tier-#{$tier}:not(.item-sm):before {
+                background-position: (-256px * ($i - 11) - 8px) (-240px * ($tier - 1));
+                background-size: 2048px 1200px;
+            }
+        }
+    }
     &.star:before {
         background-position: 0 -1200px;
     }
@@ -262,6 +274,11 @@
         }
         &.building-10:before {
             background-position: -192px -192px;
+        }
+        @for $i from 11 through 18 {
+            &.building-#{$i}:before {
+                background: url('../images/building-structure-sm.webp?v=#{$cache-buster}') (-48px * ($i - 11)) 0 / 384px 48px no-repeat;
+            }
         }
         &.star:before {
             background-position: 0 -240px;

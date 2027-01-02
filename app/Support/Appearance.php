@@ -18,7 +18,7 @@ class Appearance
      * @var array
      */
     const COUNTS = [
-        'building' => 10,
+        'building' => 18,
         'resource' => 7,
         'unit' => 19,
     ];
@@ -40,7 +40,7 @@ class Appearance
      * @var array
      */
     const DEFAULTS = [
-        'building' => [1, 2, 3, 5, 7, 8, 6, 9],
+        'building' => [1, 2, 3, 5, 7, 8, 6, 9, 15],
         'unit' => [1, 2, 3, 7, 8, 9, 13],
         'resource' => [],
     ];

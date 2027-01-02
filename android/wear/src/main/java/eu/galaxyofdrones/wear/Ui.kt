@@ -347,6 +347,8 @@ object Picture {
     private val buildings = arrayOf(
         R.drawable.building_1, R.drawable.building_2, R.drawable.building_3, R.drawable.building_4, R.drawable.building_5,
         R.drawable.building_6, R.drawable.building_7, R.drawable.building_8, R.drawable.building_9, R.drawable.building_10,
+        R.drawable.building_11, R.drawable.building_12, R.drawable.building_13, R.drawable.building_14,
+        R.drawable.building_15, R.drawable.building_16, R.drawable.building_17, R.drawable.building_18,
     )
     private val units = arrayOf(
         R.drawable.unit_1, R.drawable.unit_2, R.drawable.unit_3, R.drawable.unit_4, R.drawable.unit_5, R.drawable.unit_6,

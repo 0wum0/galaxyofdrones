@@ -756,7 +756,7 @@ return [
     ],
     'building' => [
         'new_look' => 'Sonraki seviyede bu bina yeni ve daha büyük bir görünüm kazanır.',
-        'golden_look' => 'Sonraki seviyede bu bina tamamlanır ve altın gibi parlar!',
+        'golden_look' => 'Sonraki seviyede bu bina yeniden altın gibi parlar!',
         'name_with_level' => ':name (Seviye :level)',
     ],
     'coordinate' => [
@@ -3909,7 +3909,8 @@ return [
     ],
     'masterwork' => [
         'title' => 'Şaheser',
-        'help' => 'Bu bina tamamen geliştirildi. Şimdi yıldız inşa et: Her yıldız onu biraz daha iyi yapar ve daha parlak ışıldatır.',
+        'help' => 'Bu bina tamamen geliştirildi. Şimdi yıldız inşa et: Her yıldız onu biraz daha iyi yapar ve daha parlak ışıldatır. Beşinci yıldızdan sonra altın gibi parlar.',
+        'golden' => 'Son yıldız! Ondan sonra bu bina baştan aşağı altın gibi parlar.',
         'bonus' => 'Bu binanın tüm değerleri',
         'build' => 'Yıldız inşa et',
         'poor' => 'Bunun için henüz yeterli enerjin yok.',
@@ -4318,6 +4319,7 @@ return [
             'Droneların burada üretilir. Seviye ne kadar yüksekse o kadar hızlıdır.',
             'Yabancı keşifçileri fark eder ve yabancı filoları yıldız haritasında gösterir.',
             'Biri saldırdığında gezegenini korur.',
+            'Gezegenine ya da tüm imparatorluğuna yardım eder: daha hızlı inşa et, daha çok çıkar, droneları kurtar ya da daha hızlı araştır.',
         ],
         'rarities' => [
             'common' => 'Yaygın: bu kaynağı birçok gezegende bulursun.',

@@ -429,7 +429,8 @@ class Simulator implements SimulatorContract
     {
         $lossRate = app(RepairManager::class)->rate(
             $this->defenderLossRate, $this->populations->map(fn (Population $population) => [$population->unit, $this->quantity($population)]),
-            user: $this->movement->end->user
+            user: $this->movement->end->user,
+            planet: $this->movement->end
         );
 
         // The report shows the ships of all defenders together.

@@ -465,6 +465,11 @@ return [
         'bonus' => 4,
         'cost_factor' => 1.0,
     ],
+    // The repair docks and the research academies, in percent for all together.
+    'support' => [
+        'repair_limit' => 40,
+        'research_limit' => 30,
+    ],
     'focus' => [
         'is_enabled' => true,
         // The energy for the first planet, the second one costs the double and so on.

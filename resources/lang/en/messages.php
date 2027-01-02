@@ -682,7 +682,7 @@ return [
 
     'building' => [
         'new_look' => 'With the next level this building gets a new, bigger look.',
-        'golden_look' => 'With the next level this building is complete and shines in gold!',
+        'golden_look' => 'With the next level this building shines in gold again!',
         'name_with_level' => ':name (Level :level)',
     ],
 
@@ -3688,7 +3688,8 @@ return [
 
     'masterwork' => [
         'title' => 'Masterwork',
-        'help' => 'This building is fully upgraded. Now build stars: every star makes it a little better and lets it shine brighter.',
+        'help' => 'This building is fully upgraded. Now build stars: every star makes it a little better and lets it shine brighter. After the fifth star it shines in gold.',
+        'golden' => 'The last star! After it this building shines all in gold.',
         'bonus' => 'All values of this building',
         'build' => 'Build a star',
         'poor' => 'You do not have enough energy yet.',
@@ -4103,6 +4104,7 @@ return [
             5 => 'Builds your drones. The higher the level, the faster it is.',
             6 => 'Detects foreign scouts and shows you foreign fleets on the starmap.',
             7 => 'Protects your planet when somebody attacks.',
+            8 => 'Helps your planet or your whole empire: build faster, mine more, save drones or research faster.',
         ],
         'rarities' => [
             'common' => 'Common: you find this resource on many planets.',

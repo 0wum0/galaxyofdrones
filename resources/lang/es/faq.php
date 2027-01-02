@@ -101,7 +101,11 @@ return [
                 ],
                 [
                     '¿Qué es una obra maestra?',
-                    'Cuando un edificio está en el nivel máximo, puedes construirle hasta cinco estrellas. Cada una lo mejora un poco y cuesta más energía. El edificio brilla en dorado, y con cinco estrellas sale un rayo de luz hacia el cielo.',
+                    'Cuando un edificio está en el nivel máximo, puedes construirle hasta cinco estrellas. Cada una lo mejora un poco y cuesta más energía. Con la quinta y última estrella el edificio brilla todo en oro y sale un rayo de luz hacia el cielo.',
+                ],
+                [
+                    '¿Qué hacen los ocho edificios nuevos?',
+                    'El reactor de fusión da mucha energía, la torre láser protege mucho, y el almacén profundo y el hangar orbital dan mucho sitio. El taller nano construye más rápido, la refinería de cristal saca más de tus minas, el muelle de reparación salva drones tras ganar una defensa y la academia acelera tu investigación. Antes necesitas el edificio pequeño correspondiente. El léxico te dice cuál.',
                 ],
                 [
                     '¿Puedo perder las estrellas?',

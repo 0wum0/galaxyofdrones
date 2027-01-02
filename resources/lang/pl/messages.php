@@ -756,7 +756,7 @@ return [
     ],
     'building' => [
         'new_look' => 'Na następnym poziomie ten budynek dostanie nowy, większy wygląd.',
-        'golden_look' => 'Na następnym poziomie ten budynek będzie ukończony i zalśni złotem!',
+        'golden_look' => 'Na następnym poziomie ten budynek znów zalśni złotem!',
         'name_with_level' => ':name (Poziom :level)',
     ],
     'coordinate' => [
@@ -3909,7 +3909,8 @@ return [
     ],
     'masterwork' => [
         'title' => 'Arcydzieło',
-        'help' => 'Ten budynek jest w pełni rozbudowany. Teraz buduj gwiazdy: każda trochę go ulepsza i sprawia, że mocniej świeci.',
+        'help' => 'Ten budynek jest w pełni rozbudowany. Teraz buduj gwiazdy: każda trochę go ulepsza i sprawia, że mocniej świeci. Po piątej gwiazdce lśni złotem.',
+        'golden' => 'Ostatnia gwiazdka! Potem ten budynek cały lśni złotem.',
         'bonus' => 'Wszystkie wartości tego budynku',
         'build' => 'Zbuduj gwiazdę',
         'poor' => 'Brakuje ci jeszcze energii.',
@@ -4318,6 +4319,7 @@ return [
             'Buduje twoje drony. Im wyższy poziom, tym szybciej.',
             'Wykrywa obcych zwiadowców i pokazuje obce floty na mapie gwiazd.',
             'Chroni planetę, gdy ktoś atakuje.',
+            'Pomaga planecie albo całemu imperium: szybsza budowa, większe wydobycie, ratowanie dronów albo szybsze badania.',
         ],
         'rarities' => [
             'common' => 'Pospolity: ten surowiec jest na wielu planetach.',

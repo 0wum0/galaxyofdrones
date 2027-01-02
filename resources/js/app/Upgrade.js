@@ -4,7 +4,7 @@ import Modal from './Modal';
 import Producer from './Producer';
 import Scout from './Scout';
 import Trader from './Trader';
-import { LEVELS, levelTier } from './Sprites';
+import { LEVELS, levelTier, MAX_STARS } from './Sprites';
 import Trainer from './Trainer';
 
 export default Modal.extend({
@@ -78,13 +78,21 @@ export default Modal.extend({
 
         // At some levels the building gets a new look.
         hasNewLook() {
-            const { level } = this.data.building;
+            const { level, masterwork } = this.data.building;
 
-            return !!this.data.upgrade && levelTier(level + 1) > levelTier(level);
+            return !!this.data.upgrade
+                && levelTier(level + 1, masterwork) > levelTier(level, masterwork);
         },
 
         hasGoldenLook() {
-            return this.data.building.level + 1 === LEVELS[0];
+            const { level, masterwork } = this.data.building;
+
+            return level + 1 === LEVELS[0] && masterwork >= MAX_STARS;
+        },
+
+        // The last star changes the building into gold.
+        hasGoldenStar() {
+            return !!this.nextStar && this.nextStar.star === MAX_STARS;
         },
 
         building() {

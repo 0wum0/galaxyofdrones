@@ -3,6 +3,7 @@
 namespace App\Game;
 
 use App\Models\Movement;
+use App\Models\Planet;
 use App\Models\Unit;
 use App\Models\User;
 
@@ -28,10 +29,11 @@ class RepairManager
      * @param iterable $units the units with their quantities as [unit, quantity]
      * @param Movement|null $movement the fleet, its commander can save drones too
      * @param User|null $user the owner of the units, if there is no fleet
+     * @param Planet|null $planet the planet which is defended, it can have a repair dock
      *
      * @return float
      */
-    public function rate($rate, iterable $units, ?Movement $movement = null, ?User $user = null)
+    public function rate($rate, iterable $units, ?Movement $movement = null, ?User $user = null, ?Planet $planet = null)
     {
         if ($rate < 1) {
             $rate *= app(TechnologyManager::class)->saving($movement ? $movement->user : $user, TechnologyManager::RECOVERY);
@@ -39,6 +41,10 @@ class RepairManager
 
         if ($movement && $rate < 1) {
             $rate *= 1 - app(CommanderManager::class)->bonus($movement, CommanderManager::RESCUE);
+        }
+
+        if ($planet && $rate > 0 && $rate < 1) {
+            $rate *= 1 - app(SupportManager::class)->repairBonus($planet);
         }
 
         $helpers = 0;

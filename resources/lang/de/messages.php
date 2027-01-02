@@ -682,7 +682,7 @@ return [
 
     'building' => [
         'new_look' => 'Mit der nächsten Stufe bekommt dieses Gebäude ein neues, größeres Aussehen.',
-        'golden_look' => 'Mit der nächsten Stufe ist dieses Gebäude voll ausgebaut und glänzt golden!',
+        'golden_look' => 'Mit der nächsten Stufe glänzt dieses Gebäude wieder golden!',
         'name_with_level' => ':name (Stufe :level)',
     ],
 
@@ -3688,7 +3688,8 @@ return [
 
     'masterwork' => [
         'title' => 'Meisterwerk',
-        'help' => 'Dieses Gebäude ist voll ausgebaut. Bau jetzt Sterne: Jeder Stern macht es ein bisschen besser und lässt es stärker leuchten.',
+        'help' => 'Dieses Gebäude ist voll ausgebaut. Bau jetzt Sterne: Jeder Stern macht es ein bisschen besser und lässt es stärker leuchten. Nach dem fünften Stern glänzt es golden.',
+        'golden' => 'Der letzte Stern! Danach glänzt dieses Gebäude ganz in Gold.',
         'bonus' => 'Alle Werte dieses Gebäudes',
         'build' => 'Stern bauen',
         'poor' => 'Dafür fehlt dir noch Energie.',
@@ -4103,6 +4104,7 @@ return [
             5 => 'Hier baust du Drohnen. Je höher die Stufe, desto schneller geht es.',
             6 => 'Entdeckt fremde Späher und zeigt dir fremde Flotten auf der Sternenkarte.',
             7 => 'Schützt deinen Planeten, wenn jemand angreift.',
+            8 => 'Hilft deinem Planeten oder deinem ganzen Reich: schneller bauen, mehr abbauen, Drohnen retten oder schneller forschen.',
         ],
         'rarities' => [
             'common' => 'Häufig: diesen Rohstoff findest du auf vielen Planeten.',

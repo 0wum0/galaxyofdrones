@@ -32,11 +32,23 @@ class StateManager
             return null;
         });
 
-        $planet->findBuildings()->each(function (Building $building) use ($attributes) {
+        // The central comes first, the others add something to it.
+        $buildings = $planet->findBuildings()->sortBy('type');
+
+        $buildings->each(function (Building $building) use ($attributes) {
             $attributes->transform(function ($value, $key) use ($building) {
-                return $value + $building->{$key};
+                // The workshop only makes the time shorter which the central leaves.
+                return $key === 'construction_time_bonus' && $building->type == Building::TYPE_SUPPORT
+                    ? 1 - (1 - $value) * (1 - $building->{$key})
+                    : $value + $building->{$key};
             });
         });
+
+        $refinery = $buildings->sum('mining_bonus');
+
+        if ($refinery && $attributes->get('mining_rate')) {
+            $attributes['mining_rate'] = (int) round($attributes['mining_rate'] * (1 + $refinery));
+        }
 
         $attributes = $this->applyTechnologies($planet, $attributes->toArray());
         $dyson = app(MegastructureManager::class)->bonus($planet->user, Megastructure::DYSON);

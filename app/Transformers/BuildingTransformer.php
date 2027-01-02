@@ -51,6 +51,10 @@ class BuildingTransformer extends Transformer
             'construction_time_bonus' => $item->construction_time_bonus,
             'trade_time_bonus' => $item->trade_time_bonus,
             'train_time_bonus' => $item->train_time_bonus,
+            'mining_bonus' => $item->mining_bonus,
+            'repair_bonus' => $item->repair_bonus,
+            'research_time_bonus' => $item->research_time_bonus,
+            'masterwork' => $item->stars(),
             'has_lower_level' => $item->hasLowerLevel(),
         ];
     }

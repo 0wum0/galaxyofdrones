@@ -756,7 +756,7 @@ return [
     ],
     'building' => [
         'new_look' => 'Au prochain niveau, ce bâtiment reçoit une apparence nouvelle et plus grande.',
-        'golden_look' => 'Au prochain niveau, ce bâtiment est complet et brille en or !',
+        'golden_look' => 'Au prochain niveau, ce bâtiment brille à nouveau en or !',
         'name_with_level' => ':name (Niveau :level)',
     ],
     'coordinate' => [
@@ -3909,7 +3909,8 @@ return [
     ],
     'masterwork' => [
         'title' => 'Chef-d’œuvre',
-        'help' => 'Ce bâtiment est au niveau maximal. Construis maintenant des étoiles : chacune le rend un peu meilleur et plus brillant.',
+        'help' => 'Ce bâtiment est au niveau maximal. Construis maintenant des étoiles : chacune le rend un peu meilleur et plus brillant. Après la cinquième étoile, il brille en or.',
+        'golden' => 'La dernière étoile ! Ensuite, ce bâtiment brille tout en or.',
         'bonus' => 'Toutes les valeurs de ce bâtiment',
         'build' => 'Construire une étoile',
         'poor' => 'Il te manque encore de l’énergie.',
@@ -4318,6 +4319,7 @@ return [
             'Construit tes drones. Plus le niveau est haut, plus ça va vite.',
             'Détecte les éclaireurs étrangers et te montre les flottes étrangères sur la carte des étoiles.',
             'Protège ta planète quand quelqu’un attaque.',
+            'Aide ta planète ou tout ton empire : construire plus vite, extraire plus, sauver des drones ou chercher plus vite.',
         ],
         'rarities' => [
             'common' => 'Courant : tu trouves cette ressource sur beaucoup de planètes.',

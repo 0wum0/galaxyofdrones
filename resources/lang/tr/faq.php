@@ -101,7 +101,11 @@ return [
                 ],
                 [
                     'Şaheser nedir?',
-                    'Bir bina en yüksek seviyedeyse orada beş yıldıza kadar inşa edebilirsin. Her yıldız onu biraz daha iyi yapar ve daha fazla enerji ister. Binan altın gibi parlar, beş yıldızda ise gökyüzüne bir ışık huzmesi yükselir.',
+                    'Bir bina en yüksek seviyedeyse orada beş yıldıza kadar inşa edebilirsin. Her yıldız onu biraz daha iyi yapar ve daha fazla enerji ister. Beşinci ve son yıldızla binan baştan aşağı altın gibi parlar ve gökyüzüne bir ışık huzmesi yükselir.',
+                ],
+                [
+                    'Sekiz yeni bina ne işe yarar?',
+                    'Füzyon reaktörü çok enerji verir, lazer kulesi güçlü korur, derin depo ve yörünge hangarı çok yer açar. Nano atölye daha hızlı inşa eder, kristal rafinerisi madenlerinden daha çok çıkarır, onarım rıhtımı kazandığın bir savunmadan sonra droneları kurtarır, araştırma akademisi de araştırmanı hızlandırır. Önce uygun küçük bina gerekir. Hangisi olduğu sözlükte yazar.',
                 ],
                 [
                     'Yıldızları kaybedebilir miyim?',

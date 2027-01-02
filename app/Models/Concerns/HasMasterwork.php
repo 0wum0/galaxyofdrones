@@ -11,6 +11,16 @@ use App\Game\MasterworkManager;
 trait HasMasterwork
 {
     /**
+     * Get the stars.
+     *
+     * @return int
+     */
+    public function stars()
+    {
+        return (int) ($this->modifiers['masterwork'] ?? 0);
+    }
+
+    /**
      * Is it a masterwork of this type?
      *
      * @param int|null $type

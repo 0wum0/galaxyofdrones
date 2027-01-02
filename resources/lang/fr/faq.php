@@ -101,7 +101,11 @@ return [
                 ],
                 [
                     'Qu’est-ce qu’un chef-d’œuvre ?',
-                    'Quand un bâtiment est au niveau maximal, tu peux y construire jusqu’à cinq étoiles. Chacune l’améliore un peu et coûte plus d’énergie. Ton bâtiment brille alors comme de l’or, et avec cinq étoiles, un rayon de lumière monte vers le ciel.',
+                    'Quand un bâtiment est au niveau maximal, tu peux y construire jusqu’à cinq étoiles. Chacune l’améliore un peu et coûte plus d’énergie. Avec la cinquième et dernière étoile, ton bâtiment brille tout en or et un rayon de lumière monte vers le ciel.',
+                ],
+                [
+                    'Que font les huit nouveaux bâtiments ?',
+                    'Le réacteur à fusion donne beaucoup d’énergie, la tour laser protège très bien, l’entrepôt profond et le hangar orbital offrent beaucoup de place. L’atelier nano construit plus vite, la raffinerie de cristal tire plus de tes mines, le dock de réparation sauve des drones après une défense gagnée et l’académie accélère ta recherche. Il te faut d’abord le petit bâtiment correspondant. Le lexique te dit lequel.',
                 ],
                 [
                     'Puis-je perdre les étoiles ?',

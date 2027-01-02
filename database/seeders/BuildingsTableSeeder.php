@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Building;
+use App\Support\Structures;
 use Illuminate\Database\Seeder;
 
 class BuildingsTableSeeder extends Seeder
@@ -179,5 +180,7 @@ class BuildingsTableSeeder extends Seeder
             'limit' => 1,
             'defense_bonus' => 1.0,
         ]);
+
+        Structures::create();
     }
 }

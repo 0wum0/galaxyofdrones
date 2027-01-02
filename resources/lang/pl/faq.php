@@ -101,7 +101,11 @@ return [
                 ],
                 [
                     'Co to jest arcydzieło?',
-                    'Gdy budynek ma najwyższy poziom, możesz zbudować na nim do pięciu gwiazd. Każda trochę go ulepsza i kosztuje więcej energii. Budynek świeci wtedy na złoto, a przy pięciu gwiazdach w niebo wznosi się promień światła.',
+                    'Gdy budynek ma najwyższy poziom, możesz zbudować na nim do pięciu gwiazd. Każda trochę go ulepsza i kosztuje więcej energii. Z piątą, ostatnią gwiazdą budynek cały lśni złotem, a w niebo wznosi się promień światła.',
+                ],
+                [
+                    'Co potrafi osiem nowych budynków?',
+                    'Reaktor fuzyjny daje dużo energii, wieża laserowa mocno chroni, a głęboki magazyn i hangar orbitalny dają dużo miejsca. Nanowarsztat buduje szybciej, rafineria kryształów wydobywa więcej z twoich kopalni, dok naprawczy ratuje drony po wygranej obronie, a akademia przyspiesza badania. Najpierw potrzebujesz pasującego mniejszego budynku. Którego, podpowie leksykon.',
                 ],
                 [
                     'Czy mogę stracić gwiazdy?',

@@ -54,7 +54,7 @@ export default {
             : value;
 
         const name = `${type}-${image(type, id)}`;
-        const tier = type === 'building' ? levelTier(_.get(value, 'level')) : 1;
+        const tier = type === 'building' ? levelTier(_.get(value, 'level'), _.get(value, 'masterwork')) : 1;
 
         return tier > 1 ? `${name} ${name}-tier-${tier}` : name;
     },

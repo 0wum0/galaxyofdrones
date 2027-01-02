@@ -34,6 +34,9 @@ use Kalnoy\Nestedset\NestedSet;
  * @property float                                                               $construction_time_bonus
  * @property float                                                               $trade_time_bonus
  * @property float                                                               $train_time_bonus
+ * @property float                                                               $mining_bonus
+ * @property float                                                               $repair_bonus
+ * @property float                                                               $research_time_bonus
  * @property \Illuminate\Support\Carbon|null                                     $created_at
  * @property \Illuminate\Support\Carbon|null                                     $updated_at
  * @property \Kalnoy\Nestedset\Collection|\App\Models\Building[]                 $children
@@ -139,6 +142,13 @@ class Building extends Model implements TranslatableContract
      * @var int
      */
     const TYPE_DEFENSIVE = 7;
+
+    /**
+     * The support type.
+     *
+     * @var int
+     */
+    const TYPE_SUPPORT = 8;
 
     /**
      * {@inheritdoc}
@@ -382,6 +392,10 @@ class Building extends Model implements TranslatableContract
     {
         $constructionTimeBonus = $this->attributes['construction_time_bonus'];
 
+        if ($this->type == static::TYPE_SUPPORT) {
+            return $this->supportBonus('construction_time_bonus');
+        }
+
         if ($this->type == static::TYPE_CENTRAL && $constructionTimeBonus && $this->hasLowerLevel()) {
             return round(
                 $this->applyExpFormula($constructionTimeBonus),
@@ -432,6 +446,54 @@ class Building extends Model implements TranslatableContract
         }
 
         return $this->isMasterwork(static::TYPE_TRAINER) ? $this->masterworkSaving($trainTimeBonus) : $trainTimeBonus;
+    }
+
+    /**
+     * Get the mining bonus attribute.
+     *
+     * @return float
+     */
+    public function getMiningBonusAttribute()
+    {
+        return $this->supportBonus('mining_bonus');
+    }
+
+    /**
+     * Get the repair bonus attribute.
+     *
+     * @return float
+     */
+    public function getRepairBonusAttribute()
+    {
+        return $this->supportBonus('repair_bonus');
+    }
+
+    /**
+     * Get the research time bonus attribute.
+     *
+     * @return float
+     */
+    public function getResearchTimeBonusAttribute()
+    {
+        return $this->supportBonus('research_time_bonus');
+    }
+
+    /**
+     * Get the bonus of a building which helps others.
+     *
+     * @return float|null
+     */
+    protected function supportBonus($name)
+    {
+        $bonus = $this->attributes[$name] ?? null;
+
+        if ($this->type != static::TYPE_SUPPORT || ! $bonus) {
+            return $bonus;
+        }
+
+        return $this->hasLowerLevel()
+            ? round($this->applyLinearForumla($bonus), 3)
+            : round($bonus * $this->masterworkFactor(), 3);
     }
 
     /**

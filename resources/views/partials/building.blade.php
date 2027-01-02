@@ -140,6 +140,45 @@
                     </h5>
                 </div>
             </div>
+            <div class="col-lg-6" v-if="building.mining_bonus !== null">
+                <div class="attribute">
+                    <h6>
+                        {{ __('validation.attributes.mining_bonus') }}
+                    </h6>
+                    <h5>
+                        @{{ building.mining_bonus | percent }}
+                    </h5>
+                    <h5 class="highlight-success" v-if="data.upgrade && data.upgrade.mining_bonus !== null">
+                        @{{ data.upgrade.mining_bonus - building.mining_bonus | percent | sign(data.upgrade.mining_bonus - building.mining_bonus) }}
+                    </h5>
+                </div>
+            </div>
+            <div class="col-lg-6" v-if="building.repair_bonus !== null">
+                <div class="attribute">
+                    <h6>
+                        {{ __('validation.attributes.repair_bonus') }}
+                    </h6>
+                    <h5>
+                        @{{ building.repair_bonus | percent }}
+                    </h5>
+                    <h5 class="highlight-success" v-if="data.upgrade && data.upgrade.repair_bonus !== null">
+                        @{{ data.upgrade.repair_bonus - building.repair_bonus | percent | sign(data.upgrade.repair_bonus - building.repair_bonus) }}
+                    </h5>
+                </div>
+            </div>
+            <div class="col-lg-6" v-if="building.research_time_bonus !== null">
+                <div class="attribute">
+                    <h6>
+                        {{ __('validation.attributes.research_time_bonus') }}
+                    </h6>
+                    <h5>
+                        @{{ building.research_time_bonus | percent }}
+                    </h5>
+                    <h5 class="highlight-success" v-if="data.upgrade && data.upgrade.research_time_bonus !== null">
+                        @{{ data.upgrade.research_time_bonus - building.research_time_bonus | percent | sign(data.upgrade.research_time_bonus - building.research_time_bonus) }}
+                    </h5>
+                </div>
+            </div>
         </div>
         <ul v-if="!grid.building_id || building.has_lower_level" class="list-inline">
             <li class="list-inline-item" v-popover="{placement: 'top', trigger: 'hover', content: '{{ __('validation.attributes.construction_experience') }}'}">

@@ -19,6 +19,7 @@
                 <strong>+@{{ data.masterwork.bonus | percent }}</strong>
                 <template v-if="nextStar"><i class="fas fa-arrow-right"></i> <strong class="highlight-success">+@{{ nextStar.bonus | percent }}</strong></template>
             </p>
+            <p v-if="hasGoldenStar" class="mb-2 highlight-warning"><i class="fas fa-crown"></i> {{ __('messages.masterwork.golden') }}</p>
             <button v-if="nextStar && !remaining" type="button" class="btn btn-warning" :disabled="isSubmitted || energy < nextStar.cost" @click="storeStar()">
                 <i class="fas" :class="isSubmitted ? 'fa-spinner fa-spin' : 'fa-star'"></i>
                 {{ __('messages.masterwork.build') }}

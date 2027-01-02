@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Game\FocusManager;
+use App\Game\SupportManager;
 use App\Game\TechnologyManager;
 use App\Models\Planet;
 use App\Support\Bounds;
@@ -28,7 +29,8 @@ trait HasPenaltyRate
      */
     public function researchFactor()
     {
-        return $this->researchFactor ??= app(FocusManager::class)->researchFactor($this);
+        return $this->researchFactor ??= app(FocusManager::class)->researchFactor($this)
+            * app(SupportManager::class)->researchFactor($this);
     }
 
     /**

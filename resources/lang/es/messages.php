@@ -756,7 +756,7 @@ return [
     ],
     'building' => [
         'new_look' => 'En el próximo nivel este edificio recibe un aspecto nuevo y más grande.',
-        'golden_look' => '¡Con el próximo nivel este edificio estará completo y brillará en oro!',
+        'golden_look' => '¡Con el próximo nivel este edificio volverá a brillar en oro!',
         'name_with_level' => ':name (Nivel :level)',
     ],
     'coordinate' => [
@@ -3909,7 +3909,8 @@ return [
     ],
     'masterwork' => [
         'title' => 'Obra maestra',
-        'help' => 'Este edificio está mejorado al máximo. Ahora construye estrellas: cada una lo hace un poco mejor y más brillante.',
+        'help' => 'Este edificio está mejorado al máximo. Ahora construye estrellas: cada una lo hace un poco mejor y más brillante. Tras la quinta estrella brilla en oro.',
+        'golden' => '¡La última estrella! Después este edificio brilla todo en oro.',
         'bonus' => 'Todos los valores de este edificio',
         'build' => 'Construir estrella',
         'poor' => 'Todavía te falta energía.',
@@ -4318,6 +4319,7 @@ return [
             'Construye tus drones. Cuanto más alto el nivel, más rápido.',
             'Detecta exploradores ajenos y te muestra flotas ajenas en el mapa estelar.',
             'Protege tu planeta cuando alguien ataca.',
+            'Ayuda a tu planeta o a todo tu imperio: construir más rápido, extraer más, salvar drones o investigar más rápido.',
         ],
         'rarities' => [
             'common' => 'Común: encuentras este recurso en muchos planetas.',

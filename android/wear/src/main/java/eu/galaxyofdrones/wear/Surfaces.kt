@@ -152,7 +152,7 @@ abstract class GalaxyTile : TileService() {
         private const val VERSION = "2"
         private val IMAGES = (1..7).associate { "planet-$it" to Picture.planet(it) } +
             (1..7).associate { "resource-$it" to Picture.resource(it) } +
-            (1..10).associate { "building-$it" to Picture.building(it) } +
+            (1..18).associate { "building-$it" to Picture.building(it) } +
             (1..19).associate { "unit-$it" to Picture.unit(it) } +
             ("alert" to R.drawable.menu_alert) + ("radar" to R.drawable.menu_radar) + ("tasks" to R.drawable.menu_tasks) +
             ("research" to R.drawable.menu_research)

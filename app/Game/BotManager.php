@@ -209,6 +209,7 @@ class BotManager
             Building::TYPE_CONTAINER => 3,
             Building::TYPE_TRAINER => $behavior === static::BEHAVIOR_AGGRESSIVE ? 4 : 2.5,
             Building::TYPE_SCOUT => 1,
+            Building::TYPE_SUPPORT => 2,
             Building::TYPE_DEFENSIVE => $behavior === static::BEHAVIOR_PEACEFUL ? 3 : 2,
         ];
 

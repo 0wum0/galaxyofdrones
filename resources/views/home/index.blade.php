@@ -16,6 +16,7 @@
                  background-texture="{{ asset('images/planet-__resource__-bg.png') }}"
                  grid-texture-atlas="{{ mix('images/sprite-grid.png') }}"
                  level-texture-atlas="{{ mix('images/building-level.webp') }}"
+                 structure-texture-atlas="{{ mix('images/building-structure.webp') }}"
                  :size="{{ App\Starmap\Generator::SIZE }}"
                  :max-zoom="{{ App\Starmap\Renderer::MAX_ZOOM_LEVEL }}"
                  geo-json-url="{{ route('api_starmap_geo_json', ['__zoom__', '__bounds__']) }}"

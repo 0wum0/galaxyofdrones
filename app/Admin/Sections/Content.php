@@ -30,6 +30,7 @@ class Content
         Building::TYPE_TRAINER => 'Einheitenproduktion',
         Building::TYPE_SCOUT => 'Aufklärung',
         Building::TYPE_DEFENSIVE => 'Verteidigung',
+        Building::TYPE_SUPPORT => 'Unterstützung',
     ];
 
     const UNIT_TYPES = [
@@ -100,6 +101,9 @@ class Content
                 Field::decimal('construction_time_bonus', 'Bauzeit-Bonus', 0, 1)->optional()->help('0,5 = 50 % kürzere Bauzeit'),
                 Field::decimal('trade_time_bonus', 'Handelszeit-Bonus', 0, 1)->optional()->help('0,5 = 50 % kürzere Flugzeit'),
                 Field::decimal('train_time_bonus', 'Produktionszeit-Bonus', 0, 1)->optional()->help('0,5 = 50 % kürzere Produktion'),
+                Field::decimal('mining_bonus', 'Abbau-Bonus (Unterstützung)', 0, 10)->optional()->help('0,2 = alle Minen des Planeten fördern 20 % mehr'),
+                Field::decimal('repair_bonus', 'Reparatur-Bonus (Unterstützung)', 0, 1)->optional()->help('0,2 = 20 % der verlorenen Drohnen werden nach einer gewonnenen Verteidigung gerettet'),
+                Field::decimal('research_time_bonus', 'Forschungszeit-Bonus (Unterstützung)', 0, 1)->optional()->help('0,05 = 5 % kürzere Forschung im ganzen Reich'),
             ],
             check: function (Building $building, array $values) {
                 $errors = [];

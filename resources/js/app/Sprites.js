@@ -5,11 +5,17 @@ const LEVEL_SIZE = { width: 320, height: 300, columns: 8 };
 const MINE = 2;
 const OTHERS = [1, 3, 4, 5, 6, 7, 8, 9, 10];
 
-// From this level on the building has the bigger image, the highest one is golden.
+// From this level on the building has the bigger image. It only becomes golden
+// with the last star of the masterwork.
 export const LEVELS = [10, 8, 4];
+export const MAX_STARS = 5;
 
 // The golden images fill the free places of the sheet.
 const GOLD = 4;
+
+// The later buildings have an own sheet: a column for each and a row for the looks.
+const FIRST_STRUCTURE = 11;
+const SITE_ROW = 4;
 const GOLD_MINE_ROW = 5;
 const GOLD_CELLS = [[2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [7, 5], [7, 0], [7, 1]];
 
@@ -33,24 +39,67 @@ const BODIES = [
     [...Array(7).fill([13, 25, 264, 295]), [12, 23, 307, 295]]
 ];
 
+// The same for the sheet of the later buildings.
+const STRUCTURES = [
+    [
+        [64, 117, 255, 270], [64, 94, 254, 269], [64, 123, 255, 270], [64, 70, 254, 270],
+        [64, 110, 254, 263], [64, 58, 255, 268], [64, 109, 255, 270], [64, 110, 254, 270]
+    ],
+    [
+        [44, 90, 275, 281], [44, 86, 274, 281], [44, 78, 276, 281], [44, 22, 276, 281],
+        [44, 86, 276, 281], [44, 22, 275, 281], [43, 96, 275, 281], [45, 108, 274, 281]
+    ],
+    [
+        [32, 12, 290, 287], [23, 50, 295, 289], [23, 23, 297, 289], [31, 17, 289, 290],
+        [24, 38, 297, 288], [25, 21, 294, 288], [25, 60, 297, 290], [24, 49, 297, 289]
+    ],
+    [
+        [32, 12, 290, 287], [23, 50, 295, 289], [23, 23, 297, 289], [31, 17, 289, 290],
+        [24, 38, 297, 288], [25, 21, 294, 288], [25, 60, 297, 290], [24, 49, 297, 289]
+    ],
+    [
+        [64, 117, 255, 270], [64, 94, 254, 269], [64, 123, 255, 270], [64, 70, 254, 270],
+        [64, 110, 254, 263], [64, 58, 255, 268], [64, 109, 255, 270], [64, 110, 254, 270]
+    ]
+];
+
 // A building may not be bigger than this, otherwise it stands in the next field.
 const MAX_BODY = { width: 216, height: 190 };
 const CENTER = { x: 160, y: 122 };
 
 const HIT_AREA = [0, 120, 160, 40, 320, 120, 160, 200];
 
-export const levelTier = level => {
+export const levelTier = (level, stars = 0) => {
     const index = LEVELS.findIndex(minimum => level >= minimum);
 
-    return index < 0 ? 1 : LEVELS.length + 1 - index;
+    if (index < 0) {
+        return 1;
+    }
+
+    return index === 0 && stars >= MAX_STARS ? GOLD : Math.min(GOLD - 1, LEVELS.length + 1 - index);
+};
+
+/**
+ * Get the place of a later building, without a level it is still a building site.
+ */
+export const structureCell = (building, level, stars) => {
+    const column = Number(building) - FIRST_STRUCTURE;
+
+    return column < 0 ? undefined : {
+        sheet: 'structure', column, row: level ? levelTier(level, stars) - 1 : SITE_ROW
+    };
 };
 
 /**
  * Get the place of the image in the sheet, a building without an own one has none.
  */
-export const levelCell = (building, level, resource = 1) => {
-    const tier = levelTier(level);
+export const levelCell = (building, level, resource = 1, stars = 0) => {
+    const tier = levelTier(level, stars);
     const index = OTHERS.indexOf(Number(building));
+
+    if (Number(building) >= FIRST_STRUCTURE) {
+        return structureCell(building, level, stars);
+    }
 
     if (tier === 1) {
         return undefined;
@@ -86,8 +135,9 @@ export default {
      * Get the size and the place of the image, so that the building stands in
      * the middle of its tile.
      */
-    levelPlace({ column, row }) {
-        const [left, top, right, bottom] = BODIES[row][column];
+    levelPlace({ sheet, column, row }) {
+        const bodies = sheet ? STRUCTURES : BODIES;
+        const [left, top, right, bottom] = bodies[row][column];
         const scale = Math.min(
             MAX_BODY.width / (right - left), MAX_BODY.height / (bottom - top), 1
         );

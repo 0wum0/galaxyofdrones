@@ -10,7 +10,7 @@ import { EventBus } from '../event-bus';
 import Effects from './Effects';
 import Filters from './Filters';
 import image from './Image';
-import Sprites, { levelCell, LEVELS } from './Sprites';
+import Sprites, { levelCell, LEVELS, structureCell } from './Sprites';
 import SurfaceDecor from './SurfaceDecor';
 import SurfaceLife from './SurfaceLife';
 import visit from './visitState';
@@ -46,6 +46,11 @@ export default {
         },
 
         levelTextureAtlas: {
+            type: String,
+            required: true
+        },
+
+        structureTextureAtlas: {
             type: String,
             required: true
         },
@@ -155,6 +160,11 @@ export default {
             this.loader.add(this.backgroundName(), this.background());
             this.loader.add('grid', this.gridTextureAtlas);
             this.loader.add('level', this.levelTextureAtlas);
+
+            if (this.needsStructures()) {
+                this.loader.add('structure', this.structureTextureAtlas);
+            }
+
             this.loader.load(() => {
                 this.backgroundLoaded();
                 this.align();
@@ -195,17 +205,34 @@ export default {
         },
 
         updatePixi() {
-            const name = this.backgroundName();
+            const images = { [this.backgroundName()]: this.background() };
 
-            if (this.hasTexture(name)) {
+            if (this.needsStructures()) {
+                images.structure = this.structureTextureAtlas;
+            }
+
+            const missing = Object.keys(images).filter(name => !this.hasTexture(name));
+
+            if (!missing.length) {
                 this.setup();
             } else if (!this.loader.loading) {
-                // It may be there without a texture, if the loading failed.
-                delete this.loader.resources[name];
+                missing.forEach(name => {
+                    // It may be there without a texture, if the loading failed.
+                    delete this.loader.resources[name];
 
-                this.loader.add(name, this.background());
+                    this.loader.add(name, images[name]);
+                });
                 this.loader.load(this.backgroundLoaded);
             }
+        },
+
+        // The images of the later buildings are only loaded if the planet has one.
+        needsStructures() {
+            return this.planet.grids.some(grid => {
+                const id = grid.construction ? grid.construction.building_id : grid.building_id;
+
+                return !!id && !!structureCell(image('building', id));
+            });
         },
 
         backgroundLoaded() {
@@ -289,6 +316,10 @@ export default {
 
             this.normalizeTexture('grid', Sprites.width);
             this.normalizeTexture('level', Sprites.levelWidth);
+
+            if (this.hasTexture('structure')) {
+                this.normalizeTexture('structure', Sprites.levelWidth);
+            }
 
             this.container.removeChildren();
             Object.keys(this.fields).forEach(this.removeField);
@@ -596,16 +627,25 @@ export default {
         },
 
         levelCell(grid) {
-            return grid.construction || !grid.building_id
-                ? undefined
-                : levelCell(image('building', grid.building_id), grid.level, this.resourceImage());
+            if (grid.construction) {
+                return structureCell(image('building', grid.construction.building_id));
+            }
+
+            return grid.building_id
+                ? levelCell(
+                    image('building', grid.building_id),
+                    grid.level,
+                    this.resourceImage(),
+                    this.stars(grid)
+                )
+                : undefined;
         },
 
         gridTexture(grid) {
             const cell = this.levelCell(grid);
 
             if (cell) {
-                return this.texture('level', Sprites.levelFrame(cell));
+                return this.texture(cell.sheet || 'level', Sprites.levelFrame(cell));
             }
 
             let frame = Sprites.plain;
@@ -623,7 +663,7 @@ export default {
                 frame = Sprites.resources[this.resourceImage()];
             }
 
-            return this.texture('grid', frame);
+            return this.texture('grid', frame || Sprites.plain);
         },
 
         texture(name, frame) {
