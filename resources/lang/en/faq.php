@@ -30,6 +30,7 @@ return [
                 ['Does the game go on while I am away?', 'Yes. Mines dig, buildings are finished and fleets fly, even while you sleep. When you come back, a window shows you what has happened.'],
                 ['Can somebody attack me right away?', 'No. At the beginning you are under newcomer protection. It ends when its time is up, when you reach a certain level or when you attack a player yourself.'],
                 ['Where do I find everything?', 'The menu is on the left, with your planet, the map and five groups. Tap on a group and you see everything that belongs to it. With the pin you keep your favorite windows directly on the left. At the top right you find your mailbox, the forum and the settings.'],
+                ['Can I start next to a friend?', 'Yes. Sign up with your friend’s invite link. Then you get a planet nearby, if one is free there. Without an invitation you start somewhere in the galaxy.'],
             ],
         ],
         'resources' => [
@@ -56,6 +57,7 @@ return [
                 ['What is a masterwork?', 'When a building is at its highest level, you can build up to five stars there. Every star makes it a little better and costs more energy. With the fifth and last star your building shines all in gold, and a beam of light rises into the sky.'],
                 ['What can the eight new buildings do?', 'The fusion reactor brings a lot of energy, the laser tower is a strong defense, the deep storage and the orbital hangar offer a lot of room. The nano workshop builds faster, the crystal refinery gets more out of your mines, the repair dock saves drones after you have won a defense, and the research academy speeds up your research. You first need the matching smaller building. The lexicon shows which one.'],
                 ['Can I lose the stars again?', 'If the building gets damaged, the stars stay. But they only work again once you have fully repaired it. You only lose them if you demolish the building or somebody conquers the planet.'],
+                ['What do the officers do?', 'Nine officers take work off your hands. They build, research, trade or watch over your planets, even while you sleep. You find them in the menu on the left. You can try each one free for a day, after that they cost solarion.'],
             ],
         ],
         'drones' => [
@@ -216,6 +218,8 @@ return [
                 ['What are skins?', 'They give your drones, your planets and your player card a new look. You earn some of them with achievements and buy others with Solarion. None of them makes you stronger.'],
                 ['What is the galaxy pass?', 'You collect points with the daily reward and the daily tasks. Every stage unlocks frames, titles or skins. One row is free, the golden row costs Solarion once. Nothing of it makes you stronger.'],
                 ['How do I change the language?', 'Tap on the gear at the top right and then on Profile. There you choose your language. Before you log in, you find the languages at the bottom of the start page.'],
+                ['Is there an app for Android?', 'Yes. You find it on our site at galaxyofdrones.eu/android. There you see the galaxy even more beautifully and in 3D. Log in with your normal account.'],
+                ['Where do the game and the pictures come from?', 'The game is based on a free program by Koodilab from 2018 and has been greatly extended. The pictures no longer come from there: we made them anew, most of them with the help of AI.'],
             ],
         ],
     ],

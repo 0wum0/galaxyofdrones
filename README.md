@@ -1,4 +1,4 @@
-![Galaxy of Drones Online](https://user-images.githubusercontent.com/1419087/111707756-ed943980-8844-11eb-8b1b-f4895697f18e.png)
+![Galaxy of Drones Online](resources/images/og-start.jpg)
 
 ## Badges
 
@@ -61,7 +61,7 @@ Team-ID, Push-Schlüssel und Werbung trägst du im Admin-Panel unter „Einstell
 
 ## Links
 
-The project is available on [Koodilab](https://koodilab.com).
+This game is a much extended version of [Galaxy of Drones Online](https://github.com/galaxyofdrones/galaxyofdrones) by [Koodilab](https://koodilab.com).
 
 The gamer and developer guides is available on [GitHub](https://github.com/galaxyofdrones/docs).
 
@@ -73,4 +73,6 @@ If you are facing a problem with this package or found any bug, please open an i
 
 The Galaxy of Drones Online is open-sourced software licensed under the [MIT license](LICENSE.md).
 
-The Galaxy of Drones Artwork is licensed under the [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The original code is © 2018 Koodilab, the notice in [LICENSE.md](LICENSE.md) has to stay.
+
+The original artwork of Koodilab (CC BY-NC-SA 4.0, no commercial use) is **not** part of this version any more. All buildings, ships, planets, surfaces and the logo were made anew for this game. This artwork is not covered by the MIT license.

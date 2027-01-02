@@ -43,6 +43,7 @@ return [
                     'Gdzie znajdę to wszystko?',
                     'Menu jest po lewej, z twoją planetą, mapą i pięcioma grupami. Dotknij grupy, a zobaczysz wszystko, co w niej jest. Pinezką zostawisz ulubione okna od razu po lewej. U góry po prawej są skrzynka, forum i ustawienia.',
                 ],
+                ['Czy mogę zacząć obok przyjaciela?', 'Tak. Zarejestruj się przez link z zaproszeniem od przyjaciela. Dostaniesz wtedy planetę w pobliżu, jeśli jakaś jest wolna. Bez zaproszenia zaczynasz gdzieś w galaktyce.'],
             ],
         ],
         'resources' => [
@@ -111,6 +112,7 @@ return [
                     'Czy mogę stracić gwiazdy?',
                     'Gdy budynek zostanie uszkodzony, gwiazdy zostają. Działają jednak dopiero wtedy, gdy całkiem go naprawisz. Tracisz je tylko wtedy, gdy zburzysz budynek albo ktoś podbije planetę.',
                 ],
+                ['Co robią oficerowie?', 'Dziewięciu oficerów cię wyręcza. Budują, badają, handlują albo pilnują twoich planet, nawet gdy śpisz. Znajdziesz ich w menu po lewej. Każdego możesz wypróbować za darmo przez jeden dzień, potem kosztują solarion.'],
             ],
         ],
         'drones' => [
@@ -544,6 +546,8 @@ return [
                     'Jak zmienić język?',
                     'Dotknij koła zębatego u góry po prawej, a potem Profil. Tam wybierzesz swój język. Przed zalogowaniem znajdziesz języki na samym dole strony startowej.',
                 ],
+                ['Czy jest aplikacja na Androida?', 'Tak. Znajdziesz ją na naszej stronie galaxyofdrones.eu/android. Zobaczysz tam galaktykę jeszcze piękniejszą i w 3D. Zaloguj się swoim zwykłym kontem.'],
+                ['Skąd pochodzi gra i obrazy?', 'Gra opiera się na wolnym programie firmy Koodilab z 2018 roku i została mocno rozbudowana. Obrazy już stamtąd nie pochodzą: zrobiliśmy je od nowa, większość z pomocą SI.'],
             ],
         ],
     ],

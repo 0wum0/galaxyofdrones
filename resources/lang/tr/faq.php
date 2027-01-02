@@ -43,6 +43,7 @@ return [
                     'Her şeyi nerede bulurum?',
                     'Menü solda: gezegenin, harita ve beş grup. Bir gruba dokun, ona ait her şeyi görürsün. İğneyle sevdiğin pencereleri doğrudan solda tutarsın. Sağ üstte posta kutun, forum ve ayarlar var.',
                 ],
+                ['Bir arkadaşımın yanında başlayabilir miyim?', 'Evet. Arkadaşının davet bağlantısıyla kaydol. Yakında boş bir gezegen varsa onu alırsın. Davet olmadan galaksinin herhangi bir yerinde başlarsın.'],
             ],
         ],
         'resources' => [
@@ -111,6 +112,7 @@ return [
                     'Yıldızları kaybedebilir miyim?',
                     'Bina hasar görürse yıldızlar kalır. Ama ancak onu tamamen onardığında yeniden etki ederler. Yalnızca binayı yıkarsan veya biri gezegeni ele geçirirse kaybolurlar.',
                 ],
+                ['Subaylar ne yapar?', 'Dokuz subay işini kolaylaştırır. Sen uyurken bile inşa eder, araştırır, ticaret yapar veya gezegenlerine göz kulak olurlar. Onları soldaki menüde bulursun. Her birini bir gün ücretsiz deneyebilirsin, sonra solarion karşılığında çalışırlar.'],
             ],
         ],
         'drones' => [
@@ -544,6 +546,8 @@ return [
                     'Dili nasıl değiştiririm?',
                     'Sağ üstteki dişliye, sonra Profil’e dokun. Dilini orada seçersin. Giriş yapmadan önce dilleri başlangıç sayfasının en altında bulursun.',
                 ],
+                ['Android için bir uygulama var mı?', 'Evet. Onu sitemizde galaxyofdrones.eu/android adresinde bulursun. Orada galaksiyi daha da güzel ve 3D görürsün. Normal hesabınla giriş yap.'],
+                ['Oyun ve resimler nereden geliyor?', 'Oyun, Koodilab’ın 2018 tarihli özgür bir programına dayanıyor ve çok genişletildi. Resimler artık oradan gelmiyor: Onları yeniden yaptık, çoğunu yapay zekâ yardımıyla.'],
             ],
         ],
     ],

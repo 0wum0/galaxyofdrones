@@ -43,6 +43,7 @@ return [
                     'Où trouver tout ça ?',
                     'Le menu est à gauche, avec ta planète, la carte et cinq groupes. Touche un groupe et tu vois tout ce qu’il contient. Avec l’épingle, tu gardes tes fenêtres préférées directement à gauche. En haut à droite, tu trouves ta boîte aux lettres, le forum et les réglages.',
                 ],
+                ['Puis-je commencer près d’un ami ?', 'Oui. Inscris-toi avec le lien d’invitation de ton ami. Tu reçois alors une planète à proximité, s’il y en a une de libre. Sans invitation, tu commences quelque part dans la galaxie.'],
             ],
         ],
         'resources' => [
@@ -111,6 +112,7 @@ return [
                     'Puis-je perdre les étoiles ?',
                     'Si le bâtiment est endommagé, les étoiles restent. Mais elles n’agissent de nouveau que lorsque tu l’as entièrement réparé. Tu ne les perds que si tu démolis le bâtiment ou si quelqu’un conquiert la planète.',
                 ],
+                ['Que font les officiers ?', 'Neuf officiers t’épargnent du travail. Ils construisent, recherchent, commercent ou veillent sur tes planètes, même quand tu dors. Tu les trouves dans le menu à gauche. Tu peux essayer chacun gratuitement pendant un jour, ensuite ils coûtent du solarion.'],
             ],
         ],
         'drones' => [
@@ -544,6 +546,8 @@ return [
                     'Comment changer la langue ?',
                     'Touche l’engrenage en haut à droite, puis Profil. Tu y choisis ta langue. Avant de te connecter, tu trouves les langues tout en bas de la page d’accueil.',
                 ],
+                ['Y a-t-il une application pour Android ?', 'Oui. Tu la trouves sur notre site, à l’adresse galaxyofdrones.eu/android. Tu y vois la galaxie encore plus belle et en 3D. Connecte-toi avec ton compte habituel.'],
+                ['D’où viennent le jeu et les images ?', 'Le jeu s’appuie sur un programme libre de Koodilab datant de 2018 et a été beaucoup enrichi. Les images ne viennent plus de là : nous les avons refaites, la plupart avec l’aide de l’IA.'],
             ],
         ],
     ],

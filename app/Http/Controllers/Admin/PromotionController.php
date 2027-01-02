@@ -14,8 +14,8 @@ class PromotionController extends Controller
      */
     const VIDEOS = [
         'promo-schlacht' => [
-            '12 gegen 32',
-            "12 Drohnen gegen 32. Was hättest du anders gemacht? 👇\n\nGalaxy of Drones: kostenloses Weltraum-Strategiespiel, direkt im Browser.\ngalaxyofdrones.eu\n\n#weltraum #strategiespiel #browsergame #scifi #gaming #gamingdeutschland #kostenlosspielen",
+            'Deine Flotte greift an',
+            "Salve um Salve, jeder Treffer zählt. Wen greifst du an? 👇\n\nGalaxy of Drones: kostenloses Weltraum-Strategiespiel, direkt im Browser.\ngalaxyofdrones.eu\n\n#weltraum #strategiespiel #browsergame #scifi #gaming #gamingdeutschland #kostenlosspielen",
         ],
         'promo-kommandanten' => [
             '8 Kommandanten',
@@ -32,7 +32,7 @@ class PromotionController extends Controller
      */
     const PICTURES = [
         'promo-1' => 'Planet ausbauen',
-        'promo-2' => '12 gegen 32',
+        'promo-2' => 'Deine Flotte greift an',
         'promo-3' => 'Kommandanten',
         'promo-4' => 'Galaxie erobern',
     ];

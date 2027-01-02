@@ -30,6 +30,7 @@ return [
                 ['Läuft das Spiel weiter, wenn ich weg bin?', 'Ja. Minen graben, Gebäude werden fertig und Flotten fliegen, auch wenn du schläfst. Kommst du zurück, zeigt dir ein Fenster, was inzwischen passiert ist.'],
                 ['Kann mich jemand gleich angreifen?', 'Nein. Am Anfang stehst du unter Neulingsschutz. Er endet, wenn seine Zeit um ist, wenn du eine bestimmte Stufe erreichst oder wenn du selbst einen Spieler angreifst.'],
                 ['Wo finde ich alles?', 'Links ist das Menü mit deinem Planeten, der Karte und fünf Gruppen. Tippe auf eine Gruppe, und du siehst alles, was dazugehört. Mit der Nadel heftest du deine Lieblingsfenster direkt links an. Oben rechts findest du dein Postfach, das Forum und die Einstellungen.'],
+                ['Kann ich neben einem Freund starten?', 'Ja. Melde dich über den Einladelink deines Freundes an. Dann bekommst du einen Planeten in seiner Nähe, wenn dort einer frei ist. Ohne Einladung startest du irgendwo in der Galaxie.'],
             ],
         ],
         'resources' => [
@@ -56,6 +57,7 @@ return [
                 ['Was ist ein Meisterwerk?', 'Ist ein Gebäude auf der höchsten Stufe, baust du dort bis zu fünf Sterne. Jeder Stern macht es etwas besser und kostet mehr Energie. Mit dem fünften und letzten Stern glänzt dein Gebäude ganz in Gold, und ein Lichtstrahl steigt in den Himmel.'],
                 ['Was können die acht neuen Gebäude?', 'Der Fusionsreaktor bringt viel Energie, der Laserturm schützt stark, Tiefenlager und Orbitalhangar bieten viel Platz. Die Nano-Werkstatt baut schneller, die Kristallraffinerie holt mehr aus deinen Minen, das Reparaturdock rettet Drohnen nach einer gewonnenen Verteidigung, und die Forschungsakademie beschleunigt deine Forschung. Du brauchst dafür zuerst das passende kleinere Gebäude. Welches das ist, steht im Lexikon.'],
                 ['Kann ich die Sterne wieder verlieren?', 'Wird das Gebäude beschädigt, bleiben die Sterne. Sie wirken aber erst wieder, wenn du es ganz repariert hast. Verloren sind sie nur, wenn du das Gebäude abreißt oder jemand den Planeten erobert.'],
+                ['Was machen die Offiziere?', 'Neun Offiziere nehmen dir Arbeit ab. Sie bauen, forschen, handeln oder passen auf deine Planeten auf, auch wenn du schläfst. Du findest sie links im Menü. Jeden kannst du einen Tag kostenlos testen, danach kosten sie Solarion.'],
             ],
         ],
         'drones' => [
@@ -216,6 +218,8 @@ return [
                 ['Was sind Lackierungen?', 'Damit gibst du deinen Drohnen, Planeten und deiner Spielerkarte ein neues Aussehen. Manche verdienst du mit Erfolgen, andere kaufst du mit Solarion. Stärker macht dich keine davon.'],
                 ['Was ist der Galaxie-Pass?', 'Mit der täglichen Belohnung und den täglichen Aufgaben sammelst du Punkte. Jede Stufe schaltet Rahmen, Titel oder Lackierungen frei. Eine Reihe ist kostenlos, die Gold-Reihe kostet einmal Solarion. Stärker macht dich nichts davon.'],
                 ['Wie stelle ich die Sprache um?', 'Tippe oben rechts auf das Zahnrad und dann auf Profil. Dort wählst du deine Sprache. Vor dem Anmelden findest du die Sprachen ganz unten auf der Startseite.'],
+                ['Gibt es eine App für Android?', 'Ja. Du findest sie auf unserer Seite unter galaxyofdrones.eu/android. Dort siehst du die Galaxie noch schöner und in 3D. Melde dich mit deinem normalen Konto an.'],
+                ['Woher kommen das Spiel und die Bilder?', 'Das Spiel baut auf einem freien Programm von Koodilab aus dem Jahr 2018 auf und wurde stark erweitert. Die Bilder sind nicht mehr von dort: Wir haben sie neu gemacht, die meisten mit Hilfe von KI.'],
             ],
         ],
     ],

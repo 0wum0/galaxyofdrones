@@ -13,8 +13,8 @@
 
     <router-view :width="1920"
                  :height="1080"
-                 background-texture="{{ asset('images/planet-__resource__-bg.png') }}"
-                 grid-texture-atlas="{{ mix('images/sprite-grid.png') }}"
+                 background-texture="{{ asset('images/planet-__resource__-bg.webp') }}"
+                 grid-texture-atlas="{{ mix('images/sprite-grid.webp') }}"
                  level-texture-atlas="{{ mix('images/building-level.webp') }}"
                  structure-texture-atlas="{{ mix('images/building-structure.webp') }}"
                  :size="{{ App\Starmap\Generator::SIZE }}"
