@@ -57,7 +57,7 @@
                             @include('partials.reward', ['reward' => 'task.reward'])
                         </div>
                         <span v-if="task.is_claimed" class="highlight-success"><i class="fas fa-check"></i> {{ __('messages.task.claimed') }}</span>
-                        <button v-else type="button" class="btn btn-sm btn-success" :disabled="!task.is_claimable || isSubmitted" @click="claimDaily(task)">
+                        <button v-else type="button" class="btn btn-sm btn-success" :class="{'task-locked': !task.is_claimable}" :disabled="!task.is_claimable || isSubmitted" @click="claimDaily(task)">
                             {{ __('messages.task.claim') }}
                         </button>
                     </div>
@@ -126,7 +126,7 @@
                             </div>
                         </div>
                         <span v-if="item.is_done" class="highlight-success"><i class="fas fa-check"></i></span>
-                        <button v-else type="button" class="btn btn-sm btn-success" :disabled="!item.is_claimable || isSubmitted" @click="claimAchievement(item)">
+                        <button v-else type="button" class="btn btn-sm btn-success" :class="{'task-locked': !item.is_claimable}" :disabled="!item.is_claimable || isSubmitted" @click="claimAchievement(item)">
                             {{ __('messages.task.claim') }}
                         </button>
                     </div>

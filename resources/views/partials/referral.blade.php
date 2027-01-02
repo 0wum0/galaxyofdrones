@@ -35,7 +35,7 @@
                 <div class="modal-body separator tile task-item">
                     <img class="art" src="{{ NewsManager::image('invite-gift') }}" alt="">
                     <div class="task-text">
-                        <strong>{{ __('messages.referral.gift') }}</strong>
+                        <strong class="d-block">{{ __('messages.referral.gift') }}</strong>
                         @include('partials.reward', ['reward' => 'data.gift'])
                         <strong class="d-block mt-2">{{ __('messages.referral.rewards') }}</strong>
                         <div v-for="milestone in data.milestones" :key="milestone.level">

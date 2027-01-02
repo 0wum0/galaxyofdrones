@@ -273,12 +273,10 @@
     }
 }
 
-.reward {
+.reward > span {
+    display: inline-block;
+    margin-right: 8px;
     white-space: nowrap;
-
-    > span {
-        margin-right: 8px;
-    }
 }
 
 .task {
@@ -298,6 +296,7 @@
     &-text {
         flex: 1;
         min-width: 0;
+        overflow-wrap: break-word;
 
         p {
             margin: 5px 0;
@@ -308,6 +307,33 @@
         }
         small {
             margin-right: 10px;
+        }
+    }
+}
+
+// On a phone the text needs the whole width, so the buttons go below it.
+@include media-breakpoint-down(xs) {
+    .task-item {
+        flex-wrap: wrap;
+        gap: 10px 12px;
+
+        > .btn:not([title]) {
+            flex: 1 0 100%;
+            padding: 8px 12px;
+        }
+        > .enemy-actions {
+            display: flex;
+            flex: 1 0 100%;
+            gap: 10px;
+
+            .btn {
+                flex: 1;
+                margin: 0;
+            }
+        }
+        // It only takes place as long as there is nothing to claim.
+        > .task-locked {
+            display: none;
         }
     }
 }
