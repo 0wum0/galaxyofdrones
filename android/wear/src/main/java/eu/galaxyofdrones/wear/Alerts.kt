@@ -58,6 +58,7 @@ object Alerts {
 
     private fun screen(tag: String) = when (tag.substringAfterLast('-')) {
         "message" -> "messages"
+        "battle" -> "battles"
         "build", "research" -> "progress"
         "daily" -> "tasks"
         else -> null
@@ -133,7 +134,10 @@ object Alerts {
         // The better answer is the first one.
         (if (defense.outlook == "bad") listOf(save, defend) else listOf(defend, save)).filterNotNull().forEach { builder.addAction(it) }
 
-        return builder.build()
+        return builder.build().apply {
+            // It rings until somebody touches the message.
+            if (Game.get(context).store.isLoud) flags = flags or Notification.FLAG_INSISTENT
+        }
     }
 
     fun outlook(value: String) = when (value) {

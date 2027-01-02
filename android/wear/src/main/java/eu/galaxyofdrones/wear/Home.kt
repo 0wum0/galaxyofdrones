@@ -122,15 +122,25 @@ fun HomeScreen(empire: Empire, command: Command, open: (String) -> Unit) = ListS
         Entry("radar", R.string.radar, R.drawable.menu_radar, empire.fleets.size + empire.threats.size, empire.threats.isNotEmpty()),
         Entry("progress", R.string.progress, R.drawable.menu_progress, empire.progress.size),
         Entry("tasks", R.string.tasks, R.drawable.menu_tasks, empire.claimable, true),
+        Entry("yards", R.string.yards, R.drawable.menu_yard, 0),
+        Entry("research", R.string.research, R.drawable.menu_research, 0),
         Entry("planets", R.string.planets, R.drawable.menu_planets, empire.planets.size),
         Entry("missions", R.string.missions, R.drawable.menu_missions, empire.missions.count { it.canFinish }, true),
+        Entry("battles", R.string.battles, R.drawable.menu_battle, empire.player.battles, true),
         Entry("messages", R.string.messages, R.drawable.menu_messages, empire.player.unread, true),
+        Entry("alliance", R.string.alliance, R.drawable.menu_alliance, empire.alliance?.unread ?: 0, true),
         Entry("officers", R.string.officers, R.drawable.menu_officers, empire.officers.count { it.isActive }),
         Entry("advices", R.string.advices, R.drawable.menu_advices, 0),
         Entry("settings", R.string.settings, R.drawable.menu_settings, 0),
     )
 
-    lines.filter { it.screen != "officers" || empire.officers.isNotEmpty() }.forEach { entry ->
+    lines.filter {
+        when (it.screen) {
+            "officers" -> empire.officers.isNotEmpty()
+            "alliance" -> empire.alliance != null
+            else -> true
+        }
+    }.forEach { entry ->
         item(key = entry.screen) {
             Line(spec, stringResource(entry.title), image = entry.image, isRound = true, end = {
                 if (entry.count > 0) {

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tarcza Galaxy of Drones</string>
+    <string name="planet">Planeta</string>
+    <string name="color">Kolor</string>
+    <string name="sky">Niebo</string>
+    <string name="drone">Dron dla sekund</string>
+    <string name="health">Tętno</string>
+    <string name="planet_green">Zielony świat</string>
+    <string name="planet_ocean">Świat oceanów</string>
+    <string name="planet_gold">Gazowy olbrzym</string>
+    <string name="planet_moon">Księżyc</string>
+    <string name="planet_lava">Świat lawy</string>
+    <string name="planet_ice">Lodowy świat</string>
+    <string name="planet_violet">Fioletowy świat</string>
+    <string name="color_green">Zielony</string>
+    <string name="color_ocean">Niebieski</string>
+    <string name="color_gold">Złoty</string>
+    <string name="color_moon">Srebrny</string>
+    <string name="color_lava">Pomarańczowy</string>
+    <string name="color_ice">Turkusowy</string>
+    <string name="color_violet">Fioletowy</string>
+    <string name="color_rose">Różowy</string>
+    <string name="sky_blue">Niebieska mgławica</string>
+    <string name="sky_gold">Droga Mleczna</string>
+    <string name="sky_green">Zielona zorza</string>
+    <string name="sky_red">Karmazynowy dym</string>
+    <string name="slot_news">Sytuacja</string>
+    <string name="slot_left">Lewo</string>
+    <string name="slot_center">Środek</string>
+    <string name="slot_right">Prawo</string>
+    <string name="slot_bottom">Dół</string>
+</resources>

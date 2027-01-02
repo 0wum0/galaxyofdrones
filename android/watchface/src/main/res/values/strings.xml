@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Galaxy of Drones Watch Face</string>
+    <string name="planet">Planet</string>
+    <string name="color">Color</string>
+    <string name="sky">Sky</string>
+    <string name="drone">Drone for the seconds</string>
+    <string name="health">Heart rate</string>
+    <string name="planet_green">Green World</string>
+    <string name="planet_ocean">Ocean World</string>
+    <string name="planet_gold">Gas Giant</string>
+    <string name="planet_moon">Moon</string>
+    <string name="planet_lava">Lava World</string>
+    <string name="planet_ice">Ice World</string>
+    <string name="planet_violet">Violet World</string>
+    <string name="color_green">Green</string>
+    <string name="color_ocean">Blue</string>
+    <string name="color_gold">Gold</string>
+    <string name="color_moon">Silver</string>
+    <string name="color_lava">Orange</string>
+    <string name="color_ice">Turquoise</string>
+    <string name="color_violet">Violet</string>
+    <string name="color_rose">Rose</string>
+    <string name="sky_blue">Blue Nebula</string>
+    <string name="sky_gold">Milky Way</string>
+    <string name="sky_green">Green Aurora</string>
+    <string name="sky_red">Crimson Smoke</string>
+    <string name="slot_news">Situation</string>
+    <string name="slot_left">Left</string>
+    <string name="slot_center">Center</string>
+    <string name="slot_right">Right</string>
+    <string name="slot_bottom">Bottom</string>
+</resources>

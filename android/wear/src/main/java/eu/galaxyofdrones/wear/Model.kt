@@ -24,6 +24,7 @@ class Empire(json: JSONObject, val loadedAt: Long) {
     val officers = json.optJSONObject("officers")?.list("officers") { Officer(it) }.orEmpty()
     val offers = json.optJSONObject("officers")?.list("offers") { it.getInt("days") to it.getInt("price") }.orEmpty()
     val advices = json.list("advices") { it.getString("title") to it.getString("text") }
+    val alliance = json.optJSONObject("alliance")?.let { Alliance(it) }
     val shieldPrice = json.getJSONObject("prices").getInt("shield")
     val speedupPrice = json.getJSONObject("prices").optInt("speedup")
     val speedupSeconds = json.getJSONObject("prices").getInt("speedup_seconds")
@@ -40,6 +41,12 @@ class Empire(json: JSONObject, val loadedAt: Long) {
     fun energy(now: Long = System.currentTimeMillis()): Long =
         (player.energy + player.rate * (now - loadedAt) / 3_600_000).coerceAtLeast(0)
 
+    /** The planet whose storage is full first. */
+    val fullest get() = planets.maxByOrNull { it.fill }
+
+    /** All rewards of today which can be collected, as the addresses of their orders. */
+    val rewards get() = listOfNotNull("login".takeIf { login?.isClaimable == true }) + tasks.filter { it.isClaimable }.map { "daily/${it.id}" }
+
     /** What is ready next. */
     val next get() = progress.filter { (it.remaining ?: 0) > 0 && left(it.remaining!!) > 0 }.minByOrNull { it.remaining!! }
 }
@@ -51,6 +58,7 @@ class Player(json: JSONObject) {
     val rate = json.getLong("production_rate")
     val solarion = json.getInt("solarion")
     val unread = json.getInt("unread")
+    val battles = json.optInt("battles")
     val share = run {
         val from = json.optDouble("level_experience", 0.0)
         val to = json.optDouble("next_level_experience", 0.0)
@@ -190,6 +198,75 @@ class Defense(json: JSONObject) {
     val canBuyShield = json.optJSONObject("shield")?.getBoolean("can_buy") == true
 }
 
+class Alliance(json: JSONObject) {
+    val name: String = json.getString("name")
+    val unread = json.getInt("unread")
+}
+
+/** The ships of one side in a fight, or what was robbed. */
+class Loss(json: JSONObject) {
+    val image = json.getInt("image")
+    val name: String = json.getString("name")
+    val quantity = json.getLong("quantity")
+    val losses = json.optLong("losses")
+}
+
+class Battle(json: JSONObject) {
+    val id = json.getInt("id")
+    val isNew = json.getBoolean("is_new")
+    val isWon = json.getBoolean("is_won")
+    val isAttack = json.getBoolean("is_attack")
+    val enemy = json.text("enemy").orEmpty()
+    val place = json.text("place").orEmpty()
+    val seconds = json.getInt("seconds")
+    val text: String = json.optString("text")
+    val own = json.list("own") { Loss(it) }
+    val foes = json.list("foes") { Loss(it) }
+    val loot = json.list("loot") { Loss(it) }
+}
+
+/** A building which makes drones. */
+class Yard(json: JSONObject) {
+    class Unit(json: JSONObject) {
+        val id = json.getInt("id")
+        val image = json.getInt("image")
+        val name: String = json.getString("name")
+        val cost = json.getLong("cost")
+        val time = json.getInt("time")
+        val supply = json.getInt("supply")
+
+        /** How many of them the energy and the free places are enough for. */
+        fun most(energy: Long, free: Long) = minOf(
+            if (cost > 0) energy / cost else MAX, if (supply > 0) free / supply else MAX, MAX,
+        ).coerceAtLeast(0).toInt()
+    }
+
+    val id = json.getInt("id")
+    val image = json.optInt("image")
+    val name: String = json.getString("name")
+    val planet: String = json.getString("planet")
+    val level = json.optInt("level")
+    val remaining = if (json.isNull("remaining")) null else json.getInt("remaining")
+    val text = json.text("text")
+    val queue = json.optInt("queue")
+    val isFull = json.optBoolean("is_full")
+    val supply = json.optLong("supply")
+    val units = json.list("units") { Unit(it) }
+
+    companion object {
+        private const val MAX = 9_999L
+    }
+}
+
+class Technology(json: JSONObject) {
+    val type: String = json.get("type").toString()
+    val name: String = json.getString("name")
+    val level = json.getInt("level")
+    val text: String = json.text("text").orEmpty()
+    val cost = json.getLong("cost")
+    val time = json.getInt("time")
+}
+
 class Conversation(json: JSONObject) {
     val username: String = json.getString("username")
     val text: String = json.getString("text")
@@ -198,7 +275,10 @@ class Conversation(json: JSONObject) {
 }
 
 class ChatLine(json: JSONObject) {
-    val text: String = json.optString("message")
+    /** The alliance also writes down who came and went. */
+    val isEvent = !json.isNull("event") && json.has("event")
+    val username = json.text("username")
+    val text: String = json.text("event") ?: json.text("message").orEmpty()
     val isOwn = json.getBoolean("is_own")
 }
 

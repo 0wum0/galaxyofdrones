@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
 
     /** The notifications send an address, the tile sends a word. Others may only open the screens, never give an order. */
     private val Intent.screen: String? get() =
-        (getStringExtra(EmpireTile.SCREEN) ?: data?.takeIf { it.scheme == "galaxy" }?.let { "${it.host}${it.path.orEmpty()}" })
+        (getStringExtra(GalaxyTile.SCREEN) ?: data?.takeIf { it.scheme == "galaxy" }?.let { "${it.host}${it.path.orEmpty()}" })
             ?.takeIf { SCREENS.matches(it) }
 
     @Composable
@@ -115,6 +115,16 @@ class MainActivity : ComponentActivity() {
                     }
                     composable("progress") { ProgressScreen(current, command) }
                     composable("tasks") { TasksScreen(current, command) }
+                    composable("battles") { BattlesScreen(command) }
+                    composable("yards") { YardsScreen(current, command, open) }
+                    composable("yard/{id}", listOf(navArgument("id") { type = NavType.IntType })) {
+                        YardScreen(current, command, it.arguments!!.getInt("id"), open)
+                    }
+                    composable("yard/{id}/{unit}", listOf(navArgument("id") { type = NavType.IntType }, navArgument("unit") { type = NavType.IntType })) {
+                        BuildScreen(current, command, it.arguments!!.getInt("id"), it.arguments!!.getInt("unit")) { navigation.popBackStack() }
+                    }
+                    composable("research") { TechnologyScreen(current, command) }
+                    composable("alliance") { AllianceScreen(current, command) }
                     composable("missions") { MissionsScreen(current, command) }
                     composable("officers") { OfficersScreen(current, open) }
                     composable("officer/{type}") { OfficerScreen(current, command, it.arguments!!.getString("type")!!) }
@@ -138,6 +148,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        val SCREENS = Regex("alarm|radar|progress|tasks|messages|threat/\\d{1,9}")
+        val SCREENS = Regex("alarm|radar|progress|tasks|messages|battles|yards|research|planets|alliance|threat/\\d{1,9}")
     }
 }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Galaxy of Drones Saat Yüzü</string>
+    <string name="planet">Gezegen</string>
+    <string name="color">Renk</string>
+    <string name="sky">Gökyüzü</string>
+    <string name="drone">Saniyeler için drone</string>
+    <string name="health">Nabız</string>
+    <string name="planet_green">Yeşil Dünya</string>
+    <string name="planet_ocean">Okyanus Dünyası</string>
+    <string name="planet_gold">Gaz Devi</string>
+    <string name="planet_moon">Ay</string>
+    <string name="planet_lava">Lav Dünyası</string>
+    <string name="planet_ice">Buz Dünyası</string>
+    <string name="planet_violet">Mor Dünya</string>
+    <string name="color_green">Yeşil</string>
+    <string name="color_ocean">Mavi</string>
+    <string name="color_gold">Altın</string>
+    <string name="color_moon">Gümüş</string>
+    <string name="color_lava">Turuncu</string>
+    <string name="color_ice">Turkuaz</string>
+    <string name="color_violet">Mor</string>
+    <string name="color_rose">Gül</string>
+    <string name="sky_blue">Mavi Bulutsu</string>
+    <string name="sky_gold">Samanyolu</string>
+    <string name="sky_green">Yeşil Kutup Işığı</string>
+    <string name="sky_red">Kızıl Duman</string>
+    <string name="slot_news">Durum</string>
+    <string name="slot_left">Sol</string>
+    <string name="slot_center">Orta</string>
+    <string name="slot_right">Sağ</string>
+    <string name="slot_bottom">Alt</string>
+</resources>

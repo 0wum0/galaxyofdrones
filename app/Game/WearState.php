@@ -59,7 +59,9 @@ class WearState
                 'level_experience' => $values['level_experience'],
                 'next_level_experience' => $values['next_level_experience'],
                 'unread' => $values['mailbox'][MailboxManager::PLAYERS],
+                'battles' => $values['mailbox'][MailboxManager::BATTLES],
             ],
+            'alliance' => app(WearCommand::class)->alliance($user),
             'planets' => array_map(fn ($planet) => [
                 'image' => $this->image('resource', $planet['resource_id']),
                 'shield' => $shields->get($planet['id'], 0),

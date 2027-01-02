@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Esfera Galaxy of Drones</string>
+    <string name="planet">Planeta</string>
+    <string name="color">Color</string>
+    <string name="sky">Cielo</string>
+    <string name="drone">Dron para los segundos</string>
+    <string name="health">Ritmo cardíaco</string>
+    <string name="planet_green">Mundo verde</string>
+    <string name="planet_ocean">Mundo oceánico</string>
+    <string name="planet_gold">Gigante gaseoso</string>
+    <string name="planet_moon">Luna</string>
+    <string name="planet_lava">Mundo de lava</string>
+    <string name="planet_ice">Mundo helado</string>
+    <string name="planet_violet">Mundo violeta</string>
+    <string name="color_green">Verde</string>
+    <string name="color_ocean">Azul</string>
+    <string name="color_gold">Dorado</string>
+    <string name="color_moon">Plateado</string>
+    <string name="color_lava">Naranja</string>
+    <string name="color_ice">Turquesa</string>
+    <string name="color_violet">Violeta</string>
+    <string name="color_rose">Rosa</string>
+    <string name="sky_blue">Nebulosa azul</string>
+    <string name="sky_gold">Vía Láctea</string>
+    <string name="sky_green">Aurora verde</string>
+    <string name="sky_red">Humo carmesí</string>
+    <string name="slot_news">Situación</string>
+    <string name="slot_left">Izquierda</string>
+    <string name="slot_center">Centro</string>
+    <string name="slot_right">Derecha</string>
+    <string name="slot_bottom">Abajo</string>
+</resources>

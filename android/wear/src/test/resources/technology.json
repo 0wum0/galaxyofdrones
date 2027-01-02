@@ -1,0 +1,4 @@
+{"technologies":[
+ {"type":"shelter","name":"Schutzbunker","level":2,"text":"Schützt 15 % deiner Rohstoffe","cost":42000,"time":5400},
+ {"type":"engine","name":"Ionenantrieb","level":5,"text":"Alle Flotten fliegen 12 % schneller","cost":9800000,"time":14400}
+]}

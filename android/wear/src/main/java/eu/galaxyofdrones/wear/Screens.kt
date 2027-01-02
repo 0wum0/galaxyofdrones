@@ -402,6 +402,18 @@ fun TasksScreen(empire: Empire, command: Command) {
     ListScreen { spec ->
         header(spec) { stringResource(R.string.tasks) }
 
+        // All of them with one tap.
+        if (empire.rewards.size > 1) {
+            item {
+                Line(spec, stringResource(R.string.claim_all, empire.rewards.size), image = R.drawable.menu_tasks, isRound = true, color = Blue) {
+                    command.run(done) {
+                        empire.rewards.forEach { command.game.send("POST", it) }
+                        runCatching { command.game.refresh() }
+                    }
+                }
+            }
+        }
+
         empire.login?.let { login ->
             item {
                 Line(
@@ -544,7 +556,20 @@ fun MessagesScreen(command: Command, open: (String) -> Unit) {
 private const val ANSWER = "answer"
 
 @Composable
-fun ChatScreen(command: Command, name: String) {
+fun ChatScreen(command: Command, name: String) = Talk(command, name, "conversation/${android.net.Uri.encode(name)}") { text ->
+    command.game.send("POST", "message", JSONObject().put("recipient", name).put("message", text))
+}
+
+@Composable
+fun AllianceScreen(empire: Empire, command: Command) = Talk(
+    command, empire.alliance?.name ?: stringResource(R.string.alliance), "alliance", { command.reload() },
+) { text ->
+    command.game.send("POST", "alliance", JSONObject().put("message", text))
+}
+
+/** Read, and answer with the voice, the keyboard or a ready sentence. */
+@Composable
+private fun Talk(command: Command, title: String, path: String, onRead: () -> Unit = {}, post: suspend (String) -> Unit) {
     val sent = stringResource(R.string.sent)
     val answers = arrayOf(stringResource(R.string.answer_1), stringResource(R.string.answer_2), stringResource(R.string.answer_3))
     val label = stringResource(R.string.answer)
@@ -554,15 +579,14 @@ fun ChatScreen(command: Command, name: String) {
 
     LaunchedEffect(round) {
         try {
-            lines = command.game.send("GET", "conversation/${android.net.Uri.encode(name)}").list("data") { ChatLine(it) }
+            lines = command.game.send("GET", path).list("data") { ChatLine(it) }
+            onRead()
         } catch (e: ApiError) {
             failure = command.game.message(e)
         }
     }
 
-    val send = { text: String ->
-        command.run(sent, { round++ }) { command.game.send("POST", "message", JSONObject().put("recipient", name).put("message", text)) }
-    }
+    val send = { text: String -> command.run(sent, { round++ }) { post(text) } }
     // The keyboard and the voice of the watch.
     val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -572,7 +596,7 @@ fun ChatScreen(command: Command, name: String) {
     }
 
     ListScreen { spec ->
-        header(spec) { name }
+        header(spec) { title }
         item {
             Line(spec, label, color = Blue, image = R.drawable.menu_messages, isRound = true) {
                 val intent = RemoteInputIntentHelper.createActionRemoteInputIntent()
@@ -589,20 +613,7 @@ fun ChatScreen(command: Command, name: String) {
         if (loaded == null) {
             note(spec) { failure ?: stringResource(R.string.loading) }
         } else {
-            items(loaded.size) {
-                val line = loaded[it]
-
-                Box(
-                    Modifier.fillMaxWidth().transformedHeight(this, spec).padding(horizontal = 6.dp),
-                    contentAlignment = if (line.isOwn) Alignment.CenterEnd else Alignment.CenterStart,
-                ) {
-                    Text(
-                        line.text, Modifier.fillMaxWidth(0.88f)
-                            .background(if (line.isOwn) Color(0xFF17406F) else Panel, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
+            items(loaded.size) { Bubble(loaded[it], Modifier.fillMaxWidth().transformedHeight(this, spec)) }
         }
     }
 }
@@ -633,6 +644,7 @@ fun SettingsScreen(command: Command) {
     val store = command.game.store
     var hasAttacks by remember { mutableStateOf(store.hasAttacks) }
     var hasNews by remember { mutableStateOf(store.hasNews) }
+    var isLoud by remember { mutableStateOf(store.isLoud) }
 
     ListScreen { spec ->
         header(spec) { stringResource(R.string.settings) }
@@ -641,6 +653,15 @@ fun SettingsScreen(command: Command) {
                 hasAttacks = !hasAttacks
                 store.hasAttacks = hasAttacks
                 command.reload()
+            }
+        }
+        item {
+            Line(
+                spec, stringResource(R.string.setting_loud), stringResource(R.string.setting_loud_text), R.drawable.menu_radar, true,
+                isEnabled = hasAttacks, end = { Switch(isLoud) },
+            ) {
+                isLoud = !isLoud
+                store.isLoud = isLoud
             }
         }
         item {

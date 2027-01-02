@@ -1,0 +1,5 @@
+{"id":7,"name":"Drohnenfabrik","planet":"Phodrios","remaining":null,"text":null,"queue":0,"is_full":false,"supply":736,"units":[
+ {"id":1,"image":1,"name":"Transporter","cost":120,"time":14,"supply":1},
+ {"id":3,"image":3,"name":"Jäger","cost":180,"time":22,"supply":2},
+ {"id":8,"image":8,"name":"Zerstörer","cost":9800000,"time":310,"supply":8}
+]}

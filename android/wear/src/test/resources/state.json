@@ -9,7 +9,8 @@
   "experience": 105389,
   "level_experience": 90000,
   "next_level_experience": 105625,
-  "unread": 0
+  "unread": 0,
+  "battles": 1
  },
  "planets": [
   {
@@ -345,5 +346,9 @@
   "shield": 1,
   "speedup": 1,
   "speedup_seconds": 3600
+ },
+ "alliance": {
+  "name": "Sternenwacht",
+  "unread": 2
  }
 }

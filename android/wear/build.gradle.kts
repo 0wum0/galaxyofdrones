@@ -21,8 +21,8 @@ android {
         minSdk = 30
         targetSdk = 36
         // The numbers of the watch must never meet the ones of the phone.
-        versionCode = 100002
-        versionName = "1.0.1"
+        versionCode = 100003
+        versionName = "1.1.0"
         buildConfigField("String", "GAME_URL", "\"https://galaxyofdrones.eu\"")
     }
 

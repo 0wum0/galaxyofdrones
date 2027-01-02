@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Game\CompletionManager;
+use App\Game\WearCommand;
 use App\Game\WearDefense;
 use App\Game\WearManager;
 use App\Game\WearState;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AuthenticateWear;
+use App\Models\Building;
+use App\Models\Grid;
 use App\Models\Planet;
 use Illuminate\Http\Request;
 
@@ -119,6 +122,43 @@ class WearController extends Controller
         $defense->comeBack($request->user(), $rescue);
 
         return response()->noContent();
+    }
+
+    /**
+     * @return array
+     */
+    public function battles(Request $request, WearCommand $command)
+    {
+        return ['battles' => $command->battles($request->user()->fresh())];
+    }
+
+    /**
+     * The places which build drones.
+     *
+     * @return array
+     */
+    public function yards(Request $request, WearCommand $command)
+    {
+        return ['yards' => $command->yards($request->user())];
+    }
+
+    /**
+     * @return array
+     */
+    public function yard(WearCommand $command, Grid $grid)
+    {
+        $this->authorize('friendly', $grid->planet);
+        $this->authorize('building', [$grid->building, Building::TYPE_TRAINER]);
+
+        return $command->yard($grid);
+    }
+
+    /**
+     * @return array
+     */
+    public function technologies(Request $request, WearCommand $command)
+    {
+        return ['technologies' => $command->technologies($request->user()->fresh())];
     }
 
     /**

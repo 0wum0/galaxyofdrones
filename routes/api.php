@@ -1142,6 +1142,16 @@ Route::group([
     Route::post('upgrade/{grid}', [UpgradeController::class, 'store'])->name('wear_upgrade')->whereNumber('grid');
     Route::post('speedup/{type}/{id}', [ShopController::class, 'speedup'])->name('wear_speedup');
 
+    Route::get('battle', [WearController::class, 'battles'])->name('wear_battles');
+    Route::get('yard', [WearController::class, 'yards'])->name('wear_yards');
+    Route::get('yard/{grid}', [WearController::class, 'yard'])->name('wear_yard')->whereNumber('grid');
+    Route::post('yard/{grid}/{unit}', [TrainerController::class, 'store'])->name('wear_train')->whereNumber(['grid', 'unit']);
+    Route::post('queue/{grid}/{unit}', [QueueController::class, 'storeTraining'])->name('wear_queue')->whereNumber(['grid', 'unit']);
+    Route::get('technology', [WearController::class, 'technologies'])->name('wear_technologies');
+    Route::post('technology/{type}', [TechnologyController::class, 'store'])->name('wear_technology');
+    Route::get('alliance', [AllianceController::class, 'messages'])->name('wear_alliance');
+    Route::post('alliance', [AllianceController::class, 'write'])->name('wear_alliance_message');
+
     Route::get('conversation', [ConversationController::class, 'index'])->name('wear_conversations');
     Route::get('conversation/{user}', [ConversationController::class, 'show'])->name('wear_conversation');
     Route::post('message', [MessageController::class, 'store'])->name('wear_message');

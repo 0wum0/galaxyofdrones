@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cadran Galaxy of Drones</string>
+    <string name="planet">Planète</string>
+    <string name="color">Couleur</string>
+    <string name="sky">Ciel</string>
+    <string name="drone">Drone pour les secondes</string>
+    <string name="health">Fréquence cardiaque</string>
+    <string name="planet_green">Monde vert</string>
+    <string name="planet_ocean">Monde océan</string>
+    <string name="planet_gold">Géante gazeuse</string>
+    <string name="planet_moon">Lune</string>
+    <string name="planet_lava">Monde de lave</string>
+    <string name="planet_ice">Monde de glace</string>
+    <string name="planet_violet">Monde violet</string>
+    <string name="color_green">Vert</string>
+    <string name="color_ocean">Bleu</string>
+    <string name="color_gold">Or</string>
+    <string name="color_moon">Argent</string>
+    <string name="color_lava">Orange</string>
+    <string name="color_ice">Turquoise</string>
+    <string name="color_violet">Violet</string>
+    <string name="color_rose">Rose</string>
+    <string name="sky_blue">Nébuleuse bleue</string>
+    <string name="sky_gold">Voie lactée</string>
+    <string name="sky_green">Aurore verte</string>
+    <string name="sky_red">Fumée cramoisie</string>
+    <string name="slot_news">Situation</string>
+    <string name="slot_left">Gauche</string>
+    <string name="slot_center">Centre</string>
+    <string name="slot_right">Droite</string>
+    <string name="slot_bottom">Bas</string>
+</resources>

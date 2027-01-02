@@ -102,4 +102,35 @@
     <string name="channel_attack">Attacks</string>
     <string name="channel_news">Messages</string>
     <string name="working">Sending the order …</string>
+    <string name="battles">Battle reports</string>
+    <string name="battles_empty">No fights yet.</string>
+    <string name="battle_won">Victory</string>
+    <string name="battle_lost">Defeat</string>
+    <string name="battle_attack">Your attack on %1$s</string>
+    <string name="battle_defense">Attack by %1$s</string>
+    <string name="battle_own">Your ships</string>
+    <string name="battle_foes">Their ships</string>
+    <string name="battle_loot">Loot</string>
+    <string name="battle_safe">No losses</string>
+    <string name="ago">%1$s ago</string>
+    <string name="yards">Shipyard</string>
+    <string name="yards_empty">You have no building for drones yet.</string>
+    <string name="yard_free">Free, build drones now</string>
+    <string name="yard_queue">Waiting: %1$d</string>
+    <string name="yard_places">Free places: %1$s</string>
+    <string name="yard_build">Build now</string>
+    <string name="yard_plan">Add to the queue</string>
+    <string name="yard_planned">It is in the queue</string>
+    <string name="yard_full">The queue is full</string>
+    <string name="research">Research</string>
+    <string name="research_empty">Something is being researched right now, or everything is done.</string>
+    <string name="research_ask">Research %1$s for %2$s energy?</string>
+    <string name="research_done">The laboratory is working!</string>
+    <string name="alliance">Alliance</string>
+    <string name="claim_all">Collect everything (%1$d)</string>
+    <string name="setting_loud">Ring until I look</string>
+    <string name="setting_loud_text">An attack does not stop ringing by itself.</string>
+    <string name="complication_situation">Situation</string>
+    <string name="complication_level">Level</string>
+    <string name="solarion" translatable="false">Solarion</string>
 </resources>

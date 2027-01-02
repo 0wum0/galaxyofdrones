@@ -29,6 +29,8 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.protolayout.LayoutElementBuilders
+import androidx.wear.watchface.complications.data.ComplicationType
+import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.work.Configuration
 import androidx.work.ListenableWorker
 import androidx.work.testing.SynchronousExecutor
@@ -93,6 +95,10 @@ class WearTest {
         answers["GET /api/wear/planet/39"] = json(file("planet"))
         answers["GET /api/wear/conversation"] = json(file("conversation"))
         answers["GET /api/wear/conversation/Void_Raider"] = json(file("chat"))
+
+        mapOf(
+            "battle" to "battle", "yard" to "yards", "yard/7" to "yard", "technology" to "technology", "alliance" to "alliance",
+        ).forEach { (path, name) -> answers["GET /api/wear/$path"] = json(file(name)) }
 
         server = MockWebServer().apply {
             dispatcher = object : Dispatcher() {
@@ -211,18 +217,56 @@ class WearTest {
     }
 
     @Test
-    fun tile() = runBlocking {
-        val tile = Robolectric.buildService(EmpireTile::class.java).create().get()
-
+    fun surfaces() = runBlocking {
         fun texts(element: Any?): List<String> = when (element) {
             is LayoutElementBuilders.Box -> element.contents.flatMap(::texts)
             is LayoutElementBuilders.Column -> element.contents.flatMap(::texts)
+            is LayoutElementBuilders.Row -> element.contents.flatMap(::texts)
             is LayoutElementBuilders.Text -> listOf(element.text!!.value)
             else -> emptyList()
         }
 
-        assertTrue("Uhr verbinden" in texts(tile.layout(null)))
-        assertTrue(texts(tile.layout(game.refresh())).any { it.startsWith("Angriff um") })
+        val tiles = listOf(EmpireTile::class.java, FleetTile::class.java, WorkTile::class.java)
+            .map { Robolectric.buildService(it).create().get() }
+        val complications = Surfaces.COMPLICATIONS.map { Robolectric.buildService(it).create().get() }
+        suspend fun data(type: ComplicationType) = complications.map {
+            it.onComplicationRequest(ComplicationRequest(1, type, false)).also { data -> if (data != null) assertEquals(type, data.type) }
+        }
+
+        // Before the first connection there is something to see everywhere.
+        game.store.clear()
+        tiles.forEach { assertTrue("Uhr verbinden" in texts(it.layout(null))) }
+        assertTrue(data(ComplicationType.SHORT_TEXT).all { it != null })
+
+        val empire = game.refresh()
+        assertTrue(texts(tiles[0].layout(empire)).any { it.startsWith("Angriff um") })
+        assertTrue(texts(tiles[1].layout(empire)).any { it == "neu30716 → Phodrios" })
+        assertTrue("Belohnungen: 4" in texts(tiles[2].layout(empire)))
+
+        listOf(ComplicationType.SHORT_TEXT, ComplicationType.LONG_TEXT).forEach { type ->
+            assertTrue(data(type).all { it != null })
+            assertTrue(complications.all { it.getPreviewData(type) != null })
+        }
+        // The storage, the level and the tasks can also draw a bar.
+        assertEquals(3, data(ComplicationType.RANGED_VALUE).count { it != null })
+        assertNull(complications[0].onComplicationRequest(ComplicationRequest(1, ComplicationType.SMALL_IMAGE, false)))
+    }
+
+    /** The watch face names these classes, they must be there. */
+    @Test
+    fun watchFace() {
+        val face = File("../watchface/src/main/res/raw/watchface.xml").readText()
+        val names = Regex("primaryProvider=\"eu\\.galaxyofdrones\\.app/([^\"]+)\"").findAll(face).map { it.groupValues[1] }.toList()
+
+        assertEquals(5, names.size)
+        names.forEach { name -> assertTrue(name, Surfaces.COMPLICATIONS.any { it.name == name }) }
+    }
+
+    @Test
+    fun loud() = runBlocking {
+        game.store.isLoud = true
+        TestListenableWorkerBuilder<RefreshWorker>(context).build().doWork()
+        assertTrue(notifications().all { it.flags and android.app.Notification.FLAG_INSISTENT != 0 })
     }
 
     @Test
@@ -380,6 +424,69 @@ class WearTest {
     @Test fun messages() = screen("messages") { MessagesScreen(command) {} }
 
     @Test fun chat() = screen("chat") { ChatScreen(command, "Void_Raider") }
+
+    @Test fun battles() {
+        screen("battles", 1) { BattlesScreen(command) }
+        compose.onNodeWithText("● Sieg").performClick()
+        compose.mainClock.advanceTimeBy(600)
+        scroll()
+        picture("battles-2")
+        assertTrue(compose.onAllNodesWithText("240 × Jäger").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test fun yards() {
+        var opened = ""
+        screen("yards", 1) { YardsScreen(it, command) { path -> opened = path } }
+        compose.onNodeWithText("Drohnenfabrik 6").performClick()
+        assertEquals("yard/7", opened)
+    }
+
+    @Test fun yard() = screen("yard") { YardScreen(it, command, 7) {} }
+
+    @Test fun build() {
+        var isBack = false
+        screen("build", 1) { BuildScreen(it, command, 7, 3) { isBack = true } }
+        // 736 free places, each takes two of them.
+        compose.onNodeWithText("Max").performClick()
+        compose.mainClock.advanceTimeBy(300)
+        compose.onNodeWithText("368").assertExists()
+        compose.onNodeWithText("10").performClick()
+        compose.onNodeWithText("+").performClick()
+        compose.mainClock.advanceTimeBy(300)
+        compose.onNodeWithText("Jetzt bauen").performClick()
+        compose.mainClock.advanceTimeBy(600)
+        val request = requests.last { it.method == "POST" }
+        assertEquals("/api/wear/yard/7/3", request.path)
+        assertEquals(11, JSONObject(request.body.readUtf8()).getInt("quantity"))
+        assertTrue(isBack)
+    }
+
+    @Test fun queue() {
+        answers["GET /api/wear/yard/7"] = json(JSONObject(file("yard")).put("remaining", 900).put("text", "25 × Jäger").put("queue", 1).toString())
+        screen("queue", 1) { BuildScreen(it, command, 7, 1) {} }
+        compose.onNodeWithText("In die Warteschlange").performClick()
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(listOf("/api/wear/queue/7/1"), posts())
+    }
+
+    @Test fun research() {
+        screen("research", 1) { TechnologyScreen(it, command) }
+        compose.onNodeWithText("Schutzbunker 3").performClick()
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(emptyList<String>(), posts())
+        compose.onNodeWithText("Ja").performClick()
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(listOf("/api/wear/technology/shelter"), posts())
+    }
+
+    @Test fun alliance() = screen("alliance") { AllianceScreen(it, command) }
+
+    @Test fun claimAll() {
+        screen("claim", 1) { TasksScreen(it, command) }
+        compose.onNodeWithText("Alles abholen (4)").performClick()
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(listOf("login", "daily/52", "daily/53", "daily/54").map { "/api/wear/$it" }, posts())
+    }
 
     @Test fun advices() = screen("advices") { AdvicesScreen(it) }
 

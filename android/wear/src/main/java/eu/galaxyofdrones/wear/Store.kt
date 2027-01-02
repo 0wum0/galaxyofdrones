@@ -29,6 +29,11 @@ class Store(context: Context) {
         get() = values.getBoolean("news", true)
         set(value) = values.edit { putBoolean("news", value) }
 
+    /** An attack rings until somebody looks at it. */
+    var isLoud: Boolean
+        get() = values.getBoolean("loud", false)
+        set(value) = values.edit { putBoolean("loud", value) }
+
     /** The attacks which are already shown. */
     var alerts: Set<String>
         get() = values.getStringSet("alerts", emptySet())!!.toSet()

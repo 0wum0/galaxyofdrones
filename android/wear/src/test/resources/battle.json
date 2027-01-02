@@ -1,0 +1,9 @@
+{"battles":[
+ {"id":31,"is_new":true,"is_won":true,"is_attack":false,"enemy":"Void_Raider","place":"Phodrios","seconds":1260,"text":"Void_Raider zieht sich geschlagen zurück. Deine Verteidigung hat gehalten.",
+  "own":[{"image":3,"name":"Jäger","quantity":240,"losses":12},{"image":8,"name":"Zerstörer","quantity":18,"losses":0}],
+  "foes":[{"image":3,"name":"Jäger","quantity":190,"losses":190}],"loot":[]},
+ {"id":30,"is_new":false,"is_won":true,"is_attack":true,"enemy":"Piraten","place":"Ciblia","seconds":9200,"text":"Sieg! Du nimmst 1.200 Alginit mit.",
+  "own":[{"image":5,"name":"Schwerer Jäger","quantity":60,"losses":4}],"foes":[{"image":1,"name":"Transporter","quantity":30,"losses":30}],
+  "loot":[{"image":1,"name":"Alginit","quantity":1200}]},
+ {"id":29,"is_new":false,"is_won":false,"is_attack":true,"enemy":"Star_Queen","place":"Nedia","seconds":90000,"text":"Niederlage.","own":[],"foes":[],"loot":[]}
+]}

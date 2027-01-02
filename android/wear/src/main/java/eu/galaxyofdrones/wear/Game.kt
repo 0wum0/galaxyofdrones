@@ -87,9 +87,8 @@ class Game(private val context: Context, base: String = BuildConfig.GAME_URL, pr
 
     private fun updateSurfaces() {
         // Not every watch has them.
-        runCatching { TileService.getUpdater(context).requestUpdate(EmpireTile::class.java) }
-
-        listOf(EnergyComplication::class.java, NextComplication::class.java).forEach {
+        Surfaces.TILES.forEach { runCatching { TileService.getUpdater(context).requestUpdate(it) } }
+        Surfaces.COMPLICATIONS.forEach {
             runCatching { ComplicationDataSourceUpdateRequester.create(context, ComponentName(context, it)).requestUpdateAll() }
         }
     }

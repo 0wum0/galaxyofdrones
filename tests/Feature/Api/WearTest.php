@@ -3,7 +3,9 @@
 namespace Tests\Feature\Api;
 
 use App\Game\AccountManager;
+use App\Game\AllianceManager;
 use App\Game\WearManager;
+use App\Models\Building;
 use App\Models\Grid;
 use App\Models\Movement;
 use App\Models\Planet;
@@ -345,6 +347,75 @@ class WearTest extends FleetTestCase
         $this->watch($token, 'POST', "shield/{$this->player->capital_id}")->assertOk();
         $this->assertSame(1, Shield::count());
         $this->watch($token, 'POST', "shield/{$this->enemy->capital_id}")->assertForbidden();
+    }
+
+    public function testBattles()
+    {
+        $token = $this->connect();
+        $attack = $this->fleet($this->enemy, $this->player->capital_id, Movement::TYPE_ATTACK, [$this->fighter->id => 5], 90000);
+        $attack->update(['ended_at' => now()]);
+        Carbon::setTestNow(now()->addSeconds(5));
+        $this->finishAll();
+
+        $this->assertSame(1, $this->watch($token, 'GET', 'state')->json('user.battles'));
+        $battle = $this->watch($token, 'GET', 'battle')->assertOk()->assertJsonCount(1, 'battles')->json('battles.0');
+        $this->assertSame([true, true, false, $this->enemy->username], [$battle['is_new'], $battle['is_won'], $battle['is_attack'], $battle['enemy']]);
+        $this->assertSame(100, $battle['own'][0]['quantity']);
+        $this->assertSame($battle['foes'][0]['quantity'], $battle['foes'][0]['losses']);
+        $this->assertNotEmpty($battle['text']);
+        $this->assertSame(0, $this->watch($token, 'GET', 'state')->json('user.battles'));
+        $this->assertFalse($this->watch($token, 'GET', 'battle')->json('battles.0.is_new'));
+        $this->watch($this->connect($this->ally), 'GET', 'battle')->assertOk()->assertJsonCount(0, 'battles');
+    }
+
+    public function testYard()
+    {
+        $token = $this->connect();
+        $this->player->update(['energy' => 1000000]);
+        $this->player->units()->syncWithoutDetaching([$this->fighter->id => ['is_researched' => true, 'quantity' => 0]]);
+        $building = Building::factory()->create(['type' => Building::TYPE_TRAINER, 'train_time_bonus' => 0]);
+        $grid = Grid::factory()->create(['planet_id' => $this->player->capital_id, 'building_id' => $building->id, 'level' => 1, 'x' => 77]);
+
+        $this->watch($token, 'GET', 'yard')->assertOk()->assertJsonPath('yards.0.id', $grid->id)->assertJsonPath('yards.0.remaining', null);
+        $yard = $this->watch($token, 'GET', "yard/{$grid->id}")->assertOk()->json();
+        $this->assertContains($this->fighter->id, array_column($yard['units'], 'id'));
+        $this->watch($token, 'POST', "yard/{$grid->id}/{$this->fighter->id}", ['quantity' => 3])->assertOk();
+        $this->watch($token, 'POST', "yard/{$grid->id}/{$this->fighter->id}", ['quantity' => 3])->assertStatus(400);
+        $this->watch($token, 'POST', "queue/{$grid->id}/{$this->fighter->id}", ['quantity' => 2])->assertOk();
+
+        $yard = $this->watch($token, 'GET', "yard/{$grid->id}")->json();
+        $this->assertSame(1, $yard['queue']);
+        $this->assertGreaterThan(0, $yard['remaining']);
+        $this->assertStringStartsWith('3 × ', $this->watch($token, 'GET', 'yard')->json('yards.0.text'));
+        $this->watch($this->connect($this->enemy), 'GET', "yard/{$grid->id}")->assertForbidden();
+    }
+
+    public function testTechnology()
+    {
+        $token = $this->connect();
+        $this->player->update(['energy' => 100000000]);
+        $type = $this->watch($token, 'GET', 'technology')->assertOk()->json('technologies.0.type');
+        $this->watch($token, 'POST', "technology/{$type}")->assertOk();
+        $this->watch($token, 'GET', 'technology')->assertOk()->assertExactJson(['technologies' => []]);
+        $this->assertContains($type, array_column($this->watch($token, 'GET', 'state')->json('progress'), 'id'));
+    }
+
+    public function testAlliance()
+    {
+        $token = $this->connect();
+        $this->player->update(['alliance_id' => null, 'energy' => 1000000]);
+        $this->assertNull($this->watch($token, 'GET', 'state')->json('alliance'));
+
+        $alliance = app(AllianceManager::class)->create($this->player->fresh(), ['name' => 'Uhrmacher', 'tag' => 'UHR', 'description' => null]);
+        $other = $this->ally->fresh();
+        $other->update(['alliance_id' => $alliance->id, 'alliance_role' => 0]);
+        $this->watch($token, 'POST', 'alliance', ['message' => 'Angriff um acht'])->assertOk();
+        $this->watch($token, 'GET', 'alliance')->assertOk()->assertJsonPath('data.0.message', 'Angriff um acht')->assertJsonPath('data.0.is_own', true);
+
+        $second = $this->connect($other);
+        $this->assertSame(['name' => 'Uhrmacher', 'unread' => 1], $this->watch($second, 'GET', 'state')->json('alliance'));
+        $this->watch($second, 'GET', 'alliance')->assertOk();
+        $this->assertSame(0, $this->watch($second, 'GET', 'state')->json('alliance.unread'));
     }
 
     public function testSettings()
