@@ -4,10 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.NotificationManager
 import android.graphics.Bitmap
-import android.graphics.BitmapShader
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Shader
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
@@ -307,13 +303,9 @@ class WearTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         val directory = System.getProperty("screens") ?: return
-        val round = Bitmap.createBitmap(image.width, image.height, Bitmap.Config.ARGB_8888)
 
-        Canvas(round).drawCircle(image.width / 2f, image.height / 2f, image.width / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        })
         File(directory).mkdirs()
-        File(directory, "$name.png").outputStream().use { round.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(directory, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun scroll(times: Int = 1) = repeat(times) {

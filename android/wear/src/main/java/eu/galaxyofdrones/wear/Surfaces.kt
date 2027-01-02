@@ -316,7 +316,9 @@ abstract class Complication : SuspendingComplicationDataSourceService() {
 
     /** The watch face counts by itself. */
     protected fun countdown(empire: Empire, remaining: Int, pattern: String? = null) = TimeDifferenceComplicationText.Builder(
-        TimeDifferenceStyle.SHORT_SINGLE_UNIT, CountDownTimeReference(Instant.ofEpochMilli(empire.endsAt(remaining))),
+        // With a name there is also place for the minutes.
+        if (pattern == null) TimeDifferenceStyle.SHORT_SINGLE_UNIT else TimeDifferenceStyle.SHORT_DUAL_UNIT,
+        CountDownTimeReference(Instant.ofEpochMilli(empire.endsAt(remaining))),
     ).apply { pattern?.let(::setText) }.build()
 }
 
